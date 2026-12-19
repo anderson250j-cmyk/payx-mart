@@ -706,6 +706,43 @@
         box-shadow: 0 8px 20px rgba(255, 196, 0, 0.14);
       }
     }
+    /* Admin-matching Sidebar Drawer Styles */
+    .drawer-section {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      color: #D4A11B;
+      padding: 12px 12px 4px;
+      text-transform: uppercase;
+    }
+    .drawer-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 8.5px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #C8C0B4;
+      transition: all 0.15s ease;
+      text-align: left;
+      cursor: pointer;
+    }
+    .drawer-item:hover {
+      background: rgba(255, 196, 0, 0.08);
+      color: #F5F2EF;
+    }
+    .drawer-item.active {
+      background: linear-gradient(90deg, #FFC400 0%, #F0B400 100%);
+      color: #0A0806;
+      font-weight: 800;
+      box-shadow: 0 4px 14px -4px rgba(255, 196, 0, 0.45);
+    }
+    .drawer-item.active .drawer-chevron {
+      color: #0A0806;
+      opacity: 0.75;
+    }
   </style>
 </head>
 <body>
@@ -856,9 +893,9 @@
       <div class="absolute inset-0 pointer-events-none opacity-40" style="background: radial-gradient(circle at 50% 0%, rgba(255,196,0,0.35) 0%, transparent 70%);"></div>
 
       <div class="flex items-center gap-2 min-w-0 z-10">
-        <!-- Hamburger Menu Button (20px) -->
-        <button type="button" onclick="openQuickDrawer()" class="text-[#F5F2EF] hover:text-[#FFC400] flex items-center justify-center shrink-0 w-6 h-6" title="মেনু">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <!-- Hamburger Menu Button (easy mobile tap target) -->
+        <button type="button" onclick="openQuickDrawer()" aria-label="মেনু" class="text-[#F5F2EF] hover:text-[#FFC400] hover:bg-white/10 active:scale-95 transition flex items-center justify-center shrink-0 w-9 h-9 rounded-lg relative z-20 cursor-pointer" title="মেনু">
+          <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
 
         <!-- AR Yellow Rounded Logo (32x32px, bg #FFC400, text black 17px bold) -->
@@ -2898,310 +2935,106 @@
     </div>
   </div>
 
-  <!-- 11. QUICK DRAWER MENU (EXACT PIXEL-LEVEL REPLICA MATCHING REFERENCE IMAGE) -->
-  <div id="modal-quick-drawer" class="hidden fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex justify-start overflow-hidden" onclick="closeQuickDrawer()">
-    <!-- Navigation Drawer Container (100dvh, max-w-[420px], w-full, overflow-y-auto, no-scrollbar) -->
-    <div onclick="event.stopPropagation()" class="w-full max-w-[420px] h-[100dvh] overflow-y-auto no-scrollbar flex flex-col justify-between shadow-2xl relative select-none" style="background: linear-gradient(180deg, #160B08 0%, #1B0D0B 48%, #160907 100%);">
-      
-      <!-- TOP PORTION: Header + Account Cards + Menu Sections -->
-      <div class="flex flex-col w-full">
+  <!-- 11. QUICK DRAWER MENU (EXACT MATCH TO ADMIN PANEL SIDEBAR DESIGN) -->
+  <div id="modal-quick-drawer" class="hidden fixed inset-0 z-[100] bg-black/70 backdrop-blur-xs flex justify-start overflow-hidden" onclick="closeQuickDrawer()">
+    <aside id="quick-drawer-panel" onclick="event.stopPropagation()" class="h-[100dvh] w-64 max-w-[82vw] bg-[#0D0B08] border-r border-[#241E17] flex flex-col shrink-0 -translate-x-full transition-transform duration-200 ease-out shadow-2xl select-none">
 
-        <!-- 1. HEADER — BRANDING AREA -->
-        <div class="relative w-full h-[78px] px-[16px] py-[11px] flex items-center justify-between overflow-hidden border-b border-[#381F19]" style="background: linear-gradient(120deg, #211207 0%, #2A1708 65%, #160B08 100%);">
-          <!-- Subtle curved golden decorative accent & glow -->
-          <div class="absolute inset-0 pointer-events-none overflow-hidden">
-            <div class="absolute top-0 right-0 w-[180px] h-[110px]" style="background: radial-gradient(circle at 100% 0%, rgba(255, 196, 0, 0.35) 0%, rgba(184, 134, 11, 0.12) 50%, transparent 80%);"></div>
-            <svg class="absolute inset-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 420 78">
-              <path d="M 0 76 Q 250 76 330 28 T 420 0" fill="none" stroke="#B8860B" stroke-width="1.2" opacity="0.6"/>
-            </svg>
+      <!-- Brand Logo Header (Matches Admin Sidebar) -->
+      <div class="h-16 px-4 flex items-center justify-between border-b border-[#241E17] shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-[#FFC400] flex items-center justify-center text-[#0A0806] font-black text-base tracking-tighter shadow-md shadow-[#FFC400]/20 shrink-0">
+            AR
           </div>
-
-          <!-- Left: Yellow AR Logo + PayX.Market Brand & Subtitle -->
-          <div class="flex items-center gap-[12px] z-10 min-w-0">
-            <!-- Existing yellow-background AR logo (56x56px, radius 15px, #FFC400, text black font-black 24px) -->
-            <div class="w-[56px] h-[56px] rounded-[15px] bg-[#FFC400] text-black flex items-center justify-center font-display font-black text-[24px] shadow-md shrink-0">
-              AR
-            </div>
-            <div class="min-w-0">
-              <h2 class="font-display font-extrabold text-[24px] leading-tight tracking-tight text-white whitespace-nowrap">
-                PayX<span class="text-[#FFC400]">.Market</span>
-              </h2>
-              <p class="text-[12px] font-normal text-[#C8BDB3] leading-tight mt-[3px] truncate">
-                One Platform. Endless Services.
-              </p>
-            </div>
-          </div>
-
-          <!-- Right: Close Button (48x48px circle, border #63452D, white X 22px) -->
-          <button type="button" onclick="closeQuickDrawer()" class="w-[48px] h-[48px] rounded-full flex items-center justify-center border border-[#63452D] text-white hover:text-[#FFC400] transition active:scale-95 cursor-pointer shrink-0 z-10" style="background: rgba(40, 25, 20, 0.85);" title="বন্ধ করুন">
-            <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
-        </div>
-
-        <!-- 2. ACCOUNT SUMMARY — THREE HORIZONTAL CARDS -->
-        <div class="w-[calc(100%-36px)] mx-auto grid grid-cols-3 gap-[7px] mt-[10px] mb-[15px]">
-          <!-- Card 1: ব্যালেন্স -->
-          <div onclick="closeQuickDrawer(); openRoleModal();" class="h-[54px] rounded-[15px] bg-[#1D100E] border border-[#72500D] p-[7px] flex items-center gap-[7px] cursor-pointer hover:border-[#FFC400]/50 transition active:scale-98 shadow-sm">
-            <!-- Wallet SVG (25px, #FFC400) -->
-            <svg class="w-[25px] h-[25px] text-[#FFC400] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M21 7.28V5c0-1.1-.9-2-2-2H5C3.34 3 2 4.34 2 6v12c0 1.66 1.34 3 3 3h14c1.1 0 2-.9 2-2v-2.28c.59-.34 1-.98 1-1.72V9c0-.74-.41-1.38-1-1.72zM20 9v6h-4c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1h4zM5 5h14v2H5c-.55 0-1-.45-1-1s.45-1 1-1zm15 14H5c-.55 0-1-.45-1-1V8.16C4.31 8.68 4.64 9 5 9h15v10z"/>
-              <circle cx="17.5" cy="12" r="1.2" fill="#FFC400"/>
-            </svg>
-            <div class="min-w-0 flex-1">
-              <span class="text-[10px] text-[#E9DDD3] block leading-tight truncate">ব্যালেন্স</span>
-              <span class="text-[14.5px] font-extrabold text-[#FFC400] font-mono block leading-tight truncate mt-0.5" id="drawer-wallet-balance">৳1,146</span>
-            </div>
-          </div>
-
-          <!-- Card 2: আমার কয়েন -->
-          <div onclick="closeQuickDrawer(); openRewardDashboardModal();" class="h-[54px] rounded-[15px] bg-[#1D100E] border border-[#72500D] p-[7px] flex items-center gap-[7px] cursor-pointer hover:border-[#FFC400]/50 transition active:scale-98 shadow-sm">
-            <!-- Coins Stack SVG (26px, #FFC400) -->
-            <svg class="w-[26px] h-[26px] text-[#FFC400] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <ellipse cx="12" cy="6" rx="8" ry="3"/>
-              <path d="M4 6v4c0 1.66 3.58 3 8 3s8-1.34 8-3V6" fill="none" stroke="#FFC400" stroke-width="2"/>
-              <path d="M4 10v4c0 1.66 3.58 3 8 3s8-1.34 8-3v-4" fill="none" stroke="#FFC400" stroke-width="2"/>
-              <path d="M4 14v4c0 1.66 3.58 3 8 3s8-1.34 8-3v-4" fill="none" stroke="#FFC400" stroke-width="2"/>
-            </svg>
-            <div class="min-w-0 flex-1">
-              <span class="text-[10px] text-[#E9DDD3] block leading-tight truncate">আমার কয়েন</span>
-              <span class="text-[14.5px] font-extrabold text-[#FFC400] font-mono block leading-tight truncate mt-0.5" id="drawer-reward-coins">125</span>
-            </div>
-          </div>
-
-          <!-- Card 3: অ্যাড ব্যালেন্স -->
-          <div onclick="closeQuickDrawer(); openAddMoneyModal();" class="h-[54px] rounded-[15px] bg-[#1D100E] border border-[#72500D] p-[7px] flex items-center gap-[7px] cursor-pointer hover:border-[#FFC400]/50 transition active:scale-98 shadow-sm">
-            <!-- Plus Circle SVG (27px, #FFC400) -->
-            <svg class="w-[27px] h-[27px] text-[#FFC400] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <circle cx="12" cy="12" r="9"/>
-              <line x1="12" y1="8" x2="12" y2="16" stroke-linecap="round"/>
-              <line x1="8" y1="12" x2="16" y2="12" stroke-linecap="round"/>
-            </svg>
-            <div class="min-w-0 flex-1">
-              <span class="text-[11px] font-bold text-[#F5F0EB] block leading-tight">অ্যাড ব্যালেন্স</span>
-            </div>
+          <div class="leading-tight min-w-0">
+            <span class="font-display font-extrabold text-[15px] text-[#F5F2EF] truncate block">PayX.Mart</span>
+            <span class="text-[10px] text-[#9E9488] font-medium block truncate">User Portal</span>
           </div>
         </div>
-
-        <!-- 3. SECTION — প্রধান সেবা -->
-        <div class="w-[calc(100%-36px)] mx-auto mt-[15px] mb-[10px] flex items-center">
-          <div class="flex items-center gap-2">
-            <!-- 4-square grid icon (22px, #FFC400) -->
-            <svg class="w-[22px] h-[22px] text-[#FFC400] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-            </svg>
-            <h3 class="font-display font-extrabold text-[18px] text-[#F5F0EB] leading-none">প্রধান সেবা</h3>
-          </div>
-          <div class="h-[1px] bg-[#80600F] flex-1 ml-3"></div>
-        </div>
-
-        <!-- 5 Main Service Rows -->
-        <!-- Row 1: মোবাইল রিচার্জ ও সেবা -->
-        <div onclick="closeQuickDrawer(); switchTab('recharge');" class="w-[calc(100%-36px)] h-[46px] mx-auto my-[5px] px-[15px] rounded-[15px] bg-[#241513] border border-[#492B27] flex items-center justify-between cursor-pointer hover:border-[#80600F]/60 transition active:scale-98">
-          <div class="flex items-center gap-[14px] min-w-0">
-            <!-- Smartphone Handset Icon (#36D49A) -->
-            <svg class="w-[23px] h-[23px] text-[#36D49A] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
-            </svg>
-            <span class="text-[15px] font-semibold text-[#F5F0EB] leading-none truncate">মোবাইল রিচার্জ ও সেবা</span>
-          </div>
-          <span class="text-[#E8E0DA] text-[17px] font-bold leading-none select-none">&gt;</span>
-        </div>
-
-        <!-- Row 2: গেমিং টপ-আপ সেন্টার -->
-        <div onclick="closeQuickDrawer(); switchTab('game');" class="w-[calc(100%-36px)] h-[46px] mx-auto my-[5px] px-[15px] rounded-[15px] bg-[#241513] border border-[#492B27] flex items-center justify-between cursor-pointer hover:border-[#80600F]/60 transition active:scale-98">
-          <div class="flex items-center gap-[14px] min-w-0">
-            <!-- Gamepad Icon (#40D7A5) -->
-            <svg class="w-[23px] h-[23px] text-[#40D7A5] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-3c-.83 0-1.5-.67-1.5-1.5S17.67 9 18.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
-            </svg>
-            <span class="text-[15px] font-semibold text-[#F5F0EB] leading-none truncate">গেমিং টপ-আপ সেন্টার</span>
-          </div>
-          <span class="text-[#E8E0DA] text-[17px] font-bold leading-none select-none">&gt;</span>
-        </div>
-
-        <!-- Row 3: ডিজিটাল শপ -->
-        <div onclick="closeQuickDrawer(); switchTab('shop');" class="w-[calc(100%-36px)] h-[46px] mx-auto my-[5px] px-[15px] rounded-[15px] bg-[#241513] border border-[#492B27] flex items-center justify-between cursor-pointer hover:border-[#80600F]/60 transition active:scale-98">
-          <div class="flex items-center gap-[14px] min-w-0">
-            <!-- Shopping Bag Icon (#FF4778) -->
-            <svg class="w-[23px] h-[23px] text-[#FF4778] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M19 6h-2c0-2.76-2.24-5-5-5S7 3.24 7 6H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-7-3c1.66 0 3 1.34 3 3H9c0-1.66 1.34-3 3-3zm7 17H5V8h14v12zm-7-8c-1.66 0-3-1.34-3-3H7c0 2.76 2.24 5 5 5s5-2.24 5-5h-2c0 1.66-1.34 3-3 3z"/>
-            </svg>
-            <span class="text-[15px] font-semibold text-[#F5F0EB] leading-none truncate">ডিজিটাল শপ</span>
-          </div>
-          <span class="text-[#E8E0DA] text-[17px] font-bold leading-none select-none">&gt;</span>
-        </div>
-
-        <!-- Row 4: টালিখাতা ও লেনদেন -->
-        <div onclick="closeQuickDrawer(); openTalikhataModal();" class="w-[calc(100%-36px)] h-[46px] mx-auto my-[5px] px-[15px] rounded-[15px] bg-[#241513] border border-[#492B27] flex items-center justify-between cursor-pointer hover:border-[#80600F]/60 transition active:scale-98">
-          <div class="flex items-center gap-[14px] min-w-0">
-            <!-- Open Book Icon (#F6C16D) -->
-            <svg class="w-[23px] h-[23px] text-[#F6C16D] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm-1 13c-1.05-.3-2.25-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5V8c1.45-1.1 3.55-1.5 5.5-1.5 1.25 0 2.45.2 3.5.5v11z"/>
-            </svg>
-            <span class="text-[15px] font-semibold text-[#F5F0EB] leading-none truncate">টালিখাতা ও লেনদেন</span>
-          </div>
-          <span class="text-[#E8E0DA] text-[17px] font-bold leading-none select-none">&gt;</span>
-        </div>
-
-        <!-- Row 5: হেল্পলাইন ও সাপোর্ট -->
-        <div onclick="closeQuickDrawer(); openSupportModal();" class="w-[calc(100%-36px)] h-[46px] mx-auto my-[5px] px-[15px] rounded-[15px] bg-[#241513] border border-[#492B27] flex items-center justify-between cursor-pointer hover:border-[#80600F]/60 transition active:scale-98">
-          <div class="flex items-center gap-[14px] min-w-0">
-            <!-- Headset Icon (#36D6A8) -->
-            <svg class="w-[23px] h-[23px] text-[#36D6A8] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 1c-4.97 0-9 4.03-9 9v7c0 2.21 1.79 4 4 4h3v-8H5v-3c0-3.87 3.13-7 7-7s7 3.13 7 7v3h-5v8h3c2.21 0 4-1.79 4-4v-7c0-4.97-4.03-9-9-9z"/>
-            </svg>
-            <span class="text-[15px] font-semibold text-[#F5F0EB] leading-none truncate">হেল্পলাইন ও সাপোর্ট</span>
-          </div>
-          <span class="text-[#E8E0DA] text-[17px] font-bold leading-none select-none">&gt;</span>
-        </div>
-
-        <!-- 4. SECTION — অ্যাকাউন্ট ও সেটিংস -->
-        <div class="w-[calc(100%-36px)] mx-auto mt-[16px] mb-[10px] flex items-center">
-          <div class="flex items-center gap-2">
-            <!-- Gear / Settings Icon (22px, #FFC400) -->
-            <svg class="w-[22px] h-[22px] text-[#FFC400] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
-            </svg>
-            <h3 class="font-display font-extrabold text-[18px] text-[#F5F2EF] leading-none">অ্যাকাউন্ট ও সেটিংস</h3>
-          </div>
-          <div class="h-[1px] bg-[#80600F] flex-1 ml-3"></div>
-        </div>
-
-        <!-- 6 Account Menu Rows -->
-        <!-- Row 1: অ্যাকাউন্ট / প্রোফাইল -->
-        <div onclick="closeQuickDrawer(); openRoleModal();" class="w-[calc(100%-36px)] h-[45px] mx-auto my-[5px] px-[15px] rounded-[15px] bg-[#241513] border border-[#492B27] flex items-center justify-between cursor-pointer hover:border-[#80600F]/60 transition active:scale-98">
-          <div class="flex items-center gap-[14px] min-w-0">
-            <!-- User Icon (#FFC400) -->
-            <svg class="w-[23px] h-[23px] text-[#FFC400] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-            </svg>
-            <span class="text-[15px] font-semibold text-[#F5F0EB] leading-none truncate">অ্যাকাউন্ট / প্রোফাইল</span>
-          </div>
-          <span class="text-[#E8E0DA] text-[17px] font-bold leading-none select-none">&gt;</span>
-        </div>
-
-        <!-- Row 2: পাসওয়ার্ড পরিবর্তন -->
-        <div onclick="closeQuickDrawer(); openChangePasswordModal();" class="w-[calc(100%-36px)] h-[45px] mx-auto my-[5px] px-[15px] rounded-[15px] bg-[#241513] border border-[#492B27] flex items-center justify-between cursor-pointer hover:border-[#80600F]/60 transition active:scale-98">
-          <div class="flex items-center gap-[14px] min-w-0">
-            <!-- Key Icon (#FFC400) -->
-            <svg class="w-[23px] h-[23px] text-[#FFC400] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
-            </svg>
-            <span class="text-[15px] font-semibold text-[#F5F0EB] leading-none truncate">পাসওয়ার্ড পরিবর্তন</span>
-          </div>
-          <span class="text-[#E8E0DA] text-[17px] font-bold leading-none select-none">&gt;</span>
-        </div>
-
-        <!-- Row 3: ট্রান্সফার -->
-        <div onclick="closeQuickDrawer(); openTransferModal();" class="w-[calc(100%-36px)] h-[45px] mx-auto my-[5px] px-[15px] rounded-[15px] bg-[#241513] border border-[#492B27] flex items-center justify-between cursor-pointer hover:border-[#80600F]/60 transition active:scale-98">
-          <div class="flex items-center gap-[14px] min-w-0">
-            <!-- Transfer Repeat Arrows Icon (#FFC400) -->
-            <svg class="w-[23px] h-[23px] text-[#FFC400] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/>
-            </svg>
-            <span class="text-[15px] font-semibold text-[#F5F0EB] leading-none truncate">ট্রান্সফার</span>
-          </div>
-          <span class="text-[#E8E0DA] text-[17px] font-bold leading-none select-none">&gt;</span>
-        </div>
-
-        <!-- Row 4: ডিপোজিট (ব্যালেন্স যোগ করুন) -->
-        <div onclick="closeQuickDrawer(); openAddMoneyModal();" class="w-[calc(100%-36px)] h-[45px] mx-auto my-[5px] px-[15px] rounded-[15px] bg-[#241513] border border-[#492B27] flex items-center justify-between cursor-pointer hover:border-[#80600F]/60 transition active:scale-98">
-          <div class="flex items-center gap-[14px] min-w-0">
-            <!-- Deposit / Plus Calendar Icon (#FFC400) -->
-            <svg class="w-[23px] h-[23px] text-[#FFC400] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zm-7 5h2v2h2v2h-2v2h-2v-2h-2v-2h2v-2z"/>
-            </svg>
-            <span class="text-[15px] font-semibold text-[#F5F0EB] leading-none truncate">ডিপোজিট (ব্যালেন্স যোগ করুন)</span>
-          </div>
-          <span class="text-[#E8E0DA] text-[17px] font-bold leading-none select-none">&gt;</span>
-        </div>
-
-        <!-- Row 5: উইথড্র (ব্যালেন্স উত্তোলন) -->
-        <div onclick="closeQuickDrawer(); openWithdrawModal();" class="w-[calc(100%-36px)] h-[45px] mx-auto my-[5px] px-[15px] rounded-[15px] bg-[#241513] border border-[#492B27] flex items-center justify-between cursor-pointer hover:border-[#80600F]/60 transition active:scale-98">
-          <div class="flex items-center gap-[14px] min-w-0">
-            <!-- Banknote / ATM Icon (#FFC400) -->
-            <svg class="w-[23px] h-[23px] text-[#FFC400] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
-            </svg>
-            <span class="text-[15px] font-semibold text-[#F5F0EB] leading-none truncate">উইথড্র (ব্যালেন্স উত্তোলন)</span>
-          </div>
-          <span class="text-[#E8E0DA] text-[17px] font-bold leading-none select-none">&gt;</span>
-        </div>
-
-        <!-- Row 6: থিম (Functional Toggle) -->
-        <div class="w-[calc(100%-36px)] h-[45px] mx-auto my-[5px] px-[15px] rounded-[15px] bg-[#241513] border border-[#492B27] flex items-center justify-between">
-          <div class="flex items-center gap-[14px] min-w-0">
-            <!-- Paintbrush Icon (#FFC400) -->
-            <svg class="w-[23px] h-[23px] text-[#FFC400] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M7 14c-1.66 0-3 1.34-3 3 0 1.31-1.16 2-2 2 .92 1.22 2.49 2 4 2 2.21 0 4-1.79 4-4 0-1.66-1.34-3-3-3zm13.71-9.37l-1.34-1.34a.996.996 0 0 0-1.41 0L9 12.25 11.75 15l8.96-8.96c.39-.39.39-1.02 0-1.41z"/>
-            </svg>
-            <span class="text-[15px] font-semibold text-[#F5F0EB] leading-none truncate">থিম</span>
-          </div>
-          <!-- Yellow toggle switch (42x22px, bg #FFC400, 16px thumb #16100C with crescent moon) -->
-          <div onclick="toggleAppTheme(event)" id="drawer-theme-toggle" class="w-[42px] h-[22px] rounded-[20px] bg-[#FFC400] p-[3px] flex items-center justify-end cursor-pointer transition-colors duration-200 select-none shadow-inner" title="থিম পরিবর্তন">
-            <div id="drawer-theme-thumb" class="w-[16px] h-[16px] rounded-full bg-[#16100C] flex items-center justify-center transition-transform duration-200 shadow-sm">
-              <!-- Crescent Moon icon on thumb -->
-              <svg class="w-[9px] h-[9px] text-[#FFC400]" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12.3 2a10 10 0 0 0-.19 14 10 10 0 0 0 11.89 2.49A10 10 0 1 1 12.3 2z"/>
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <!-- 5. SECTION — অন্যান্য -->
-        <div class="w-[calc(100%-36px)] mx-auto mt-[15px] mb-[10px] flex items-center">
-          <div class="flex items-center gap-2">
-            <!-- Info Circle Icon (22px, #FFC400) -->
-            <svg class="w-[22px] h-[22px] text-[#FFC400] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
-            </svg>
-            <h3 class="font-display font-extrabold text-[18px] text-[#F5F2EF] leading-none">অন্যান্য</h3>
-          </div>
-          <div class="h-[1px] bg-[#80600F] flex-1 ml-3"></div>
-        </div>
-
-        <!-- 2 Other Menu Rows -->
-        <!-- Row 1: ভাষা (Language) -->
-        <div onclick="closeQuickDrawer(); openLanguageModal();" class="w-[calc(100%-36px)] h-[45px] mx-auto my-[5px] px-[15px] rounded-[15px] bg-[#241513] border border-[#492B27] flex items-center justify-between cursor-pointer hover:border-[#80600F]/60 transition active:scale-98">
-          <div class="flex items-center gap-[14px] min-w-0">
-            <!-- Globe Icon (#FFC400, 25px) -->
-            <svg class="w-[25px] h-[25px] text-[#FFC400] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="2" y1="12" x2="22" y2="12"/>
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-            </svg>
-            <span class="text-[15px] font-semibold text-[#F5F0EB] leading-none truncate">ভাষা (Language)</span>
-          </div>
-          <span class="text-[#E8E0DA] text-[17px] font-bold leading-none select-none">&gt;</span>
-        </div>
-
-        <!-- Row 2: নিয়ম ও শর্তাবলী (Terms & Conditions) -->
-        <div onclick="closeQuickDrawer(); openTermsModal();" class="w-[calc(100%-36px)] h-[45px] mx-auto my-[5px] px-[15px] rounded-[15px] bg-[#241513] border border-[#492B27] flex items-center justify-between cursor-pointer hover:border-[#80600F]/60 transition active:scale-98">
-          <div class="flex items-center gap-[14px] min-w-0">
-            <!-- Document / File Text Icon (#FFC400, 25px) -->
-            <svg class="w-[25px] h-[25px] text-[#FFC400] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
-            </svg>
-            <span class="text-[15px] font-semibold text-[#F5F0EB] leading-none truncate">নিয়ম ও শর্তাবলী (Terms & Conditions)</span>
-          </div>
-          <span class="text-[#E8E0DA] text-[17px] font-bold leading-none select-none">&gt;</span>
-        </div>
-
-        <!-- 6. FOOTER (Branding text only, No Super Admin Portal) -->
-        <div class="w-[calc(100%-36px)] mx-auto h-[1px] bg-[#492B27] mt-[20px]"></div>
-        <div class="py-[15px] pb-[25px] text-center">
-          <p class="text-[12px] font-normal text-[#95867F] tracking-wide">
-            PayX Telecom Engine v2.4
-          </p>
-        </div>
-
+        <button type="button" onclick="closeQuickDrawer()" class="w-7 h-7 rounded-lg bg-[#1A1510] hover:bg-[#241E17] text-[#9E9488] hover:text-[#F5F2EF] flex items-center justify-center text-sm shrink-0 cursor-pointer transition" title="বন্ধ করুন">✕</button>
       </div>
-    </div>
+
+      <!-- Compact Balance & Coins Strip -->
+      <div class="px-3 pt-2.5 pb-1.5 grid grid-cols-2 gap-2 shrink-0">
+        <button type="button" onclick="closeQuickDrawer(); openRoleModal();" class="px-2.5 py-2 rounded-xl bg-[#14110D] border border-[#241E17] hover:border-[#FFC400]/40 text-left transition cursor-pointer">
+          <span class="text-[9.5px] text-[#9E9488] block leading-none">Wallet Balance</span>
+          <span id="drawer-wallet-balance" class="text-[13px] font-extrabold text-[#FFC400] font-mono block mt-1 truncate">৳0</span>
+        </button>
+        <button type="button" onclick="closeQuickDrawer(); openRewardDashboardModal();" class="px-2.5 py-2 rounded-xl bg-[#14110D] border border-[#241E17] hover:border-[#FFC400]/40 text-left transition cursor-pointer">
+          <span class="text-[9.5px] text-[#9E9488] block leading-none">Reward Coins</span>
+          <span id="drawer-reward-coins" class="text-[13px] font-extrabold text-[#22C55E] font-mono block mt-1 truncate">0</span>
+        </button>
+      </div>
+
+      <!-- Categorized Navigation Links (Matches Admin Sidebar) -->
+      <nav class="flex-1 overflow-y-auto no-scrollbar px-2.5 py-1.5 space-y-0.5">
+        <div class="drawer-section">Main Menu</div>
+        <button type="button" onclick="closeQuickDrawer(); switchTab('recharge');" class="drawer-item active">
+          <span class="flex items-center gap-2.5"><span>🏠</span> হোম ও রিচার্জ</span>
+        </button>
+        <button type="button" onclick="closeQuickDrawer(); switchTab('game');" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>🎮</span> গেম টপ-আপ</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
+        <button type="button" onclick="closeQuickDrawer(); switchTab('shop');" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>🛍️</span> ই-কমার্স শপ</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
+        <button type="button" onclick="closeQuickDrawer(); openTalikhataModal();" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>📒</span> টালিখাতা</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
+
+        <div class="drawer-section">Wallet &amp; Account</div>
+        <button type="button" onclick="closeQuickDrawer(); openAddMoneyModal();" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>➕</span> অ্যাড মানি</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
+        <button type="button" onclick="closeQuickDrawer(); openTransferModal();" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>⇄</span> ব্যালেন্স ট্রান্সফার</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
+        <button type="button" onclick="closeQuickDrawer(); openWithdrawModal();" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>💸</span> উইথড্র</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
+        <button type="button" onclick="closeQuickDrawer(); openRoleModal();" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>👤</span> প্রোফাইল ও মোড</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
+        <button type="button" onclick="closeQuickDrawer(); openChangePasswordModal();" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>🔑</span> পাসওয়ার্ড পরিবর্তন</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
+
+        <div class="drawer-section">Help &amp; Settings</div>
+        <button type="button" onclick="closeQuickDrawer(); openSupportModal();" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>🎧</span> সাপোর্ট</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
+        <div onclick="toggleAppTheme(event)" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>🌙</span> ডার্ক মোড</span>
+          <div id="drawer-theme-toggle" class="w-[38px] h-[20px] rounded-full bg-[#FFC400] p-[2px] flex items-center justify-end cursor-pointer transition-colors duration-200 select-none">
+            <div id="drawer-theme-thumb" class="w-[16px] h-[16px] rounded-full bg-[#0A0806] flex items-center justify-center"></div>
+          </div>
+        </div>
+        <button type="button" onclick="closeQuickDrawer(); openLanguageModal();" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>🌐</span> ভাষা পরিবর্তন</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
+        <button type="button" onclick="closeQuickDrawer(); openTermsModal();" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>📄</span> নিয়ম ও শর্তাবলী</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer Actions (Matches Admin Sidebar) -->
+      <div class="p-3 border-t border-[#241E17] space-y-2 shrink-0">
+        <a href="admin.html" class="w-full py-2 px-3 rounded-xl bg-[#16120D] hover:bg-[#1E1912] border border-[#2C2318] text-xs font-semibold text-[#FFC400] flex items-center justify-center gap-2 transition">
+          <span>🛡️</span> Admin Panel
+        </a>
+        <p class="text-[10px] text-center text-[#6E675C] font-medium">PayX Telecom Engine v3.0</p>
+      </div>
+    </aside>
   </div>
 
   <!-- PASSWORD CHANGE MODAL -->
@@ -5226,20 +5059,38 @@
     function openCommissionModal() { document.getElementById('modal-commission')?.classList.remove('hidden'); }
     function openApiModal() { document.getElementById('modal-api')?.classList.remove('hidden'); }
     function openQuickDrawer() {
-      syncDrawerBalances();
-      syncAppThemeUI();
-      document.getElementById('modal-quick-drawer')?.classList.remove('hidden');
+      const modal = document.getElementById('modal-quick-drawer');
+      const panel = document.getElementById('quick-drawer-panel');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+      }
+      if (panel) {
+        requestAnimationFrame(() => panel.classList.remove('-translate-x-full'));
+      }
+      try { syncDrawerBalances(); } catch (e) { console.warn('syncDrawerBalances:', e); }
+      try { syncAppThemeUI(); } catch (e) { console.warn('syncAppThemeUI:', e); }
     }
     function closeQuickDrawer() {
-      document.getElementById('modal-quick-drawer')?.classList.add('hidden');
+      const modal = document.getElementById('modal-quick-drawer');
+      const panel = document.getElementById('quick-drawer-panel');
+      if (panel) panel.classList.add('-translate-x-full');
+      setTimeout(() => {
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.style.display = '';
+        }
+      }, 180);
     }
     function syncDrawerBalances() {
+      const bal = Number(appState.walletBalance) || 0;
+      const coins = Number(appState.rewardCoins) || 0;
       const wb = document.getElementById('drawer-wallet-balance');
-      if (wb) wb.textContent = appState.role === 'guest' ? '৳০' : `৳${appState.walletBalance.toLocaleString()}`;
+      if (wb) wb.textContent = appState.role === 'guest' ? '৳০' : `৳${bal.toLocaleString()}`;
       const cb = document.getElementById('drawer-reward-coins');
-      if (cb) cb.textContent = appState.role === 'guest' ? '০' : appState.rewardCoins;
+      if (cb) cb.textContent = appState.role === 'guest' ? '০' : coins;
       const tab = document.getElementById('transfer-avail-balance');
-      if (tab) tab.textContent = `৳${appState.walletBalance.toLocaleString()}`;
+      if (tab) tab.textContent = `৳${bal.toLocaleString()}`;
     }
 
     function toggleAppTheme(e) {
