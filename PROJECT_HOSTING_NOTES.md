@@ -19,10 +19,14 @@
 - **GitHub Pages:** Enabled (`github-pages` environment)
 
 ## 3. Domain & Cloudflare Details
-- **Primary Domain:** `https://payxmarket.cyou`
+- **Primary Domain:** `https://payxmarket.cyou` (এবং `www.payxmarket.cyou`)
 - **Admin Portal URL:** `https://payxmarket.cyou/admin` (অথবা `/admin.html`)
 - **Cloudflare Account Gmail:** `foisalmia1020@gmail.com`
-- **CDN / Proxy:** Cloudflare (DNS/Proxy ও Workers & Pages সক্রিয়)
+- **Cloudflare Account ID:** `3fceba1a8af2593ada32cfb8631927cd`
+- **Cloudflare Zone ID:** `59d7b9a8fd3c1127f974f4aa72dc0ff8`
+- **Cloudflare Pages Project:** `payxmarket` (`payxmarket.pages.dev`)
+- **DNS Records:** `CNAME @ -> payxmarket.pages.dev`, `CNAME www -> payxmarket.pages.dev` (Proxied)
+- **Auto-Deploy:** GitHub Actions (`.github/workflows/deploy-cloudflare.yml`) — `main` ব্রাঞ্চে পুশ করলেই `CLOUDFLARE_API_TOKEN` ও `CLOUDFLARE_ACCOUNT_ID` সিক্রেট ব্যবহার করে স্বয়ংক্রিয়ভাবে `payxmarket.cyou`-তে ডিপ্লয় হয়।
 
 ## 4. Firebase Hosting Details
 - **Firebase Account Gmail:** `anderson250j@gmail.com`
