@@ -6528,7 +6528,7 @@
       }
     }
 
-    // Fetch Live Drive & Regular Packs from Success TopUp API Proxy (/api/successtopup/drives)
+    // Fetch Live Drive, Regular & Bundle Packs from Success TopUp API Proxy (/api/successtopup/drives)
     function normalizeStuOp(op) {
       const code = String(op || '').toUpperCase();
       if (code === 'RB' || code === 'ROBI') return 'Robi';
@@ -6537,6 +6537,17 @@
       if (code === 'BL' || code === 'BANGLALINK') return 'BL';
       if (code === 'SK' || code === 'SKITTO') return 'Skitto';
       return code || 'GP';
+    }
+
+    function extractStuValidity(item) {
+      if (item.duration) return String(item.duration);
+      const t = String(item.title || '');
+      const m = t.match(/(\d+)\s*(Days?|Hours?|Months?|দিন|ঘন্টা)/i);
+      if (m) {
+        const unit = /hour|ঘন্টা/i.test(m[2]) ? 'ঘণ্টা' : /month/i.test(m[2]) ? 'মাস' : 'দিন';
+        return `${m[1]} ${unit}`;
+      }
+      return '৩০ দিন';
     }
 
     async function fetchSuccessTopupOffers() {
@@ -6548,17 +6559,17 @@
 
         if (driveRes && driveRes.result && Array.isArray(driveRes.drives) && driveRes.drives.length > 0) {
           const liveDrives = driveRes.drives.map((d, i) => {
-            const regularPrice = Number(d.regularPrice || d.regular_price || d.amount || d.price || 0);
-            const offerPrice = Number(d.offerPrice || d.offer_price || d.price || d.amount || regularPrice);
-            const cashback = Math.max(0, Number(d.cashback || d.commission || (regularPrice - offerPrice) || 0));
+            const regularPrice = Number(d.regularPrice || d.regular_price || d.price || d.amount || 0);
+            const commission = Number(d.commission || d.cashback || 0);
+            const offerPrice = Number(d.offerPrice || d.offer_price || (commission > 0 && regularPrice > commission ? regularPrice - commission : regularPrice));
             return {
-              id: d.id || d._id || `stu_d_${i}`,
+              id: d.driveId || d.id || `stu_d_${i}`,
               op: normalizeStuOp(d.operator || d.op),
-              title: d.title || d.name || d.package || 'Drive Offer',
+              title: d.title || d.name || 'Drive Offer',
               regularPrice,
               offerPrice,
-              cashback,
-              validity: d.validity || d.duration || '৩০ দিন'
+              cashback: Math.max(0, commission || (regularPrice - offerPrice)),
+              validity: extractStuValidity(d)
             };
           });
           drivePacksData.splice(0, drivePacksData.length, ...liveDrives);
@@ -6567,19 +6578,38 @@
 
         if (regRes && regRes.result && Array.isArray(regRes.drives) && regRes.drives.length > 0) {
           const liveRegs = regRes.drives.map((p, i) => {
-            const title = p.title || p.name || p.package || 'Regular Pack';
-            const isMin = /min|মিনিট|talk/i.test(title);
+            const title = p.title || p.name || 'Regular Pack';
+            const pt = String(p.product_type || '').toLowerCase();
+            const isMin = pt === 'voice' || pt === 'callrate' || (!pt && /min|মিনিট|talk/i.test(title));
             return {
-              id: p.id || p._id || `stu_r_${i}`,
+              id: p.driveId || p.id || `stu_r_${i}`,
               type: isMin ? 'min' : 'net',
               op: normalizeStuOp(p.operator || p.op),
               title,
-              validity: p.validity || p.duration || '৩০ দিন',
-              price: Number(p.offerPrice || p.price || p.amount || 0)
+              validity: extractStuValidity(p),
+              price: Number(p.price || p.offerPrice || p.amount || 0),
+              commission: Number(p.commission || 0)
             };
           });
           regularPacksData.splice(0, regularPacksData.length, ...liveRegs);
           if (typeof renderRegularPacks === 'function') renderRegularPacks();
+
+          // Sync top live bundles into the home "হট ইন্টারনেট ও কম্বো বান্ডেল" section
+          const liveBundles = regRes.drives
+            .filter(p => String(p.product_type || '').toLowerCase() === 'bundle')
+            .slice(0, 6)
+            .map((p, i) => ({
+              id: p.driveId || `stu_b_${i}`,
+              op: normalizeStuOp(p.operator),
+              title: p.title || 'Combo Bundle',
+              price: Number(p.price || 0),
+              validity: extractStuValidity(p),
+              cashback: p.commission > 0 ? `৳${p.commission} ক্যাশব্যাক` : 'লাইভ API অফার'
+            }));
+          if (liveBundles.length > 0) {
+            appState.bundles = liveBundles;
+            if (typeof renderBundles === 'function') renderBundles();
+          }
         }
       } catch (e) {
         console.warn('Success TopUp live sync skipped:', e);

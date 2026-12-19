@@ -28,6 +28,17 @@
 - **DNS Records:** `CNAME @ -> payxmarket.pages.dev`, `CNAME www -> payxmarket.pages.dev` (Proxied)
 - **Auto-Deploy:** GitHub Actions (`.github/workflows/deploy-cloudflare.yml`) — `main` ব্রাঞ্চে পুশ করলেই `CLOUDFLARE_API_TOKEN` ও `CLOUDFLARE_ACCOUNT_ID` সিক্রেট ব্যবহার করে স্বয়ংক্রিয়ভাবে `payxmarket.cyou`-তে ডিপ্লয় হয়।
 
+## 5. Success TopUp Live Telecom API Integration
+- **Proxy Function:** `functions/api/successtopup/[[action]].js` (Cloudflare Pages Function)
+- **Live Endpoints:**
+  - `/api/successtopup/drives?type=regular&operator=ALL`
+  - `/api/successtopup/drives?type=drive&operator=ALL`
+  - `/api/successtopup/balance`
+  - `/api/successtopup/recharge`
+  - `/api/successtopup/status`
+  - `/api/successtopup/bill-pay`
+- **Credentials Storage:** Cloudflare Pages encrypted environment variables (`SUCCESSTOPUP_KEY`, `SUCCESSTOPUP_SECRET`) — কখনোই ফ্রন্টএন্ড বা GitHub-এ হার্ডকোড করা যাবে না।
+
 ## 4. Firebase Hosting Details
 - **Firebase Account Gmail:** `anderson250j@gmail.com`
 - **Firebase CLI:** `firebase-tools` (`16.0.1`, `pnpm` গ্লোবাল ইনস্টল)
