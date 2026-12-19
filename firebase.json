@@ -1,0 +1,19 @@
+{
+  "hosting": {
+    "public": ".",
+    "cleanUrls": true,
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      "**/.*",
+      "**/node_modules/**",
+      "server.js",
+      "*.bak*",
+      "screenshots/**",
+      "drawer_capture_*.jpg",
+      "firebase-debug.log",
+      "README.md",
+      "PROJECT_HOSTING_NOTES.md"
+    ]
+  }
+}
