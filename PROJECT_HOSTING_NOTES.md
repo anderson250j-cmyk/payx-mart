@@ -26,7 +26,7 @@
 ## 4. Firebase Hosting Details
 - **Firebase Account Gmail:** `anderson250j@gmail.com`
 - **Firebase CLI:** `firebase-tools` (`16.0.1`, `pnpm` গ্লোবাল ইনস্টল)
-- **Firebase / GCP Project ID:** `payx-market-cyou` (Project Number: `590074130874`, Display Name: `PayX Market`)
-- **Default Hosting URL:** `https://payx-market-cyou.web.app` / `https://payx-market-cyou.firebaseapp.com`
-- **Hosting Config:** `firebase.json` (`public: "."`, `cleanUrls: true`) এবং `.firebaserc` (`default: "payx-market-cyou"`)
+- **Firebase / GCP Project ID:** `payx-market` (Project Number: `9100931706`, Display Name: `PayX Market`)
+- **Default Hosting URL:** `https://payx-market.web.app` / `https://payx-market.firebaseapp.com`
+- **Hosting Config:** `firebase.json` (`public: "."`, `cleanUrls: true`) এবং `.firebaserc` (`default: "payx-market"`)
 - **Deploy Command:** `firebase deploy --only hosting`
