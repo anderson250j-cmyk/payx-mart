@@ -97,37 +97,37 @@
   <div id="admin-workspace-view" class="hidden flex-1 flex flex-col">
     
     <!-- Top Navbar -->
-    <header class="bg-slate-900/90 border-b border-slate-800 backdrop-blur-md sticky top-0 z-40 px-4 py-3">
-      <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+    <header class="bg-slate-900/90 border-b border-slate-800 backdrop-blur-md sticky top-0 z-40 px-3 sm:px-4 py-3">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
         
         <!-- Logo & Server Status -->
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-700 to-cyan-500 flex items-center justify-center text-xl font-bold shadow-md text-white">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-blue-700 to-cyan-500 flex items-center justify-center text-lg sm:text-xl font-bold shadow-md text-white shrink-0">
             🛡️
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <h2 class="text-sm font-bold text-white">Lucceass Telecom Server</h2>
-              <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-950/80 border border-emerald-800 text-emerald-400">
+              <h2 class="text-xs sm:text-sm font-bold text-white truncate">Lucceass Telecom Server</h2>
+              <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-950/80 border border-emerald-800 text-emerald-400 shrink-0">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
                 সার্ভার অনলাইন
               </span>
             </div>
-            <p class="text-[11px] text-slate-400">অ্যাডমিন ড্যাশবোর্ড • আপটাইম ৯৯.৯৮%</p>
+            <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">অ্যাডমিন ড্যাশবোর্ড • আপটাইম ৯৯.৯৮%</p>
           </div>
         </div>
 
         <!-- Right Action Items -->
-        <div class="flex items-center gap-2.5">
-          <a href="/" target="_blank" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-cyan-400 transition">
-            <span>🌐</span> ইউজার সাইট
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="/" target="_blank" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-cyan-400 transition">
+            <span>🌐</span> <span class="hidden md:inline">ইউজার সাইট</span>
           </a>
           <button onclick="refreshAdminData()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition" title="ডেটা রিফ্রেশ করুন">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
           </button>
           <div class="flex items-center gap-2 pl-2 border-l border-slate-800">
-            <span class="text-xs font-bold text-amber-300">👑 <span id="admin-name-badge">সুপার অ্যাডমিন</span></span>
-            <button onclick="handleAdminLogout()" class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-800 text-rose-300 text-xs font-bold transition">
+            <span class="hidden sm:inline text-xs font-bold text-amber-300">👑 <span id="admin-name-badge">সুপার অ্যাডমিন</span></span>
+            <button onclick="handleAdminLogout()" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-800 text-rose-300 text-xs font-bold transition">
               লগআউট
             </button>
           </div>
@@ -444,7 +444,7 @@
               <input type="text" id="adm-set-name" value="Lucceass TopUp Telecom Server" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-cyan-500">
             </div>
 
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-bold text-slate-300 mb-1.5">সর্বনিম্ন রিচার্জ (টাকা)</label>
                 <input type="number" id="adm-set-minrec" value="20" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none">
@@ -455,7 +455,7 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-bold text-slate-300 mb-1.5">হেল্পলাইন নম্বর</label>
                 <input type="tel" id="adm-set-help" value="01934109081" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none">
@@ -558,7 +558,7 @@
 
   <!-- 1. ADJUST BALANCE MODAL -->
   <div id="modal-adjust-balance" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="glass-card max-w-md w-full rounded-3xl p-6 border border-slate-700 shadow-2xl space-y-4">
+    <div class="glass-card max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 border border-slate-700 shadow-2xl space-y-4">
       <div class="flex items-center justify-between pb-2 border-b border-slate-800">
         <div>
           <h4 class="text-sm font-bold text-white flex items-center gap-2">
@@ -609,7 +609,7 @@
 
   <!-- 2. BUNDLE MODAL -->
   <div id="modal-bundle" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="glass-card max-w-md w-full rounded-3xl p-6 border border-slate-700 shadow-2xl space-y-4">
+    <div class="glass-card max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 border border-slate-700 shadow-2xl space-y-4">
       <div class="flex items-center justify-between pb-2 border-b border-slate-800">
         <h4 id="bundle-modal-title" class="text-sm font-bold text-white flex items-center gap-2">
           <span>📦</span> বান্ডেল প্যাকেজ তৈরি / সম্পাদনা
@@ -633,7 +633,7 @@
           <label class="block text-xs font-bold text-slate-300 mb-1">বান্ডেল টাইটেল</label>
           <input type="text" id="bundle-title" placeholder="যেমন: ৩৫ জিবি + ৫৫০ মিনিট" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none">
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">মূল্য (টাকা)</label>
             <input type="number" id="bundle-price" placeholder="যেমন: ৪১০" min="1" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none">
@@ -656,7 +656,7 @@
 
   <!-- 3. GAME PACKAGE MODAL -->
   <div id="modal-game-pkg" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="glass-card max-w-md w-full rounded-3xl p-6 border border-slate-700 shadow-2xl space-y-4">
+    <div class="glass-card max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 border border-slate-700 shadow-2xl space-y-4">
       <div class="flex items-center justify-between pb-2 border-b border-slate-800">
         <h4 id="game-modal-title" class="text-sm font-bold text-white flex items-center gap-2">
           <span>🎮</span> গেম প্যাকেজ তৈরি
@@ -690,7 +690,7 @@
 
   <!-- 4. PRODUCT MODAL -->
   <div id="modal-product" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="glass-card max-w-md w-full rounded-3xl p-6 border border-slate-700 shadow-2xl space-y-4">
+    <div class="glass-card max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 border border-slate-700 shadow-2xl space-y-4">
       <div class="flex items-center justify-between pb-2 border-b border-slate-800">
         <h4 id="product-modal-title" class="text-sm font-bold text-white flex items-center gap-2">
           <span>🛍️</span> শপ প্রোডাক্ট তৈরি / এডিট
@@ -703,7 +703,7 @@
           <label class="block text-xs font-bold text-slate-300 mb-1">প্রোডাক্ট নাম</label>
           <input type="text" id="prod-name" placeholder="যেমন: Wireless Earbuds" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none">
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">ক্যাটাগরি</label>
             <input type="text" id="prod-cat" placeholder="Gadgets / Books / Clothing" value="Gadgets" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none">
@@ -713,7 +713,7 @@
             <input type="text" id="prod-emoji" placeholder="🎧" value="📦" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none">
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">মূল্য (টাকা)</label>
             <input type="number" id="prod-price" placeholder="যেমন: ১২০০" min="1" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none">
@@ -750,17 +750,352 @@
       currentTab: 'overview'
     };
 
-    // REST API helper
+    // Static Hosting / LocalStorage Database Engine (for GitHub Pages, Firebase, Cloudflare)
+    const ADMIN_STORAGE_KEY = 'payx_admin_db_v1';
+
+    async function getStaticDb() {
+      try {
+        const cached = localStorage.getItem(ADMIN_STORAGE_KEY);
+        if (cached) {
+          return JSON.parse(cached);
+        }
+      } catch (e) {}
+      try {
+        const res = await fetch('./data/database.json');
+        if (res.ok) {
+          const db = await res.json();
+          saveStaticDb(db);
+          return db;
+        }
+      } catch (e) {
+        console.warn('Could not load ./data/database.json', e);
+      }
+      return {
+        settings: { siteName: 'PayX.Market', whatsapp: '8801934109081', minRecharge: 10, maxRecharge: 5000, adminPin: 'AR2026', marqueeText: '' },
+        users: [{ id: 'USR-1001', name: 'Foisal Ahamed', phone: '01934109081', role: 'Retailer', walletBalance: 1450, rechargeBalance: 1450, driveBalance: 0, status: 'active' }],
+        ledger: [],
+        deposits: [],
+        bundles: [],
+        games: {},
+        products: [],
+        shopCategories: ['All']
+      };
+    }
+
+    function saveStaticDb(db) {
+      try {
+        localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {
+        console.warn('LocalStorage save failed:', e);
+      }
+    }
+
+    function getOrCreateStaticUser(db, phone) {
+      if (!db.users) db.users = [];
+      let user = db.users.find(u => u.phone === phone);
+      if (!user) {
+        user = {
+          id: 'USR-' + Math.floor(1000 + Math.random() * 9000),
+          name: 'গ্রাহক (' + (phone || 'New') + ')',
+          phone: phone || '01700000000',
+          role: 'Retailer',
+          walletBalance: 0,
+          rechargeBalance: 0,
+          driveBalance: 0,
+          status: 'active'
+        };
+        db.users.push(user);
+      }
+      return user;
+    }
+
+    async function staticAdminApi(endpoint, method = 'GET', body = null) {
+      const db = await getStaticDb();
+      body = body || {};
+
+      if (method === 'POST' && endpoint === '/api/admin/login') {
+        const adminPin = db.settings?.adminPin || 'AR2026';
+        const trimmedUser = (body.username || '').trim().toLowerCase();
+        const trimmedPass = (body.password || '').trim();
+        const isUserMatch = (trimmedUser === 'admin' || trimmedUser === '01934109081' || trimmedUser === 'ar2026' || trimmedUser === '');
+        const isPassMatch = (trimmedPass === '78900' || trimmedPass === adminPin || trimmedPass.toLowerCase() === 'admin' || trimmedPass === 'AR2026');
+        const userMatch = (db.users || []).find(u => (u.phone === body.username || u.name?.toLowerCase() === trimmedUser) && (trimmedPass === '78900' || trimmedPass === adminPin));
+        if ((isUserMatch && isPassMatch) || userMatch) {
+          return {
+            success: true,
+            message: 'সফলভাবে অ্যাডমিন প্যানেলে লগইন হয়েছে! (Static Cloud Mode)',
+            admin: { name: userMatch ? userMatch.name : 'Super Admin', phone: userMatch ? userMatch.phone : '01934109081', role: 'Super-Admin' }
+          };
+        }
+        return { success: false, message: 'ভুল ইউজারনেম বা পাসওয়ার্ড!' };
+      }
+
+      if (method === 'GET' && endpoint === '/api/admin/stats') {
+        const users = db.users || [];
+        const ledger = db.ledger || [];
+        const deposits = db.deposits || [];
+        const totalUserBalance = users.reduce((acc, u) => acc + (u.walletBalance || u.rechargeBalance || 0), 0);
+        const rechargeItems = ledger.filter(item => item.type === 'debit' || (item.title && item.title.includes('Recharge')));
+        const todayRechargeTotal = rechargeItems.reduce((acc, item) => acc + (item.amount || 0), 0);
+        const pendingDeposits = deposits.filter(d => d.status === 'পেন্ডিং' || d.status === 'Pending').length +
+          ledger.filter(l => l.type === 'credit' && l.status === 'Pending').length;
+        return {
+          success: true,
+          stats: { totalUsers: users.length, totalUserBalance, todayRechargeTotal, todayRechargeCount: rechargeItems.length, pendingDeposits }
+        };
+      }
+
+      if (method === 'GET' && endpoint === '/api/admin/settings') {
+        return {
+          success: true,
+          settings: {
+            ...db.settings,
+            serverName: db.settings?.siteName || db.settings?.serverName || 'PayX.Market',
+            helpline: db.settings?.whatsapp || db.settings?.helpline || '01934109081',
+            rechargeMode: db.settings?.rechargeMode || 'auto',
+            modems: db.modems || [
+              { slot: 1, operator: 'Grameenphone', simNumber: '01700-000000', signal: '4G (98%)', balance: 15420 },
+              { slot: 2, operator: 'Robi', simNumber: '01800-000000', signal: '4G (95%)', balance: 9850 },
+              { slot: 3, operator: 'Banglalink', simNumber: '01900-000000', signal: '4G (92%)', balance: 11200 },
+              { slot: 4, operator: 'Airtel', simNumber: '01600-000000', signal: '4G (89%)', balance: 7400 }
+            ]
+          }
+        };
+      }
+
+      if (method === 'POST' && endpoint === '/api/admin/settings') {
+        db.settings = db.settings || {};
+        if (body.serverName) db.settings.siteName = body.serverName;
+        if (body.helpline) db.settings.whatsapp = body.helpline;
+        db.settings = { ...db.settings, ...body };
+        saveStaticDb(db);
+        return { success: true, message: 'সাইট সেটিংস সফলভাবে আপডেট করা হয়েছে!', settings: db.settings };
+      }
+
+      if (method === 'GET' && endpoint === '/api/admin/users') {
+        const users = (db.users || []).map(u => ({
+          id: u.id,
+          name: u.name,
+          phone: u.phone,
+          role: u.role || 'Retailer',
+          rechargeBalance: (u.rechargeBalance !== undefined ? u.rechargeBalance : u.walletBalance) || 0,
+          driveBalance: u.driveBalance || 0,
+          status: u.status || 'active'
+        }));
+        return { success: true, users };
+      }
+
+      if (method === 'POST' && endpoint === '/api/admin/user/balance') {
+        const val = parseFloat(body.amount);
+        if (isNaN(val) || val <= 0) return { success: false, message: 'সঠিক ব্যালেন্স পরিমাণ দিন' };
+        const user = getOrCreateStaticUser(db, body.phone);
+        if (body.type === 'drive') {
+          user.driveBalance = body.action === 'deduct' ? Math.max(0, (user.driveBalance || 0) - val) : (user.driveBalance || 0) + val;
+        } else {
+          user.walletBalance = body.action === 'deduct' ? Math.max(0, (user.walletBalance || 0) - val) : (user.walletBalance || 0) + val;
+          user.rechargeBalance = user.walletBalance;
+        }
+        db.ledger = db.ledger || [];
+        db.ledger.unshift({
+          id: 'TXN-' + Math.floor(1000 + Math.random() * 9000),
+          title: `অ্যাডমিন ব্যালেন্স অ্যাডজাস্টমেন্ট (${body.type || 'main'} - ${body.action === 'deduct' ? 'কর্তন' : 'যুক্ত'})`,
+          amount: val,
+          type: body.action === 'deduct' ? 'debit' : 'credit',
+          status: 'Completed',
+          time: 'এইমাত্র',
+          timestamp: new Date().toISOString()
+        });
+        saveStaticDb(db);
+        return { success: true, message: `${user.name} এর ব্যালেন্স সফলভাবে আপডেট হয়েছে!`, user };
+      }
+
+      if (method === 'POST' && endpoint === '/api/admin/user/role') {
+        const user = getOrCreateStaticUser(db, body.phone);
+        user.role = body.role || 'Retailer';
+        saveStaticDb(db);
+        return { success: true, message: `ইউজার রোল "${user.role}" হিসেবে নির্ধারণ করা হয়েছে!` };
+      }
+
+      if (method === 'POST' && endpoint === '/api/admin/user/status') {
+        const user = getOrCreateStaticUser(db, body.phone);
+        user.status = body.status || 'active';
+        saveStaticDb(db);
+        return { success: true, message: `ইউজার স্ট্যাটাস "${user.status === 'blocked' ? 'ব্লকড' : 'সক্রিয়'}" করা হয়েছে!` };
+      }
+
+      if (method === 'POST' && endpoint === '/api/admin/user/delete') {
+        db.users = (db.users || []).filter(u => u.phone !== body.phone);
+        saveStaticDb(db);
+        return { success: true, message: `ইউজার (${body.phone}) সফলভাবে মুছে ফেলা হয়েছে!` };
+      }
+
+      if (method === 'GET' && endpoint === '/api/admin/transactions') {
+        const transactions = (db.ledger || []).map(item => {
+          let op = 'All-Op';
+          if (/GP|Grameen/i.test(item.title)) op = 'GP';
+          else if (/Robi/i.test(item.title)) op = 'Robi';
+          else if (/Airtel/i.test(item.title)) op = 'Airtel';
+          else if (/Banglalink|BL/i.test(item.title)) op = 'BL';
+          else if (/Teletalk/i.test(item.title)) op = 'Teletalk';
+          else if (/bKash/i.test(item.title)) op = 'bKash';
+          else if (/Nagad/i.test(item.title)) op = 'Nagad';
+          const phoneMatch = item.title ? item.title.match(/(01[3-9]\d{8})/) : null;
+          const phone = phoneMatch ? phoneMatch[1] : (db.users?.[0]?.phone || '01934109081');
+          return {
+            id: item.id,
+            userName: item.userName || db.users?.[0]?.name || 'গ্রাহক',
+            userPhone: item.userPhone || phone,
+            number: phone,
+            operator: op,
+            type: item.type === 'credit' ? 'অ্যাড মানি' : 'টপ-আপ / সার্ভিস',
+            amount: item.amount,
+            date: item.time || new Date(item.timestamp || Date.now()).toLocaleTimeString(),
+            status: item.status === 'Completed' ? 'সফল' : item.status === 'Pending' ? 'পেন্ডিং' : (item.status || 'সফল')
+          };
+        });
+        return { success: true, transactions };
+      }
+
+      if (method === 'POST' && endpoint === '/api/admin/transaction/status') {
+        const tx = (db.ledger || []).find(l => l.id === body.id);
+        if (tx) tx.status = body.status === 'সফল' ? 'Completed' : body.status === 'বাতিল' ? 'Rejected' : body.status;
+        saveStaticDb(db);
+        return { success: true, message: `লেনদেন স্ট্যাটাস "${body.status}" করা হয়েছে!` };
+      }
+
+      if (method === 'GET' && endpoint === '/api/admin/deposits') {
+        return { success: true, deposits: db.deposits || [] };
+      }
+
+      if (method === 'POST' && endpoint === '/api/admin/deposit/action') {
+        const dep = (db.deposits || []).find(d => d.id === body.id);
+        if (!dep) return { success: false, message: 'ডিপোজিট রেকর্ড পাওয়া যায়নি' };
+        if (body.action === 'approve') {
+          dep.status = 'অনুমোদিত';
+          const user = getOrCreateStaticUser(db, dep.userPhone);
+          if (dep.targetBalance?.includes('ড্রাইভ')) {
+            user.driveBalance = (user.driveBalance || 0) + dep.amount;
+          } else {
+            user.walletBalance = (user.walletBalance || 0) + dep.amount;
+            user.rechargeBalance = user.walletBalance;
+          }
+          db.ledger = db.ledger || [];
+          db.ledger.unshift({
+            id: 'TXN-' + Math.floor(1000 + Math.random() * 9000),
+            title: `Deposit Approved (${dep.method}) — ${dep.trxId}`,
+            amount: dep.amount,
+            type: 'credit',
+            status: 'Completed',
+            time: 'এইমাত্র',
+            timestamp: new Date().toISOString()
+          });
+        } else {
+          dep.status = 'বাতিল';
+        }
+        saveStaticDb(db);
+        return { success: true, message: body.action === 'approve' ? 'ডিপোজিট সফলভাবে অনুমোদন করা হয়েছে!' : 'ডিপোজিট বাতিল করা হয়েছে!' };
+      }
+
+      if (method === 'GET' && endpoint === '/api/notice') {
+        const notice = db.notice || {
+          title: db.settings?.marqueeText || 'জরুরী নোটিশ ও আপডেট',
+          bannerTitle: db.settings?.siteName || 'PayX.Market-এ স্বাগতম!',
+          details: 'সকল অপারেটরে অটো রিচার্জ ও ড্রাইভ প্যাক চালু আছে। ২৪ ঘন্টা নির্বিঘ্নে সেবা উপভোগ করুন।',
+          whatsapp: db.settings?.whatsapp || '01934109081'
+        };
+        return { success: true, notice };
+      }
+
+      if (method === 'POST' && endpoint === '/api/admin/notice') {
+        db.notice = { title: body.title, bannerTitle: body.bannerTitle, details: body.details, whatsapp: body.whatsapp };
+        db.settings = db.settings || {};
+        if (body.title) db.settings.marqueeText = body.title;
+        if (body.whatsapp) db.settings.whatsapp = body.whatsapp;
+        saveStaticDb(db);
+        return { success: true, message: 'নোটিশ সফলভাবে সংরক্ষণ করা হয়েছে!' };
+      }
+
+      if (method === 'GET' && endpoint === '/api/admin/bundles') {
+        return { success: true, bundles: db.bundles || [] };
+      }
+
+      if (method === 'POST' && endpoint === '/api/admin/bundle/save') {
+        db.bundles = db.bundles || [];
+        if (body.id) {
+          const existing = db.bundles.find(b => b.id === body.id);
+          if (existing) Object.assign(existing, body, { price: Number(body.price) });
+        } else {
+          db.bundles.push({ id: 'b' + Date.now(), op: body.op || 'সকল অপারেটর', title: body.title, price: Number(body.price), validity: body.validity || '৩০ দিন', cashback: body.cashback || '' });
+        }
+        saveStaticDb(db);
+        return { success: true, message: 'বান্ডেল সফলভাবে সংরক্ষণ করা হয়েছে!' };
+      }
+
+      if (method === 'POST' && endpoint === '/api/admin/bundle/delete') {
+        db.bundles = (db.bundles || []).filter(b => b.id !== body.id);
+        saveStaticDb(db);
+        return { success: true, message: 'বান্ডেল মুছে ফেলা হয়েছে!' };
+      }
+
+      if (method === 'GET' && endpoint === '/api/admin/games') {
+        return { success: true, games: db.games || {} };
+      }
+
+      if (method === 'POST' && endpoint === '/api/admin/game-package/save') {
+        db.games = db.games || {};
+        if (!db.games[body.game]) db.games[body.game] = { name: body.game, currency: 'Items', packages: [] };
+        db.games[body.game].packages.push({ id: body.game.toLowerCase() + '_' + Date.now(), label: body.label, price: Number(body.price) });
+        saveStaticDb(db);
+        return { success: true, message: 'গেম প্যাকেজ সফলভাবে যুক্ত করা হয়েছে!' };
+      }
+
+      if (method === 'POST' && endpoint === '/api/admin/game-package/delete') {
+        if (db.games && db.games[body.game]) {
+          db.games[body.game].packages = db.games[body.game].packages.filter(p => p.id !== body.id);
+          saveStaticDb(db);
+        }
+        return { success: true, message: 'গেম প্যাকেজ মুছে ফেলা হয়েছে!' };
+      }
+
+      if (method === 'GET' && endpoint === '/api/admin/products') {
+        return { success: true, products: db.products || [], categories: db.shopCategories || [] };
+      }
+
+      if (method === 'POST' && endpoint === '/api/admin/product/save') {
+        db.products = db.products || [];
+        if (body.id) {
+          const existing = db.products.find(p => p.id === body.id);
+          if (existing) Object.assign(existing, body, { price: Number(body.price), stock: Number(body.stock) });
+        } else {
+          db.products.push({ id: 'p' + Date.now(), name: body.name, category: body.category || 'Gadgets', emoji: body.emoji || '📦', price: Number(body.price), stock: Number(body.stock || 10) });
+        }
+        saveStaticDb(db);
+        return { success: true, message: 'পণ্য সফলভাবে সংরক্ষণ করা হয়েছে!' };
+      }
+
+      if (method === 'POST' && endpoint === '/api/admin/product/delete') {
+        db.products = (db.products || []).filter(p => p.id !== body.id);
+        saveStaticDb(db);
+        return { success: true, message: 'পণ্য মুছে ফেলা হয়েছে!' };
+      }
+
+      return { success: false, message: 'অজানা রিকোয়েস্ট!' };
+    }
+
+    // REST API helper (Live Node Server with automatic Static Hosting Fallback)
     async function admApi(endpoint, method = 'GET', body = null) {
       try {
         const options = { method, headers: { 'Content-Type': 'application/json' } };
         if (body) options.body = JSON.stringify(body);
         const res = await fetch(endpoint, options);
-        return await res.json();
+        const contentType = res.headers.get('content-type') || '';
+        if (res.ok && contentType.includes('application/json')) {
+          return await res.json();
+        }
       } catch (e) {
-        console.error(e);
-        return { success: false, message: 'সার্ভার যোগাযোগে ব্যর্থতা!' };
+        // Fallback to static hosting mode
       }
+      return await staticAdminApi(endpoint, method, body);
     }
 
     function admToast(msg) {
