@@ -18,10 +18,11 @@
 - **Default Branch:** `main`
 - **GitHub Pages:** Enabled (`github-pages` environment)
 
-## 3. Domain Details
+## 3. Domain & Cloudflare Details
 - **Primary Domain:** `https://payxmarket.cyou`
 - **Admin Portal URL:** `https://payxmarket.cyou/admin` (অথবা `/admin.html`)
-- **CDN / Proxy:** Cloudflare (DNS/Proxy সক্রিয়)
+- **Cloudflare Account Gmail:** `foisalmia1020@gmail.com`
+- **CDN / Proxy:** Cloudflare (DNS/Proxy ও Workers & Pages সক্রিয়)
 
 ## 4. Firebase Hosting Details
 - **Firebase Account Gmail:** `anderson250j@gmail.com`
