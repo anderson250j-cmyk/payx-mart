@@ -2732,7 +2732,7 @@
         </div>
         <button onclick="closeModal('admin-login-modal')" class="text-[#A3A099] hover:text-white text-xl font-bold">✕</button>
       </div>
-      <p class="text-xs text-[#A3A099]">এই প্যানেলটি শুধুমাত্র প্ল্যাটফর্ম ওনারের জন্য সংরক্ষিত। প্রবেশ করতে অ্যাডমিন পিন দিন (ডেমো পিন: <strong class="text-[#FFC419]">AR2026</strong>):</p>
+      <p class="text-xs text-[#A3A099]">এই প্যানেলটি শুধুমাত্র প্ল্যাটফর্ম ওনারের জন্য সংরক্ষিত। প্রবেশ করতে সার্ভার-ভেরিফাইড অ্যাডমিন পাসওয়ার্ড দিন:</p>
       <input type="password" id="admin-secret-pin" placeholder="Enter Admin Secret PIN" class="input-field text-sm py-2.5 font-mono tracking-widest" />
       <button type="button" onclick="verifyOwnerAdminLogin()" class="w-full py-2.5 px-4 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] text-white font-display font-bold text-sm transition">
         অ্যাডমিন প্যানেল আনলক করুন →
@@ -6302,18 +6302,39 @@
       showToast('গেস্ট মোডে প্রবেশ করেছেন। অফার ও শপ ব্রাউজ করতে পারবেন।', 'info');
     }
 
+    // Server-verified flag for in-page owner panel (never persisted in localStorage)
+    let adminSessionVerified = false;
+
     function openAdminLoginModal() {
       document.getElementById('admin-secret-pin').value = '';
       document.getElementById('admin-login-modal').classList.remove('hidden');
     }
 
-    function verifyOwnerAdminLogin() {
-      const pin = document.getElementById('admin-secret-pin').value.trim();
-      const correctPin = (appState.settings && appState.settings.adminPin) ? appState.settings.adminPin : 'AR2026';
-      if (pin !== correctPin && pin !== 'AR2026') {
-        showToast('ভুল অ্যাডমিন পিন! শুধুমাত্র ওনার প্রবেশ করতে পারবেন।', 'error');
+    async function verifyOwnerAdminLogin() {
+      const pin = (document.getElementById('admin-secret-pin').value || '').trim();
+      if (!pin) {
+        showToast('অ্যাডমিন পাসওয়ার্ড দিন।', 'error');
         return;
       }
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pin, pinOnly: true })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success || !data.authenticated) {
+          adminSessionVerified = false;
+          showToast(data.message || 'ভুল অ্যাডমিন পাসওয়ার্ড! শুধুমাত্র ওনার প্রবেশ করতে পারবেন।', 'error');
+          return;
+        }
+      } catch (e) {
+        showToast('অথেনটিকেশন সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।', 'error');
+        return;
+      }
+      adminSessionVerified = true;
+      document.getElementById('admin-secret-pin').value = '';
       closeModal('admin-login-modal');
       closeAuthScreen();
       try { localStorage.setItem('payx_onboarded', 'true'); } catch (e) {}
@@ -6323,6 +6344,10 @@
     }
 
     function switchUserRole(role, silent = false) {
+      // Never allow client-side/localStorage role tampering to enter admin mode
+      if (role === 'admin' && !adminSessionVerified) {
+        role = 'user';
+      }
       appState.role = role;
       const label = document.getElementById('header-role-label');
       const dot = document.getElementById('role-indicator-dot');
@@ -6485,8 +6510,19 @@
       renderSpecialOffers();
       initAnnouncementsTicker();
 
-      // Apply initial/loaded role
-      switchUserRole(appState.role || 'user', true);
+      // Apply initial/loaded role (never auto-unlock admin from localStorage)
+      const initialRole = appState.role === 'admin' ? 'user' : (appState.role || 'user');
+      switchUserRole(initialRole, true);
+      if (appState.role === 'admin' || initialRole === 'user') {
+        fetch('/api/admin/session', { credentials: 'same-origin' })
+          .then(r => r.ok ? r.json() : null)
+          .then(d => {
+            if (d && d.success && d.authenticated) {
+              adminSessionVerified = true;
+            }
+          })
+          .catch(() => {});
+      }
     });
   </script>
 </body>

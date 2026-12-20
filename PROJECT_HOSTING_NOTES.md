@@ -39,6 +39,19 @@
   - `/api/successtopup/bill-pay`
 - **Credentials Storage:** Cloudflare Pages encrypted environment variables (`SUCCESSTOPUP_KEY`, `SUCCESSTOPUP_SECRET`) — কখনোই ফ্রন্টএন্ড বা GitHub-এ হার্ডকোড করা যাবে না।
 
+## 6. Admin Security Architecture (Server-Side, Unencrypted Source)
+- **Auth Proxy Function:** `functions/api/admin/[[action]].js` (Cloudflare Pages Function)
+- **Protections Enabled:**
+  - Server-side salted SHA-256 password verification with constant-time comparison (`timingSafeEqual`).
+  - HMAC-SHA256 signed `HttpOnly; Secure; SameSite=Strict` session cookie (`payx_adm_session`, 12h expiry).
+  - User-Agent fingerprint binding to prevent stolen cookie replay.
+  - Per-IP brute-force lockout (5 wrong attempts -> 15 min block, HTTP `429`).
+  - Fail-closed `503` if server auth secrets are missing.
+  - Removed all hardcoded client-side PINs (`AR2026`, `78900`) and `sessionStorage`/`localStorage` auth bypasses.
+  - `MutationObserver` anti-DOM-tamper guard on `#admin-workspace-view` in `admin.html`.
+- **Cloudflare Secret Env Vars:** `ADMIN_USERNAME`, `ADMIN_PASSWORD_SALT`, `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET` (stored encrypted in Cloudflare Pages `production` & `preview`).
+- **Source Code:** Unencrypted / readable for easy future updates.
+
 ## 4. Firebase Hosting Details
 - **Firebase Account Gmail:** `anderson250j@gmail.com`
 - **Firebase CLI:** `firebase-tools` (`16.0.1`, `pnpm` গ্লোবাল ইনস্টল)

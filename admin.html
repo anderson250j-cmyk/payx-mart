@@ -1104,15 +1104,47 @@
 
   <!-- Admin JavaScript Logic -->
   <script>
+    // Security State: NEVER trust sessionStorage or localStorage for authentication.
+    // Access is granted ONLY after real server-side HttpOnly cookie verification.
+    try {
+      sessionStorage.removeItem('lucceass_adm_logged');
+      sessionStorage.removeItem('lucceass_adm_info');
+    } catch (e) {}
+
     const adminState = {
-      isLoggedIn: sessionStorage.getItem('lucceass_adm_logged') === 'true',
-      adminUser: JSON.parse(sessionStorage.getItem('lucceass_adm_info') || 'null'),
+      isLoggedIn: false,
+      serverVerified: false,
+      adminUser: null,
       users: [],
       transactions: [],
       deposits: [],
       stats: {},
       currentTab: 'overview'
     };
+
+    function lockAdminPanel(msg = '') {
+      adminState.isLoggedIn = false;
+      adminState.serverVerified = false;
+      adminState.adminUser = null;
+      const ws = document.getElementById('admin-workspace-view');
+      const lv = document.getElementById('admin-login-view');
+      if (ws) ws.classList.add('hidden');
+      if (lv) lv.classList.remove('hidden');
+      if (msg) admToast(msg);
+    }
+
+    // Anti-DOM-Tamper Guard: prevents bypassing login screen via DevTools / drive kits
+    (function setupAntiBypassGuard() {
+      const target = document.getElementById('admin-workspace-view');
+      if (!target || typeof MutationObserver === 'undefined') return;
+      const observer = new MutationObserver(() => {
+        if (!adminState.serverVerified && !target.classList.contains('hidden')) {
+          target.classList.add('hidden');
+          document.getElementById('admin-login-view')?.classList.remove('hidden');
+        }
+      });
+      observer.observe(target, { attributes: true, attributeFilter: ['class', 'style'] });
+    })();
 
     // Static Hosting / LocalStorage Database Engine (for GitHub Pages, Firebase, Cloudflare)
     const ADMIN_STORAGE_KEY = 'payx_admin_db_v1';
@@ -1135,7 +1167,7 @@
         console.warn('Could not load ./data/database.json', e);
       }
       return {
-        settings: { siteName: 'PayX.Market', whatsapp: '8801934109081', minRecharge: 10, maxRecharge: 5000, adminPin: 'AR2026', marqueeText: '' },
+        settings: { siteName: 'PayX.Market', whatsapp: '8801934109081', minRecharge: 10, maxRecharge: 5000, marqueeText: '' },
         users: [{ id: 'USR-1001', name: 'Foisal Ahamed', phone: '01934109081', role: 'Retailer', walletBalance: 1450, rechargeBalance: 1450, driveBalance: 0, status: 'active' }],
         ledger: [],
         deposits: [],
@@ -1177,21 +1209,14 @@
       const db = await getStaticDb();
       body = body || {};
 
-      if (method === 'POST' && endpoint === '/api/admin/login') {
-        const adminPin = db.settings?.adminPin || 'AR2026';
-        const trimmedUser = (body.username || '').trim().toLowerCase();
-        const trimmedPass = (body.password || '').trim();
-        const isUserMatch = (trimmedUser === 'admin' || trimmedUser === '01934109081' || trimmedUser === 'ar2026' || trimmedUser === '');
-        const isPassMatch = (trimmedPass === '78900' || trimmedPass === adminPin || trimmedPass.toLowerCase() === 'admin' || trimmedPass === 'AR2026');
-        const userMatch = (db.users || []).find(u => (u.phone === body.username || u.name?.toLowerCase() === trimmedUser) && (trimmedPass === '78900' || trimmedPass === adminPin));
-        if ((isUserMatch && isPassMatch) || userMatch) {
-          return {
-            success: true,
-            message: 'সফলভাবে অ্যাডমিন প্যানেলে লগইন হয়েছে! (Static Cloud Mode)',
-            admin: { name: userMatch ? userMatch.name : 'Super Admin', phone: userMatch ? userMatch.phone : '01934109081', role: 'Super-Admin' }
-          };
-        }
-        return { success: false, message: 'ভুল ইউজারনেম বা পাসওয়ার্ড!' };
+      // Authentication is STRICTLY server-side only (Cloudflare Pages Function).
+      // Never allow client-side static login fallback.
+      if (endpoint === '/api/admin/login' || endpoint === '/api/admin/session' || endpoint === '/api/admin/logout') {
+        return { success: false, authenticated: false, message: 'সার্ভার অথেনটিকেশন প্রয়োজন!' };
+      }
+
+      if (!adminState.serverVerified) {
+        return { success: false, authenticated: false, message: 'অননুমোদিত প্রবেশ!' };
       }
 
       if (method === 'GET' && endpoint === '/api/admin/stats') {
@@ -1446,18 +1471,52 @@
       return { success: false, message: 'অজানা রিকোয়েস্ট!' };
     }
 
-    // REST API helper (Live Node Server with automatic Static Hosting Fallback)
+    // REST API helper (Strict Server-Side Session Auth + Static CRUD only when verified)
     async function admApi(endpoint, method = 'GET', body = null) {
+      const isAuthRoute = (
+        endpoint === '/api/admin/login' ||
+        endpoint === '/api/admin/session' ||
+        endpoint === '/api/admin/logout'
+      );
+
       try {
-        const options = { method, headers: { 'Content-Type': 'application/json' } };
+        const options = {
+          method,
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' }
+        };
         if (body) options.body = JSON.stringify(body);
         const res = await fetch(endpoint, options);
         const contentType = res.headers.get('content-type') || '';
+
+        if (res.status === 401 || res.status === 403 || res.status === 429) {
+          const errData = contentType.includes('application/json') ? await res.json().catch(() => ({})) : {};
+          if (!isAuthRoute) {
+            lockAdminPanel('সেশন মেয়াদোত্তীর্ণ হয়েছে! আবার লগইন করুন।');
+          }
+          return { success: false, authenticated: false, status: res.status, message: errData.message || 'অননুমোদিত প্রবেশ!' };
+        }
+
         if (res.ok && contentType.includes('application/json')) {
-          return await res.json();
+          const data = await res.json();
+          // Cloudflare Pages Function returns staticMode=true when authorized for CRUD
+          if (data && data.authorized === true && data.staticMode === true) {
+            return await staticAdminApi(endpoint, method, body);
+          }
+          return data;
         }
       } catch (e) {
-        // Fallback to static hosting mode
+        if (isAuthRoute) {
+          return { success: false, authenticated: false, message: 'অথেনটিকেশন সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।' };
+        }
+      }
+
+      if (isAuthRoute) {
+        return { success: false, authenticated: false, message: 'অথেনটিকেশন সার্ভার পাওয়া যায়নি।' };
+      }
+      if (!adminState.serverVerified) {
+        lockAdminPanel('সেশন যাচাই করা যায়নি! পুনরায় লগইন করুন।');
+        return { success: false, authenticated: false, message: 'অননুমোদিত প্রবেশ!' };
       }
       return await staticAdminApi(endpoint, method, body);
     }
@@ -1472,43 +1531,39 @@
       setTimeout(() => {
         toast.classList.add('opacity-0', 'pointer-events-none', '-translate-y-2');
         toast.classList.remove('opacity-100', 'translate-y-0');
-      }, 3000);
+      }, 3200);
     }
 
-    // Admin Login
+    // Admin Login (Strictly Server-Side Verified)
     async function handleAdminLogin(e) {
       e.preventDefault();
       const username = document.getElementById('adm-user').value.trim();
-      const password = document.getElementById('adm-pass').value.trim();
+      const password = document.getElementById('adm-pass').value;
 
       const btn = document.getElementById('btn-admin-login');
       btn.innerText = 'যাচাই করা হচ্ছে...';
       btn.disabled = true;
 
       const res = await admApi('/api/admin/login', 'POST', { username, password });
-      btn.innerText = 'সার্ভারে প্রবেশ করুন';
+      btn.innerText = 'অ্যাডমিন প্যানেলে প্রবেশ করুন →';
       btn.disabled = false;
 
-      if (res.success) {
+      if (res && res.success && res.authenticated !== false) {
         adminState.isLoggedIn = true;
-        adminState.adminUser = res.admin;
-        sessionStorage.setItem('lucceass_adm_logged', 'true');
-        sessionStorage.setItem('lucceass_adm_info', JSON.stringify(res.admin));
-        
-        admToast('সফলভাবে অ্যাডমিন প্যানেলে লগইন হয়েছে!');
+        adminState.serverVerified = true;
+        adminState.adminUser = res.admin || { name: 'Super Admin', role: 'Super-Admin' };
+        document.getElementById('adm-pass').value = '';
+        admToast(res.message || 'সফলভাবে অ্যাডমিন প্যানেলে লগইন হয়েছে!');
         showAdminWorkspace();
       } else {
-        admToast(res.message || 'ভুল ইউজারনেম বা পাসওয়ার্ড!');
+        lockAdminPanel();
+        admToast((res && res.message) || 'ভুল ইউজারনেম বা পাসওয়ার্ড!');
       }
     }
 
-    function handleAdminLogout() {
-      adminState.isLoggedIn = false;
-      sessionStorage.removeItem('lucceass_adm_logged');
-      sessionStorage.removeItem('lucceass_adm_info');
-      document.getElementById('admin-workspace-view').classList.add('hidden');
-      document.getElementById('admin-login-view').classList.remove('hidden');
-      admToast('অ্যাডমিন লগআউট সম্পন্ন হয়েছে');
+    async function handleAdminLogout() {
+      await admApi('/api/admin/logout', 'POST');
+      lockAdminPanel('অ্যাডমিন লগআউট সম্পন্ন হয়েছে');
     }
 
     const ADMIN_PAGE_TITLES = {
@@ -2212,10 +2267,16 @@
       }
     }
 
-    // Startup check
-    document.addEventListener('DOMContentLoaded', () => {
-      if (adminState.isLoggedIn) {
+    // Startup check: always verify real HttpOnly session cookie with Cloudflare server
+    document.addEventListener('DOMContentLoaded', async () => {
+      const res = await admApi('/api/admin/session', 'GET');
+      if (res && res.success && res.authenticated) {
+        adminState.isLoggedIn = true;
+        adminState.serverVerified = true;
+        adminState.adminUser = res.admin || { name: 'Super Admin', role: 'Super-Admin' };
         showAdminWorkspace();
+      } else {
+        lockAdminPanel();
       }
     });
   </script>

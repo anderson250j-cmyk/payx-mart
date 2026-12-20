@@ -11,8 +11,7 @@
     "coinRechargeThreshold": 312,
     "shareCoinMilestone": 10,
     "lifetimeRedeemThreshold": 1000,
-    "coinValueBdt": 1,
-    "adminPin": "AR2026"
+    "coinValueBdt": 1
   },
   "operators": [
     {
