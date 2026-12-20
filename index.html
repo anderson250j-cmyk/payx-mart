@@ -1762,12 +1762,14 @@
           <div>
             <label class="block text-xs font-bold text-[#A89894] mb-1">প্রতিষ্ঠান / বিলার</label>
             <select id="bill-org" class="input-field text-xs">
-              <option value="PDB">BPDB বিদ্যুৎ বিল</option>
-              <option value="DESCO">DESCO প্রিপেইড / পোস্টপেইড</option>
-              <option value="DPDC">DPDC বিদ্যুৎ</option>
-              <option value="BREB">পল্লী বিদ্যুৎ (BREB)</option>
-              <option value="WASA">ঢাকা ওয়াসা (WASA)</option>
-              <option value="TITAS">তিতাস গ্যাস</option>
+              <option value="pbp">পল্লী বিদ্যুৎ (Prepaid)</option>
+              <option value="pbd">পল্লী বিদ্যুৎ (Postpaid)</option>
+              <option value="dsp">DESCO (Prepaid)</option>
+              <option value="dsd">DESCO (Postpaid)</option>
+              <option value="nsp">NESCO (Prepaid)</option>
+              <option value="nsd">NESCO (Postpaid)</option>
+              <option value="dpp">DPDC (Prepaid)</option>
+              <option value="dpd">DPDC (Postpaid)</option>
             </select>
           </div>
 
@@ -1779,6 +1781,17 @@
             <div>
               <label class="block text-xs font-bold text-[#A89894] mb-1">বিলের পরিমাণ (টাকা)</label>
               <input type="number" id="bill-amount" placeholder="৳ পরিমাণ" class="input-field text-xs font-bold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-[#A89894] mb-1">মোবাইল নম্বর (১১ ডিজিট)</label>
+              <input type="tel" id="bill-mobile" placeholder="01XXXXXXXXX" class="input-field text-xs font-mono font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#A89894] mb-1">বিলের মাস</label>
+              <input type="text" id="bill-month" placeholder="যেমন: December 2026" class="input-field text-xs font-semibold" />
             </div>
           </div>
 
@@ -4295,11 +4308,80 @@
               <span class="text-[#2ECC71] font-semibold">• ${b.cashback}</span>
             </div>
           </div>
-          <button type="button" onclick="buyBundle('${b.id}', '${b.title}', ${b.price})" class="btn-primary py-2 px-3 text-xs shrink-0">
+          <button type="button" onclick="buyBundle('${b.id}', '${String(b.title).replace(/'/g, "\\'")}', ${b.price}, '${b.op || ''}')" class="btn-primary py-2 px-3 text-xs shrink-0">
             ৳${b.price} কিনুন
           </button>
         </div>
       `).join('');
+    }
+
+    // =========================================================
+    // LIVE SUCCESS TOPUP API ORDER HELPERS (ALL ORDERS)
+    // =========================================================
+    function inferStuOpFromPhone(phone) {
+      const p = String(phone || '').replace(/\D/g, '');
+      const local = p.startsWith('880') ? p.slice(2) : p;
+      if (local.startsWith('017') || local.startsWith('013')) return 'GP';
+      if (local.startsWith('018')) return 'RB';
+      if (local.startsWith('016')) return 'AT';
+      if (local.startsWith('019') || local.startsWith('014')) return 'BL';
+      if (local.startsWith('015')) return 'TT';
+      return 'GP';
+    }
+
+    function toStuApiOperator(op, fallbackPhone = '') {
+      const code = String(op || '').trim().toUpperCase();
+      if (code === 'GP' || code === 'GRAMEENPHONE') return 'GP';
+      if (code === 'RB' || code === 'ROBI') return 'RB';
+      if (code === 'AT' || code === 'AIRTEL') return 'AT';
+      if (code === 'BL' || code === 'BANGLALINK') return 'BL';
+      if (code === 'TT' || code === 'TELETALK') return 'TT';
+      if (code === 'SK' || code === 'SKITTO') return 'SK';
+      if (code === 'BT' || code === 'BRILLIANT' || code === 'ALAP') return 'BT';
+      if (code === 'RY' || code === 'RYZE') return 'RY';
+      return inferStuOpFromPhone(fallbackPhone);
+    }
+
+    async function executeStuApiOrder(endpoint, payload) {
+      try {
+        const res = await fetch(`/api/successtopup/${endpoint}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({ result: false, message: 'সার্ভার থেকে অবৈধ রেসপন্স এসেছে' }));
+        if (res.ok && data && data.result === true) {
+          return { ok: true, data, message: data.message || 'অর্ডার সফলভাবে API দিয়ে সম্পন্ন হয়েছে!' };
+        }
+        return { ok: false, data, message: (data && data.message) || 'API অর্ডার সম্পন্ন হয়নি (আপনার ব্যালেন্স কাটা হয়নি)।' };
+      } catch (err) {
+        return { ok: false, data: null, message: 'API সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে (আপনার ব্যালেন্স কাটা হয়নি)।' };
+      }
+    }
+
+    function deductUserWalletAfterApi(amount, desc, trxid, cashback = 0) {
+      const cost = Math.max(0, Number(amount) || 0);
+      appState.walletBalance = Math.max(0, Number((appState.walletBalance - cost + (Number(cashback) || 0)).toFixed(2)));
+      appState.lifetimeSpend = (Number(appState.lifetimeSpend) || 0) + cost;
+      const coinThreshold = Number(appState.settings?.coinRechargeThreshold) || 312;
+      if (cost >= coinThreshold) {
+        appState.rewardCoins = (Number(appState.rewardCoins) || 0) + 1;
+      }
+      if (!Array.isArray(appState.ledger)) appState.ledger = [];
+      appState.ledger.unshift({
+        id: trxid || ('TXN-' + Date.now()),
+        title: desc,
+        desc,
+        amount: cost,
+        type: 'debit',
+        status: 'Completed',
+        time: 'এইমাত্র',
+        timestamp: new Date().toISOString()
+      });
+      syncUI();
+      renderLedger();
+      renderAdminOrdersList();
+      saveState();
     }
 
     async function processMobileRecharge() {
@@ -4316,60 +4398,63 @@
         return;
       }
       if (appState.walletBalance < amount) {
-        showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! অ্যাড মানি করুন।', 'error');
+        showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! আগে অ্যাড মানি করুন।', 'error');
         openAddMoneyModal();
         return;
       }
 
-      const res = await apiRequest('/api/recharge', 'POST', {
-        phone,
-        operator: appState.selectedOperator,
-        simType: appState.simType,
+      const apiOp = toStuApiOperator(appState.selectedOperator, phone);
+      const trxid = `PAYX-REC-${Date.now()}`;
+      showToast('API দিয়ে রিচার্জ প্রসেস হচ্ছে...', 'info');
+
+      const apiRes = await executeStuApiOrder('recharge', {
+        number: phone,
+        type: String(appState.simType || 'prepaid').toLowerCase(),
+        operator: apiOp,
         amount,
-        userPhone: appState.userProfile.phone
+        trxid
       });
 
-      if (res && res.success) {
-        appState.walletBalance = res.newBalance;
-        appState.rewardCoins = res.rewardCoins;
-        appState.lifetimeSpend = res.lifetimeSpend;
-        if (res.transaction) appState.ledger.unshift(res.transaction);
+      if (apiRes.ok) {
+        deductUserWalletAfterApi(amount, `${apiOp} Recharge (${phone})`, trxid);
         document.getElementById('recharge-amount').value = '';
-        syncUI();
-        renderLedger();
-        renderAdminOrdersList();
-        showToast(res.message, 'success');
+        showToast(`✅ ${apiRes.message} | TrxID: ${trxid}`, 'success');
       } else {
-        showToast(res ? res.message : 'রিচার্জ সম্পন্ন করা যায়নি', 'error');
+        showToast(`❌ ${apiRes.message}`, 'error');
       }
     }
 
-    async function buyBundle(bundleId, title, price) {
+    async function buyBundle(bundleId, title, price, op = '') {
       if (!requireUserAuth()) return;
-      const phone = document.getElementById('recharge-phone').value.trim() || appState.userProfile.phone;
-      if (appState.walletBalance < price) {
-        showToast('বান্ডেল কিনতে ওয়ালেটে অ্যাড মানি করুন।', 'error');
+      const phone = (document.getElementById('recharge-phone')?.value || '').trim() || appState.userProfile?.phone || '';
+      if (phone.length < 10) {
+        showToast('বান্ডেল নিতে আগে ১১ ডিজিটের মোবাইল নম্বর দিন।', 'error');
+        return;
+      }
+      const numPrice = Number(price) || 0;
+      if (appState.walletBalance < numPrice) {
+        showToast('বান্ডেল কিনতে ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! আগে অ্যাড মানি করুন।', 'error');
         openAddMoneyModal();
         return;
       }
 
-      const res = await apiRequest('/api/bundle/buy', 'POST', {
-        bundleId,
-        phone,
-        userPhone: appState.userProfile.phone
+      const apiOp = toStuApiOperator(op, phone);
+      const trxid = `PAYX-BND-${Date.now()}`;
+      showToast('API দিয়ে বান্ডেল অর্ডার প্রসেস হচ্ছে...', 'info');
+
+      const apiRes = await executeStuApiOrder('recharge', {
+        number: phone,
+        type: 'prepaid',
+        operator: apiOp,
+        amount: numPrice,
+        trxid
       });
 
-      if (res && res.success) {
-        appState.walletBalance = res.newBalance;
-        appState.rewardCoins = res.rewardCoins;
-        appState.lifetimeSpend = res.lifetimeSpend;
-        if (res.transaction) appState.ledger.unshift(res.transaction);
-        syncUI();
-        renderLedger();
-        renderAdminOrdersList();
-        showToast(res.message, 'success');
+      if (apiRes.ok) {
+        deductUserWalletAfterApi(numPrice, `Bundle: ${title} (${phone})`, trxid);
+        showToast(`✅ বান্ডেল সফল! ${apiRes.message}`, 'success');
       } else {
-        showToast(res ? res.message : 'বান্ডেল কেনা যায়নি', 'error');
+        showToast(`❌ ${apiRes.message}`, 'error');
       }
     }
 
@@ -4572,45 +4657,42 @@
             </div>
             <p class="text-[10px] text-[#A89894] mt-0.5">${item.validity}</p>
           </div>
-          <button type="button" onclick="buyDrivePack('${item.id}', '${item.title}', ${item.offerPrice}, ${item.cashback})" class="btn-primary py-1.5 px-3 text-xs shrink-0 rounded-xl">
+          <button type="button" onclick="buyDrivePack('${item.id}', '${String(item.title).replace(/'/g, "\\'")}', ${item.offerPrice}, ${item.cashback || 0}, '${item.op || ''}')" class="btn-primary py-1.5 px-3 text-xs shrink-0 rounded-xl">
             অফার নিন
           </button>
         </div>
       `).join('');
     }
 
-    async function buyDrivePack(id, title, price, cashback) {
+    async function buyDrivePack(id, title, price, cashback = 0, op = '') {
       if (!requireUserAuth()) return;
-      if (appState.walletBalance < price) {
-        showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! অ্যাড মানি করুন।', 'error');
+      const numPrice = Number(price) || 0;
+      if (appState.walletBalance < numPrice) {
+        showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! আগে অ্যাড মানি করুন।', 'error');
         openAddMoneyModal();
         return;
       }
-      const targetPhone = prompt(`ড্রাইভ অফার নেওয়ার জন্য মোবাইল নম্বর দিন:\n(${title} - ৳${price})`, appState.userProfile?.phone || '');
+      const targetPhone = prompt(`ড্রাইভ অফার নেওয়ার জন্য মোবাইল নম্বর দিন:\n(${title} - ৳${numPrice})`, appState.userProfile?.phone || '');
       if (!targetPhone || targetPhone.trim().length < 10) return;
 
-      const res = await apiRequest('/api/recharge', 'POST', {
-        phone: targetPhone.trim(),
-        operator: 'Drive',
-        simType: 'DrivePack',
-        amount: price,
-        userPhone: appState.userProfile.phone
+      const phone = targetPhone.trim();
+      const apiOp = toStuApiOperator(op, phone);
+      const trxid = `PAYX-DRV-${Date.now()}`;
+      showToast('API দিয়ে ড্রাইভ অফার প্রসেস হচ্ছে...', 'info');
+
+      const apiRes = await executeStuApiOrder('recharge', {
+        number: phone,
+        type: 'prepaid',
+        operator: apiOp,
+        amount: numPrice,
+        trxid
       });
 
-      if (res && res.success) {
-        appState.walletBalance = res.newBalance;
-        appState.rewardCoins = res.rewardCoins;
-        appState.lifetimeSpend = res.lifetimeSpend;
-        if (res.transaction) {
-          res.transaction.desc = `Drive: ${title} (${targetPhone.trim()})`;
-          appState.ledger.unshift(res.transaction);
-        }
-        syncUI();
-        renderLedger();
-        renderAdminOrdersList();
-        showToast(`🎉 ড্রাইভ অফার সফল! ক্যাশব্যাক ও রিওয়ার্ড কয়েন ওয়ালেটে যোগ হয়েছে।`, 'success');
+      if (apiRes.ok) {
+        deductUserWalletAfterApi(numPrice, `Drive: ${title} (${phone})`, trxid, Number(cashback) || 0);
+        showToast(`🎉 ড্রাইভ অফার সফল! ${apiRes.message}`, 'success');
       } else {
-        showToast(res ? res.message : 'অফার সফল হয়নি', 'error');
+        showToast(`❌ ${apiRes.message}`, 'error');
       }
     }
 
@@ -4657,45 +4739,42 @@
             </div>
             <p class="text-[11px] text-[#A89894] mt-0.5">${item.validity} মেয়াদ • সকল সিমে সক্রিয়</p>
           </div>
-          <button type="button" onclick="buyRegularPack('${item.id}', '${item.title}', ${item.price})" class="btn-primary py-1.5 px-3 text-xs shrink-0 rounded-xl">
+          <button type="button" onclick="buyRegularPack('${item.id}', '${String(item.title).replace(/'/g, "\\'")}', ${item.price}, '${item.op || ''}')" class="btn-primary py-1.5 px-3 text-xs shrink-0 rounded-xl">
             ৳${item.price} কিনুন
           </button>
         </div>
       `).join('');
     }
 
-    async function buyRegularPack(id, title, price) {
+    async function buyRegularPack(id, title, price, op = '') {
       if (!requireUserAuth()) return;
-      if (appState.walletBalance < price) {
-        showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! অ্যাড মানি করুন।', 'error');
+      const numPrice = Number(price) || 0;
+      if (appState.walletBalance < numPrice) {
+        showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! আগে অ্যাড মানি করুন।', 'error');
         openAddMoneyModal();
         return;
       }
-      const targetPhone = prompt(`রেগুলার প্যাক রিচার্জের নম্বর দিন:\n(${title} - ৳${price})`, appState.userProfile?.phone || '');
+      const targetPhone = prompt(`রেগুলার প্যাক রিচার্জের নম্বর দিন:\n(${title} - ৳${numPrice})`, appState.userProfile?.phone || '');
       if (!targetPhone || targetPhone.trim().length < 10) return;
 
-      const res = await apiRequest('/api/recharge', 'POST', {
-        phone: targetPhone.trim(),
-        operator: 'Regular',
-        simType: 'RegularPack',
-        amount: price,
-        userPhone: appState.userProfile.phone
+      const phone = targetPhone.trim();
+      const apiOp = toStuApiOperator(op, phone);
+      const trxid = `PAYX-REG-${Date.now()}`;
+      showToast('API দিয়ে রেগুলার প্যাক প্রসেস হচ্ছে...', 'info');
+
+      const apiRes = await executeStuApiOrder('recharge', {
+        number: phone,
+        type: 'prepaid',
+        operator: apiOp,
+        amount: numPrice,
+        trxid
       });
 
-      if (res && res.success) {
-        appState.walletBalance = res.newBalance;
-        appState.rewardCoins = res.rewardCoins;
-        appState.lifetimeSpend = res.lifetimeSpend;
-        if (res.transaction) {
-          res.transaction.desc = `Regular: ${title} (${targetPhone.trim()})`;
-          appState.ledger.unshift(res.transaction);
-        }
-        syncUI();
-        renderLedger();
-        renderAdminOrdersList();
-        showToast(`🎉 প্যাক রিচার্জ সফল হয়েছে!`, 'success');
+      if (apiRes.ok) {
+        deductUserWalletAfterApi(numPrice, `Regular: ${title} (${phone})`, trxid);
+        showToast(`🎉 প্যাক রিচার্জ সফল! ${apiRes.message}`, 'success');
       } else {
-        showToast(res ? res.message : 'প্যাক অ্যাক্টিভ করা যায়নি', 'error');
+        showToast(`❌ ${apiRes.message}`, 'error');
       }
     }
 
@@ -4794,24 +4873,27 @@
     let selectedBillType = 'elec';
     const billersMap = {
       elec: [
-        { id: 'BPDB', name: 'BPDB বিদ্যুৎ বিল' },
-        { id: 'DESCO', name: 'DESCO প্রিপেইড / পোস্টপেইড' },
-        { id: 'DPDC', name: 'DPDC বিদ্যুৎ' },
-        { id: 'BREB', name: 'পল্লী বিদ্যুৎ (BREB)' }
+        { id: 'pbp', name: 'পল্লী বিদ্যুৎ (Prepaid)' },
+        { id: 'pbd', name: 'পল্লী বিদ্যুৎ (Postpaid)' },
+        { id: 'dsp', name: 'DESCO (Prepaid)' },
+        { id: 'dsd', name: 'DESCO (Postpaid)' },
+        { id: 'nsp', name: 'NESCO (Prepaid)' },
+        { id: 'nsd', name: 'NESCO (Postpaid)' },
+        { id: 'dpp', name: 'DPDC (Prepaid)' },
+        { id: 'dpd', name: 'DPDC (Postpaid)' }
       ],
       gas: [
-        { id: 'TITAS', name: 'তিতাস গ্যাস' },
-        { id: 'JALALABAD', name: 'জালালাবাদ গ্যাস' },
-        { id: 'KARNAPHULI', name: 'কর্ণফুলী গ্যাস' }
+        { id: 'ttg', name: 'তিতাস গ্যাস' },
+        { id: 'krp', name: 'কর্ণফুলী গ্যাস' },
+        { id: 'jlb', name: 'জালালাবাদ গ্যাস' },
+        { id: 'sbg', name: 'সুন্দরবন গ্যাস' },
+        { id: 'brd', name: 'বাখরাবাদ গ্যাস' }
       ],
       water: [
-        { id: 'WASA_DHK', name: 'ঢাকা ওয়াসা (WASA)' },
-        { id: 'WASA_CTG', name: 'চট্টগ্রাম ওয়াসা' }
+        { id: 'DAWA', name: 'ঢাকা ওয়াসা (Dhaka WASA)' }
       ],
       net: [
-        { id: 'CARNIVAL', name: 'কার্নিভাল ইন্টারনেট' },
-        { id: 'LINK3', name: 'Link3 Technologies' },
-        { id: 'AMBERIT', name: 'Amber IT' }
+        { id: 'art', name: 'Amber IT (Internet)' }
       ]
     };
 
@@ -4833,9 +4915,11 @@
 
     async function processBillPayment() {
       if (!requireUserAuth()) return;
-      const org = document.getElementById('bill-org')?.value || 'BPDB';
+      const org = document.getElementById('bill-org')?.value || 'pbp';
       const account = (document.getElementById('bill-account')?.value || '').trim();
       const amount = Number(document.getElementById('bill-amount')?.value);
+      const mobile = (document.getElementById('bill-mobile')?.value || '').trim() || appState.userProfile?.phone || '';
+      const month = (document.getElementById('bill-month')?.value || '').trim() || new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' });
 
       if (!account) {
         showToast('মিটার বা গ্রাহক নম্বর লিখুন', 'error');
@@ -4845,36 +4929,36 @@
         showToast('সঠিক বিলের পরিমাণ লিখুন', 'error');
         return;
       }
+      if (mobile.replace(/\D/g, '').length < 11) {
+        showToast('সঠিক ১১ ডিজিটের যোগাযোগ মোবাইল নম্বর দিন', 'error');
+        return;
+      }
       if (appState.walletBalance < amount) {
-        showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! অ্যাড মানি করুন।', 'error');
+        showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! আগে অ্যাড মানি করুন।', 'error');
         openAddMoneyModal();
         return;
       }
 
-      const res = await apiRequest('/api/recharge', 'POST', {
-        phone: account,
-        operator: `Bill-${org}`,
-        simType: 'UtilityBill',
-        amount,
-        userPhone: appState.userProfile.phone
+      const trxid = `PAYX-BILL-${Date.now()}`;
+      showToast('API দিয়ে বিল পেমেন্ট প্রসেস হচ্ছে...', 'info');
+
+      const apiRes = await executeStuApiOrder('bill-pay', {
+        billOperator: org,
+        billNumber: account,
+        billAmount: amount,
+        mobileNumber: mobile,
+        monthName: month,
+        note: 'PayxMarket Bill Pay',
+        trxid
       });
 
-      if (res && res.success) {
-        appState.walletBalance = res.newBalance;
-        appState.rewardCoins = res.rewardCoins;
-        appState.lifetimeSpend = res.lifetimeSpend;
-        if (res.transaction) {
-          res.transaction.desc = `বিল পরিশোধ: ${org} (${account})`;
-          appState.ledger.unshift(res.transaction);
-        }
-        document.getElementById('bill-account').value = '';
-        document.getElementById('bill-amount').value = '';
-        syncUI();
-        renderLedger();
-        renderAdminOrdersList();
-        showToast(`🎉 বিল পরিশোধ সফল হয়েছে! ৳০ এক্সট্রা ফি।`, 'success');
+      if (apiRes.ok) {
+        deductUserWalletAfterApi(amount, `বিল পরিশোধ: ${org} (${account})`, trxid);
+        if (document.getElementById('bill-account')) document.getElementById('bill-account').value = '';
+        if (document.getElementById('bill-amount')) document.getElementById('bill-amount').value = '';
+        showToast(`🎉 বিল পরিশোধ সফল! ${apiRes.message}`, 'success');
       } else {
-        showToast(res ? res.message : 'বিল পরিশোধ সম্পন্ন করা যায়নি', 'error');
+        showToast(`❌ ${apiRes.message}`, 'error');
       }
     }
 
