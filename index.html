@@ -94,9 +94,129 @@
 
     @media (min-width: 1024px) {
       .app-shell {
-        max-width: 1200px;
-        padding-bottom: 36px;
-        box-shadow: 0 0 60px rgba(0, 0, 0, 0.55);
+        max-width: 100% !important;
+        width: 100% !important;
+        border-left: none !important;
+        border-right: none !important;
+        padding-bottom: 42px;
+        box-shadow: none !important;
+        background:
+          radial-gradient(ellipse at 10% 0%, rgba(122, 13, 40, 0.42) 0%, transparent 45%),
+          radial-gradient(ellipse at 90% 6%, rgba(255, 196, 0, 0.14) 0%, transparent 42%),
+          radial-gradient(ellipse at 50% 100%, rgba(75, 7, 24, 0.35) 0%, transparent 55%),
+          #0D0507 !important;
+      }
+
+      body {
+        background-color: #0D0507 !important;
+      }
+
+      .app-shell > header {
+        padding-left: 2.25rem !important;
+        padding-right: 2.25rem !important;
+        background: linear-gradient(90deg, #2D0712 0%, #3A2200 50%, #24050E 100%) !important;
+        border-bottom: 1.5px solid #9D7512 !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55) !important;
+      }
+
+      .app-shell > div,
+      #panel-recharge > div,
+      .tab-panel > div {
+        padding-left: 2.25rem !important;
+        padding-right: 2.25rem !important;
+      }
+
+      /* Vibrant Yellow + Wine cards on Desktop */
+      #promo-slider-container {
+        background: linear-gradient(125deg, #4A2B00 0%, #330916 55%, #1A060B 100%) !important;
+        border: 1.5px solid #B58512 !important;
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 196, 0, 0.2) !important;
+      }
+
+      .app-shell .service-tile-btn {
+        background: linear-gradient(145deg, #2A0B14 0%, #1B070D 100%) !important;
+        border: 1px solid #592330 !important;
+        transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+      }
+      .app-shell .service-tile-btn:hover {
+        border-color: #FFC400 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(255, 196, 0, 0.16);
+      }
+
+      #section-special-offers {
+        background: linear-gradient(155deg, #240810 0%, #160509 100%) !important;
+        border: 1.5px solid #6E2434 !important;
+        padding: 20px 22px !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
+      }
+
+      .px-offer-card {
+        height: 204px !important;
+        padding: 16px 14px 14px !important;
+        background: linear-gradient(145deg, #86102C 0%, #65091F 55%, #460615 100%) !important;
+        border: 1.5px solid #FFC400 !important;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+      }
+      .px-offer-card:hover {
+        transform: translateY(-3px) !important;
+        box-shadow: 0 12px 28px rgba(255, 196, 0, 0.25) !important;
+      }
+      .px-offer-button {
+        background: linear-gradient(180deg, #FFD62E 0%, #FFC400 100%) !important;
+        color: #090608 !important;
+        font-weight: 800 !important;
+        box-shadow: 0 4px 14px rgba(255, 196, 0, 0.35) !important;
+        opacity: 1 !important;
+      }
+
+      #section-rewards-cashback {
+        background: linear-gradient(110deg, #3D2704 0%, #2C0A14 100%) !important;
+        border: 1.5px solid #A87B14 !important;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35) !important;
+      }
+
+      #main-recharge-card,
+      .app-shell .card,
+      .app-shell .card-2 {
+        background: linear-gradient(150deg, #240911 0%, #16060A 100%) !important;
+        border-color: #54202C !important;
+      }
+
+      .app-shell .card-2:hover {
+        border-color: #FFC400 !important;
+      }
+
+      .btn-primary {
+        background: linear-gradient(180deg, #FFD62E 0%, #FFC400 100%) !important;
+        color: #090608 !important;
+        font-weight: 800 !important;
+        opacity: 1 !important;
+        box-shadow: 0 4px 14px rgba(255, 196, 0, 0.3) !important;
+      }
+      .btn-primary:hover {
+        filter: brightness(1.06);
+        transform: translateY(-1px);
+      }
+
+      .desktop-nav-btn.active {
+        background: linear-gradient(180deg, #FFD62E 0%, #FFC400 100%) !important;
+        color: #090608 !important;
+        box-shadow: 0 4px 14px rgba(255, 196, 0, 0.35) !important;
+      }
+
+      /* Full-screen desktop right column sticky */
+      #panel-recharge .lg\:col-span-5 {
+        position: sticky;
+        top: 80px;
+      }
+
+      /* Anchor WhatsApp FAB neatly to screen corner on full-width desktop */
+      .whatsapp-fab {
+        right: 28px !important;
+        bottom: 28px !important;
+        width: 52px !important;
+        height: 52px !important;
       }
     }
 
