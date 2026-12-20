@@ -1,0 +1,97 @@
+-- PayxMarket Production Schema (Cloudflare D1 / SQLite)
+
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_code TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  phone TEXT UNIQUE NOT NULL,
+  email TEXT DEFAULT '',
+  password_salt TEXT NOT NULL,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'Retailer',
+  wallet_balance REAL NOT NULL DEFAULT 0,
+  drive_balance REAL NOT NULL DEFAULT 0,
+  reward_coins INTEGER NOT NULL DEFAULT 0,
+  lifetime_spend REAL NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'active',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS transactions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  trx_id TEXT UNIQUE NOT NULL,
+  user_id INTEGER,
+  user_name TEXT DEFAULT '',
+  user_phone TEXT DEFAULT '',
+  target_number TEXT DEFAULT '',
+  operator TEXT DEFAULT '',
+  category TEXT NOT NULL DEFAULT 'recharge',
+  title TEXT NOT NULL,
+  tx_type TEXT NOT NULL DEFAULT 'debit',
+  amount REAL NOT NULL,
+  status TEXT NOT NULL DEFAULT 'Pending',
+  api_response TEXT DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS deposits (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  deposit_code TEXT UNIQUE NOT NULL,
+  user_id INTEGER NOT NULL,
+  user_name TEXT DEFAULT '',
+  user_phone TEXT DEFAULT '',
+  method TEXT NOT NULL,
+  sender_number TEXT DEFAULT '',
+  trx_id TEXT UNIQUE NOT NULL,
+  amount REAL NOT NULL,
+  target_balance TEXT NOT NULL DEFAULT 'main',
+  status TEXT NOT NULL DEFAULT 'Pending',
+  verified_by TEXT DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS sms_payments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  method TEXT NOT NULL,
+  sender_number TEXT DEFAULT '',
+  trx_id TEXT UNIQUE NOT NULL,
+  amount REAL NOT NULL,
+  raw_sms TEXT DEFAULT '',
+  used INTEGER NOT NULL DEFAULT 0,
+  used_by_deposit TEXT DEFAULT '',
+  received_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS bundles (
+  id TEXT PRIMARY KEY,
+  op TEXT NOT NULL DEFAULT 'সকল অপারেটর',
+  title TEXT NOT NULL,
+  price REAL NOT NULL,
+  validity TEXT DEFAULT '৩০ দিন',
+  cashback TEXT DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS products (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT 'Gadgets',
+  emoji TEXT DEFAULT '📦',
+  price REAL NOT NULL,
+  stock INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_tx_user ON transactions(user_id);
+CREATE INDEX IF NOT EXISTS idx_dep_user ON deposits(user_id);
+CREATE INDEX IF NOT EXISTS idx_dep_status ON deposits(status);
+CREATE INDEX IF NOT EXISTS idx_sms_trx ON sms_payments(trx_id);

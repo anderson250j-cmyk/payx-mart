@@ -1,0 +1,140 @@
+// Real Server-Side User Auth (Cloudflare D1 + HttpOnly Signed Cookie)
+import {
+  USER_COOKIE,
+  USER_TTL_SEC,
+  json,
+  randomHex,
+  sha256Hex,
+  timingSafeEqual,
+  signToken,
+  verifyToken,
+  normalizeBdPhone,
+  sanitizeUser
+} from '../../../lib/server.js';
+
+export async function onRequest(context) {
+  const { request, env, params } = context;
+  const action = Array.isArray(params.action) ? params.action.join('/') : (params.action || '');
+  const method = request.method.toUpperCase();
+
+  if (!env.DB || !env.ADMIN_SESSION_SECRET) {
+    return json({ success: false, message: 'সার্ভার ডাটাবেস কনফিগার করা হয়নি।' }, 503);
+  }
+
+  // Use a separate derived secret for user tokens so user & admin cookies can never collide
+  const userSecret = await sha256Hex(`USER_TOKEN:${env.ADMIN_SESSION_SECRET}`);
+
+  // POST /api/auth/register
+  if (method === 'POST' && action === 'register') {
+    let body = {};
+    try { body = await request.json(); } catch { return json({ success: false, message: 'অবৈধ রিকোয়েস্ট।' }, 400); }
+
+    const name = String(body.name || '').trim().slice(0, 80);
+    const phone = normalizeBdPhone(body.phone);
+    const email = String(body.email || '').trim().slice(0, 120);
+    const password = String(body.password || '');
+
+    if (!name || name.length < 2) {
+      return json({ success: false, message: 'সঠিক নাম লিখুন।' }, 400);
+    }
+    if (!phone) {
+      return json({ success: false, message: 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01XXXXXXXXX)।' }, 400);
+    }
+    if (password.length < 6) {
+      return json({ success: false, message: 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।' }, 400);
+    }
+
+    const existing = await env.DB.prepare('SELECT id FROM users WHERE phone = ?').bind(phone).first();
+    if (existing) {
+      return json({ success: false, message: 'এই মোবাইল নম্বর দিয়ে আগেই অ্যাকাউন্ট খোলা আছে! লগইন করুন।' }, 409);
+    }
+
+    const salt = randomHex(16);
+    const hash = await sha256Hex(`${salt}:${password}`);
+    const userCode = `PX-${Math.floor(100000 + Math.random() * 900000)}`;
+
+    const insert = await env.DB.prepare(
+      'INSERT INTO users (user_code, name, phone, email, password_salt, password_hash, role, wallet_balance, drive_balance, status) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?)'
+    ).bind(userCode, name, phone, email, salt, hash, 'Retailer', 'active').run();
+
+    const userId = insert.meta?.last_row_id;
+    const userRow = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userId).first();
+    const nowSec = Math.floor(Date.now() / 1000);
+    const token = await signToken(userSecret, {
+      uid: userId,
+      phone,
+      iat: nowSec,
+      exp: nowSec + USER_TTL_SEC
+    });
+
+    const cookie = `${USER_COOKIE}=${encodeURIComponent(token)}; Path=/; Max-Age=${USER_TTL_SEC}; HttpOnly; Secure; SameSite=Lax`;
+    return json({
+      success: true,
+      authenticated: true,
+      message: 'অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে!',
+      user: sanitizeUser(userRow)
+    }, 201, { 'Set-Cookie': cookie });
+  }
+
+  // POST /api/auth/login
+  if (method === 'POST' && action === 'login') {
+    let body = {};
+    try { body = await request.json(); } catch { return json({ success: false, message: 'অবৈধ রিকোয়েস্ট।' }, 400); }
+
+    const phone = normalizeBdPhone(body.phone);
+    const password = String(body.password || '');
+    if (!phone || !password) {
+      return json({ success: false, message: 'মোবাইল নম্বর এবং পাসওয়ার্ড দিন।' }, 400);
+    }
+
+    const userRow = await env.DB.prepare('SELECT * FROM users WHERE phone = ?').bind(phone).first();
+    if (!userRow) {
+      return json({ success: false, message: 'ভুল মোবাইল নম্বর বা পাসওয়ার্ড!' }, 401);
+    }
+    if (userRow.status === 'blocked') {
+      return json({ success: false, message: 'আপনার অ্যাকাউন্টটি স্থগিত করা হয়েছে। সাপোর্টে যোগাযোগ করুন।' }, 403);
+    }
+
+    const candidateHash = await sha256Hex(`${userRow.password_salt}:${password}`);
+    if (!timingSafeEqual(candidateHash, String(userRow.password_hash).toLowerCase())) {
+      return json({ success: false, message: 'ভুল মোবাইল নম্বর বা পাসওয়ার্ড!' }, 401);
+    }
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    const token = await signToken(userSecret, {
+      uid: userRow.id,
+      phone: userRow.phone,
+      iat: nowSec,
+      exp: nowSec + USER_TTL_SEC
+    });
+
+    const cookie = `${USER_COOKIE}=${encodeURIComponent(token)}; Path=/; Max-Age=${USER_TTL_SEC}; HttpOnly; Secure; SameSite=Lax`;
+    return json({
+      success: true,
+      authenticated: true,
+      message: 'সফলভাবে লগইন হয়েছে!',
+      user: sanitizeUser(userRow)
+    }, 200, { 'Set-Cookie': cookie });
+  }
+
+  // GET /api/auth/me
+  if (method === 'GET' && action === 'me') {
+    const payload = await verifyToken(request, USER_COOKIE, userSecret, false);
+    if (!payload?.uid) {
+      return json({ success: false, authenticated: false }, 401);
+    }
+    const userRow = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(payload.uid).first();
+    if (!userRow || userRow.status === 'blocked') {
+      return json({ success: false, authenticated: false }, 401);
+    }
+    return json({ success: true, authenticated: true, user: sanitizeUser(userRow) });
+  }
+
+  // POST /api/auth/logout
+  if (method === 'POST' && action === 'logout') {
+    const clear = `${USER_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
+    return json({ success: true, authenticated: false, message: 'লগআউট সম্পন্ন হয়েছে।' }, 200, { 'Set-Cookie': clear });
+  }
+
+  return json({ success: false, message: 'Not found' }, 404);
+}

@@ -52,6 +52,18 @@
 - **Cloudflare Secret Env Vars:** `ADMIN_USERNAME`, `ADMIN_PASSWORD_SALT`, `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET` (stored encrypted in Cloudflare Pages `production` & `preview`).
 - **Source Code:** Unencrypted / readable for easy future updates.
 
+## 7. Cloudflare D1 Cloud Database & Free Auto Payment Gateway
+- **D1 Database Name:** `payxmarket-db`
+- **D1 Database UUID:** `25cfc33e-50fa-4769-83a4-da982a91f80b` (Region: `APAC`, Bound as `DB` in Cloudflare Pages `production` & `preview`)
+- **Schema File:** `db/schema.sql` (`users`, `transactions`, `deposits`, `sms_payments`, `settings`, `bundles`, `products`)
+- **Shared Server Helpers:** `lib/server.js`
+- **Cloud API Routes:**
+  - `functions/api/auth/[[action]].js` — `register`, `login`, `logout`, `me` (real hashed passwords + `HttpOnly` cookie `payx_user_session`)
+  - `functions/api/orders/[[action]].js` — `create` (atomic D1 wallet deduction + live Success TopUp API + auto-refund on failure), `my`
+  - `functions/api/payment/[[action]].js` — `info`, `submit` (instant TrxID auto-match + duplicate protection), `webhook` (SMS Forwarder webhook authenticated by encrypted `PAYMENT_WEBHOOK_SECRET`), `my`
+  - `functions/api/admin/[[action]].js` — Full D1-backed admin CRUD (`stats`, `users`, `user/balance`, `user/role`, `user/status`, `user/delete`, `transactions`, `transaction/status`, `deposits`, `deposit/action`, `settings`, `webhook-info`)
+- **Auto Payment Webhook URL:** `https://payxmarket.cyou/api/payment/webhook` (Header: `X-Webhook-Secret: <PAYMENT_WEBHOOK_SECRET>`)
+
 ## 4. Firebase Hosting Details
 - **Firebase Account Gmail:** `anderson250j@gmail.com`
 - **Firebase CLI:** `firebase-tools` (`16.0.1`, `pnpm` গ্লোবাল ইনস্টল)

@@ -2638,27 +2638,86 @@
        MODALS (Add Money, Shop Checkout, Role Switcher)
        ========================================================= -->
 
-  <!-- 1. Add Money Modal (bKash / Nagad / SSLCommerz Instant Webhook) -->
+  <!-- 1. Add Money Modal (bKash / Nagad / Rocket Auto SMS Verify via Cloudflare D1) -->
   <div id="add-money-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="bg-[#151517] border border-[#2B2B30] rounded-2xl w-full max-w-md p-5 flex flex-col gap-4">
+    <div class="bg-[#14110D] border border-[#2A2218] rounded-2xl w-full max-w-md p-5 flex flex-col gap-3.5 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="font-display font-extrabold text-lg">ওয়ালেটে অ্যাড মানি (Instant Webhook)</h3>
-        <button onclick="closeModal('add-money-modal')" class="text-[#A3A099] hover:text-white text-xl font-bold">✕</button>
+        <div>
+          <h3 class="font-display font-extrabold text-base text-[#F5F2EF]">ওয়ালেটে অ্যাড মানি (Auto Verify)</h3>
+          <p class="text-[11px] text-[#9E9488]">bKash / Nagad / Rocket দিয়ে Send Money করুন</p>
+        </div>
+        <button onclick="closeModal('add-money-modal')" class="w-8 h-8 rounded-lg bg-[#1C1712] text-[#9E9488] hover:text-white font-bold">✕</button>
       </div>
 
       <div class="grid grid-cols-3 gap-2">
-        <button type="button" onclick="selectGateway('bKash')" id="gw-bkash" class="gw-btn p-2.5 rounded-xl border border-[#FFC419] bg-[#2E2509] text-xs font-bold text-[#FFC419]">bKash</button>
-        <button type="button" onclick="selectGateway('Nagad')" id="gw-nagad" class="gw-btn p-2.5 rounded-xl border border-[#2B2B30] bg-[#1E1E21] text-xs font-bold text-[#A3A099]">Nagad</button>
-        <button type="button" onclick="selectGateway('SSLCommerz')" id="gw-ssl" class="gw-btn p-2.5 rounded-xl border border-[#2B2B30] bg-[#1E1E21] text-xs font-bold text-[#A3A099]">SSLCommerz</button>
+        <button type="button" onclick="selectGateway('bKash')" id="gw-bkash" class="gw-btn p-2.5 rounded-xl border border-[#FFC400] bg-[#2E2308] text-xs font-bold text-[#FFC400]">bKash</button>
+        <button type="button" onclick="selectGateway('Nagad')" id="gw-nagad" class="gw-btn p-2.5 rounded-xl border border-[#2A2218] bg-[#1A1510] text-xs font-bold text-[#9E9488]">Nagad</button>
+        <button type="button" onclick="selectGateway('Rocket')" id="gw-rocket" class="gw-btn p-2.5 rounded-xl border border-[#2A2218] bg-[#1A1510] text-xs font-bold text-[#9E9488]">Rocket</button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-[#0F0C08] border border-[#2A2218] flex items-center justify-between gap-2">
+        <div>
+          <span id="gw-number-label" class="text-[10px] text-[#9E9488] block">bKash Personal Number (Send Money)</span>
+          <strong id="gw-receive-number" class="text-sm font-mono text-[#FFC400]">01934109081</strong>
+        </div>
+        <button type="button" onclick="copyGatewayNumber()" class="px-2.5 py-1.5 rounded-lg bg-[#2E2308] border border-[#FFC400]/40 text-[#FFC400] text-[11px] font-bold">Copy</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="text-[11px] text-[#9E9488] block mb-1">পরিমাণ (৳ BDT)</label>
+          <input type="number" id="add-money-amount" value="500" min="20" class="input-field font-bold text-sm" />
+        </div>
+        <div>
+          <label class="text-[11px] text-[#9E9488] block mb-1">যে নম্বর থেকে পাঠিয়েছেন</label>
+          <input type="tel" id="add-money-sender" placeholder="01XXXXXXXXX" class="input-field font-mono text-xs" />
+        </div>
       </div>
 
       <div>
-        <label class="text-xs text-[#A3A099] block mb-1">পরিমাণ (৳ BDT)</label>
-        <input type="number" id="add-money-amount" value="500" class="input-field font-bold text-lg" />
+        <label class="text-[11px] text-[#9E9488] block mb-1">Transaction ID (TrxID)</label>
+        <input type="text" id="add-money-trxid" placeholder="যেমন: BI72XYZ123" class="input-field font-mono font-bold text-sm uppercase" />
       </div>
 
-      <button type="button" onclick="confirmAddMoney()" class="btn-primary w-full">
-        ইনস্ট্যান্ট পেমেন্ট ভেরিফাই করুন ✓
+      <button type="button" onclick="confirmAddMoney()" class="btn-primary w-full text-sm">
+        অটো পেমেন্ট ভেরিফাই করুন ✓
+      </button>
+    </div>
+  </div>
+
+  <!-- Cloud Account Sign In / Register Modal (Cloudflare D1) -->
+  <div id="cloud-auth-modal" class="hidden fixed inset-0 z-[120] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#14110D] border border-[#2A2218] rounded-2xl w-full max-w-sm p-5 flex flex-col gap-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="cloud-auth-title" class="font-display font-extrabold text-base text-[#F5F2EF]">PayxMarket লগইন</h3>
+          <p class="text-[11px] text-[#9E9488]">আপনার রিয়েল ক্লাউড ওয়ালেট অ্যাকাউন্ট</p>
+        </div>
+        <button onclick="closeModal('cloud-auth-modal')" class="w-8 h-8 rounded-lg bg-[#1C1712] text-[#9E9488] hover:text-white font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#0F0C08] rounded-xl border border-[#241E17]">
+        <button type="button" onclick="switchCloudAuthMode('login')" id="ca-tab-login" class="py-1.5 rounded-lg text-xs font-bold bg-[#FFC400] text-[#0A0806]">লগইন</button>
+        <button type="button" onclick="switchCloudAuthMode('register')" id="ca-tab-register" class="py-1.5 rounded-lg text-xs font-bold text-[#9E9488]">নতুন অ্যাকাউন্ট</button>
+      </div>
+
+      <div id="ca-name-wrap" class="hidden">
+        <label class="text-[11px] text-[#9E9488] block mb-1">পূর্ণ নাম</label>
+        <input type="text" id="ca-name" placeholder="আপনার নাম" class="input-field text-xs" />
+      </div>
+
+      <div>
+        <label class="text-[11px] text-[#9E9488] block mb-1">মোবাইল নম্বর (১১ ডিজিট)</label>
+        <input type="tel" id="ca-phone" placeholder="01XXXXXXXXX" class="input-field text-xs font-mono" />
+      </div>
+
+      <div>
+        <label class="text-[11px] text-[#9E9488] block mb-1">পাসওয়ার্ড</label>
+        <input type="password" id="ca-pass" placeholder="কমপক্ষে ৬ অক্ষর" class="input-field text-xs" />
+      </div>
+
+      <button type="button" onclick="submitCloudAuth()" id="ca-submit-btn" class="btn-primary w-full text-sm">
+        লগইন করুন →
       </button>
     </div>
   </div>
@@ -3559,11 +3618,122 @@
       } catch (e) {}
     }
 
-    // Guard Check
+    // Real Cloudflare D1 Auth State
+    let cloudUserAuthed = false;
+    let cloudAuthMode = 'login';
+    let paymentGatewayInfo = {
+      bkashNumber: '01934109081',
+      nagadNumber: '01934109081',
+      rocketNumber: '01934109081',
+      minDeposit: 20
+    };
+    let lastOrderServerUser = null;
+
+    function applyServerUser(u) {
+      if (!u) return;
+      cloudUserAuthed = true;
+      appState.walletBalance = Number(u.walletBalance || 0);
+      appState.rewardCoins = Number(u.rewardCoins || 0);
+      appState.lifetimeSpend = Number(u.lifetimeSpend || 0);
+      appState.userProfile = {
+        ...appState.userProfile,
+        name: u.name || appState.userProfile.name,
+        phone: u.phone || appState.userProfile.phone,
+        email: u.email || appState.userProfile.email
+      };
+      if (typeof syncUI === 'function') syncUI();
+    }
+
+    async function refreshCloudOrders() {
+      if (!cloudUserAuthed) return;
+      try {
+        const res = await fetch('/api/orders/my', { credentials: 'same-origin' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.success && Array.isArray(data.transactions)) {
+          appState.ledger = data.transactions.map(t => ({
+            id: t.trx_id,
+            title: t.title,
+            desc: t.title,
+            amount: Number(t.amount || 0),
+            type: t.tx_type,
+            status: t.status,
+            time: t.created_at
+          }));
+          if (typeof renderLedger === 'function') renderLedger();
+        }
+      } catch {}
+    }
+
+    async function loadCloudSession() {
+      try {
+        const [meRes, infoRes] = await Promise.all([
+          fetch('/api/auth/me', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch('/api/payment/info').then(r => r.ok ? r.json() : null).catch(() => null)
+        ]);
+        if (infoRes && infoRes.success && infoRes.info) {
+          paymentGatewayInfo = infoRes.info;
+          updateGatewayNumberUI();
+        }
+        if (meRes && meRes.success && meRes.authenticated && meRes.user) {
+          applyServerUser(meRes.user);
+          refreshCloudOrders();
+        }
+      } catch {}
+    }
+
+    function openCloudAuthModal(mode = 'login') {
+      switchCloudAuthMode(mode);
+      document.getElementById('cloud-auth-modal')?.classList.remove('hidden');
+    }
+
+    function switchCloudAuthMode(mode) {
+      cloudAuthMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('ca-name-wrap')?.classList.toggle('hidden', !isReg);
+      const titleEl = document.getElementById('cloud-auth-title');
+      if (titleEl) titleEl.textContent = isReg ? 'PayxMarket রেজিস্ট্রেশন' : 'PayxMarket লগইন';
+      const btn = document.getElementById('ca-submit-btn');
+      if (btn) btn.textContent = isReg ? 'অ্যাকাউন্ট তৈরি করুন →' : 'লগইন করুন →';
+      const tLogin = document.getElementById('ca-tab-login');
+      const tReg = document.getElementById('ca-tab-register');
+      if (tLogin) tLogin.className = isReg ? 'py-1.5 rounded-lg text-xs font-bold text-[#9E9488]' : 'py-1.5 rounded-lg text-xs font-bold bg-[#FFC400] text-[#0A0806]';
+      if (tReg) tReg.className = isReg ? 'py-1.5 rounded-lg text-xs font-bold bg-[#FFC400] text-[#0A0806]' : 'py-1.5 rounded-lg text-xs font-bold text-[#9E9488]';
+    }
+
+    async function submitCloudAuth() {
+      const name = (document.getElementById('ca-name')?.value || '').trim();
+      const phone = (document.getElementById('ca-phone')?.value || '').trim();
+      const password = document.getElementById('ca-pass')?.value || '';
+      const endpoint = cloudAuthMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+      const body = cloudAuthMode === 'register' ? { name, phone, password } : { phone, password };
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          showToast(data.message || 'লগইন/রেজিস্ট্রেশন ব্যর্থ হয়েছে।', 'error');
+          return;
+        }
+        applyServerUser(data.user);
+        refreshCloudOrders();
+        closeModal('cloud-auth-modal');
+        showToast(data.message || 'সফলভাবে লগইন হয়েছে!', 'success');
+      } catch {
+        showToast('সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।', 'error');
+      }
+    }
+
+    // Guard Check (Requires real server-side D1 account)
     function requireUserAuth() {
-      if (appState.role === 'guest') {
-        showToast('গেস্ট মোডে লেনদেন বন্ধ আছে। অনুগ্রহ করে User মোডে সুইচ করুন।', 'error');
-        openRoleModal();
+      if (!cloudUserAuthed) {
+        showToast('অর্ডার বা অ্যাড মানি করতে আগে অ্যাকাউন্টে লগইন করুন।', 'info');
+        openCloudAuthModal('login');
         return false;
       }
       return true;
@@ -4344,43 +4514,41 @@
 
     async function executeStuApiOrder(endpoint, payload) {
       try {
-        const res = await fetch(`/api/successtopup/${endpoint}`, {
+        const kind = endpoint === 'bill-pay' ? 'bill-pay' : (payload.kind || 'recharge');
+        const res = await fetch('/api/orders/create', {
           method: 'POST',
+          credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({ ...payload, kind })
         });
-        const data = await res.json().catch(() => ({ result: false, message: 'সার্ভার থেকে অবৈধ রেসপন্স এসেছে' }));
-        if (res.ok && data && data.result === true) {
+        const data = await res.json().catch(() => ({ success: false, message: 'সার্ভার থেকে অবৈধ রেসপন্স এসেছে' }));
+        if (res.status === 401) {
+          cloudUserAuthed = false;
+          openCloudAuthModal('login');
+          return { ok: false, data, message: data.message || 'অর্ডার করতে আগে লগইন করুন!' };
+        }
+        if (res.status === 402 && data.insufficientBalance) {
+          openAddMoneyModal();
+          return { ok: false, data, message: data.message || 'পর্যাপ্ত ব্যালেন্স নেই! bKash/Nagad/Rocket দিয়ে অ্যাড মানি করুন।' };
+        }
+        if (res.ok && data && data.success === true) {
+          lastOrderServerUser = data.user || null;
           return { ok: true, data, message: data.message || 'অর্ডার সফলভাবে API দিয়ে সম্পন্ন হয়েছে!' };
         }
-        return { ok: false, data, message: (data && data.message) || 'API অর্ডার সম্পন্ন হয়নি (আপনার ব্যালেন্স কাটা হয়নি)।' };
+        if (data && data.user) applyServerUser(data.user);
+        return { ok: false, data, message: (data && data.message) || 'API অর্ডার সম্পন্ন হয়নি (ব্যালেন্স রিফান্ড করা হয়েছে)।' };
       } catch (err) {
-        return { ok: false, data: null, message: 'API সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে (আপনার ব্যালেন্স কাটা হয়নি)।' };
+        return { ok: false, data: null, message: 'সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।' };
       }
     }
 
     function deductUserWalletAfterApi(amount, desc, trxid, cashback = 0) {
-      const cost = Math.max(0, Number(amount) || 0);
-      appState.walletBalance = Math.max(0, Number((appState.walletBalance - cost + (Number(cashback) || 0)).toFixed(2)));
-      appState.lifetimeSpend = (Number(appState.lifetimeSpend) || 0) + cost;
-      const coinThreshold = Number(appState.settings?.coinRechargeThreshold) || 312;
-      if (cost >= coinThreshold) {
-        appState.rewardCoins = (Number(appState.rewardCoins) || 0) + 1;
+      // Wallet deduction already executed atomically in Cloudflare D1!
+      if (lastOrderServerUser) {
+        applyServerUser(lastOrderServerUser);
+        lastOrderServerUser = null;
       }
-      if (!Array.isArray(appState.ledger)) appState.ledger = [];
-      appState.ledger.unshift({
-        id: trxid || ('TXN-' + Date.now()),
-        title: desc,
-        desc,
-        amount: cost,
-        type: 'debit',
-        status: 'Completed',
-        time: 'এইমাত্র',
-        timestamp: new Date().toISOString()
-      });
-      syncUI();
-      renderLedger();
-      renderAdminOrdersList();
+      refreshCloudOrders();
       saveState();
     }
 
@@ -5663,46 +5831,82 @@
       }
     }
 
-    // Modal & Payment Helpers
+    // Modal & Payment Helpers (Real Cloudflare D1 + SMS Auto-Verify)
+    function updateGatewayNumberUI() {
+      const gw = appState.selectedGateway || 'bKash';
+      const label = document.getElementById('gw-number-label');
+      const numEl = document.getElementById('gw-receive-number');
+      let num = paymentGatewayInfo.bkashNumber;
+      if (gw === 'Nagad') num = paymentGatewayInfo.nagadNumber;
+      if (gw === 'Rocket') num = paymentGatewayInfo.rocketNumber;
+      if (label) label.textContent = `${gw} Personal Number (Send Money)`;
+      if (numEl) numEl.textContent = num || '01934109081';
+    }
+
+    function copyGatewayNumber() {
+      const num = document.getElementById('gw-receive-number')?.textContent?.trim();
+      if (!num) return;
+      navigator.clipboard?.writeText(num).then(() => showToast(`নম্বর কপি হয়েছে: ${num}`, 'success')).catch(() => showToast(num, 'info'));
+    }
+
     function openAddMoneyModal() {
       if (!requireUserAuth()) return;
+      updateGatewayNumberUI();
       document.getElementById('add-money-modal').classList.remove('hidden');
     }
 
     function selectGateway(gw) {
       appState.selectedGateway = gw;
       document.querySelectorAll('.gw-btn').forEach(btn => {
-        btn.className = 'gw-btn p-2.5 rounded-xl border border-[#2B2B30] bg-[#1E1E21] text-xs font-bold text-[#A3A099]';
+        btn.className = 'gw-btn p-2.5 rounded-xl border border-[#2A2218] bg-[#1A1510] text-xs font-bold text-[#9E9488]';
       });
-      const selectedBtn = document.getElementById(`gw-${gw.toLowerCase().replace('commerz', '')}`);
+      const selectedBtn = document.getElementById(`gw-${gw.toLowerCase()}`);
       if (selectedBtn) {
-        selectedBtn.className = 'gw-btn p-2.5 rounded-xl border border-[#FFC419] bg-[#2E2509] text-xs font-bold text-[#FFC419]';
+        selectedBtn.className = 'gw-btn p-2.5 rounded-xl border border-[#FFC400] bg-[#2E2308] text-xs font-bold text-[#FFC400]';
       }
+      updateGatewayNumberUI();
     }
 
     async function confirmAddMoney() {
-      const amt = Number(document.getElementById('add-money-amount').value);
-      if (!amt || amt < (appState.settings.minDeposit || 50)) {
-        showToast(`সর্বনিম্ন ৳${appState.settings.minDeposit || 50} অ্যাড মানি করুন।`, 'error');
+      if (!requireUserAuth()) return;
+      const amt = Number(document.getElementById('add-money-amount')?.value || 0);
+      const sender = (document.getElementById('add-money-sender')?.value || '').trim();
+      const trxId = (document.getElementById('add-money-trxid')?.value || '').trim().toUpperCase();
+      const minDep = Number(paymentGatewayInfo.minDeposit || 20);
+
+      if (!amt || amt < minDep) {
+        showToast(`সর্বনিম্ন ৳${minDep} অ্যাড মানি করুন।`, 'error');
+        return;
+      }
+      if (!trxId || trxId.length < 6) {
+        showToast('সঠিক TrxID দিন (কমপক্ষে ৬ অক্ষর)।', 'error');
         return;
       }
 
-      const res = await apiRequest('/api/wallet/add-money', 'POST', {
-        gateway: appState.selectedGateway,
-        amount: amt,
-        userPhone: appState.userProfile.phone
-      });
-
-      if (res && res.success) {
-        appState.walletBalance = res.newBalance;
-        if (res.transaction) appState.ledger.unshift(res.transaction);
+      try {
+        const res = await fetch('/api/payment/submit', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            method: appState.selectedGateway || 'bKash',
+            amount: amt,
+            sender,
+            trxId
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          showToast(data.message || 'ডিপোজিট সাবমিট হয়নি।', 'error');
+          return;
+        }
+        if (data.user) applyServerUser(data.user);
+        refreshCloudOrders();
+        if (document.getElementById('add-money-trxid')) document.getElementById('add-money-trxid').value = '';
         closeModal('add-money-modal');
-        syncUI();
-        renderLedger();
-        renderAdminOrdersList();
-        showToast(res.message, 'success');
-      } else {
-        showToast(res ? res.message : 'অ্যাড মানি সম্পন্ন হয়নি', 'error');
+        showToast(data.message, 'success');
+      } catch {
+        showToast('সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।', 'error');
       }
     }
 
@@ -6575,8 +6779,9 @@
         }
       } catch (e) {}
 
-      // Fetch live data from backend server database.json & Success TopUp proxy
+      // Fetch live data from backend server database.json & Success TopUp proxy & D1 cloud session
       bootstrapServerData();
+      loadCloudSession();
       fetchSuccessTopupOffers();
       initPromoSlider();
       renderSpecialOffers();
