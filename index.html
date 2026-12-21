@@ -939,13 +939,13 @@
         overflow-x: hidden;
       }
 
-      /* Fixed Header (81px) */
+      /* Fixed Header (60px Slim) */
       .dt-header {
         position: fixed;
         top: 0; left: 0; right: 0;
-        height: 81px;
+        height: 60px;
         z-index: 1000;
-        padding: 0 32px;
+        padding: 0 24px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -953,61 +953,61 @@
         border-bottom: 1px solid rgba(253, 193, 4, 0.45);
         box-shadow: 0 6px 26px rgba(0,0,0,0.45);
       }
-      .dt-header-left { display: flex; align-items: center; gap: 14px; }
+      .dt-header-left { display: flex; align-items: center; gap: 11px; }
       .dt-burger {
-        width: 38px; height: 38px; border-radius: 10px; border: none;
+        width: 34px; height: 34px; border-radius: 9px; border: none;
         background: transparent; color: #F7F5F4; cursor: default;
         display: flex; align-items: center; justify-content: center;
       }
-      .dt-divider { width: 1px; height: 38px; background: rgba(255,255,255,0.14); }
+      .dt-divider { width: 1px; height: 28px; background: rgba(255,255,255,0.14); }
       .dt-logo-box {
-        width: 50px; height: 50px; border-radius: 14px;
+        width: 38px; height: 38px; border-radius: 11px;
         background: linear-gradient(135deg, #FFD21A 0%, #FDC104 60%, #E9A900 100%);
-        color: #160108; font-weight: 900; font-size: 23px;
+        color: #160108; font-weight: 900; font-size: 18px;
         display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 0 22px rgba(253,193,4,0.28);
+        box-shadow: 0 0 18px rgba(253,193,4,0.28);
         flex-shrink: 0;
       }
-      .dt-brand-name { font-size: 24px; font-weight: 800; line-height: 1.1; color: #F7F5F4; display: flex; align-items: center; gap: 6px; }
+      .dt-brand-name { font-size: 19px; font-weight: 800; line-height: 1.05; color: #F7F5F4; display: flex; align-items: center; gap: 5px; }
       .dt-brand-name span { color: #FDC104; }
       .dt-verified {
-        width: 16px; height: 16px; border-radius: 50%; background: #1877F2;
-        color: #fff; font-size: 10px; font-weight: 900;
+        width: 14px; height: 14px; border-radius: 50%; background: #1877F2;
+        color: #fff; font-size: 9px; font-weight: 900;
         display: inline-flex; align-items: center; justify-content: center;
       }
-      .dt-tagline { font-size: 11px; color: #BFA9A9; margin-top: 2px; }
+      .dt-tagline { font-size: 9.5px; color: #BFA9A9; margin-top: 1px; }
 
-      .dt-center-nav { display: flex; align-items: center; gap: 22px; }
+      .dt-center-nav { display: flex; align-items: center; gap: 14px; }
       .dt-nav-btn {
-        height: 43px; padding: 0 18px; border-radius: 25px;
+        height: 36px; padding: 0 14px; border-radius: 25px;
         border: 1px solid transparent; background: transparent;
-        color: #F7F5F4; font-size: 14px; font-weight: 600;
-        display: inline-flex; align-items: center; gap: 8px;
+        color: #F7F5F4; font-size: 13px; font-weight: 600;
+        display: inline-flex; align-items: center; gap: 6px;
         cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
       }
       .dt-nav-btn:hover { color: #FDC104; background: rgba(253,193,4,0.1); }
       .dt-nav-btn.active {
         background: linear-gradient(110deg, #FFD21A 0%, #FDC104 55%, #E9A900 100%);
         color: #160108; font-weight: 800;
-        box-shadow: 0 0 20px rgba(253,193,4,0.28);
+        box-shadow: 0 0 16px rgba(253,193,4,0.28);
       }
       .dt-nav-btn.hub-pill {
         border-color: rgba(253,193,4,0.55);
         color: #FDC104;
       }
 
-      .dt-header-right { display: flex; align-items: center; gap: 12px; }
+      .dt-header-right { display: flex; align-items: center; gap: 10px; }
       .dt-balance-pill {
-        min-width: 120px; height: 43px; padding: 0 16px;
+        min-width: 105px; height: 36px; padding: 0 13px;
         border-radius: 30px; border: 1px solid #D99A00;
         background: rgba(40,5,15,0.85); color: #FDC104;
-        font-size: 15px; font-weight: 800;
-        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        font-size: 13.5px; font-weight: 800;
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
         cursor: pointer; transition: all 0.2s;
       }
       .dt-balance-pill:hover { box-shadow: 0 0 16px rgba(253,193,4,0.3); }
       .dt-notif-btn {
-        position: relative; width: 44px; height: 44px; border-radius: 50%;
+        position: relative; width: 36px; height: 36px; border-radius: 50%;
         border: 1px solid rgba(255,255,255,0.12); background: rgba(20,0,8,0.55);
         color: #F7F5F4; cursor: pointer;
         display: flex; align-items: center; justify-content: center;
@@ -1015,15 +1015,15 @@
       }
       .dt-notif-btn:hover { border-color: #FDC104; color: #FDC104; }
       .dt-notif-dot {
-        position: absolute; top: 9px; right: 10px;
-        width: 8px; height: 8px; border-radius: 50%;
+        position: absolute; top: 7px; right: 8px;
+        width: 7px; height: 7px; border-radius: 50%;
         background: #F04444; box-shadow: 0 0 6px #F04444;
       }
 
       /* Fixed Left Sidebar (202px) */
       .dt-sidebar {
         position: fixed;
-        top: 81px; left: 0; bottom: 63px;
+        top: 60px; left: 0; bottom: 63px;
         width: 202px;
         padding: 18px 16px;
         background: linear-gradient(180deg, #370413 0%, #25020B 100%);
@@ -1082,7 +1082,7 @@
       /* Main Content Area (Compact Laptop Fit — Header/Sidebar Untouched) */
       .dt-main {
         margin-left: 202px;
-        padding: 89px 18px 72px 16px;
+        padding: 68px 18px 72px 16px;
         display: flex; flex-direction: column; gap: 9px;
         min-height: 100vh;
       }
@@ -1388,7 +1388,7 @@
 
       @media (max-width: 1360px) {
         .dt-sidebar { width: 190px; padding: 14px 12px; }
-        .dt-main { margin-left: 190px; padding: 88px 14px 70px 14px; }
+        .dt-main { margin-left: 190px; padding: 68px 14px 70px 14px; }
         .dt-bottom-row { grid-template-columns: minmax(0, 1fr) 265px; }
         .dt-hero-title { font-size: 17px; }
         .dt-hero-sub { font-size: 11px; }
