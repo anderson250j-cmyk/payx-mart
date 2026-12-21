@@ -1103,9 +1103,20 @@
         border: 1px solid #A51C40;
         background: linear-gradient(115deg, #5A0923 0%, #350511 55%, #18030A 100%);
         overflow: hidden;
+        padding: 0;
+        display: block;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+      }
+      .dt-hero-track {
+        display: flex; width: 100%; height: 100%;
+        transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        will-change: transform;
+      }
+      .dt-hero-slide {
+        flex: 0 0 100%; width: 100%; height: 100%;
         padding: 20px 26px;
         display: flex; align-items: center; justify-content: space-between;
-        box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+        position: relative;
       }
       .dt-hero-left { position: relative; z-index: 2; max-width: 62%; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
       .dt-hero-badge {
@@ -1137,36 +1148,15 @@
       .dt-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer; transition: all 0.28s ease; }
       .dt-dot.active { width: 20px; border-radius: 99px; background: #FDC104; }
 
-      /* Shared Running Notice Board (Desktop) */
+      /* Previous Metallic Charcoal Notice Board (Desktop) */
       .dt-notice-bar {
-        display: flex; align-items: center; gap: 10px;
-        height: 38px; padding: 0 12px 0 6px;
-        border-radius: 999px;
-        background: linear-gradient(90deg, #3D0616 0%, #24030C 55%, #3A0615 100%);
-        border: 1px solid rgba(253,193,4,0.42);
-        box-shadow: 0 4px 16px rgba(0,0,0,0.32);
-        overflow: hidden;
+        display: flex; align-items: center; justify-content: space-between;
+        height: 36px; padding: 0 12px;
+        border-radius: 14px;
+        background: linear-gradient(180deg, #242629 0%, #08090A 100%);
+        border: 1px solid #B9B9B9;
+        overflow: hidden; cursor: pointer;
       }
-      .dt-notice-pill {
-        flex-shrink: 0; height: 26px; padding: 0 11px; border-radius: 999px;
-        background: linear-gradient(110deg, #FFD21A 0%, #FDC104 100%);
-        color: #160108; font-size: 11.5px; font-weight: 800;
-        display: inline-flex; align-items: center; gap: 5px;
-      }
-      .dt-notice-viewport { flex: 1; overflow: hidden; white-space: nowrap; position: relative; }
-      .dt-notice-track {
-        display: inline-flex; align-items: center; gap: 42px;
-        color: #F7E8D0; font-size: 12.5px; font-weight: 600;
-        will-change: transform;
-        animation: payxNoticeScroll 24s linear infinite;
-      }
-      .dt-notice-bar:hover .dt-notice-track { animation-play-state: paused; }
-      @keyframes payxNoticeScroll {
-        0% { transform: translateX(0); }
-        100% { transform: translateX(-50%); }
-      }
-      .dt-hero-left, .mh-hero-copy { transition: opacity 0.25s ease, transform 0.25s ease; }
-      .hero-swap-out { opacity: 0 !important; transform: translateY(6px); }
 
       .dt-wallet-card {
         height: 196px; padding: 18px 16px;
@@ -1457,11 +1447,22 @@
 
       /* Hero Banner */
       .mh-hero {
-        position: relative; min-height: 192px; padding: 16px 15px 24px;
+        position: relative; min-height: 192px; padding: 0;
         border-radius: 22px; border: 1.5px solid #B52A43;
         background: linear-gradient(115deg, #5A0923 0%, #350511 55%, #18030A 100%);
-        overflow: hidden; display: flex; align-items: center; justify-content: space-between;
+        overflow: hidden; display: block;
         box-shadow: 0 8px 26px rgba(0,0,0,0.4);
+      }
+      .mh-hero-track {
+        display: flex; width: 100%; height: 100%;
+        transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        will-change: transform;
+      }
+      .mh-hero-slide {
+        flex: 0 0 100%; width: 100%; min-height: 192px;
+        padding: 16px 15px 28px;
+        display: flex; align-items: center; justify-content: space-between;
+        position: relative;
       }
       .mh-hero-copy { position: relative; z-index: 2; max-width: 62%; display: flex; flex-direction: column; gap: 7px; align-items: flex-start; }
       .mh-badge {
@@ -1489,33 +1490,14 @@
       .mh-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.35); cursor: pointer; transition: all 0.28s ease; }
       .mh-dot.active { width: 18px; border-radius: 99px; background: #FDC104; }
 
-      /* Running Notice Board (Mobile) */
+      /* Previous Metallic Charcoal Notice Board (Mobile) */
       .mh-notice-bar {
-        display: flex; align-items: center; gap: 8px;
-        height: 34px; padding: 0 10px 0 5px;
-        border-radius: 999px;
-        background: linear-gradient(90deg, #3D0616 0%, #24030C 55%, #3A0615 100%);
-        border: 1px solid rgba(253,193,4,0.45);
-        box-shadow: 0 4px 14px rgba(0,0,0,0.35);
-        overflow: hidden;
-      }
-      .mh-notice-pill {
-        flex-shrink: 0; height: 24px; padding: 0 9px; border-radius: 999px;
-        background: linear-gradient(110deg, #FFD21A 0%, #FDC104 100%);
-        color: #160108; font-size: 10.5px; font-weight: 800;
-        display: inline-flex; align-items: center; gap: 4px;
-      }
-      .mh-notice-viewport { flex: 1; overflow: hidden; white-space: nowrap; position: relative; }
-      .mh-notice-track {
-        display: inline-flex; align-items: center; gap: 34px;
-        color: #F7E8D0; font-size: 11.5px; font-weight: 600;
-        will-change: transform;
-        animation: payxNoticeScroll 22s linear infinite;
-      }
-      .mh-notice-bar:active .mh-notice-track { animation-play-state: paused; }
-      @keyframes payxNoticeScroll {
-        0% { transform: translateX(0); }
-        100% { transform: translateX(-50%); }
+        display: flex; align-items: center; justify-content: space-between;
+        height: 32px; padding: 0 10px;
+        border-radius: 14px;
+        background: linear-gradient(180deg, #242629 0%, #08090A 100%);
+        border: 1px solid #B9B9B9;
+        overflow: hidden; cursor: pointer;
       }
 
       /* Quick Services 3x2 */
@@ -1901,54 +1883,97 @@
     </aside>
 
     <main class="dt-main">
-      <!-- Desktop Running Notice Board -->
-      <div class="dt-notice-bar" role="region" aria-label="Notice Board">
-        <span class="dt-notice-pill">📢 নোটিশ</span>
-        <div class="dt-notice-viewport">
-          <div class="dt-notice-track" id="dt-notice-track">
-            <span>🎉 আজ রবি ও এয়ারটেল রিচার্জে ১৫% ইনস্ট্যান্ট ক্যাশব্যাক! ⚡ ৳৩১২+ রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন! 🚀 PayxMarket - এক প্ল্যাটফর্মে সকল ডিজিটাল ও ই-কমার্স সেবা।</span>
-            <span>🎉 আজ রবি ও এয়ারটেল রিচার্জে ১৫% ইনস্ট্যান্ট ক্যাশব্যাক! ⚡ ৳৩১২+ রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন! 🚀 PayxMarket - এক প্ল্যাটফর্মে সকল ডিজিটাল ও ই-কমার্স সেবা।</span>
+      <!-- Desktop Notice Board (Matches Previous Design) -->
+      <div class="dt-notice-bar" onclick="openNotificationModal()" role="region" aria-label="Notice Board">
+        <div style="display:flex;align-items:center;min-width:0;flex:1;height:100%;overflow:hidden;">
+          <svg style="width:18px;height:18px;color:#fff;flex-shrink:0;" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M21 3.5v17c0 .55-.45 1-1 1-.22 0-.44-.07-.62-.21L13.7 17H8c-1.1 0-2-.9-2-2V9c0-1.1.9-2 2-2h5.7l5.68-4.29c.18-.14.4-.21.62-.21.55 0 1 .45 1 1zM4 9c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1h1V9H4zm5 12h2v2H9v-2z"/>
+          </svg>
+          <span style="width:1px;height:14px;background:#888888;margin:0 8px;flex-shrink:0;"></span>
+          <div class="notice-ticker-wrap">
+            <div class="notice-ticker-track" id="dt-notice-track">
+              <span class="notice-ticker-item">🎉 আজ রবি ও এয়ারটেল রিচার্জে ১৫% ইনস্ট্যান্ট ক্যাশব্যাক! ⚡ ৳৩১২+ রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন! 🚀 PayxMarket - এক প্ল্যাটফর্মে সকল ডিজিটাল ও ই-কমার্স সেবা।</span>
+              <span class="notice-ticker-item">🎉 আজ রবি ও এয়ারটেল রিচার্জে ১৫% ইনস্ট্যান্ট ক্যাশব্যাক! ⚡ ৳৩১২+ রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন! 🚀 PayxMarket - এক প্ল্যাটফর্মে সকল ডিজিটাল ও ই-কমার্স সেবা।</span>
+            </div>
           </div>
         </div>
+        <svg style="width:16px;height:16px;color:#fff;flex-shrink:0;margin-left:4px;" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
       </div>
 
       <div class="dt-top-row">
         <section class="dt-hero" id="dt-hero-banner">
-          <div class="dt-hero-left" id="dt-hero-copy">
-            <span class="dt-hero-badge" id="dt-hero-badge">⚡ MEGA DRIVE OFFER</span>
-            <h1 class="dt-hero-title" id="dt-hero-title">৫০GB+ ড্রাইভ প্যাকে ধামাকা অফার!</h1>
-            <p class="dt-hero-sub" id="dt-hero-sub">সাথে থাকুন, পাচ্ছেন ৯.৭% পর্যন্ত ইনস্ট্যান্ট বোনাস</p>
-            <button type="button" class="dt-hero-cta" id="dt-hero-cta" onclick="dtOpenService('drive')">এখনই রিচার্জ করুন →</button>
-          </div>
-          <div class="dt-hero-art">
-            <svg viewBox="0 0 260 175" width="240" height="162" fill="none">
-              <defs>
-                <linearGradient id="dtGiftRed" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#A8183F"/><stop offset="100%" stop-color="#4A0618"/>
-                </linearGradient>
-                <linearGradient id="dtGoldRib" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#FFE15A"/><stop offset="100%" stop-color="#D99400"/>
-                </linearGradient>
-                <radialGradient id="dtOrbGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#FDC104" stop-opacity="0.45"/>
-                  <stop offset="100%" stop-color="#FDC104" stop-opacity="0"/>
-                </radialGradient>
-              </defs>
-              <ellipse cx="135" cy="105" rx="95" ry="52" fill="url(#dtOrbGlow)"/>
-              <ellipse cx="135" cy="112" rx="92" ry="26" stroke="#FDC104" stroke-width="2.5" opacity="0.7" transform="rotate(-10 135 112)"/>
-              <ellipse cx="135" cy="112" rx="76" ry="18" stroke="#FFE15A" stroke-width="1.2" opacity="0.55" transform="rotate(-10 135 112)"/>
-              <rect x="92" y="68" width="84" height="66" rx="10" fill="url(#dtGiftRed)" stroke="#D99A00" stroke-width="1.2"/>
-              <rect x="85" y="54" width="98" height="22" rx="6" fill="#8C1234" stroke="#FDC104" stroke-width="1"/>
-              <rect x="125" y="54" width="18" height="80" fill="url(#dtGoldRib)"/>
-              <rect x="85" y="61" width="98" height="8" fill="url(#dtGoldRib)"/>
-              <path d="M134 54 C112 28, 92 42, 118 54 Z" fill="url(#dtGoldRib)"/>
-              <path d="M134 54 C156 28, 176 42, 150 54 Z" fill="url(#dtGoldRib)"/>
-              <circle cx="48" cy="60" r="14" fill="url(#dtGoldRib)" stroke="#FFF0A6" stroke-width="1.5"/>
-              <text x="48" y="65" text-anchor="middle" fill="#5E3900" font-size="14" font-weight="900">৳</text>
-              <circle cx="212" cy="48" r="11" fill="url(#dtGoldRib)" stroke="#FFF0A6" stroke-width="1.2"/>
-              <text x="212" y="52" text-anchor="middle" fill="#5E3900" font-size="11" font-weight="900">৳</text>
-              <circle cx="204" cy="134" r="9" fill="url(#dtGoldRib)" opacity="0.9"/>
-            </svg>
+          <div class="dt-hero-track" id="dt-hero-track">
+            <!-- Slide 1 -->
+            <div class="dt-hero-slide">
+              <div class="dt-hero-left">
+                <span class="dt-hero-badge">⚡ MEGA DRIVE OFFER</span>
+                <h1 class="dt-hero-title">৫০GB+ ড্রাইভ প্যাকে ধামাকা অফার!</h1>
+                <p class="dt-hero-sub">সাথে থাকুন, পাচ্ছেন ৯.৭% পর্যন্ত ইনস্ট্যান্ট বোনাস</p>
+                <button type="button" class="dt-hero-cta" onclick="dtOpenService('drive')">এখনই রিচার্জ করুন →</button>
+              </div>
+              <div class="dt-hero-art">
+                <svg viewBox="0 0 260 175" width="240" height="162" fill="none">
+                  <defs>
+                    <linearGradient id="dtGiftRed" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#A8183F"/><stop offset="100%" stop-color="#4A0618"/>
+                    </linearGradient>
+                    <linearGradient id="dtGoldRib" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#FFE15A"/><stop offset="100%" stop-color="#D99400"/>
+                    </linearGradient>
+                    <radialGradient id="dtOrbGlow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#FDC104" stop-opacity="0.45"/>
+                      <stop offset="100%" stop-color="#FDC104" stop-opacity="0"/>
+                    </radialGradient>
+                  </defs>
+                  <ellipse cx="135" cy="105" rx="95" ry="52" fill="url(#dtOrbGlow)"/>
+                  <ellipse cx="135" cy="112" rx="92" ry="26" stroke="#FDC104" stroke-width="2.5" opacity="0.7" transform="rotate(-10 135 112)"/>
+                  <ellipse cx="135" cy="112" rx="76" ry="18" stroke="#FFE15A" stroke-width="1.2" opacity="0.55" transform="rotate(-10 135 112)"/>
+                  <rect x="92" y="68" width="84" height="66" rx="10" fill="url(#dtGiftRed)" stroke="#D99A00" stroke-width="1.2"/>
+                  <rect x="85" y="54" width="98" height="22" rx="6" fill="#8C1234" stroke="#FDC104" stroke-width="1"/>
+                  <rect x="125" y="54" width="18" height="80" fill="url(#dtGoldRib)"/>
+                  <rect x="85" y="61" width="98" height="8" fill="url(#dtGoldRib)"/>
+                  <path d="M134 54 C112 28, 92 42, 118 54 Z" fill="url(#dtGoldRib)"/>
+                  <path d="M134 54 C156 28, 176 42, 150 54 Z" fill="url(#dtGoldRib)"/>
+                  <circle cx="48" cy="60" r="14" fill="url(#dtGoldRib)" stroke="#FFF0A6" stroke-width="1.5"/>
+                  <text x="48" y="65" text-anchor="middle" fill="#5E3900" font-size="14" font-weight="900">৳</text>
+                  <circle cx="212" cy="48" r="11" fill="url(#dtGoldRib)" stroke="#FFF0A6" stroke-width="1.2"/>
+                  <text x="212" y="52" text-anchor="middle" fill="#5E3900" font-size="11" font-weight="900">৳</text>
+                  <circle cx="204" cy="134" r="9" fill="url(#dtGoldRib)" opacity="0.9"/>
+                </svg>
+              </div>
+            </div>
+            <!-- Slide 2 -->
+            <div class="dt-hero-slide" style="background: linear-gradient(115deg, #4B0A2B 0%, #2B0414 55%, #140208 100%);">
+              <div class="dt-hero-left">
+                <span class="dt-hero-badge">🔥 INSTANT CASHBACK</span>
+                <h1 class="dt-hero-title">রবি ও এয়ারটেলে স্পেশাল রিচার্জ অফার!</h1>
+                <p class="dt-hero-sub">অটো পেমেন্টে পাচ্ছেন ইনস্ট্যান্ট ক্যাশব্যাক ও রিওয়ার্ড কয়েন</p>
+                <button type="button" class="dt-hero-cta" onclick="dtOpenService('mobile')">রিচার্জ করুন →</button>
+              </div>
+              <div class="dt-hero-art" style="font-size:84px;filter:drop-shadow(0 8px 24px rgba(253,193,4,0.45));">🎁</div>
+            </div>
+            <!-- Slide 3 -->
+            <div class="dt-hero-slide" style="background: linear-gradient(115deg, #520D1A 0%, #2F0610 55%, #170307 100%);">
+              <div class="dt-hero-left">
+                <span class="dt-hero-badge">📦 LIVE API OFFERS</span>
+                <h1 class="dt-hero-title">সকল সিমে ৩৪০+ রেগুলার ও বান্ডেল প্যাক!</h1>
+                <p class="dt-hero-sub">GP, Robi, Airtel, BL ও Teletalk-এর লাইভ প্যাক এক ক্লিকে</p>
+                <button type="button" class="dt-hero-cta" onclick="dtOpenService('regular')">প্যাক দেখুন →</button>
+              </div>
+              <div class="dt-hero-art" style="font-size:82px;filter:drop-shadow(0 8px 24px rgba(253,193,4,0.4));">🚀</div>
+            </div>
+            <!-- Slide 4 -->
+            <div class="dt-hero-slide" style="background: linear-gradient(115deg, #4A1109 0%, #2C060D 55%, #160208 100%);">
+              <div class="dt-hero-left">
+                <span class="dt-hero-badge">⚡ BILL PAY &amp; MORE</span>
+                <h1 class="dt-hero-title">বিদ্যুৎ বিল ও ইউটিলিটি পেমেন্ট মুহূর্তেই!</h1>
+                <p class="dt-hero-sub">নিরাপদ ওয়ালেট ব্যালেন্স থেকে সহজেই সকল বিল পরিশোধ করুন</p>
+                <button type="button" class="dt-hero-cta" onclick="dtOpenService('bill')">বিল পে করুন →</button>
+              </div>
+              <div class="dt-hero-art" style="font-size:82px;filter:drop-shadow(0 8px 24px rgba(253,193,4,0.45));">⚡</div>
+            </div>
           </div>
           <div class="dt-hero-dots" id="dt-hero-dots">
             <span class="dt-dot active" onclick="goPayxHeroSlide(0)"></span>
@@ -2154,46 +2179,89 @@
     </header>
 
     <div class="mh-container">
-      <!-- Mobile Running Notice Board -->
-      <div class="mh-notice-bar" role="region" aria-label="Notice Board">
-        <span class="mh-notice-pill">📢 নোটিশ</span>
-        <div class="mh-notice-viewport">
-          <div class="mh-notice-track" id="mh-notice-track">
-            <span>🎉 আজ রবি ও এয়ারটেল রিচার্জে ১৫% ইনস্ট্যান্ট ক্যাশব্যাক! ⚡ ৳৩১২+ রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন! 🚀 PayxMarket - এক প্ল্যাটফর্মে সকল ডিজিটাল ও ই-কমার্স সেবা।</span>
-            <span>🎉 আজ রবি ও এয়ারটেল রিচার্জে ১৫% ইনস্ট্যান্ট ক্যাশব্যাক! ⚡ ৳৩১২+ রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন! 🚀 PayxMarket - এক প্ল্যাটফর্মে সকল ডিজিটাল ও ই-কমার্স সেবা।</span>
+      <!-- Mobile Notice Board (Matches Previous Design) -->
+      <div class="mh-notice-bar" onclick="openNotificationModal()" role="region" aria-label="Notice Board">
+        <div style="display:flex;align-items:center;min-width:0;flex:1;height:100%;overflow:hidden;">
+          <svg style="width:18px;height:18px;color:#fff;flex-shrink:0;" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M21 3.5v17c0 .55-.45 1-1 1-.22 0-.44-.07-.62-.21L13.7 17H8c-1.1 0-2-.9-2-2V9c0-1.1.9-2 2-2h5.7l5.68-4.29c.18-.14.4-.21.62-.21.55 0 1 .45 1 1zM4 9c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1h1V9H4zm5 12h2v2H9v-2z"/>
+          </svg>
+          <span style="width:1px;height:14px;background:#888888;margin:0 8px;flex-shrink:0;"></span>
+          <div class="notice-ticker-wrap">
+            <div class="notice-ticker-track" id="mh-notice-track">
+              <span class="notice-ticker-item">🎉 আজ রবি ও এয়ারটেল রিচার্জে ১৫% ইনস্ট্যান্ট ক্যাশব্যাক! ⚡ ৳৩১২+ রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন! 🚀 PayxMarket - এক প্ল্যাটফর্মে সকল ডিজিটাল ও ই-কমার্স সেবা।</span>
+              <span class="notice-ticker-item">🎉 আজ রবি ও এয়ারটেল রিচার্জে ১৫% ইনস্ট্যান্ট ক্যাশব্যাক! ⚡ ৳৩১২+ রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন! 🚀 PayxMarket - এক প্ল্যাটফর্মে সকল ডিজিটাল ও ই-কমার্স সেবা।</span>
+            </div>
           </div>
         </div>
+        <svg style="width:16px;height:16px;color:#fff;flex-shrink:0;margin-left:4px;" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
       </div>
 
       <!-- Hero Banner -->
       <section class="mh-hero" id="mh-hero-banner">
-        <div class="mh-hero-copy" id="mh-hero-copy">
-          <span class="mh-badge" id="mh-hero-badge">⚡ MEGA DRIVE OFFER</span>
-          <h1 class="mh-hero-title" id="mh-hero-title">৫০GB+ ড্রাইভ প্যাকে ধামাকা অফার!</h1>
-          <p class="mh-hero-sub" id="mh-hero-sub">সকল সিমে লাইভ স্টক ও ইনস্ট্যান্ট বোনাস</p>
-          <button type="button" class="mh-hero-cta" id="mh-hero-cta" onclick="mhOpenService('drive')">এখনই রিচার্জ করুন →</button>
-        </div>
-        <div class="mh-hero-art">
-          <svg viewBox="0 0 220 175" width="100%" height="auto" fill="none">
-            <defs>
-              <linearGradient id="mhBoxF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#A8183F"/><stop offset="100%" stop-color="#4A0618"/></linearGradient>
-              <linearGradient id="mhRib" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF099"/><stop offset="50%" stop-color="#FDC104"/><stop offset="100%" stop-color="#B87A00"/></linearGradient>
-              <radialGradient id="mhGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FDC104" stop-opacity="0.55"/><stop offset="100%" stop-color="#FDC104" stop-opacity="0"/></radialGradient>
-            </defs>
-            <ellipse cx="118" cy="108" rx="88" ry="48" fill="url(#mhGlow)"/>
-            <ellipse cx="118" cy="120" rx="84" ry="22" stroke="#FDC104" stroke-width="2.6" opacity="0.75" transform="rotate(-11 118 120)"/>
-            <polygon points="82,76 122,62 122,126 82,138" fill="url(#mhBoxF)" stroke="#D99A00" stroke-width="1"/>
-            <polygon points="122,62 162,76 162,138 122,126" fill="#5A0923" stroke="#9A6800" stroke-width="1"/>
-            <polygon points="96,71 109,67 109,130 96,134" fill="url(#mhRib)"/>
-            <polygon points="136,67 149,71 149,134 136,130" fill="url(#mhRib)"/>
-            <polygon points="75,58 122,42 169,58 122,74" fill="#B01945" stroke="#FDC104" stroke-width="1.2"/>
-            <path d="M122 52 C98 22, 74 36, 104 54 Z" fill="url(#mhRib)"/>
-            <path d="M122 52 C146 22, 170 36, 140 54 Z" fill="url(#mhRib)"/>
-            <circle cx="42" cy="54" r="13" fill="url(#mhRib)" stroke="#FFF0A6" stroke-width="1.5"/>
-            <text x="42" y="59" text-anchor="middle" fill="#5E3900" font-size="12" font-weight="900">৳</text>
-            <circle cx="186" cy="48" r="10" fill="url(#mhRib)" stroke="#FFF0A6" stroke-width="1.2"/>
-            <text x="186" y="52" text-anchor="middle" fill="#5E3900" font-size="10" font-weight="900">৳</text>
-          </svg>
+        <div class="mh-hero-track" id="mh-hero-track">
+          <!-- Slide 1 -->
+          <div class="mh-hero-slide">
+            <div class="mh-hero-copy">
+              <span class="mh-badge">⚡ MEGA DRIVE OFFER</span>
+              <h1 class="mh-hero-title">৫০GB+ ড্রাইভ প্যাকে ধামাকা অফার!</h1>
+              <p class="mh-hero-sub">সকল সিমে লাইভ স্টক ও ইনস্ট্যান্ট বোনাস</p>
+              <button type="button" class="mh-hero-cta" onclick="mhOpenService('drive')">এখনই রিচার্জ করুন →</button>
+            </div>
+            <div class="mh-hero-art">
+              <svg viewBox="0 0 220 175" width="100%" height="auto" fill="none">
+                <defs>
+                  <linearGradient id="mhBoxF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#A8183F"/><stop offset="100%" stop-color="#4A0618"/></linearGradient>
+                  <linearGradient id="mhRib" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF099"/><stop offset="50%" stop-color="#FDC104"/><stop offset="100%" stop-color="#B87A00"/></linearGradient>
+                  <radialGradient id="mhGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FDC104" stop-opacity="0.55"/><stop offset="100%" stop-color="#FDC104" stop-opacity="0"/></radialGradient>
+                </defs>
+                <ellipse cx="118" cy="108" rx="88" ry="48" fill="url(#mhGlow)"/>
+                <ellipse cx="118" cy="120" rx="84" ry="22" stroke="#FDC104" stroke-width="2.6" opacity="0.75" transform="rotate(-11 118 120)"/>
+                <polygon points="82,76 122,62 122,126 82,138" fill="url(#mhBoxF)" stroke="#D99A00" stroke-width="1"/>
+                <polygon points="122,62 162,76 162,138 122,126" fill="#5A0923" stroke="#9A6800" stroke-width="1"/>
+                <polygon points="96,71 109,67 109,130 96,134" fill="url(#mhRib)"/>
+                <polygon points="136,67 149,71 149,134 136,130" fill="url(#mhRib)"/>
+                <polygon points="75,58 122,42 169,58 122,74" fill="#B01945" stroke="#FDC104" stroke-width="1.2"/>
+                <path d="M122 52 C98 22, 74 36, 104 54 Z" fill="url(#mhRib)"/>
+                <path d="M122 52 C146 22, 170 36, 140 54 Z" fill="url(#mhRib)"/>
+                <circle cx="42" cy="54" r="13" fill="url(#mhRib)" stroke="#FFF0A6" stroke-width="1.5"/>
+                <text x="42" y="59" text-anchor="middle" fill="#5E3900" font-size="12" font-weight="900">৳</text>
+                <circle cx="186" cy="48" r="10" fill="url(#mhRib)" stroke="#FFF0A6" stroke-width="1.2"/>
+                <text x="186" y="52" text-anchor="middle" fill="#5E3900" font-size="10" font-weight="900">৳</text>
+              </svg>
+            </div>
+          </div>
+          <!-- Slide 2 -->
+          <div class="mh-hero-slide" style="background: linear-gradient(115deg, #4B0A2B 0%, #2B0414 55%, #140208 100%);">
+            <div class="mh-hero-copy">
+              <span class="mh-badge">🔥 INSTANT CASHBACK</span>
+              <h1 class="mh-hero-title">রবি ও এয়ারটেলে স্পেশাল রিচার্জ!</h1>
+              <p class="mh-hero-sub">অটো পেমেন্টে ইনস্ট্যান্ট ক্যাশব্যাক ও বোনাস</p>
+              <button type="button" class="mh-hero-cta" onclick="mhOpenService('mobile')">রিচার্জ করুন →</button>
+            </div>
+            <div class="mh-hero-art" style="display:flex;align-items:center;justify-content:center;font-size:74px;right:8px;bottom:26px;filter:drop-shadow(0 6px 18px rgba(253,193,4,0.45));">🎁</div>
+          </div>
+          <!-- Slide 3 -->
+          <div class="mh-hero-slide" style="background: linear-gradient(115deg, #520D1A 0%, #2F0610 55%, #170307 100%);">
+            <div class="mh-hero-copy">
+              <span class="mh-badge">📦 LIVE API OFFERS</span>
+              <h1 class="mh-hero-title">সকল সিমে ৩৪০+ রেগুলার প্যাক!</h1>
+              <p class="mh-hero-sub">GP, Robi, Airtel, BL ও TT লাইভ অফার</p>
+              <button type="button" class="mh-hero-cta" onclick="mhOpenService('regular')">প্যাক দেখুন →</button>
+            </div>
+            <div class="mh-hero-art" style="display:flex;align-items:center;justify-content:center;font-size:72px;right:8px;bottom:26px;filter:drop-shadow(0 6px 18px rgba(253,193,4,0.4));">🚀</div>
+          </div>
+          <!-- Slide 4 -->
+          <div class="mh-hero-slide" style="background: linear-gradient(115deg, #4A1109 0%, #2C060D 55%, #160208 100%);">
+            <div class="mh-hero-copy">
+              <span class="mh-badge">⚡ BILL PAY &amp; MORE</span>
+              <h1 class="mh-hero-title">বিদ্যুৎ বিল পেমেন্ট মুহূর্তেই!</h1>
+              <p class="mh-hero-sub">ওয়ালেট থেকে সহজেই সকল বিল পরিশোধ করুন</p>
+              <button type="button" class="mh-hero-cta" onclick="mhOpenService('bill')">বিল পে করুন →</button>
+            </div>
+            <div class="mh-hero-art" style="display:flex;align-items:center;justify-content:center;font-size:72px;right:8px;bottom:26px;filter:drop-shadow(0 6px 18px rgba(253,193,4,0.45));">⚡</div>
+          </div>
         </div>
         <div class="mh-dots" id="mh-hero-dots">
           <span class="mh-dot active" onclick="goPayxHeroSlide(0)"></span>
@@ -5351,11 +5419,11 @@
       }
       const dtNotice = document.getElementById('dt-notice-track');
       if (dtNotice) {
-        dtNotice.innerHTML = `<span>${text}</span><span>${text}</span>`;
+        dtNotice.innerHTML = `<span class="notice-ticker-item">${text}</span><span class="notice-ticker-item">${text}</span>`;
       }
       const mhNotice = document.getElementById('mh-notice-track');
       if (mhNotice) {
-        mhNotice.innerHTML = `<span>${text}</span><span>${text}</span>`;
+        mhNotice.innerHTML = `<span class="notice-ticker-item">${text}</span><span class="notice-ticker-item">${text}</span>`;
       }
     }
 
@@ -8475,45 +8543,13 @@
     let payxHeroTimer = null;
 
     function applyPayxHeroSlide(idx) {
-      const s = payxHeroSlides[idx];
-      if (!s) return;
+      const dtTrack = document.getElementById('dt-hero-track');
+      const mhTrack = document.getElementById('mh-hero-track');
+      if (dtTrack) dtTrack.style.transform = `translateX(-${idx * 100}%)`;
+      if (mhTrack) mhTrack.style.transform = `translateX(-${idx * 100}%)`;
 
-      const dtCopy = document.getElementById('dt-hero-copy');
-      const mhCopy = document.getElementById('mh-hero-copy');
-      if (dtCopy) dtCopy.classList.add('hero-swap-out');
-      if (mhCopy) mhCopy.classList.add('hero-swap-out');
-
-      setTimeout(() => {
-        const dtBadge = document.getElementById('dt-hero-badge');
-        const dtTitle = document.getElementById('dt-hero-title');
-        const dtSub = document.getElementById('dt-hero-sub');
-        const dtCta = document.getElementById('dt-hero-cta');
-        if (dtBadge) dtBadge.textContent = s.badge;
-        if (dtTitle) dtTitle.textContent = s.title;
-        if (dtSub) dtSub.textContent = s.subDt;
-        if (dtCta) {
-          dtCta.textContent = s.cta;
-          dtCta.setAttribute('onclick', "dtOpenService('" + s.srv + "')");
-        }
-
-        const mhBadge = document.getElementById('mh-hero-badge');
-        const mhTitle = document.getElementById('mh-hero-title');
-        const mhSub = document.getElementById('mh-hero-sub');
-        const mhCta = document.getElementById('mh-hero-cta');
-        if (mhBadge) mhBadge.textContent = s.badge;
-        if (mhTitle) mhTitle.textContent = s.title;
-        if (mhSub) mhSub.textContent = s.subMh;
-        if (mhCta) {
-          mhCta.textContent = s.cta;
-          mhCta.setAttribute('onclick', "mhOpenService('" + s.srv + "')");
-        }
-
-        document.querySelectorAll('#dt-hero-dots .dt-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
-        document.querySelectorAll('#mh-hero-dots .mh-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
-
-        if (dtCopy) dtCopy.classList.remove('hero-swap-out');
-        if (mhCopy) mhCopy.classList.remove('hero-swap-out');
-      }, 170);
+      document.querySelectorAll('#dt-hero-dots .dt-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+      document.querySelectorAll('#mh-hero-dots .mh-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
     }
 
     function goPayxHeroSlide(idx) {
