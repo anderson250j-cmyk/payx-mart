@@ -1405,6 +1405,13 @@
     #mobile-home-view { display: none; }
 
     /* Shared Recharge Field Styles (Desktop + Mobile Global Scope) */
+    .payx-rc-title-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 12px; border-radius: 14px;
+      background: linear-gradient(90deg, rgba(253,193,4,0.10) 0%, rgba(75,7,25,0.45) 100%);
+      border: 1.5px solid rgba(253,193,4,0.45);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+    }
     .payx-rc-badge {
       padding: 4px 10px; border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.18);
@@ -2186,7 +2193,7 @@
       <div class="dt-bottom-row">
         <section class="dt-recharge-panel">
           <div class="dt-recharge-form">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div class="payx-rc-title-box" style="flex-wrap:wrap;">
               <div style="display:flex;align-items:center;gap:12px;">
                 <span style="font-size:28px;line-height:1;">📱</span>
                 <div>
@@ -2535,7 +2542,7 @@
 
       <!-- Mobile Recharge Panel -->
       <section class="mh-recharge">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div class="payx-rc-title-box">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;">
             <span style="font-size:22px;line-height:1;">📱</span>
             <h2 style="font-size:21px;font-weight:800;margin:0;line-height:1.15;white-space:nowrap;">মোবাইল রিচার্জ</h2>
