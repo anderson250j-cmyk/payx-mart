@@ -1884,10 +1884,6 @@
   <div id="desktop-dashboard">
     <header class="dt-header">
       <div class="dt-header-left">
-        <button type="button" class="dt-burger" onclick="openQuickDrawer()" title="Menu">
-          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
-        <div class="dt-divider"></div>
         <div class="dt-logo-box">AR</div>
         <div>
           <div class="dt-brand-name">Payx<span>Market</span> <span class="dt-verified">✓</span></div>
@@ -2663,8 +2659,8 @@
       <div class="absolute inset-0 pointer-events-none opacity-40" style="background: radial-gradient(circle at 50% 0%, rgba(255,196,0,0.35) 0%, transparent 70%);"></div>
 
       <div class="flex items-center gap-2 min-w-0 z-10">
-        <!-- Hamburger Menu Button (easy mobile tap target) -->
-        <button type="button" onclick="openQuickDrawer()" aria-label="মেনু" class="text-[#F5F2EF] hover:text-[#FFC400] hover:bg-white/10 active:scale-95 transition flex items-center justify-center shrink-0 w-9 h-9 rounded-lg relative z-20 cursor-pointer" title="মেনু">
+        <!-- Hamburger Menu Button (disabled on desktop, active on mobile) -->
+        <button type="button" onclick="if(window.innerWidth>=1024)return false;openQuickDrawer();" aria-label="মেনু" class="text-[#F5F2EF] hover:text-[#FFC400] hover:bg-white/10 active:scale-95 transition flex items-center justify-center shrink-0 w-9 h-9 rounded-lg relative z-20 cursor-pointer lg:cursor-default lg:hover:bg-transparent lg:hover:text-[#F5F2EF] lg:active:scale-100" title="মেনু">
           <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
 
