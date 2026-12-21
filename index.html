@@ -1263,7 +1263,50 @@
       .dt-recharge-form { position: relative; z-index: 2; width: 73%; min-width: 0; display: flex; flex-direction: column; gap: 13px; }
       .dt-recharge-art { position: relative; z-index: 1; width: 25%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 
-      .dt-ops-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+      .dt-ops-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+      .dt-ops-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+      .payx-rc-badge {
+        padding: 4px 10px; border-radius: 999px;
+        border: 1px solid rgba(255,255,255,0.16);
+        background: rgba(255,255,255,0.06);
+        color: #D4BFC0; font-size: 11px; font-weight: 600; white-space: nowrap;
+      }
+      .payx-rc-label {
+        font-size: 12.5px; font-weight: 700; color: #F7F5F4;
+        display: flex; align-items: center; gap: 6px; margin: 2px 0 -4px;
+      }
+      .payx-type-toggle {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+        padding: 3px; border-radius: 999px;
+        background: #1A0208; border: 1px solid rgba(253,193,4,0.28);
+      }
+      .payx-type-btn {
+        height: 36px; border-radius: 999px; border: none;
+        background: transparent; color: #D4BFC0; font-size: 13px; font-weight: 700;
+        cursor: pointer; transition: all 0.2s;
+        display: flex; align-items: center; justify-content: center; gap: 6px;
+      }
+      .payx-type-btn.active {
+        background: linear-gradient(110deg, #FFD21A 0%, #FDC104 100%);
+        color: #160108; font-weight: 800;
+        box-shadow: 0 0 14px rgba(253,193,4,0.3);
+      }
+      .payx-amt-input-wrap {
+        height: 46px; padding: 0 10px 0 14px; border-radius: 14px;
+        background: rgba(22,1,8,0.88);
+        border: 1.5px solid rgba(253,193,4,0.38);
+        display: flex; align-items: center; gap: 8px;
+      }
+      .payx-amt-input-wrap input {
+        flex: 1; min-width: 0; background: transparent; border: none; outline: none;
+        color: #FFFFFF; font-size: 17px; font-weight: 800;
+      }
+      .payx-amt-clear {
+        width: 24px; height: 24px; border-radius: 50%; border: none;
+        background: rgba(255,255,255,0.85); color: #160108;
+        font-size: 14px; font-weight: 900; line-height: 1;
+        display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+      }
       .dt-op-btn {
         position: relative; height: 51px; border-radius: 25px;
         background: rgba(20,0,8,0.45); border: 1px solid rgba(165,28,64,0.75);
@@ -1573,7 +1616,9 @@
         display: flex; flex-direction: column; gap: 12px;
         overflow: hidden;
       }
-      .mh-ops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+      .mh-ops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .mh-ops-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .mh-op { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; padding: 0 4px; }
       .mh-op {
         position: relative; height: 56px; border-radius: 15px; padding: 4px;
         border: 1.5px solid #6E102B; background: rgba(20,0,8,0.5);
@@ -2118,33 +2163,62 @@
       <div class="dt-bottom-row">
         <section class="dt-recharge-panel">
           <div class="dt-recharge-form">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <span style="font-size:30px;line-height:1;">🔥</span>
-              <div>
-                <h2 style="font-size:22px;font-weight:800;color:#F7F5F4;margin:0;line-height:1.15;">মোবাইল রিচার্জ করুন</h2>
-                <p style="font-size:12.5px;color:#BFA9A9;margin:2px 0 0;">দ্রুত, নিরাপদ ও সহজে রিচার্জ করুন</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <span style="font-size:28px;line-height:1;">📱</span>
+                <div>
+                  <h2 style="font-size:22px;font-weight:800;color:#F7F5F4;margin:0;line-height:1.15;">মোবাইল রিচার্জ</h2>
+                  <p style="font-size:12px;color:#BFA9A9;margin:2px 0 0;">দ্রুত, নিরাপদ ও সহজে রিচার্জ করুন</p>
+                </div>
               </div>
+              <span class="payx-rc-badge">অটো অপারেটর ডিটেকশন</span>
             </div>
 
+            <div class="payx-rc-label">📶 অপারেটর নির্বাচন করুন</div>
             <div class="dt-ops-row">
-              <button type="button" class="dt-op-btn active" data-dtop="Robi" onclick="dtSelectOperator('Robi')">
-                <span style="color:#E2136E;font-size:16px;">◆</span> Robi <span class="dt-op-check">✓</span>
-              </button>
               <button type="button" class="dt-op-btn" data-dtop="GP" onclick="dtSelectOperator('GP')">
-                <span style="color:#00A8E8;font-size:16px;">●</span> GP <span class="dt-op-check">✓</span>
+                <span style="color:#00A8E8;font-size:15px;">●</span> GP <span class="dt-op-check">✓</span>
+              </button>
+              <button type="button" class="dt-op-btn active" data-dtop="Robi" onclick="dtSelectOperator('Robi')">
+                <span style="color:#E2136E;font-size:15px;">◆</span> Robi <span class="dt-op-check">✓</span>
               </button>
               <button type="button" class="dt-op-btn" data-dtop="Airtel" onclick="dtSelectOperator('Airtel')">
-                <span style="color:#EF4444;font-size:16px;">◉</span> Airtel <span class="dt-op-check">✓</span>
+                <span style="color:#EF4444;font-size:15px;">◉</span> Airtel <span class="dt-op-check">✓</span>
               </button>
               <button type="button" class="dt-op-btn" data-dtop="BL" onclick="dtSelectOperator('BL')">
-                <span style="color:#F37021;font-size:16px;">▰</span> Banglalink <span class="dt-op-check">✓</span>
+                <span style="color:#F37021;font-size:15px;">▰</span> Banglalink <span class="dt-op-check">✓</span>
+              </button>
+            </div>
+            <div class="dt-ops-row-3">
+              <button type="button" class="dt-op-btn" data-dtop="Teletalk" onclick="dtSelectOperator('Teletalk')">
+                <span style="color:#22C55E;font-size:15px;">⚡</span> Teletalk <span class="dt-op-check">✓</span>
+              </button>
+              <button type="button" class="dt-op-btn" data-dtop="Brilliant" onclick="dtSelectOperator('Brilliant')">
+                <span style="color:#FDC104;font-size:15px;">✦</span> Brilliant <span class="dt-op-check">✓</span>
+              </button>
+              <button type="button" class="dt-op-btn" data-dtop="Alap" onclick="dtSelectOperator('Alap')">
+                <span style="color:#38BDF8;font-size:15px;">∞</span> Alap <span class="dt-op-check">✓</span>
               </button>
             </div>
 
+            <div class="payx-rc-label">📱 মোবাইল নম্বর দিন</div>
             <div class="dt-input-wrap">
               <svg width="20" height="20" fill="none" stroke="#BFA9A9" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-              <input type="tel" id="dt-recharge-phone" placeholder="মোবাইল নম্বর লিখুন..." maxlength="14" oninput="dtSyncPhone(this.value)" />
+              <input type="tel" id="dt-recharge-phone" placeholder="017XXXXXXXX" maxlength="14" oninput="dtSyncPhone(this.value)" />
               <svg width="18" height="18" fill="none" stroke="#BFA9A9" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+
+            <div class="payx-rc-label">⚡ রিচার্জ টাইপ নির্বাচন করুন</div>
+            <div class="payx-type-toggle">
+              <button type="button" class="payx-type-btn active" data-dtrtype="prepaid" onclick="dtSelectRechargeType('prepaid')">⚡ Prepaid</button>
+              <button type="button" class="payx-type-btn" data-dtrtype="postpaid" onclick="dtSelectRechargeType('postpaid')">📅 Postpaid</button>
+            </div>
+
+            <div class="payx-rc-label">৳ পরিমাণ লিখুন (৳10 - ৳5,000)</div>
+            <div class="payx-amt-input-wrap">
+              <span style="color:#FDC104;font-size:18px;font-weight:900;">৳</span>
+              <input type="number" id="dt-recharge-amount-input" value="312" min="10" max="5000" placeholder="পরিমাণ লিখুন" oninput="dtSyncAmountInput(this.value)" />
+              <button type="button" class="payx-amt-clear" onclick="dtClearAmount()" aria-label="Clear amount">×</button>
             </div>
 
             <div class="dt-amt-row">
@@ -2154,7 +2228,7 @@
               <button type="button" class="dt-amt-pill active" data-dtamt="312" onclick="dtSelectAmount(312)">৳312 (+1 Coin)</button>
             </div>
 
-            <button type="button" class="dt-submit-btn" onclick="dtSubmitRecharge()">⚡ রিচার্জ করুন</button>
+            <button type="button" class="dt-submit-btn" onclick="dtSubmitRecharge()">⚡ ইনস্ট্যান্ট রিচার্জ করুন</button>
           </div>
 
           <div class="dt-recharge-art">
@@ -2438,37 +2512,66 @@
 
       <!-- Mobile Recharge Panel -->
       <section class="mh-recharge">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span style="font-size:28px;line-height:1;">🔥</span>
-          <div>
-            <h2 style="font-size:20px;font-weight:800;margin:0;line-height:1.15;">মোবাইল রিচার্জ করুন</h2>
-            <p style="font-size:12px;color:#BFA9A9;margin:2px 0 0;">দ্রুত, নিরাপদ ও সহজে রিচার্জ করুন</p>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span style="font-size:22px;line-height:1;">📱</span>
+            <h2 style="font-size:18px;font-weight:800;margin:0;line-height:1.15;white-space:nowrap;">মোবাইল রিচার্জ</h2>
           </div>
+          <span class="payx-rc-badge" style="font-size:9.5px;padding:3px 8px;">অটো অপারেটর ডিটেকশন</span>
         </div>
 
+        <div class="payx-rc-label" style="font-size:11.5px;">📶 অপারেটর নির্বাচন করুন</div>
         <div class="mh-ops">
-          <button type="button" class="mh-op active" data-mhop="Robi" onclick="mhSelectOp('Robi')">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polygon points="12,2 22,12 12,22 2,12" fill="#E2136E"/><polygon points="12,6 18,12 12,18" fill="#FF6B9D"/></svg>
-            Robi<span class="mh-op-check">✓</span>
-          </button>
           <button type="button" class="mh-op" data-mhop="GP" onclick="mhSelectOp('GP')">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#0095DA"/><path d="M12 4.5c2.2 0 4 1.8 4 4 0 2.5-2.6 4.2-4 6.5-1.4-2.3-4-4-4-6.5 0-2.2 1.8-4 4-4z" fill="#fff"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#0095DA"/><path d="M12 4.5c2.2 0 4 1.8 4 4 0 2.5-2.6 4.2-4 6.5-1.4-2.3-4-4-4-6.5 0-2.2 1.8-4 4-4z" fill="#fff"/></svg>
             GP<span class="mh-op-check">✓</span>
           </button>
+          <button type="button" class="mh-op active" data-mhop="Robi" onclick="mhSelectOp('Robi')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><polygon points="12,2 22,12 12,22 2,12" fill="#E2136E"/><polygon points="12,6 18,12 12,18" fill="#FF6B9D"/></svg>
+            Robi<span class="mh-op-check">✓</span>
+          </button>
           <button type="button" class="mh-op" data-mhop="Airtel" onclick="mhSelectOp('Airtel')">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#E60000"/><circle cx="12" cy="12" r="3.2" fill="#fff"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#E60000"/><circle cx="12" cy="12" r="3.2" fill="#fff"/></svg>
             Airtel<span class="mh-op-check">✓</span>
           </button>
           <button type="button" class="mh-op" data-mhop="BL" onclick="mhSelectOp('BL')">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="#F37021"/><path d="M6 16.5L10.5 7.5M10 16.5L14.5 7.5M14 16.5L18 9.5" stroke="#160108" stroke-width="2.1" stroke-linecap="round"/></svg>
-            Banglalink<span class="mh-op-check">✓</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="#F37021"/><path d="M6 16.5L10.5 7.5M10 16.5L14.5 7.5M14 16.5L18 9.5" stroke="#160108" stroke-width="2.1" stroke-linecap="round"/></svg>
+            BL<span class="mh-op-check">✓</span>
+          </button>
+        </div>
+        <div class="mh-ops-3" style="margin-top:-4px;">
+          <button type="button" class="mh-op" data-mhop="Teletalk" onclick="mhSelectOp('Teletalk')">
+            <span style="color:#22C55E;font-size:13px;">⚡</span>
+            Teletalk<span class="mh-op-check">✓</span>
+          </button>
+          <button type="button" class="mh-op" data-mhop="Brilliant" onclick="mhSelectOp('Brilliant')">
+            <span style="color:#FDC104;font-size:13px;">✦</span>
+            Brilliant<span class="mh-op-check">✓</span>
+          </button>
+          <button type="button" class="mh-op" data-mhop="Alap" onclick="mhSelectOp('Alap')">
+            <span style="color:#38BDF8;font-size:13px;">∞</span>
+            Alap<span class="mh-op-check">✓</span>
           </button>
         </div>
 
+        <div class="payx-rc-label" style="font-size:11.5px;">📱 মোবাইল নম্বর দিন</div>
         <div class="mh-input">
           <svg width="19" height="19" fill="none" stroke="#BFA9A9" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-          <input type="tel" id="mh-recharge-phone" placeholder="মোবাইল নম্বর লিখুন..." maxlength="14" oninput="dtSyncPhone(this.value)" />
+          <input type="tel" id="mh-recharge-phone" placeholder="017XXXXXXXX" maxlength="14" oninput="dtSyncPhone(this.value)" />
           <svg width="18" height="18" fill="none" stroke="#BFA9A9" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+
+        <div class="payx-rc-label" style="font-size:11.5px;">⚡ রিচার্জ টাইপ নির্বাচন করুন</div>
+        <div class="payx-type-toggle">
+          <button type="button" class="payx-type-btn active" data-mhrtype="prepaid" onclick="mhSelectRechargeType('prepaid')">⚡ Prepaid</button>
+          <button type="button" class="payx-type-btn" data-mhrtype="postpaid" onclick="mhSelectRechargeType('postpaid')">📅 Postpaid</button>
+        </div>
+
+        <div class="payx-rc-label" style="font-size:11.5px;">৳ পরিমাণ লিখুন (৳10 - ৳5,000)</div>
+        <div class="payx-amt-input-wrap" style="height:44px;">
+          <span style="color:#FDC104;font-size:17px;font-weight:900;">৳</span>
+          <input type="number" id="mh-recharge-amount-input" value="312" min="10" max="5000" placeholder="পরিমাণ লিখুন" oninput="mhSyncAmountInput(this.value)" />
+          <button type="button" class="payx-amt-clear" onclick="mhClearAmount()" aria-label="Clear amount">×</button>
         </div>
 
         <div class="mh-amts">
@@ -2478,7 +2581,7 @@
           <button type="button" class="mh-amt active" data-mhamt="312" onclick="mhSelectAmt(312)">৳312 (+1)</button>
         </div>
 
-        <button type="button" class="mh-cta" onclick="mhSubmitRecharge()">⚡ রিচার্জ করুন</button>
+        <button type="button" class="mh-cta" onclick="mhSubmitRecharge()">⚡ ইনস্ট্যান্ট রিচার্জ করুন</button>
       </section>
 
       <!-- Rewards Card -->
@@ -8481,11 +8584,47 @@
     function dtSyncPhone(val) {
       const mobileInput = document.getElementById('recharge-phone');
       if (mobileInput) mobileInput.value = val;
-      if (typeof detectOperatorFromPhone === 'function') detectOperatorFromPhone(val);
+      const clean = String(val || '').replace(/\D/g, '');
+      const prefixMap = { '017': 'GP', '013': 'GP', '018': 'Robi', '016': 'Airtel', '019': 'BL', '014': 'BL', '015': 'Teletalk' };
+      const detected = prefixMap[clean.slice(0, 3)];
+      if (detected) {
+        dtSelectOperator(detected);
+        mhSelectOp(detected);
+      } else if (typeof detectOperatorFromPhone === 'function') {
+        detectOperatorFromPhone(val);
+      }
+    }
+
+    function dtSelectRechargeType(type) {
+      document.querySelectorAll('[data-dtrtype]').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-dtrtype') === type);
+      });
+      if (typeof selectRechargeType === 'function') selectRechargeType(type);
+    }
+
+    function dtSyncAmountInput(val) {
+      const num = Number(val) || 0;
+      dtSelectedAmount = num;
+      document.querySelectorAll('.dt-amt-pill').forEach(b => {
+        b.classList.toggle('active', Number(b.getAttribute('data-dtamt')) === num);
+      });
+      const mobileAmt = document.getElementById('recharge-amount');
+      if (mobileAmt) mobileAmt.value = val ? String(num) : '';
+    }
+
+    function dtClearAmount() {
+      dtSelectedAmount = 0;
+      const inp = document.getElementById('dt-recharge-amount-input');
+      if (inp) { inp.value = ''; inp.focus(); }
+      document.querySelectorAll('.dt-amt-pill').forEach(b => b.classList.remove('active'));
+      const mobileAmt = document.getElementById('recharge-amount');
+      if (mobileAmt) mobileAmt.value = '';
     }
 
     function dtSelectAmount(amt) {
       dtSelectedAmount = Number(amt);
+      const inp = document.getElementById('dt-recharge-amount-input');
+      if (inp) inp.value = String(amt);
       document.querySelectorAll('.dt-amt-pill').forEach(b => {
         b.classList.toggle('active', Number(b.getAttribute('data-dtamt')) === dtSelectedAmount);
       });
@@ -8573,8 +8712,36 @@
       if (typeof selectOperator === 'function') selectOperator(op);
     }
 
+    function mhSelectRechargeType(type) {
+      document.querySelectorAll('[data-mhrtype]').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-mhrtype') === type);
+      });
+      if (typeof selectRechargeType === 'function') selectRechargeType(type);
+    }
+
+    function mhSyncAmountInput(val) {
+      const num = Number(val) || 0;
+      mhSelectedAmount = num;
+      document.querySelectorAll('.mh-amt').forEach(b => {
+        b.classList.toggle('active', Number(b.getAttribute('data-mhamt')) === num);
+      });
+      const mobileAmt = document.getElementById('recharge-amount');
+      if (mobileAmt) mobileAmt.value = val ? String(num) : '';
+    }
+
+    function mhClearAmount() {
+      mhSelectedAmount = 0;
+      const inp = document.getElementById('mh-recharge-amount-input');
+      if (inp) { inp.value = ''; inp.focus(); }
+      document.querySelectorAll('.mh-amt').forEach(b => b.classList.remove('active'));
+      const mobileAmt = document.getElementById('recharge-amount');
+      if (mobileAmt) mobileAmt.value = '';
+    }
+
     function mhSelectAmt(amt) {
       mhSelectedAmount = Number(amt);
+      const inp = document.getElementById('mh-recharge-amount-input');
+      if (inp) inp.value = String(amt);
       document.querySelectorAll('.mh-amt').forEach(b => {
         b.classList.toggle('active', Number(b.getAttribute('data-mhamt')) === mhSelectedAmount);
       });
