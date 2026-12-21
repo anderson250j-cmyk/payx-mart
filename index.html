@@ -1350,9 +1350,261 @@
       }
     }
 
+  
+    /* =========================================================
+       MASTER PROMPT PREMIUM MOBILE HOME VIEW (< 1024px ONLY)
+       Desktop view (>= 1024px) remains 100% untouched.
+       ========================================================= */
+    #mobile-home-view { display: none; }
+
+    @media (max-width: 1023px) {
+      body.mob-home-active .app-shell,
+      body.mob-home-active .whatsapp-fab {
+        display: none !important;
+      }
+      body.mob-home-active #mobile-home-view {
+        display: block;
+        width: 100%;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #160108 0%, #28050F 50%, #160108 100%);
+        color: #F7F5F4;
+        font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+        padding-bottom: calc(96px + env(safe-area-inset-bottom));
+        overflow-x: hidden;
+        box-sizing: border-box;
+      }
+
+      /* Mobile Header */
+      .mh-header {
+        position: sticky; top: 0; z-index: 90;
+        width: 100%; min-height: 68px;
+        padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+        background: linear-gradient(110deg, #3B0615 0%, #24030B 100%);
+        border-bottom: 1px solid rgba(217, 154, 0, 0.45);
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.45);
+      }
+      .mh-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .mh-burger {
+        width: 36px; height: 36px; border: none; background: transparent;
+        color: #F7F5F4; display: flex; align-items: center; justify-content: center;
+        border-radius: 10px; flex-shrink: 0; cursor: pointer;
+      }
+      .mh-sep { width: 1px; height: 28px; background: rgba(255,255,255,0.16); flex-shrink: 0; }
+      .mh-logo {
+        width: 42px; height: 42px; border-radius: 12px;
+        background: linear-gradient(135deg, #FFD21A 0%, #FDC104 60%, #E9A900 100%);
+        color: #160108; font-weight: 900; font-size: 19px;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0; box-shadow: 0 0 14px rgba(253,193,4,0.28);
+      }
+      .mh-brand { min-width: 0; }
+      .mh-brand-row { display: flex; align-items: center; gap: 4px; font-size: 17px; font-weight: 800; line-height: 1.05; white-space: nowrap; }
+      .mh-brand-row span { color: #FDC104; }
+      .mh-verified {
+        width: 13px; height: 13px; border-radius: 50%; background: #1877F2;
+        color: #fff; font-size: 8.5px; font-weight: 900;
+        display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      }
+      .mh-tagline { font-size: 9.5px; color: #BFA9A9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+      .mh-header-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+      .mh-bal-pill {
+        height: 36px; padding: 0 11px; border-radius: 30px;
+        border: 1.5px solid #FDC104; background: rgba(31,2,9,0.9);
+        color: #FDC104; font-size: 13px; font-weight: 800;
+        display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+        white-space: nowrap;
+      }
+      .mh-notif {
+        position: relative; width: 38px; height: 38px; border-radius: 50%;
+        border: 1px solid rgba(255,255,255,0.14); background: #27040A;
+        color: #F7F5F4; display: flex; align-items: center; justify-content: center; cursor: pointer;
+      }
+      .mh-notif-dot { position: absolute; top: 7px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: #F04444; }
+
+      .mh-container { padding: 14px 14px 0; display: flex; flex-direction: column; gap: 16px; }
+
+      /* Hero Banner */
+      .mh-hero {
+        position: relative; min-height: 192px; padding: 16px 15px 24px;
+        border-radius: 22px; border: 1.5px solid #B52A43;
+        background: linear-gradient(115deg, #5A0923 0%, #350511 55%, #18030A 100%);
+        overflow: hidden; display: flex; align-items: center; justify-content: space-between;
+        box-shadow: 0 8px 26px rgba(0,0,0,0.4);
+      }
+      .mh-hero-copy { position: relative; z-index: 2; max-width: 62%; display: flex; flex-direction: column; gap: 7px; align-items: flex-start; }
+      .mh-badge {
+        height: 26px; padding: 0 11px; border-radius: 30px;
+        background: linear-gradient(110deg, #FFD21A 0%, #FDC104 100%);
+        color: #160108; font-size: 10.5px; font-weight: 800;
+        display: inline-flex; align-items: center; gap: 4px;
+      }
+      .mh-hero-title { font-size: 20px; font-weight: 800; line-height: 1.18; color: #F7F5F4; margin: 0; }
+      .mh-hero-sub { font-size: 12.5px; color: #D4BFC0; line-height: 1.3; margin: 0; }
+      .mh-hero-cta {
+        height: 36px; padding: 0 16px; border-radius: 40px; border: none;
+        background: linear-gradient(110deg, #FFD21A 0%, #FDC104 55%, #E9A900 100%);
+        color: #160108; font-size: 13px; font-weight: 800; cursor: pointer;
+        box-shadow: 0 0 16px rgba(253,193,4,0.3);
+      }
+      .mh-hero-art {
+        position: absolute; right: -4px; bottom: 8px; width: 42%; max-width: 165px;
+        pointer-events: none; z-index: 1;
+      }
+      .mh-dots {
+        position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%);
+        display: flex; align-items: center; gap: 5px; z-index: 3;
+      }
+      .mh-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.35); }
+      .mh-dot.active { width: 18px; border-radius: 99px; background: #FDC104; }
+
+      /* Quick Services 3x2 */
+      .mh-card {
+        padding: 14px; border-radius: 22px;
+        border: 1.5px solid #9E183B;
+        background: linear-gradient(155deg, #27040A 0%, #1B0207 100%);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      }
+      .mh-sec-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+      .mh-sec-title { font-size: 18px; font-weight: 800; color: #F7F5F4; display: flex; align-items: center; gap: 7px; line-height: 1.15; }
+      .mh-sec-sub { font-size: 11.5px; color: #BFA9A9; margin-top: 2px; }
+      .mh-pill-link {
+        padding: 4px 10px; border-radius: 25px;
+        border: 1px solid #D99A00; background: transparent;
+        color: #FDC104; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer;
+      }
+      .mh-srv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      .mh-srv-tile {
+        height: 78px; border-radius: 17px; padding: 6px 4px;
+        border: 1.5px solid #6E102B;
+        background: linear-gradient(145deg, #370413 0%, #1F0209 100%);
+        color: #F7F5F4; font-size: 12px; font-weight: 700;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+        cursor: pointer; text-align: center; line-height: 1.15;
+      }
+      .mh-srv-tile svg { width: 24px; height: 24px; color: #FDC104; }
+      .mh-srv-tile.active {
+        background: linear-gradient(110deg, #FFD21A 0%, #FDC104 55%, #E9A900 100%);
+        color: #160108; border-color: #FFE066; font-weight: 800;
+        box-shadow: 0 0 18px rgba(253,193,4,0.32);
+      }
+      .mh-srv-tile.active svg { color: #160108; }
+
+      /* Mobile Recharge Panel */
+      .mh-recharge {
+        position: relative; padding: 16px 14px; border-radius: 22px;
+        border: 1.5px solid #B31B3D;
+        background:
+          radial-gradient(circle at 90% 20%, rgba(253,193,4,0.16) 0%, transparent 45%),
+          linear-gradient(135deg, #370413 0%, #25030C 65%, #4B0719 100%);
+        display: flex; flex-direction: column; gap: 12px;
+        overflow: hidden;
+      }
+      .mh-ops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+      .mh-op {
+        position: relative; height: 56px; border-radius: 15px; padding: 4px;
+        border: 1.5px solid #6E102B; background: rgba(20,0,8,0.5);
+        color: #F7F5F4; font-size: 11px; font-weight: 700;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        cursor: pointer;
+      }
+      .mh-op.active {
+        border: 2px solid #FDC104; background: rgba(90,15,35,0.72);
+        box-shadow: 0 0 14px rgba(253,193,4,0.25);
+      }
+      .mh-op-check {
+        display: none; position: absolute; top: -5px; right: -4px;
+        width: 16px; height: 16px; border-radius: 50%;
+        background: #FDC104; color: #160108; font-size: 9.5px; font-weight: 900;
+        align-items: center; justify-content: center;
+      }
+      .mh-op.active .mh-op-check { display: flex; }
+
+      .mh-input {
+        height: 48px; border-radius: 16px; padding: 0 14px;
+        border: 1.5px solid #9E183B; background: rgba(20,0,8,0.6);
+        display: flex; align-items: center; gap: 10px;
+      }
+      .mh-input input {
+        flex: 1; background: transparent; border: none; outline: none;
+        color: #F7F5F4; font-size: 15px; font-weight: 600; min-width: 0;
+      }
+      .mh-input input::placeholder { color: #9F8589; }
+
+      .mh-amts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+      .mh-amt {
+        height: 38px; border-radius: 30px; padding: 0 4px;
+        border: 1.5px solid #6E102B; background: rgba(20,0,8,0.45);
+        color: #F7F5F4; font-size: 11.5px; font-weight: 700;
+        cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .mh-amt.active { border-color: #FDC104; color: #FDC104; background: rgba(253,193,4,0.12); box-shadow: 0 0 10px rgba(253,193,4,0.2); }
+
+      .mh-cta {
+        width: 100%; height: 50px; border-radius: 28px; border: none;
+        background: linear-gradient(110deg, #FFD21A 0%, #FDC104 55%, #E9A900 100%);
+        color: #160108; font-size: 18px; font-weight: 800;
+        display: flex; align-items: center; justify-content: center; gap: 6px;
+        cursor: pointer; box-shadow: 0 0 20px rgba(253,193,4,0.3);
+      }
+
+      /* Rewards & Recent Activity */
+      .mh-act-row {
+        min-height: 38px; padding: 6px 0;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px;
+      }
+      .mh-act-row:last-child { border-bottom: none; }
+
+      /* Mobile Footer */
+      .mh-footer {
+        margin-top: 4px; padding: 14px; text-align: center;
+        background: linear-gradient(90deg, #28050F 0%, #160108 50%, #28050F 100%);
+        border-top: 1px solid rgba(217,154,0,0.28);
+        font-size: 11px; color: #BFA9A9; line-height: 1.65;
+      }
+
+      /* Fixed 6-Tab Bottom Nav */
+      .mh-bnav {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 100;
+        height: calc(74px + env(safe-area-inset-bottom));
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+        background: linear-gradient(180deg, #2E0511 0%, #160108 100%);
+        border-top: 1px solid rgba(217,154,0,0.45);
+        display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; align-items: center;
+      }
+      .mh-bnav-btn {
+        height: 58px; border-radius: 16px; border: none; background: transparent;
+        color: #F7F5F4; font-size: 10px; font-weight: 600;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        cursor: pointer; white-space: nowrap;
+      }
+      .mh-bnav-btn svg { width: 20px; height: 20px; }
+      .mh-bnav-btn.active {
+        background: linear-gradient(135deg, #FFD21A 0%, #FDC104 60%, #E9A900 100%);
+        color: #160108; font-weight: 800;
+        box-shadow: 0 0 16px rgba(253,193,4,0.35);
+      }
+
+      /* Floating Support Button */
+      .mh-fab {
+        position: fixed; right: 14px; bottom: calc(86px + env(safe-area-inset-bottom));
+        width: 52px; height: 52px; border-radius: 50%; border: none; z-index: 95;
+        background: linear-gradient(135deg, #FFD21A 0%, #E9A900 100%);
+        color: #160108; display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 0 22px rgba(253,193,4,0.42); cursor: pointer;
+      }
+
+      @media (max-width: 359px) {
+        .mh-tagline { display: none; }
+        .mh-brand-row { font-size: 15px; }
+        .mh-bnav-btn { font-size: 9px; }
+      }
+    }
+
   </style>
 </head>
-<body class="dt-home-active">
+<body class="dt-home-active mob-home-active">
 
   <!-- Toast Container -->
   <div id="toast-container"></div>
@@ -1800,6 +2052,216 @@
     <button type="button" class="dt-fab-support" onclick="openSupportModal()" title="24/7 Support">
       <svg width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
     </button>
+  </div>
+
+  <!-- =========================================================
+       MASTER PROMPT PREMIUM MOBILE HOME VIEW (< 1024px ONLY)
+       ========================================================= -->
+  <div id="mobile-home-view">
+    <header class="mh-header">
+      <div class="mh-header-left">
+        <button type="button" class="mh-burger" onclick="openQuickDrawer()" aria-label="Menu">
+          <svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="mh-sep"></div>
+        <div class="mh-logo">AR</div>
+        <div class="mh-brand">
+          <div class="mh-brand-row">Payx<span>Market</span><span class="mh-verified">✓</span></div>
+          <div class="mh-tagline">One Platform. Endless Services.</div>
+        </div>
+      </div>
+      <div class="mh-header-right">
+        <button type="button" class="mh-bal-pill" onclick="openAddMoneyModal()">
+          <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v2h20v-2c0-3.3-6.7-5-10-5z"/></svg>
+          <span id="mh-header-balance">৳1,146</span>
+        </button>
+        <button type="button" class="mh-notif" onclick="openNotificationModal()" aria-label="Notifications">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="mh-notif-dot"></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="mh-container">
+      <!-- Hero Banner -->
+      <section class="mh-hero">
+        <div class="mh-hero-copy">
+          <span class="mh-badge">⚡ MEGA DRIVE OFFER</span>
+          <h1 class="mh-hero-title">৫০GB+ ড্রাইভ প্যাকে ধামাকা অফার!</h1>
+          <p class="mh-hero-sub">সকল সিমে লাইভ স্টক ও ইনস্ট্যান্ট বোনাস</p>
+          <button type="button" class="mh-hero-cta" onclick="mhOpenService('drive')">এখনই রিচার্জ করুন →</button>
+        </div>
+        <div class="mh-hero-art">
+          <svg viewBox="0 0 220 175" width="100%" height="auto" fill="none">
+            <defs>
+              <linearGradient id="mhBoxF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#A8183F"/><stop offset="100%" stop-color="#4A0618"/></linearGradient>
+              <linearGradient id="mhRib" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF099"/><stop offset="50%" stop-color="#FDC104"/><stop offset="100%" stop-color="#B87A00"/></linearGradient>
+              <radialGradient id="mhGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FDC104" stop-opacity="0.55"/><stop offset="100%" stop-color="#FDC104" stop-opacity="0"/></radialGradient>
+            </defs>
+            <ellipse cx="118" cy="108" rx="88" ry="48" fill="url(#mhGlow)"/>
+            <ellipse cx="118" cy="120" rx="84" ry="22" stroke="#FDC104" stroke-width="2.6" opacity="0.75" transform="rotate(-11 118 120)"/>
+            <polygon points="82,76 122,62 122,126 82,138" fill="url(#mhBoxF)" stroke="#D99A00" stroke-width="1"/>
+            <polygon points="122,62 162,76 162,138 122,126" fill="#5A0923" stroke="#9A6800" stroke-width="1"/>
+            <polygon points="96,71 109,67 109,130 96,134" fill="url(#mhRib)"/>
+            <polygon points="136,67 149,71 149,134 136,130" fill="url(#mhRib)"/>
+            <polygon points="75,58 122,42 169,58 122,74" fill="#B01945" stroke="#FDC104" stroke-width="1.2"/>
+            <path d="M122 52 C98 22, 74 36, 104 54 Z" fill="url(#mhRib)"/>
+            <path d="M122 52 C146 22, 170 36, 140 54 Z" fill="url(#mhRib)"/>
+            <circle cx="42" cy="54" r="13" fill="url(#mhRib)" stroke="#FFF0A6" stroke-width="1.5"/>
+            <text x="42" y="59" text-anchor="middle" fill="#5E3900" font-size="12" font-weight="900">৳</text>
+            <circle cx="186" cy="48" r="10" fill="url(#mhRib)" stroke="#FFF0A6" stroke-width="1.2"/>
+            <text x="186" y="52" text-anchor="middle" fill="#5E3900" font-size="10" font-weight="900">৳</text>
+          </svg>
+        </div>
+        <div class="mh-dots">
+          <span class="mh-dot"></span><span class="mh-dot active"></span><span class="mh-dot"></span><span class="mh-dot"></span>
+        </div>
+      </section>
+
+      <!-- Quick Services (3x2) -->
+      <section class="mh-card">
+        <div class="mh-sec-head">
+          <div>
+            <div class="mh-sec-title">
+              <svg width="20" height="20" fill="#FDC104" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+              <span>সকল সেবা</span>
+            </div>
+            <div class="mh-sec-sub">আপনার প্রয়োজনীয় সেবা এক জায়গায়</div>
+          </div>
+          <button type="button" class="mh-pill-link" onclick="openQuickDrawer()">সব দেখুন →</button>
+        </div>
+        <div class="mh-srv-grid">
+          <button type="button" class="mh-srv-tile active" onclick="document.getElementById('mh-recharge-phone')?.focus()">
+            <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span>মোবাইল রিচার্জ</span>
+          </button>
+          <button type="button" class="mh-srv-tile" onclick="mhOpenService('regular')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+            <span>ইন্টারনেট প্যাক</span>
+          </button>
+          <button type="button" class="mh-srv-tile" onclick="mhOpenTab('game')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4m-2-2v4m7-2h.01m3 0h.01"/></svg>
+            <span>গেম পিন</span>
+          </button>
+          <button type="button" class="mh-srv-tile" onclick="mhOpenService('drive')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 5v5m8-5v5"/></svg>
+            <span>ড্রাইভ অফার</span>
+          </button>
+          <button type="button" class="mh-srv-tile" onclick="mhOpenService('bill')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>বিদ্যুৎ বিল</span>
+          </button>
+          <button type="button" class="mh-srv-tile" onclick="openQuickDrawer()">
+            <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="8" cy="12" r="3"/><circle cx="16" cy="12" r="3"/></svg>
+            <span>আরও সেবা</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Mobile Recharge Panel -->
+      <section class="mh-recharge">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:28px;line-height:1;">🔥</span>
+          <div>
+            <h2 style="font-size:20px;font-weight:800;margin:0;line-height:1.15;">মোবাইল রিচার্জ করুন</h2>
+            <p style="font-size:12px;color:#BFA9A9;margin:2px 0 0;">দ্রুত, নিরাপদ ও সহজে রিচার্জ করুন</p>
+          </div>
+        </div>
+
+        <div class="mh-ops">
+          <button type="button" class="mh-op active" data-mhop="Robi" onclick="mhSelectOp('Robi')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polygon points="12,2 22,12 12,22 2,12" fill="#E2136E"/><polygon points="12,6 18,12 12,18" fill="#FF6B9D"/></svg>
+            Robi<span class="mh-op-check">✓</span>
+          </button>
+          <button type="button" class="mh-op" data-mhop="GP" onclick="mhSelectOp('GP')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#0095DA"/><path d="M12 4.5c2.2 0 4 1.8 4 4 0 2.5-2.6 4.2-4 6.5-1.4-2.3-4-4-4-6.5 0-2.2 1.8-4 4-4z" fill="#fff"/></svg>
+            GP<span class="mh-op-check">✓</span>
+          </button>
+          <button type="button" class="mh-op" data-mhop="Airtel" onclick="mhSelectOp('Airtel')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#E60000"/><circle cx="12" cy="12" r="3.2" fill="#fff"/></svg>
+            Airtel<span class="mh-op-check">✓</span>
+          </button>
+          <button type="button" class="mh-op" data-mhop="BL" onclick="mhSelectOp('BL')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="#F37021"/><path d="M6 16.5L10.5 7.5M10 16.5L14.5 7.5M14 16.5L18 9.5" stroke="#160108" stroke-width="2.1" stroke-linecap="round"/></svg>
+            Banglalink<span class="mh-op-check">✓</span>
+          </button>
+        </div>
+
+        <div class="mh-input">
+          <svg width="19" height="19" fill="none" stroke="#BFA9A9" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <input type="tel" id="mh-recharge-phone" placeholder="মোবাইল নম্বর লিখুন..." maxlength="14" oninput="dtSyncPhone(this.value)" />
+          <svg width="18" height="18" fill="none" stroke="#BFA9A9" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+
+        <div class="mh-amts">
+          <button type="button" class="mh-amt" data-mhamt="20" onclick="mhSelectAmt(20)">৳20</button>
+          <button type="button" class="mh-amt" data-mhamt="50" onclick="mhSelectAmt(50)">৳50</button>
+          <button type="button" class="mh-amt" data-mhamt="100" onclick="mhSelectAmt(100)">৳100</button>
+          <button type="button" class="mh-amt active" data-mhamt="312" onclick="mhSelectAmt(312)">৳312 (+1)</button>
+        </div>
+
+        <button type="button" class="mh-cta" onclick="mhSubmitRecharge()">⚡ রিচার্জ করুন</button>
+      </section>
+
+      <!-- Rewards Card -->
+      <section class="mh-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#FFD21A,#D99400);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 0 18px rgba(253,193,4,0.3);flex-shrink:0;">⭐</span>
+          <div>
+            <div style="font-size:13px;color:#BFA9A9;font-weight:600;">🏆 আমার পুরস্কার</div>
+            <div style="font-size:22px;font-weight:800;color:#F7F5F4;line-height:1.1;"><span id="mh-reward-coins">0</span> <span style="font-size:12px;color:#FDC104;font-weight:600;">পয়েন্ট</span></div>
+          </div>
+        </div>
+        <button type="button" class="mh-pill-link" onclick="openRewardDashboardModal()">সব দেখুন →</button>
+      </section>
+
+      <!-- Recent Activity Card -->
+      <section class="mh-card">
+        <div class="mh-sec-head" style="margin-bottom:6px;">
+          <div class="mh-sec-title" style="font-size:15.5px;"><span>🕒</span> আমার সাম্প্রতিক কার্যকলাপ</div>
+          <button type="button" class="mh-pill-link" onclick="mhOpenTab('profile')">সব দেখুন →</button>
+        </div>
+        <div id="mh-recent-activity">
+          <div style="font-size:12px;color:#8F777C;padding:8px 0;text-align:center;">কোনো সাম্প্রতিক লেনদেন নেই</div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="mh-footer">
+      <div>PayxMarket Digital Ecosystem · <span style="color:#16C784;font-weight:700;">🔒 SSL Secured</span></div>
+      <div>A Concern of: <strong style="color:#FDC104;">AR Group Of Companies</strong></div>
+    </footer>
+
+    <button type="button" class="mh-fab" onclick="openSupportModal()" aria-label="Support">
+      <svg width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+    </button>
+
+    <nav class="mh-bnav" aria-label="Mobile Navigation">
+      <button type="button" class="mh-bnav-btn active" onclick="mhGoHome()">
+        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        Home
+      </button>
+      <button type="button" class="mh-bnav-btn" onclick="mhOpenService('mobile')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        Recharge
+      </button>
+      <button type="button" class="mh-bnav-btn" onclick="mhOpenTab('game')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4m-2-2v4m7-2h.01m3 0h.01"/></svg>
+        Game
+      </button>
+      <button type="button" class="mh-bnav-btn" onclick="mhOpenTab('hub')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg>
+        AR Hub
+      </button>
+      <button type="button" class="mh-bnav-btn" onclick="mhOpenTab('shop')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+        Shop
+      </button>
+      <button type="button" class="mh-bnav-btn" onclick="mhOpenTab('profile')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile
+      </button>
+    </nav>
   </div>
   <div class="app-shell">
 
@@ -7796,6 +8258,91 @@
       };
     }
     window.addEventListener('DOMContentLoaded', () => setTimeout(dtSyncFromState, 250));
+
+  
+    // =========================================================
+    // MOBILE HOME VIEW BRIDGE (< 1024px ONLY)
+    // =========================================================
+    let mhSelectedAmount = 312;
+
+    function mhGoHome() {
+      document.body.classList.add('mob-home-active');
+      mhSyncFromState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function mhOpenTab(tabName) {
+      document.body.classList.remove('mob-home-active');
+      if (typeof switchTab === 'function') switchTab(tabName);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function mhOpenService(srv) {
+      document.body.classList.remove('mob-home-active');
+      if (typeof switchTab === 'function') switchTab('recharge');
+      if (typeof switchRechargeOption === 'function') switchRechargeOption(srv);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function mhSelectOp(op) {
+      document.querySelectorAll('.mh-op').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-mhop') === op);
+      });
+      if (typeof selectOperator === 'function') selectOperator(op);
+    }
+
+    function mhSelectAmt(amt) {
+      mhSelectedAmount = Number(amt);
+      document.querySelectorAll('.mh-amt').forEach(b => {
+        b.classList.toggle('active', Number(b.getAttribute('data-mhamt')) === mhSelectedAmount);
+      });
+      const mobileAmt = document.getElementById('recharge-amount');
+      if (mobileAmt) mobileAmt.value = String(amt);
+    }
+
+    function mhSubmitRecharge() {
+      const phoneVal = (document.getElementById('mh-recharge-phone')?.value || '').trim();
+      const mobilePhone = document.getElementById('recharge-phone');
+      const mobileAmt = document.getElementById('recharge-amount');
+      if (mobilePhone) mobilePhone.value = phoneVal;
+      if (mobileAmt) mobileAmt.value = String(mhSelectedAmount || '');
+      if (typeof processMobileRecharge === 'function') {
+        processMobileRecharge();
+        setTimeout(mhSyncFromState, 700);
+      }
+    }
+
+    function mhSyncFromState() {
+      const bal = Number(appState.walletBalance || 0).toLocaleString('en-IN');
+      const hBal = document.getElementById('mh-header-balance');
+      const rCoins = document.getElementById('mh-reward-coins');
+      if (hBal) hBal.textContent = '৳' + bal;
+      if (rCoins) rCoins.textContent = String(Number(appState.rewardCoins || 0));
+
+      const actBox = document.getElementById('mh-recent-activity');
+      if (actBox && Array.isArray(appState.ledger) && appState.ledger.length > 0) {
+        actBox.innerHTML = appState.ledger.slice(0, 3).map(t => {
+          const isCredit = t.type === 'credit';
+          const color = isCredit ? '#16C784' : '#F37021';
+          const title = String(t.title || t.desc || 'Transaction').slice(0, 22);
+          return '<div class="mh-act-row">' +
+            '<span style="color:#F7F5F4;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + title + '</span>' +
+            '<span style="display:flex;align-items:center;gap:8px;flex-shrink:0;">' +
+            '<strong style="color:' + color + ';">৳' + Number(t.amount || 0) + '</strong>' +
+            '<span style="color:#8F777C;font-size:10px;">' + String(t.time || 'এইমাত্র').slice(0, 10) + '</span>' +
+            '</span></div>';
+        }).join('');
+      }
+    }
+
+    if (typeof syncUI === 'function') {
+      const _origSyncUI_mh = syncUI;
+      syncUI = function() {
+        _origSyncUI_mh.apply(this, arguments);
+        mhSyncFromState();
+      };
+    }
+    window.addEventListener('DOMContentLoaded', () => setTimeout(mhSyncFromState, 300));
 
   </script>
 </body>
