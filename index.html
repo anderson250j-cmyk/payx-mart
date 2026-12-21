@@ -1834,6 +1834,10 @@
 
       <!-- Desktop Center Navigation (Visible on lg: >= 1024px) -->
       <nav class="hidden lg:flex items-center gap-1.5 z-10" aria-label="Desktop Navigation">
+        <button type="button" onclick="dtGoHome()" class="desktop-nav-btn" id="dnav-home">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+          <span>Dashboard</span>
+        </button>
         <button type="button" onclick="switchTab('recharge')" class="desktop-nav-btn active" id="dnav-recharge">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
           <span>Recharge</span>
@@ -5925,29 +5929,21 @@
         return;
       }
 
-      const res = await apiRequest('/api/recharge', 'POST', {
-        phone: `${country}: ${phone}`,
-        operator: `Intl-${country}`,
-        simType: 'International',
-        amount: selectedIntlBdt,
-        userPhone: appState.userProfile.phone
+      const apiRes = await executeStuApiOrder('recharge', {
+        kind: 'international',
+        title: `Intl Recharge ${country} (${selectedIntlAmount})`,
+        number: phone,
+        type: 'prepaid',
+        operator: `INTL-${country}`,
+        amount: selectedIntlBdt
       });
 
-      if (res && res.success) {
-        appState.walletBalance = res.newBalance;
-        appState.rewardCoins = res.rewardCoins;
-        appState.lifetimeSpend = res.lifetimeSpend;
-        if (res.transaction) {
-          res.transaction.desc = `Intl Recharge ${country} (${selectedIntlAmount}) - ${phone}`;
-          appState.ledger.unshift(res.transaction);
-        }
-        document.getElementById('intl-phone').value = '';
-        syncUI();
-        renderLedger();
-        renderAdminOrdersList();
-        showToast(`🎉 আন্তর্জাতিক রিচার্জ সফল হয়েছে!`, 'success');
+      if (apiRes.ok) {
+        deductUserWalletAfterApi(selectedIntlBdt, `Intl Recharge ${country} (${phone})`, apiRes.data?.trxId);
+        if (document.getElementById('intl-phone')) document.getElementById('intl-phone').value = '';
+        showToast(`✅ ${apiRes.message}`, 'success');
       } else {
-        showToast(res ? res.message : 'আন্তর্জাতিক রিচার্জ ব্যর্থ হয়েছে', 'error');
+        showToast(`❌ ${apiRes.message}`, 'error');
       }
     }
 
@@ -6110,31 +6106,23 @@
       }
 
       const actionText = selectedBankingAction === 'send' ? 'সেন্ড মানি' : 'ক্যাশ আউট';
-      const res = await apiRequest('/api/recharge', 'POST', {
-        phone,
-        operator: `${selectedMfs}-${selectedBankingAction}`,
-        simType: 'MFS',
-        amount,
-        userPhone: appState.userProfile.phone
+      const apiRes = await executeStuApiOrder('recharge', {
+        kind: 'mfs',
+        title: `${selectedMfs} ${actionText}`,
+        number: phone,
+        type: selectedBankingAction,
+        operator: selectedMfs.toUpperCase(),
+        amount
       });
 
-      if (res && res.success) {
-        appState.walletBalance = res.newBalance;
-        appState.rewardCoins = res.rewardCoins;
-        appState.lifetimeSpend = res.lifetimeSpend;
-        if (res.transaction) {
-          res.transaction.desc = `${selectedMfs} ${actionText} (${phone})`;
-          appState.ledger.unshift(res.transaction);
-        }
-        document.getElementById('banking-phone').value = '';
-        document.getElementById('banking-amount').value = '';
+      if (apiRes.ok) {
+        deductUserWalletAfterApi(amount, `${selectedMfs} ${actionText} (${phone})`, apiRes.data?.trxId);
+        if (document.getElementById('banking-phone')) document.getElementById('banking-phone').value = '';
+        if (document.getElementById('banking-amount')) document.getElementById('banking-amount').value = '';
         calculateBankingFee(0);
-        syncUI();
-        renderLedger();
-        renderAdminOrdersList();
-        showToast(`🎉 ${selectedMfs} ${actionText} সফলভাবে সম্পন্ন হয়েছে!`, 'success');
+        showToast(`✅ ${selectedMfs} ${actionText} সফল! ${apiRes.message}`, 'success');
       } else {
-        showToast(res ? res.message : 'ট্রানজ্যাকশন সম্পন্ন করা যায়নি', 'error');
+        showToast(`❌ ${apiRes.message}`, 'error');
       }
     }
 
@@ -6178,30 +6166,24 @@
         return;
       }
 
-      const res = await apiRequest('/api/recharge', 'POST', {
-        phone,
-        operator: selectedIpApp,
-        simType: 'IP-Phone',
-        amount,
-        userPhone: appState.userProfile.phone
+      const apiOp = toStuApiOperator(selectedIpApp, phone);
+      showToast('API দিয়ে আইপি রিচার্জ প্রসেস হচ্ছে...', 'info');
+      const apiRes = await executeStuApiOrder('recharge', {
+        kind: 'ip-recharge',
+        title: `${selectedIpApp} IP Topup`,
+        number: phone,
+        type: 'prepaid',
+        operator: apiOp,
+        amount
       });
 
-      if (res && res.success) {
-        appState.walletBalance = res.newBalance;
-        appState.rewardCoins = res.rewardCoins;
-        appState.lifetimeSpend = res.lifetimeSpend;
-        if (res.transaction) {
-          res.transaction.desc = `${selectedIpApp} IP Topup (${phone})`;
-          appState.ledger.unshift(res.transaction);
-        }
-        document.getElementById('ip-phone').value = '';
-        document.getElementById('ip-amount').value = '';
-        syncUI();
-        renderLedger();
-        renderAdminOrdersList();
-        showToast(`🎉 ${selectedIpApp} রিচার্জ সফল হয়েছে!`, 'success');
+      if (apiRes.ok) {
+        deductUserWalletAfterApi(amount, `${selectedIpApp} IP Topup (${phone})`, apiRes.data?.trxId);
+        if (document.getElementById('ip-phone')) document.getElementById('ip-phone').value = '';
+        if (document.getElementById('ip-amount')) document.getElementById('ip-amount').value = '';
+        showToast(`✅ ${selectedIpApp} রিচার্জ সফল! ${apiRes.message}`, 'success');
       } else {
-        showToast(res ? res.message : 'আইপি রিচার্জ ব্যর্থ হয়েছে', 'error');
+        showToast(`❌ ${apiRes.message}`, 'error');
       }
     }
 
