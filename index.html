@@ -1205,10 +1205,13 @@
 
       .dt-services-grid {
         display: grid;
-        grid-template-columns: repeat(8, minmax(0, 1fr));
+        grid-template-columns: repeat(6, minmax(0, 1fr));
         gap: 10px;
       }
       .dt-services-extra {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
         margin-top: 10px; padding-top: 10px;
         border-top: 1px solid rgba(165,28,64,0.38);
       }
@@ -1409,53 +1412,54 @@
         box-sizing: border-box;
       }
 
-      /* Mobile Header */
+      /* Mobile Header (Zero-overlap responsive fit) */
       .mh-header {
         position: sticky; top: 0; z-index: 90;
-        width: 100%; min-height: 68px;
-        padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+        width: 100%; min-height: 60px;
+        padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
         background: linear-gradient(110deg, #3B0615 0%, #24030B 100%);
         border-bottom: 1px solid rgba(217, 154, 0, 0.45);
-        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        display: flex; align-items: center; justify-content: space-between; gap: 6px;
         box-shadow: 0 4px 18px rgba(0,0,0,0.45);
+        overflow: hidden;
       }
-      .mh-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .mh-header-left { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; overflow: hidden; }
       .mh-burger {
-        width: 36px; height: 36px; border: none; background: transparent;
+        width: 32px; height: 32px; border: none; background: transparent;
         color: #F7F5F4; display: flex; align-items: center; justify-content: center;
-        border-radius: 10px; flex-shrink: 0; cursor: pointer;
+        border-radius: 9px; flex-shrink: 0; cursor: pointer; padding: 0;
       }
-      .mh-sep { width: 1px; height: 28px; background: rgba(255,255,255,0.16); flex-shrink: 0; }
+      .mh-sep { width: 1px; height: 22px; background: rgba(255,255,255,0.16); flex-shrink: 0; }
       .mh-logo {
-        width: 42px; height: 42px; border-radius: 12px;
+        width: 34px; height: 34px; border-radius: 10px;
         background: linear-gradient(135deg, #FFD21A 0%, #FDC104 60%, #E9A900 100%);
-        color: #160108; font-weight: 900; font-size: 19px;
+        color: #160108; font-weight: 900; font-size: 15px;
         display: flex; align-items: center; justify-content: center;
-        flex-shrink: 0; box-shadow: 0 0 14px rgba(253,193,4,0.28);
+        flex-shrink: 0; box-shadow: 0 0 12px rgba(253,193,4,0.28);
       }
-      .mh-brand { min-width: 0; }
-      .mh-brand-row { display: flex; align-items: center; gap: 4px; font-size: 17px; font-weight: 800; line-height: 1.05; white-space: nowrap; }
+      .mh-brand { min-width: 0; flex: 1; overflow: hidden; }
+      .mh-brand-row { display: flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 800; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .mh-brand-row span { color: #FDC104; }
       .mh-verified {
-        width: 13px; height: 13px; border-radius: 50%; background: #1877F2;
-        color: #fff; font-size: 8.5px; font-weight: 900;
+        width: 12px; height: 12px; border-radius: 50%; background: #1877F2;
+        color: #fff; font-size: 8px; font-weight: 900;
         display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
       }
-      .mh-tagline { font-size: 9.5px; color: #BFA9A9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-      .mh-header-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+      .mh-tagline { font-size: 8.5px; color: #BFA9A9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+      .mh-header-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
       .mh-bal-pill {
-        height: 36px; padding: 0 11px; border-radius: 30px;
-        border: 1.5px solid #FDC104; background: rgba(31,2,9,0.9);
-        color: #FDC104; font-size: 13px; font-weight: 800;
-        display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
-        white-space: nowrap;
+        height: 31px; padding: 0 9px; border-radius: 30px;
+        border: 1.5px solid #FDC104; background: rgba(31,2,9,0.92);
+        color: #FDC104; font-size: 11.5px; font-weight: 800;
+        display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+        white-space: nowrap; flex-shrink: 0;
       }
       .mh-notif {
-        position: relative; width: 38px; height: 38px; border-radius: 50%;
+        position: relative; width: 32px; height: 32px; border-radius: 50%;
         border: 1px solid rgba(255,255,255,0.14); background: #27040A;
-        color: #F7F5F4; display: flex; align-items: center; justify-content: center; cursor: pointer;
+        color: #F7F5F4; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
       }
-      .mh-notif-dot { position: absolute; top: 7px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: #F04444; }
+      .mh-notif-dot { position: absolute; top: 5px; right: 6px; width: 6.5px; height: 6.5px; border-radius: 50%; background: #F04444; }
 
       .mh-container { padding: 14px 14px 0; display: flex; flex-direction: column; gap: 16px; }
 
@@ -1529,7 +1533,7 @@
         border: 1px solid #D99A00; background: transparent;
         color: #FDC104; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer;
       }
-      .mh-srv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+      .mh-srv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
       .mh-srv-extra {
         margin-top: 8px; padding-top: 8px;
         border-top: 1px solid rgba(165,28,64,0.38);
@@ -2061,6 +2065,9 @@
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             <span>বিল পে</span>
           </button>
+        </div>
+
+        <div id="dt-extra-services-grid" class="dt-services-extra hidden">
           <button type="button" class="dt-srv-tile" onclick="dtOpenService('banking')">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 14v5m4-5v5m4-5v5M4 11h16M3 7l9-4 9 4M4 21h16"/></svg>
             <span>ব্যাংকিং</span>
@@ -2069,9 +2076,6 @@
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="6" cy="12" r="4"/><circle cx="18" cy="12" r="4"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
             <span>ব্রিলিয়ান্ট</span>
           </button>
-        </div>
-
-        <div id="dt-extra-services-grid" class="dt-services-grid dt-services-extra">
           <button type="button" class="dt-srv-tile" onclick="openTalikhataModal()">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="4" y1="8" x2="20" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg>
             <span>টালিখাতা</span>
@@ -2107,7 +2111,7 @@
         </div>
 
         <button type="button" class="dt-srv-expand-btn" onclick="toggleDtServices()" id="dt-srv-expand-btn">
-          <span id="dt-srv-expand-text">কম সেবা দেখুন ^</span>
+          <span id="dt-srv-expand-text">আরও সেবা দেখুন v</span>
         </button>
       </section>
 
@@ -2382,6 +2386,9 @@
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             <span>বিল পে</span>
           </button>
+        </div>
+
+        <div id="mh-extra-services-grid" class="mh-srv-grid mh-srv-extra hidden">
           <button type="button" class="mh-srv-tile" onclick="mhOpenService('banking')">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 14v5m4-5v5m4-5v5M4 11h16M3 7l9-4 9 4M4 21h16"/></svg>
             <span>ব্যাংকিং</span>
@@ -2390,9 +2397,6 @@
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="6" cy="12" r="4"/><circle cx="18" cy="12" r="4"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
             <span>ব্রিলিয়ান্ট</span>
           </button>
-        </div>
-
-        <div id="mh-extra-services-grid" class="mh-srv-grid mh-srv-extra">
           <button type="button" class="mh-srv-tile" onclick="openTalikhataModal()">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="4" y1="8" x2="20" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg>
             <span>টালিখাতা</span>
@@ -2428,7 +2432,7 @@
         </div>
 
         <button type="button" class="mh-srv-expand-btn" onclick="toggleMhServices()" id="mh-srv-expand-btn">
-          <span id="mh-srv-expand-text">কম সেবা দেখুন ^</span>
+          <span id="mh-srv-expand-text">আরও সেবা দেখুন v</span>
         </button>
       </section>
 
