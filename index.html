@@ -1134,8 +1134,39 @@
         position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
         display: flex; align-items: center; gap: 6px; z-index: 3;
       }
-      .dt-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer; }
+      .dt-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer; transition: all 0.28s ease; }
       .dt-dot.active { width: 20px; border-radius: 99px; background: #FDC104; }
+
+      /* Shared Running Notice Board (Desktop) */
+      .dt-notice-bar {
+        display: flex; align-items: center; gap: 10px;
+        height: 38px; padding: 0 12px 0 6px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #3D0616 0%, #24030C 55%, #3A0615 100%);
+        border: 1px solid rgba(253,193,4,0.42);
+        box-shadow: 0 4px 16px rgba(0,0,0,0.32);
+        overflow: hidden;
+      }
+      .dt-notice-pill {
+        flex-shrink: 0; height: 26px; padding: 0 11px; border-radius: 999px;
+        background: linear-gradient(110deg, #FFD21A 0%, #FDC104 100%);
+        color: #160108; font-size: 11.5px; font-weight: 800;
+        display: inline-flex; align-items: center; gap: 5px;
+      }
+      .dt-notice-viewport { flex: 1; overflow: hidden; white-space: nowrap; position: relative; }
+      .dt-notice-track {
+        display: inline-flex; align-items: center; gap: 42px;
+        color: #F7E8D0; font-size: 12.5px; font-weight: 600;
+        will-change: transform;
+        animation: payxNoticeScroll 24s linear infinite;
+      }
+      .dt-notice-bar:hover .dt-notice-track { animation-play-state: paused; }
+      @keyframes payxNoticeScroll {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+      }
+      .dt-hero-left, .mh-hero-copy { transition: opacity 0.25s ease, transform 0.25s ease; }
+      .hero-swap-out { opacity: 0 !important; transform: translateY(6px); }
 
       .dt-wallet-card {
         height: 196px; padding: 18px 16px;
@@ -1455,8 +1486,37 @@
         position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%);
         display: flex; align-items: center; gap: 5px; z-index: 3;
       }
-      .mh-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.35); }
+      .mh-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.35); cursor: pointer; transition: all 0.28s ease; }
       .mh-dot.active { width: 18px; border-radius: 99px; background: #FDC104; }
+
+      /* Running Notice Board (Mobile) */
+      .mh-notice-bar {
+        display: flex; align-items: center; gap: 8px;
+        height: 34px; padding: 0 10px 0 5px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #3D0616 0%, #24030C 55%, #3A0615 100%);
+        border: 1px solid rgba(253,193,4,0.45);
+        box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+        overflow: hidden;
+      }
+      .mh-notice-pill {
+        flex-shrink: 0; height: 24px; padding: 0 9px; border-radius: 999px;
+        background: linear-gradient(110deg, #FFD21A 0%, #FDC104 100%);
+        color: #160108; font-size: 10.5px; font-weight: 800;
+        display: inline-flex; align-items: center; gap: 4px;
+      }
+      .mh-notice-viewport { flex: 1; overflow: hidden; white-space: nowrap; position: relative; }
+      .mh-notice-track {
+        display: inline-flex; align-items: center; gap: 34px;
+        color: #F7E8D0; font-size: 11.5px; font-weight: 600;
+        will-change: transform;
+        animation: payxNoticeScroll 22s linear infinite;
+      }
+      .mh-notice-bar:active .mh-notice-track { animation-play-state: paused; }
+      @keyframes payxNoticeScroll {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+      }
 
       /* Quick Services 3x2 */
       .mh-card {
@@ -1841,13 +1901,24 @@
     </aside>
 
     <main class="dt-main">
+      <!-- Desktop Running Notice Board -->
+      <div class="dt-notice-bar" role="region" aria-label="Notice Board">
+        <span class="dt-notice-pill">📢 নোটিশ</span>
+        <div class="dt-notice-viewport">
+          <div class="dt-notice-track" id="dt-notice-track">
+            <span>🎉 আজ রবি ও এয়ারটেল রিচার্জে ১৫% ইনস্ট্যান্ট ক্যাশব্যাক! ⚡ ৳৩১২+ রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন! 🚀 PayxMarket - এক প্ল্যাটফর্মে সকল ডিজিটাল ও ই-কমার্স সেবা।</span>
+            <span>🎉 আজ রবি ও এয়ারটেল রিচার্জে ১৫% ইনস্ট্যান্ট ক্যাশব্যাক! ⚡ ৳৩১২+ রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন! 🚀 PayxMarket - এক প্ল্যাটফর্মে সকল ডিজিটাল ও ই-কমার্স সেবা।</span>
+          </div>
+        </div>
+      </div>
+
       <div class="dt-top-row">
-        <section class="dt-hero">
-          <div class="dt-hero-left">
-            <span class="dt-hero-badge">⚡ MEGA DRIVE OFFER</span>
-            <h1 class="dt-hero-title">৫০GB+ ড্রাইভ প্যাকে ধামাকা অফার!</h1>
-            <p class="dt-hero-sub">সাথে থাকুন, পাচ্ছেন ৯.৭% পর্যন্ত ইনস্ট্যান্ট বোনাস</p>
-            <button type="button" class="dt-hero-cta" onclick="dtOpenService('drive')">এখনই রিচার্জ করুন →</button>
+        <section class="dt-hero" id="dt-hero-banner">
+          <div class="dt-hero-left" id="dt-hero-copy">
+            <span class="dt-hero-badge" id="dt-hero-badge">⚡ MEGA DRIVE OFFER</span>
+            <h1 class="dt-hero-title" id="dt-hero-title">৫০GB+ ড্রাইভ প্যাকে ধামাকা অফার!</h1>
+            <p class="dt-hero-sub" id="dt-hero-sub">সাথে থাকুন, পাচ্ছেন ৯.৭% পর্যন্ত ইনস্ট্যান্ট বোনাস</p>
+            <button type="button" class="dt-hero-cta" id="dt-hero-cta" onclick="dtOpenService('drive')">এখনই রিচার্জ করুন →</button>
           </div>
           <div class="dt-hero-art">
             <svg viewBox="0 0 260 175" width="240" height="162" fill="none">
@@ -1879,11 +1950,11 @@
               <circle cx="204" cy="134" r="9" fill="url(#dtGoldRib)" opacity="0.9"/>
             </svg>
           </div>
-          <div class="dt-hero-dots">
-            <span class="dt-dot"></span>
-            <span class="dt-dot active"></span>
-            <span class="dt-dot"></span>
-            <span class="dt-dot"></span>
+          <div class="dt-hero-dots" id="dt-hero-dots">
+            <span class="dt-dot active" onclick="goPayxHeroSlide(0)"></span>
+            <span class="dt-dot" onclick="goPayxHeroSlide(1)"></span>
+            <span class="dt-dot" onclick="goPayxHeroSlide(2)"></span>
+            <span class="dt-dot" onclick="goPayxHeroSlide(3)"></span>
           </div>
         </section>
 
@@ -2083,13 +2154,24 @@
     </header>
 
     <div class="mh-container">
+      <!-- Mobile Running Notice Board -->
+      <div class="mh-notice-bar" role="region" aria-label="Notice Board">
+        <span class="mh-notice-pill">📢 নোটিশ</span>
+        <div class="mh-notice-viewport">
+          <div class="mh-notice-track" id="mh-notice-track">
+            <span>🎉 আজ রবি ও এয়ারটেল রিচার্জে ১৫% ইনস্ট্যান্ট ক্যাশব্যাক! ⚡ ৳৩১২+ রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন! 🚀 PayxMarket - এক প্ল্যাটফর্মে সকল ডিজিটাল ও ই-কমার্স সেবা।</span>
+            <span>🎉 আজ রবি ও এয়ারটেল রিচার্জে ১৫% ইনস্ট্যান্ট ক্যাশব্যাক! ⚡ ৳৩১২+ রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন! 🚀 PayxMarket - এক প্ল্যাটফর্মে সকল ডিজিটাল ও ই-কমার্স সেবা।</span>
+          </div>
+        </div>
+      </div>
+
       <!-- Hero Banner -->
-      <section class="mh-hero">
-        <div class="mh-hero-copy">
-          <span class="mh-badge">⚡ MEGA DRIVE OFFER</span>
-          <h1 class="mh-hero-title">৫০GB+ ড্রাইভ প্যাকে ধামাকা অফার!</h1>
-          <p class="mh-hero-sub">সকল সিমে লাইভ স্টক ও ইনস্ট্যান্ট বোনাস</p>
-          <button type="button" class="mh-hero-cta" onclick="mhOpenService('drive')">এখনই রিচার্জ করুন →</button>
+      <section class="mh-hero" id="mh-hero-banner">
+        <div class="mh-hero-copy" id="mh-hero-copy">
+          <span class="mh-badge" id="mh-hero-badge">⚡ MEGA DRIVE OFFER</span>
+          <h1 class="mh-hero-title" id="mh-hero-title">৫০GB+ ড্রাইভ প্যাকে ধামাকা অফার!</h1>
+          <p class="mh-hero-sub" id="mh-hero-sub">সকল সিমে লাইভ স্টক ও ইনস্ট্যান্ট বোনাস</p>
+          <button type="button" class="mh-hero-cta" id="mh-hero-cta" onclick="mhOpenService('drive')">এখনই রিচার্জ করুন →</button>
         </div>
         <div class="mh-hero-art">
           <svg viewBox="0 0 220 175" width="100%" height="auto" fill="none">
@@ -2113,8 +2195,11 @@
             <text x="186" y="52" text-anchor="middle" fill="#5E3900" font-size="10" font-weight="900">৳</text>
           </svg>
         </div>
-        <div class="mh-dots">
-          <span class="mh-dot"></span><span class="mh-dot active"></span><span class="mh-dot"></span><span class="mh-dot"></span>
+        <div class="mh-dots" id="mh-hero-dots">
+          <span class="mh-dot active" onclick="goPayxHeroSlide(0)"></span>
+          <span class="mh-dot" onclick="goPayxHeroSlide(1)"></span>
+          <span class="mh-dot" onclick="goPayxHeroSlide(2)"></span>
+          <span class="mh-dot" onclick="goPayxHeroSlide(3)"></span>
         </div>
       </section>
 
@@ -5255,7 +5340,7 @@
 
     // Marquee & Live Headline Renderer
     function renderMarquee() {
-      const text = appState.marqueeText || "টেস্ট নোটিশ: সকল পেমেন্ট ১০০% এডিটেবল এবং ব্যাকগ্রাউন্ড সেবা চালু রয়েছে!";
+      const text = appState.marqueeText || "🎉 আজ রবি ও এয়ারটেল রিচার্জে ১৫% ইনস্ট্যান্ট ক্যাশব্যাক! ⚡ ৳৩১২+ রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন! 🚀 PayxMarket - এক প্ল্যাটফর্মে সকল ডিজিটাল ও ই-কমার্স সেবা।";
       const noticeTrack = document.getElementById('notice-ticker-track');
       if (noticeTrack) {
         noticeTrack.innerHTML = `<span class="notice-ticker-item">${text}</span><span class="notice-ticker-item">${text}</span>`;
@@ -5263,6 +5348,14 @@
       const track = document.getElementById('marquee-track');
       if (track) {
         track.innerHTML = `<span>${text}</span><span>${text}</span>`;
+      }
+      const dtNotice = document.getElementById('dt-notice-track');
+      if (dtNotice) {
+        dtNotice.innerHTML = `<span>${text}</span><span>${text}</span>`;
+      }
+      const mhNotice = document.getElementById('mh-notice-track');
+      if (mhNotice) {
+        mhNotice.innerHTML = `<span>${text}</span><span>${text}</span>`;
       }
     }
 
@@ -8339,6 +8432,135 @@
       };
     }
     window.addEventListener('DOMContentLoaded', () => setTimeout(mhSyncFromState, 300));
+
+    // =========================================================
+    // AUTO-SLIDING HERO BANNERS (Desktop + Mobile Shared Controller)
+    // =========================================================
+    const payxHeroSlides = [
+      {
+        badge: '⚡ MEGA DRIVE OFFER',
+        title: '৫০GB+ ড্রাইভ প্যাকে ধামাকা অফার!',
+        subDt: 'সাথে থাকুন, পাচ্ছেন ৯.৭% পর্যন্ত ইনস্ট্যান্ট বোনাস',
+        subMh: 'সকল সিমে লাইভ স্টক ও ইনস্ট্যান্ট বোনাস',
+        cta: 'এখনই রিচার্জ করুন →',
+        srv: 'drive'
+      },
+      {
+        badge: '🔥 INSTANT CASHBACK',
+        title: 'রবি ও এয়ারটেলে স্পেশাল রিচার্জ অফার!',
+        subDt: 'অটো পেমেন্টে পাচ্ছেন ইনস্ট্যান্ট ক্যাশব্যাক ও রিওয়ার্ড কয়েন',
+        subMh: 'অটো পেমেন্টে ইনস্ট্যান্ট ক্যাশব্যাক ও বোনাস',
+        cta: 'রিচার্জ করুন →',
+        srv: 'mobile'
+      },
+      {
+        badge: '📦 LIVE API OFFERS',
+        title: 'সকল সিমে ৩৪০+ রেগুলার ও বান্ডেল প্যাক!',
+        subDt: 'GP, Robi, Airtel, BL ও Teletalk-এর লাইভ প্যাক এক ক্লিকে',
+        subMh: 'GP, Robi, Airtel, BL ও TT লাইভ অফার',
+        cta: 'প্যাক দেখুন →',
+        srv: 'regular'
+      },
+      {
+        badge: '⚡ BILL PAY & MORE',
+        title: 'বিদ্যুৎ বিল ও ইউটিলিটি পেমেন্ট মুহূর্তেই!',
+        subDt: 'নিরাপদ ওয়ালেট ব্যালেন্স থেকে সহজেই সকল বিল পরিশোধ করুন',
+        subMh: 'ওয়ালেট থেকে সহজেই সকল বিল পরিশোধ করুন',
+        cta: 'বিল পে করুন →',
+        srv: 'bill'
+      }
+    ];
+
+    let payxHeroIndex = 0;
+    let payxHeroTimer = null;
+
+    function applyPayxHeroSlide(idx) {
+      const s = payxHeroSlides[idx];
+      if (!s) return;
+
+      const dtCopy = document.getElementById('dt-hero-copy');
+      const mhCopy = document.getElementById('mh-hero-copy');
+      if (dtCopy) dtCopy.classList.add('hero-swap-out');
+      if (mhCopy) mhCopy.classList.add('hero-swap-out');
+
+      setTimeout(() => {
+        const dtBadge = document.getElementById('dt-hero-badge');
+        const dtTitle = document.getElementById('dt-hero-title');
+        const dtSub = document.getElementById('dt-hero-sub');
+        const dtCta = document.getElementById('dt-hero-cta');
+        if (dtBadge) dtBadge.textContent = s.badge;
+        if (dtTitle) dtTitle.textContent = s.title;
+        if (dtSub) dtSub.textContent = s.subDt;
+        if (dtCta) {
+          dtCta.textContent = s.cta;
+          dtCta.setAttribute('onclick', "dtOpenService('" + s.srv + "')");
+        }
+
+        const mhBadge = document.getElementById('mh-hero-badge');
+        const mhTitle = document.getElementById('mh-hero-title');
+        const mhSub = document.getElementById('mh-hero-sub');
+        const mhCta = document.getElementById('mh-hero-cta');
+        if (mhBadge) mhBadge.textContent = s.badge;
+        if (mhTitle) mhTitle.textContent = s.title;
+        if (mhSub) mhSub.textContent = s.subMh;
+        if (mhCta) {
+          mhCta.textContent = s.cta;
+          mhCta.setAttribute('onclick', "mhOpenService('" + s.srv + "')");
+        }
+
+        document.querySelectorAll('#dt-hero-dots .dt-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+        document.querySelectorAll('#mh-hero-dots .mh-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+
+        if (dtCopy) dtCopy.classList.remove('hero-swap-out');
+        if (mhCopy) mhCopy.classList.remove('hero-swap-out');
+      }, 170);
+    }
+
+    function goPayxHeroSlide(idx) {
+      payxHeroIndex = ((idx % payxHeroSlides.length) + payxHeroSlides.length) % payxHeroSlides.length;
+      applyPayxHeroSlide(payxHeroIndex);
+      startPayxHeroAutoSlide();
+    }
+
+    function startPayxHeroAutoSlide() {
+      if (payxHeroTimer) clearInterval(payxHeroTimer);
+      payxHeroTimer = setInterval(() => {
+        payxHeroIndex = (payxHeroIndex + 1) % payxHeroSlides.length;
+        applyPayxHeroSlide(payxHeroIndex);
+      }, 3500);
+    }
+
+    function initPayxHeroSliders() {
+      if (typeof renderMarquee === 'function') renderMarquee();
+      startPayxHeroAutoSlide();
+
+      const dtHero = document.getElementById('dt-hero-banner');
+      if (dtHero && !dtHero.dataset.autoBound) {
+        dtHero.dataset.autoBound = '1';
+        dtHero.addEventListener('mouseenter', () => { if (payxHeroTimer) clearInterval(payxHeroTimer); });
+        dtHero.addEventListener('mouseleave', startPayxHeroAutoSlide);
+      }
+
+      const mhHero = document.getElementById('mh-hero-banner');
+      if (mhHero && !mhHero.dataset.autoBound) {
+        mhHero.dataset.autoBound = '1';
+        let touchStartX = 0;
+        mhHero.addEventListener('touchstart', (e) => {
+          touchStartX = e.changedTouches[0].screenX;
+          if (payxHeroTimer) clearInterval(payxHeroTimer);
+        }, { passive: true });
+        mhHero.addEventListener('touchend', (e) => {
+          const dx = e.changedTouches[0].screenX - touchStartX;
+          if (Math.abs(dx) > 40) {
+            goPayxHeroSlide(dx < 0 ? payxHeroIndex + 1 : payxHeroIndex - 1);
+          } else {
+            startPayxHeroAutoSlide();
+          }
+        }, { passive: true });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => setTimeout(initPayxHeroSliders, 150));
 
   </script>
 </body>
