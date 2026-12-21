@@ -1564,14 +1564,14 @@
         font-size: 11px; color: #BFA9A9; line-height: 1.65;
       }
 
-      /* Fixed 6-Tab Bottom Nav */
+      /* Fixed 5-Tab Bottom Nav */
       .mh-bnav {
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 100;
         height: calc(74px + env(safe-area-inset-bottom));
         padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
         background: linear-gradient(180deg, #2E0511 0%, #160108 100%);
         border-top: 1px solid rgba(217,154,0,0.45);
-        display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; align-items: center;
+        display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; align-items: center;
       }
       .mh-bnav-btn {
         height: 58px; border-radius: 16px; border: none; background: transparent;
@@ -2238,10 +2238,6 @@
 
     <nav class="mh-bnav" aria-label="Mobile Navigation">
       <button type="button" class="mh-bnav-btn active" onclick="mhGoHome()">
-        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-        Home
-      </button>
-      <button type="button" class="mh-bnav-btn" onclick="mhOpenService('mobile')">
         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
         Recharge
       </button>
@@ -3983,7 +3979,7 @@
   <nav class="bottom-nav-wrap" aria-label="Primary Navigation">
     <div class="nav-grid">
       <!-- 1. Recharge -->
-      <button type="button" onclick="switchTab('recharge')" class="nav-btn active" id="nav-recharge">
+      <button type="button" onclick="if(window.innerWidth<1024&&typeof mhGoHome==='function'){mhGoHome();}else{switchTab('recharge');}" class="nav-btn active" id="nav-recharge">
         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
         <span>Recharge</span>
       </button>
@@ -4410,8 +4406,8 @@
       <!-- Categorized Navigation Links (Matches Admin Sidebar) -->
       <nav class="flex-1 overflow-y-auto no-scrollbar px-2.5 py-1.5 space-y-0.5">
         <div class="drawer-section">Main Menu</div>
-        <button type="button" onclick="closeQuickDrawer(); switchTab('recharge');" class="drawer-item active">
-          <span class="flex items-center gap-2.5"><span>🏠</span> হোম ও রিচার্জ</span>
+        <button type="button" onclick="closeQuickDrawer(); if(window.innerWidth<1024&&typeof mhGoHome==='function'){mhGoHome();}else{switchTab('recharge');}" class="drawer-item active">
+          <span class="flex items-center gap-2.5"><span>📱</span> রিচার্জ</span>
         </button>
         <button type="button" onclick="closeQuickDrawer(); switchTab('game');" class="drawer-item">
           <span class="flex items-center gap-2.5"><span>🎮</span> গেম টপ-আপ</span>
