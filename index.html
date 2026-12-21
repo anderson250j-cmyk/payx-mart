@@ -1265,48 +1265,6 @@
 
       .dt-ops-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
       .dt-ops-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
-      .payx-rc-badge {
-        padding: 4px 10px; border-radius: 999px;
-        border: 1px solid rgba(255,255,255,0.16);
-        background: rgba(255,255,255,0.06);
-        color: #D4BFC0; font-size: 11px; font-weight: 600; white-space: nowrap;
-      }
-      .payx-rc-label {
-        font-size: 12.5px; font-weight: 700; color: #F7F5F4;
-        display: flex; align-items: center; gap: 6px; margin: 2px 0 -4px;
-      }
-      .payx-type-toggle {
-        display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
-        padding: 3px; border-radius: 999px;
-        background: #1A0208; border: 1px solid rgba(253,193,4,0.28);
-      }
-      .payx-type-btn {
-        height: 36px; border-radius: 999px; border: none;
-        background: transparent; color: #D4BFC0; font-size: 13px; font-weight: 700;
-        cursor: pointer; transition: all 0.2s;
-        display: flex; align-items: center; justify-content: center; gap: 6px;
-      }
-      .payx-type-btn.active {
-        background: linear-gradient(110deg, #FFD21A 0%, #FDC104 100%);
-        color: #160108; font-weight: 800;
-        box-shadow: 0 0 14px rgba(253,193,4,0.3);
-      }
-      .payx-amt-input-wrap {
-        height: 46px; padding: 0 10px 0 14px; border-radius: 14px;
-        background: rgba(22,1,8,0.88);
-        border: 1.5px solid rgba(253,193,4,0.38);
-        display: flex; align-items: center; gap: 8px;
-      }
-      .payx-amt-input-wrap input {
-        flex: 1; min-width: 0; background: transparent; border: none; outline: none;
-        color: #FFFFFF; font-size: 17px; font-weight: 800;
-      }
-      .payx-amt-clear {
-        width: 24px; height: 24px; border-radius: 50%; border: none;
-        background: rgba(255,255,255,0.85); color: #160108;
-        font-size: 14px; font-weight: 900; line-height: 1;
-        display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
-      }
       .dt-op-btn {
         position: relative; height: 51px; border-radius: 25px;
         background: rgba(20,0,8,0.45); border: 1px solid rgba(165,28,64,0.75);
@@ -1437,6 +1395,63 @@
        Desktop view (>= 1024px) remains 100% untouched.
        ========================================================= */
     #mobile-home-view { display: none; }
+
+    /* Shared Recharge Field Styles (Desktop + Mobile Global Scope) */
+    .payx-rc-badge {
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08);
+      color: #D4BFC0; font-size: 10.5px; font-weight: 600; white-space: nowrap; flex-shrink: 0;
+    }
+    .payx-rc-label {
+      font-size: 12.5px; font-weight: 700; color: #F7F5F4;
+      display: flex; align-items: center; gap: 6px; margin: 4px 0 -4px;
+    }
+    .payx-type-toggle {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      padding: 4px; border-radius: 999px;
+      background: #1A0208; border: 1.5px solid rgba(253,193,4,0.32);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.45);
+    }
+    .payx-type-btn {
+      height: 36px; border-radius: 999px; border: none;
+      background: transparent; color: #D4BFC0; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s ease;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .payx-type-btn.active {
+      background: linear-gradient(110deg, #FFD21A 0%, #FDC104 60%, #E9A900 100%);
+      color: #160108; font-weight: 800;
+      box-shadow: 0 0 14px rgba(253,193,4,0.35);
+    }
+    .payx-amt-input-wrap {
+      height: 48px; padding: 0 12px 0 15px; border-radius: 15px;
+      background: rgba(20,1,7,0.92);
+      border: 1.5px solid rgba(253,193,4,0.45);
+      display: flex; align-items: center; gap: 9px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.45);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .payx-amt-input-wrap:focus-within {
+      border-color: #FDC104;
+      box-shadow: 0 0 0 2px rgba(253,193,4,0.18), inset 0 2px 8px rgba(0,0,0,0.45);
+    }
+    .payx-amt-input-wrap input {
+      flex: 1; min-width: 0; background: transparent !important; border: none !important; outline: none !important;
+      color: #FFFFFF !important; font-size: 18px; font-weight: 800;
+      box-shadow: none !important; padding: 0; -moz-appearance: textfield;
+    }
+    .payx-amt-input-wrap input::-webkit-outer-spin-button,
+    .payx-amt-input-wrap input::-webkit-inner-spin-button {
+      -webkit-appearance: none; margin: 0;
+    }
+    .payx-amt-clear {
+      width: 24px; height: 24px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.88); color: #160108;
+      font-size: 15px; font-weight: 900; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
 
     @media (max-width: 1023px) {
       body.mob-home-active .app-shell,
