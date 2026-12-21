@@ -1079,25 +1079,25 @@
         text-align: center;
       }
 
-      /* Main Content Area */
+      /* Main Content Area (Compact Laptop Fit — Header/Sidebar Untouched) */
       .dt-main {
         margin-left: 202px;
-        padding: 99px 24px 82px 20px;
-        display: flex; flex-direction: column; gap: 18px;
+        padding: 89px 18px 72px 16px;
+        display: flex; flex-direction: column; gap: 9px;
         min-height: 100vh;
       }
 
       /* Top Row: Hero Banner + Wallet Balance Card */
       .dt-top-row {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 232px;
-        gap: 18px;
+        grid-template-columns: minmax(0, 1fr) 210px;
+        gap: 12px;
         align-items: stretch;
       }
       .dt-hero {
         position: relative;
-        height: 196px;
-        border-radius: 23px;
+        height: 126px;
+        border-radius: 18px;
         border: 1px solid #A51C40;
         background: linear-gradient(115deg, #5A0923 0%, #350511 55%, #18030A 100%);
         overflow: hidden;
@@ -1112,91 +1112,92 @@
       }
       .dt-hero-slide {
         flex: 0 0 100%; width: 100%; height: 100%;
-        padding: 20px 26px;
+        padding: 12px 18px 18px;
         display: flex; align-items: center; justify-content: space-between;
         position: relative;
       }
-      .dt-hero-left { position: relative; z-index: 2; max-width: 62%; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+      .dt-hero-left { position: relative; z-index: 2; max-width: 66%; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
       .dt-hero-badge {
-        height: 30px; padding: 0 14px; border-radius: 30px;
+        height: 21px; padding: 0 10px; border-radius: 30px;
         background: linear-gradient(110deg, #FFD21A 0%, #FDC104 100%);
-        color: #160108; font-size: 12.5px; font-weight: 800;
-        display: inline-flex; align-items: center; gap: 6px;
+        color: #160108; font-size: 10px; font-weight: 800;
+        display: inline-flex; align-items: center; gap: 4px;
       }
-      .dt-hero-title { font-size: 27px; font-weight: 800; color: #F7F5F4; line-height: 1.15; margin: 0; }
-      .dt-hero-sub { font-size: 16px; color: #D4BFC0; margin: 0; }
+      .dt-hero-title { font-size: 19px; font-weight: 800; color: #F7F5F4; line-height: 1.15; margin: 0; }
+      .dt-hero-sub { font-size: 12px; color: #D4BFC0; margin: 0; line-height: 1.2; }
       .dt-hero-cta {
-        height: 42px; padding: 0 26px; border-radius: 40px; border: none;
+        height: 29px; padding: 0 16px; border-radius: 40px; border: none;
         background: linear-gradient(110deg, #FFD21A 0%, #FDC104 55%, #E9A900 100%);
-        color: #160108; font-size: 15px; font-weight: 800;
+        color: #160108; font-size: 12px; font-weight: 800;
         cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
-        box-shadow: 0 0 20px rgba(253,193,4,0.28);
-        margin-top: 4px;
+        box-shadow: 0 0 14px rgba(253,193,4,0.28);
+        margin-top: 2px;
       }
-      .dt-hero-cta:hover { transform: scale(1.02); box-shadow: 0 0 26px rgba(253,193,4,0.45); }
+      .dt-hero-cta:hover { transform: scale(1.02); box-shadow: 0 0 22px rgba(253,193,4,0.45); }
       .dt-hero-art {
         position: relative; z-index: 1;
-        width: 34%; height: 100%;
+        width: 30%; height: 100%;
         display: flex; align-items: center; justify-content: center;
       }
+      .dt-hero-art svg { max-height: 104px; width: auto; }
       .dt-hero-dots {
-        position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
-        display: flex; align-items: center; gap: 6px; z-index: 3;
+        position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+        display: flex; align-items: center; gap: 5px; z-index: 3;
       }
-      .dt-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer; transition: all 0.28s ease; }
-      .dt-dot.active { width: 20px; border-radius: 99px; background: #FDC104; }
+      .dt-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer; transition: all 0.28s ease; }
+      .dt-dot.active { width: 16px; border-radius: 99px; background: #FDC104; }
 
       /* Previous Metallic Charcoal Notice Board (Desktop) */
       .dt-notice-bar {
         display: flex; align-items: center; justify-content: space-between;
-        height: 36px; padding: 0 12px;
-        border-radius: 14px;
+        height: 28px; padding: 0 10px;
+        border-radius: 10px;
         background: linear-gradient(180deg, #242629 0%, #08090A 100%);
         border: 1px solid #B9B9B9;
         overflow: hidden; cursor: pointer;
       }
 
       .dt-wallet-card {
-        height: 196px; padding: 18px 16px;
-        border-radius: 22px;
+        height: 126px; padding: 12px 14px;
+        border-radius: 18px;
         background: linear-gradient(145deg, #4B0719 0%, #21020A 100%);
         border: 1px solid rgba(253,193,4,0.38);
         display: flex; flex-direction: column; justify-content: space-between;
         box-shadow: 0 8px 30px rgba(0,0,0,0.35);
       }
-      .dt-wallet-top { display: flex; align-items: center; gap: 12px; }
+      .dt-wallet-top { display: flex; align-items: center; gap: 10px; }
       .dt-wallet-ico {
-        width: 48px; height: 48px; border-radius: 14px;
+        width: 38px; height: 38px; border-radius: 12px;
         background: rgba(253,193,4,0.14); border: 1px solid rgba(253,193,4,0.4);
         display: flex; align-items: center; justify-content: center;
         color: #FDC104; flex-shrink: 0;
       }
-      .dt-wallet-label { font-size: 13.5px; color: #BFA9A9; font-weight: 600; }
-      .dt-wallet-bal { font-size: 27px; font-weight: 800; color: #F7F5F4; line-height: 1.1; }
+      .dt-wallet-label { font-size: 11.5px; color: #BFA9A9; font-weight: 600; }
+      .dt-wallet-bal { font-size: 21px; font-weight: 800; color: #F7F5F4; line-height: 1.1; }
       .dt-gold-btn {
-        width: 100%; height: 43px; border-radius: 40px; border: none;
+        width: 100%; height: 33px; border-radius: 40px; border: none;
         background: linear-gradient(110deg, #FFD21A 0%, #FDC104 55%, #E9A900 100%);
-        color: #160108; font-size: 15px; font-weight: 800;
+        color: #160108; font-size: 13px; font-weight: 800;
         cursor: pointer; transition: transform 0.2s, filter 0.2s;
-        box-shadow: 0 0 18px rgba(253,193,4,0.22);
+        box-shadow: 0 0 14px rgba(253,193,4,0.22);
       }
       .dt-gold-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
 
-      /* Middle Row: Quick Services (6 equal columns) */
+      /* Middle Row: Quick Services (Compact) */
       .dt-services-card {
-        padding: 15px 18px 18px;
-        border-radius: 23px;
+        padding: 9px 14px 10px;
+        border-radius: 18px;
         background: #21030A;
         border: 1px solid rgba(165,28,64,0.65);
         box-shadow: 0 8px 30px rgba(0,0,0,0.35);
       }
-      .dt-sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-      .dt-sec-title { font-size: 20px; font-weight: 800; color: #F7F5F4; display: flex; align-items: center; gap: 10px; line-height: 1.15; }
-      .dt-sec-sub { font-size: 12px; color: #BFA9A9; font-weight: 400; margin-top: 2px; }
+      .dt-sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+      .dt-sec-title { font-size: 15px; font-weight: 800; color: #F7F5F4; display: flex; align-items: center; gap: 7px; line-height: 1.15; }
+      .dt-sec-sub { font-size: 10px; color: #BFA9A9; font-weight: 400; margin-top: 1px; }
       .dt-see-all {
-        padding: 5px 14px; border-radius: 25px;
+        padding: 3px 11px; border-radius: 25px;
         border: 1px solid #D99A00; background: transparent;
-        color: #FDC104; font-size: 12.5px; font-weight: 700;
+        color: #FDC104; font-size: 11px; font-weight: 700;
         cursor: pointer; transition: all 0.2s; white-space: nowrap;
       }
       .dt-see-all:hover { background: #FDC104; color: #160108; }
@@ -1204,31 +1205,31 @@
       .dt-services-grid {
         display: grid;
         grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 10px;
+        gap: 8px;
       }
       .dt-services-extra {
         display: grid;
         grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 10px;
-        margin-top: 10px; padding-top: 10px;
+        gap: 8px;
+        margin-top: 8px; padding-top: 8px;
         border-top: 1px solid rgba(165,28,64,0.38);
       }
       .dt-services-extra.hidden { display: none; }
       .dt-srv-tile {
-        height: 74px; border-radius: 17px; padding: 6px 4px;
+        height: 48px; border-radius: 12px; padding: 4px 3px;
         border: 1px solid rgba(165,28,64,0.75);
         background: linear-gradient(135deg, #370413 0%, #21020A 100%);
-        color: #F7F5F4; font-size: 12px; font-weight: 700;
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-        cursor: pointer; transition: all 0.25s ease; text-align: center; line-height: 1.15;
+        color: #F7F5F4; font-size: 11px; font-weight: 700;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        cursor: pointer; transition: all 0.25s ease; text-align: center; line-height: 1.1;
       }
-      .dt-srv-tile svg { width: 22px; height: 22px; color: #FDC104; }
-      .dt-srv-pct { font-size: 20px; font-weight: 900; color: #FDC104; line-height: 1; }
+      .dt-srv-tile svg { width: 17px; height: 17px; color: #FDC104; }
+      .dt-srv-pct { font-size: 16px; font-weight: 900; color: #FDC104; line-height: 1; }
       .dt-srv-expand-btn {
-        display: flex; align-items: center; justify-content: center; gap: 6px;
-        margin: 12px auto 0; height: 30px; padding: 0 18px;
+        display: flex; align-items: center; justify-content: center; gap: 5px;
+        margin: 7px auto 0; height: 22px; padding: 0 14px;
         border-radius: 999px; border: 1px solid rgba(253,193,4,0.45);
-        background: #2B0410; color: #F7F5F4; font-size: 12px; font-weight: 700;
+        background: #2B0410; color: #F7F5F4; font-size: 10.5px; font-weight: 700;
         cursor: pointer; transition: all 0.2s ease;
       }
       .dt-srv-expand-btn:hover { border-color: #FDC104; color: #FDC104; }
@@ -1240,34 +1241,43 @@
       }
       .dt-srv-tile.active svg { color: #160108; }
 
-      /* Bottom Row: Recharge Panel + Right Widgets */
+      /* Bottom Row: Recharge Panel + Right Widgets (Compact Laptop Fit) */
       .dt-bottom-row {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 362px;
-        gap: 18px;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 12px;
         align-items: stretch;
       }
       .dt-recharge-panel {
         position: relative;
-        min-height: 343px;
-        padding: 22px 24px;
-        border-radius: 24px;
+        min-height: 0;
+        padding: 12px 16px;
+        border-radius: 18px;
         background: linear-gradient(135deg, #370413 0%, #25030C 65%, #4B0719 100%);
         border: 1px solid #8B193A;
         overflow: hidden;
         box-shadow: 0 8px 30px rgba(0,0,0,0.35);
-        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
       }
-      .dt-recharge-form { position: relative; z-index: 2; width: 73%; min-width: 0; display: flex; flex-direction: column; gap: 13px; }
-      .dt-recharge-art { position: relative; z-index: 1; width: 25%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+      .dt-recharge-form { position: relative; z-index: 2; width: 78%; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+      .dt-recharge-form h2 { font-size: 15.5px !important; }
+      .dt-recharge-form .payx-rc-label { font-size: 10.5px; margin: 1px 0 -2px; }
+      .dt-recharge-form .payx-rc-badge { font-size: 9.5px; padding: 2px 8px; }
+      .dt-recharge-form .payx-type-toggle { padding: 2px; }
+      .dt-recharge-form .payx-type-btn { height: 27px; font-size: 11px; }
+      .dt-recharge-form .payx-amt-input-wrap { height: 32px; border-radius: 10px; padding: 0 8px 0 11px; }
+      .dt-recharge-form .payx-amt-input-wrap input { font-size: 14px; }
+      .dt-recharge-form .payx-amt-clear { width: 20px; height: 20px; font-size: 12px; }
+      .dt-recharge-art { position: relative; z-index: 1; width: 20%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+      .dt-recharge-art svg { max-height: 185px; width: auto; }
 
-      .dt-ops-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
-      .dt-ops-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+      .dt-ops-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .dt-ops-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
       .dt-op-btn {
-        position: relative; height: 51px; border-radius: 25px;
+        position: relative; height: 30px; border-radius: 15px;
         background: rgba(20,0,8,0.45); border: 1px solid rgba(165,28,64,0.75);
-        color: #F7F5F4; font-size: 13.5px; font-weight: 700;
-        display: flex; align-items: center; justify-content: center; gap: 7px;
+        color: #F7F5F4; font-size: 11.5px; font-weight: 700;
+        display: flex; align-items: center; justify-content: center; gap: 5px;
         cursor: pointer; transition: all 0.2s;
       }
       .dt-op-btn:hover { border-color: rgba(253,193,4,0.65); }
@@ -1277,31 +1287,31 @@
         box-shadow: 0 0 18px rgba(253,193,4,0.22);
       }
       .dt-op-check {
-        display: none; position: absolute; top: -6px; right: -4px;
-        width: 19px; height: 19px; border-radius: 50%;
-        background: #FDC104; color: #160108; font-size: 11px; font-weight: 900;
+        display: none; position: absolute; top: -5px; right: -3px;
+        width: 15px; height: 15px; border-radius: 50%;
+        background: #FDC104; color: #160108; font-size: 9px; font-weight: 900;
         align-items: center; justify-content: center;
       }
       .dt-op-btn.active .dt-op-check { display: flex; }
 
       .dt-input-wrap {
-        height: 49px; border-radius: 25px;
+        height: 33px; border-radius: 12px;
         background: rgba(20,0,8,0.5); border: 1px solid #8B193A;
-        padding: 0 16px; display: flex; align-items: center; gap: 10px;
+        padding: 0 11px; display: flex; align-items: center; gap: 8px;
         transition: border-color 0.2s, box-shadow 0.2s;
       }
       .dt-input-wrap:focus-within { border-color: #FDC104; box-shadow: 0 0 0 3px rgba(253,193,4,0.14); }
       .dt-input-wrap input {
         flex: 1; background: transparent; border: none; outline: none;
-        color: #F7F5F4; font-size: 15px; font-weight: 600;
+        color: #F7F5F4; font-size: 13px; font-weight: 600;
       }
       .dt-input-wrap input::placeholder { color: #9F8589; }
 
-      .dt-amt-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+      .dt-amt-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
       .dt-amt-pill {
-        height: 38px; border-radius: 30px;
+        height: 27px; border-radius: 20px;
         background: transparent; border: 1px solid #8B193A;
-        color: #F7F5F4; font-size: 13px; font-weight: 700;
+        color: #F7F5F4; font-size: 11px; font-weight: 700;
         cursor: pointer; transition: all 0.2s; white-space: nowrap;
       }
       .dt-amt-pill:hover { border-color: #FDC104; color: #FDC104; }
@@ -1312,37 +1322,37 @@
       }
 
       .dt-submit-btn {
-        width: 100%; height: 48px; border-radius: 40px; border: none;
+        width: 100%; height: 34px; border-radius: 24px; border: none;
         background: linear-gradient(110deg, #FFD21A 0%, #FDC104 55%, #E9A900 100%);
-        color: #160108; font-size: 19px; font-weight: 800;
+        color: #160108; font-size: 14px; font-weight: 800;
         cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
-        box-shadow: 0 0 22px rgba(253,193,4,0.3);
+        box-shadow: 0 0 18px rgba(253,193,4,0.3);
       }
       .dt-submit-btn:hover { transform: scale(1.015); box-shadow: 0 0 28px rgba(253,193,4,0.45); }
 
       /* Right Widgets Stack */
-      .dt-widgets { display: flex; flex-direction: column; gap: 12px; }
+      .dt-widgets { display: flex; flex-direction: column; gap: 9px; }
       .dt-rewards-card {
-        height: 113px; padding: 14px 18px;
-        border-radius: 22px;
+        height: 82px; padding: 10px 14px;
+        border-radius: 18px;
         background: linear-gradient(135deg, #370413 0%, #21020A 100%);
         border: 1px solid rgba(165,28,64,0.75);
         display: flex; flex-direction: column; justify-content: space-between;
         box-shadow: 0 8px 30px rgba(0,0,0,0.35);
       }
       .dt-activity-card {
-        flex: 1; min-height: 218px; padding: 14px 16px;
-        border-radius: 22px;
+        flex: 1; min-height: 0; padding: 10px 14px;
+        border-radius: 18px;
         background: #21030A;
         border: 1px solid rgba(165,28,64,0.75);
         display: flex; flex-direction: column;
         box-shadow: 0 8px 30px rgba(0,0,0,0.35);
       }
       .dt-act-row {
-        height: 37px; padding: 0 6px;
-        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        height: 29px; padding: 0 4px;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
         border-bottom: 1px solid rgba(255,255,255,0.06);
-        font-size: 12.5px;
+        font-size: 11px;
       }
       .dt-act-row:last-child { border-bottom: none; }
       .dt-act-ico {
@@ -1378,10 +1388,10 @@
 
       @media (max-width: 1360px) {
         .dt-sidebar { width: 190px; padding: 14px 12px; }
-        .dt-main { margin-left: 190px; padding: 97px 18px 80px 16px; }
-        .dt-bottom-row { grid-template-columns: minmax(0, 1fr) 310px; }
-        .dt-hero-title { font-size: 22px; }
-        .dt-hero-sub { font-size: 14px; }
+        .dt-main { margin-left: 190px; padding: 88px 14px 70px 14px; }
+        .dt-bottom-row { grid-template-columns: minmax(0, 1fr) 265px; }
+        .dt-hero-title { font-size: 17px; }
+        .dt-hero-sub { font-size: 11px; }
         .dt-center-nav { gap: 10px; }
         .dt-nav-btn { padding: 0 12px; font-size: 13px; }
       }
