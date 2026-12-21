@@ -1156,6 +1156,35 @@
         border: 1px solid #B9B9B9;
         overflow: hidden; cursor: pointer;
       }
+      .dt-notice-bar .notice-ticker-wrap {
+        container-type: inline-size;
+        position: relative;
+        overflow: hidden;
+        flex: 1 1 0%;
+        height: 100%;
+      }
+      .dt-notice-bar .dt-n-runner {
+        position: absolute;
+        top: 50%; left: 0;
+        transform: translate3d(100cqw, -50%, 0);
+        white-space: nowrap;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #A86C25;
+        line-height: 1;
+        will-change: transform;
+        animation: dtNoticeRun 22s linear infinite backwards;
+      }
+      .dt-notice-bar .dt-n-runner.dt-n-second {
+        animation-delay: 11s;
+      }
+      .dt-notice-bar:hover .dt-n-runner {
+        animation-play-state: paused;
+      }
+      @keyframes dtNoticeRun {
+        0% { transform: translate3d(100cqw, -50%, 0); }
+        100% { transform: translate3d(-100%, -50%, 0); }
+      }
 
       .dt-wallet-card {
         height: 126px; padding: 12px 14px;
@@ -1996,11 +2025,9 @@
             <path d="M21 3.5v17c0 .55-.45 1-1 1-.22 0-.44-.07-.62-.21L13.7 17H8c-1.1 0-2-.9-2-2V9c0-1.1.9-2 2-2h5.7l5.68-4.29c.18-.14.4-.21.62-.21.55 0 1 .45 1 1zM4 9c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1h1V9H4zm5 12h2v2H9v-2z"/>
           </svg>
           <span style="width:1px;height:14px;background:#888888;margin:0 8px;flex-shrink:0;"></span>
-          <div class="notice-ticker-wrap">
-            <div class="notice-ticker-track" id="dt-notice-track">
-              <span class="notice-ticker-item">🎉 আজ রবি ও এয়ারটেল রিচার্জে ১৫% ইনস্ট্যান্ট ক্যাশব্যাক! ⚡ ৳৩১২+ রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন! 🚀 PayxMarket - এক প্ল্যাটফর্মে সকল ডিজিটাল ও ই-কমার্স সেবা।</span>
-              <span class="notice-ticker-item">🎉 আজ রবি ও এয়ারটেল রিচার্জে ১৫% ইনস্ট্যান্ট ক্যাশব্যাক! ⚡ ৳৩১২+ রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন! 🚀 PayxMarket - এক প্ল্যাটফর্মে সকল ডিজিটাল ও ই-কমার্স সেবা।</span>
-            </div>
+          <div class="notice-ticker-wrap" id="dt-notice-track">
+            <span class="dt-n-runner">🎉 আজ রবি ও এয়ারটেল রিচার্জে ১৫% ইনস্ট্যান্ট ক্যাশব্যাক! ⚡ ৳৩১২+ রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন! 🚀 PayxMarket - এক প্ল্যাটফর্মে সকল ডিজিটাল ও ই-কমার্স সেবা।</span>
+            <span class="dt-n-runner dt-n-second">🎉 আজ রবি ও এয়ারটেল রিচার্জে ১৫% ইনস্ট্যান্ট ক্যাশব্যাক! ⚡ ৳৩১২+ রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন! 🚀 PayxMarket - এক প্ল্যাটফর্মে সকল ডিজিটাল ও ই-কমার্স সেবা।</span>
           </div>
         </div>
         <svg style="width:16px;height:16px;color:#fff;flex-shrink:0;margin-left:4px;" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -5677,7 +5704,7 @@
       }
       const dtNotice = document.getElementById('dt-notice-track');
       if (dtNotice) {
-        dtNotice.innerHTML = `<span class="notice-ticker-item">${text}</span><span class="notice-ticker-item">${text}</span>`;
+        dtNotice.innerHTML = `<span class="dt-n-runner">${text}</span><span class="dt-n-runner dt-n-second">${text}</span>`;
       }
       const mhNotice = document.getElementById('mh-notice-track');
       if (mhNotice) {
