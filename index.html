@@ -917,9 +917,442 @@
       color: #0A0806;
       opacity: 0.75;
     }
+  
+    /* =========================================================
+       MASTER PROMPT PREMIUM DESKTOP DASHBOARD (>= 1024px ONLY)
+       Mobile view (< 1024px) remains 100% untouched.
+       ========================================================= */
+    #desktop-dashboard { display: none; }
+
+    @media (min-width: 1024px) {
+      body.dt-home-active .app-shell,
+      body.dt-home-active .whatsapp-fab {
+        display: none !important;
+      }
+      body.dt-home-active #desktop-dashboard {
+        display: block;
+        min-height: 100vh;
+        width: 100%;
+        background: linear-gradient(135deg, #160108 0%, #28050F 50%, #160108 100%);
+        color: #F7F5F4;
+        font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+        overflow-x: hidden;
+      }
+
+      /* Fixed Header (81px) */
+      .dt-header {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        height: 81px;
+        z-index: 1000;
+        padding: 0 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(90deg, #28050F 0%, #3A100A 50%, #28050F 100%);
+        border-bottom: 1px solid rgba(253, 193, 4, 0.45);
+        box-shadow: 0 6px 26px rgba(0,0,0,0.45);
+      }
+      .dt-header-left { display: flex; align-items: center; gap: 14px; }
+      .dt-burger {
+        width: 38px; height: 38px; border-radius: 10px; border: none;
+        background: transparent; color: #F7F5F4; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        transition: background 0.2s, color 0.2s;
+      }
+      .dt-burger:hover { background: rgba(253,193,4,0.12); color: #FDC104; }
+      .dt-divider { width: 1px; height: 38px; background: rgba(255,255,255,0.14); }
+      .dt-logo-box {
+        width: 50px; height: 50px; border-radius: 14px;
+        background: linear-gradient(135deg, #FFD21A 0%, #FDC104 60%, #E9A900 100%);
+        color: #160108; font-weight: 900; font-size: 23px;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 0 22px rgba(253,193,4,0.28);
+        flex-shrink: 0;
+      }
+      .dt-brand-name { font-size: 24px; font-weight: 800; line-height: 1.1; color: #F7F5F4; display: flex; align-items: center; gap: 6px; }
+      .dt-brand-name span { color: #FDC104; }
+      .dt-verified {
+        width: 16px; height: 16px; border-radius: 50%; background: #1877F2;
+        color: #fff; font-size: 10px; font-weight: 900;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .dt-tagline { font-size: 11px; color: #BFA9A9; margin-top: 2px; }
+
+      .dt-center-nav { display: flex; align-items: center; gap: 22px; }
+      .dt-nav-btn {
+        height: 43px; padding: 0 18px; border-radius: 25px;
+        border: 1px solid transparent; background: transparent;
+        color: #F7F5F4; font-size: 14px; font-weight: 600;
+        display: inline-flex; align-items: center; gap: 8px;
+        cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+      }
+      .dt-nav-btn:hover { color: #FDC104; background: rgba(253,193,4,0.1); }
+      .dt-nav-btn.active {
+        background: linear-gradient(110deg, #FFD21A 0%, #FDC104 55%, #E9A900 100%);
+        color: #160108; font-weight: 800;
+        box-shadow: 0 0 20px rgba(253,193,4,0.28);
+      }
+      .dt-nav-btn.hub-pill {
+        border-color: rgba(253,193,4,0.55);
+        color: #FDC104;
+      }
+
+      .dt-header-right { display: flex; align-items: center; gap: 12px; }
+      .dt-balance-pill {
+        min-width: 120px; height: 43px; padding: 0 16px;
+        border-radius: 30px; border: 1px solid #D99A00;
+        background: rgba(40,5,15,0.85); color: #FDC104;
+        font-size: 15px; font-weight: 800;
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        cursor: pointer; transition: all 0.2s;
+      }
+      .dt-balance-pill:hover { box-shadow: 0 0 16px rgba(253,193,4,0.3); }
+      .dt-notif-btn {
+        position: relative; width: 44px; height: 44px; border-radius: 50%;
+        border: 1px solid rgba(255,255,255,0.12); background: rgba(20,0,8,0.55);
+        color: #F7F5F4; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        transition: border-color 0.2s, color 0.2s;
+      }
+      .dt-notif-btn:hover { border-color: #FDC104; color: #FDC104; }
+      .dt-notif-dot {
+        position: absolute; top: 9px; right: 10px;
+        width: 8px; height: 8px; border-radius: 50%;
+        background: #F04444; box-shadow: 0 0 6px #F04444;
+      }
+
+      /* Fixed Left Sidebar (202px) */
+      .dt-sidebar {
+        position: fixed;
+        top: 81px; left: 0; bottom: 63px;
+        width: 202px;
+        padding: 18px 16px;
+        background: linear-gradient(180deg, #370413 0%, #25020B 100%);
+        border-right: 1px solid rgba(253,193,4,0.25);
+        display: flex; flex-direction: column;
+        overflow-y: auto; z-index: 900;
+      }
+      .dt-side-item {
+        width: 100%; height: 46px; padding: 0 16px; margin-bottom: 6px;
+        border-radius: 16px; border: none; background: transparent;
+        color: #F7F5F4; font-size: 14.5px; font-weight: 600;
+        display: flex; align-items: center; gap: 12px;
+        cursor: pointer; transition: all 0.25s ease; text-align: left;
+      }
+      .dt-side-item:hover { background: rgba(253,193,4,0.12); color: #FDC104; }
+      .dt-side-item.active {
+        background: linear-gradient(110deg, #FFD21A 0%, #FDC104 55%, #E9A900 100%);
+        color: #160108; font-weight: 800;
+        box-shadow: 0 0 20px rgba(253,193,4,0.25);
+      }
+
+      .dt-refer-card {
+        margin-top: auto;
+        padding: 14px 12px;
+        border-radius: 24px;
+        border: 1px solid #D99A00;
+        background: linear-gradient(160deg, #4B0719 0%, #21020A 100%);
+        text-align: center;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      }
+      .dt-refer-icon {
+        width: 56px; height: 56px; margin: 0 auto 8px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #FFD21A 0%, #FDC104 55%, #B87900 100%);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 26px; box-shadow: 0 0 18px rgba(253,193,4,0.3);
+      }
+      .dt-refer-title { font-size: 16px; font-weight: 800; color: #FDC104; }
+      .dt-refer-desc { font-size: 11.5px; color: #BFA9A9; line-height: 1.45; margin: 4px 0 10px; }
+      .dt-outline-pill {
+        width: 100%; height: 34px; border-radius: 50px;
+        border: 1px solid #FDC104; background: transparent;
+        color: #FDC104; font-size: 12.5px; font-weight: 700;
+        cursor: pointer; transition: all 0.2s;
+      }
+      .dt-outline-pill:hover { background: #FDC104; color: #160108; }
+
+      .dt-support-card {
+        margin-top: 12px; padding: 11px 12px;
+        border-radius: 20px;
+        border: 1px solid rgba(253,193,4,0.5);
+        background: linear-gradient(160deg, #370413 0%, #1F0209 100%);
+        text-align: center;
+      }
+
+      /* Main Content Area */
+      .dt-main {
+        margin-left: 202px;
+        padding: 99px 24px 82px 20px;
+        display: flex; flex-direction: column; gap: 18px;
+        min-height: 100vh;
+      }
+
+      /* Top Row: Hero Banner + Wallet Balance Card */
+      .dt-top-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 232px;
+        gap: 18px;
+        align-items: stretch;
+      }
+      .dt-hero {
+        position: relative;
+        height: 196px;
+        border-radius: 23px;
+        border: 1px solid #A51C40;
+        background: linear-gradient(115deg, #5A0923 0%, #350511 55%, #18030A 100%);
+        overflow: hidden;
+        padding: 20px 26px;
+        display: flex; align-items: center; justify-content: space-between;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+      }
+      .dt-hero-left { position: relative; z-index: 2; max-width: 62%; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+      .dt-hero-badge {
+        height: 30px; padding: 0 14px; border-radius: 30px;
+        background: linear-gradient(110deg, #FFD21A 0%, #FDC104 100%);
+        color: #160108; font-size: 12.5px; font-weight: 800;
+        display: inline-flex; align-items: center; gap: 6px;
+      }
+      .dt-hero-title { font-size: 27px; font-weight: 800; color: #F7F5F4; line-height: 1.15; margin: 0; }
+      .dt-hero-sub { font-size: 16px; color: #D4BFC0; margin: 0; }
+      .dt-hero-cta {
+        height: 42px; padding: 0 26px; border-radius: 40px; border: none;
+        background: linear-gradient(110deg, #FFD21A 0%, #FDC104 55%, #E9A900 100%);
+        color: #160108; font-size: 15px; font-weight: 800;
+        cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+        box-shadow: 0 0 20px rgba(253,193,4,0.28);
+        margin-top: 4px;
+      }
+      .dt-hero-cta:hover { transform: scale(1.02); box-shadow: 0 0 26px rgba(253,193,4,0.45); }
+      .dt-hero-art {
+        position: relative; z-index: 1;
+        width: 34%; height: 100%;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .dt-hero-dots {
+        position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+        display: flex; align-items: center; gap: 6px; z-index: 3;
+      }
+      .dt-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer; }
+      .dt-dot.active { width: 20px; border-radius: 99px; background: #FDC104; }
+
+      .dt-wallet-card {
+        height: 196px; padding: 18px 16px;
+        border-radius: 22px;
+        background: linear-gradient(145deg, #4B0719 0%, #21020A 100%);
+        border: 1px solid rgba(253,193,4,0.38);
+        display: flex; flex-direction: column; justify-content: space-between;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+      }
+      .dt-wallet-top { display: flex; align-items: center; gap: 12px; }
+      .dt-wallet-ico {
+        width: 48px; height: 48px; border-radius: 14px;
+        background: rgba(253,193,4,0.14); border: 1px solid rgba(253,193,4,0.4);
+        display: flex; align-items: center; justify-content: center;
+        color: #FDC104; flex-shrink: 0;
+      }
+      .dt-wallet-label { font-size: 13.5px; color: #BFA9A9; font-weight: 600; }
+      .dt-wallet-bal { font-size: 27px; font-weight: 800; color: #F7F5F4; line-height: 1.1; }
+      .dt-gold-btn {
+        width: 100%; height: 43px; border-radius: 40px; border: none;
+        background: linear-gradient(110deg, #FFD21A 0%, #FDC104 55%, #E9A900 100%);
+        color: #160108; font-size: 15px; font-weight: 800;
+        cursor: pointer; transition: transform 0.2s, filter 0.2s;
+        box-shadow: 0 0 18px rgba(253,193,4,0.22);
+      }
+      .dt-gold-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+      /* Middle Row: Quick Services (6 equal columns) */
+      .dt-services-card {
+        padding: 15px 18px 18px;
+        border-radius: 23px;
+        background: #21030A;
+        border: 1px solid rgba(165,28,64,0.65);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+      }
+      .dt-sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+      .dt-sec-title { font-size: 20px; font-weight: 800; color: #F7F5F4; display: flex; align-items: center; gap: 10px; line-height: 1.15; }
+      .dt-sec-sub { font-size: 12px; color: #BFA9A9; font-weight: 400; margin-top: 2px; }
+      .dt-see-all {
+        padding: 5px 14px; border-radius: 25px;
+        border: 1px solid #D99A00; background: transparent;
+        color: #FDC104; font-size: 12.5px; font-weight: 700;
+        cursor: pointer; transition: all 0.2s; white-space: nowrap;
+      }
+      .dt-see-all:hover { background: #FDC104; color: #160108; }
+
+      .dt-services-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .dt-srv-tile {
+        height: 79px; border-radius: 19px;
+        border: 1px solid rgba(165,28,64,0.75);
+        background: linear-gradient(135deg, #370413 0%, #21020A 100%);
+        color: #F7F5F4; font-size: 14px; font-weight: 700;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+        cursor: pointer; transition: all 0.25s ease;
+      }
+      .dt-srv-tile svg { width: 25px; height: 25px; color: #FDC104; }
+      .dt-srv-tile:hover { border-color: #FDC104; transform: translateY(-3px); box-shadow: 0 8px 20px rgba(253,193,4,0.18); }
+      .dt-srv-tile.active {
+        background: linear-gradient(110deg, #FFD21A 0%, #FDC104 55%, #E9A900 100%);
+        color: #160108; border-color: #FFE066; font-weight: 800;
+        box-shadow: 0 0 22px rgba(253,193,4,0.35);
+      }
+      .dt-srv-tile.active svg { color: #160108; }
+
+      /* Bottom Row: Recharge Panel + Right Widgets */
+      .dt-bottom-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 362px;
+        gap: 18px;
+        align-items: stretch;
+      }
+      .dt-recharge-panel {
+        position: relative;
+        min-height: 343px;
+        padding: 22px 24px;
+        border-radius: 24px;
+        background: linear-gradient(135deg, #370413 0%, #25030C 65%, #4B0719 100%);
+        border: 1px solid #8B193A;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      }
+      .dt-recharge-form { position: relative; z-index: 2; width: 73%; min-width: 0; display: flex; flex-direction: column; gap: 13px; }
+      .dt-recharge-art { position: relative; z-index: 1; width: 25%; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+
+      .dt-ops-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+      .dt-op-btn {
+        position: relative; height: 51px; border-radius: 25px;
+        background: rgba(20,0,8,0.45); border: 1px solid rgba(165,28,64,0.75);
+        color: #F7F5F4; font-size: 13.5px; font-weight: 700;
+        display: flex; align-items: center; justify-content: center; gap: 7px;
+        cursor: pointer; transition: all 0.2s;
+      }
+      .dt-op-btn:hover { border-color: rgba(253,193,4,0.65); }
+      .dt-op-btn.active {
+        border: 2px solid #FDC104;
+        background: rgba(90,15,35,0.65);
+        box-shadow: 0 0 18px rgba(253,193,4,0.22);
+      }
+      .dt-op-check {
+        display: none; position: absolute; top: -6px; right: -4px;
+        width: 19px; height: 19px; border-radius: 50%;
+        background: #FDC104; color: #160108; font-size: 11px; font-weight: 900;
+        align-items: center; justify-content: center;
+      }
+      .dt-op-btn.active .dt-op-check { display: flex; }
+
+      .dt-input-wrap {
+        height: 49px; border-radius: 25px;
+        background: rgba(20,0,8,0.5); border: 1px solid #8B193A;
+        padding: 0 16px; display: flex; align-items: center; gap: 10px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+      .dt-input-wrap:focus-within { border-color: #FDC104; box-shadow: 0 0 0 3px rgba(253,193,4,0.14); }
+      .dt-input-wrap input {
+        flex: 1; background: transparent; border: none; outline: none;
+        color: #F7F5F4; font-size: 15px; font-weight: 600;
+      }
+      .dt-input-wrap input::placeholder { color: #9F8589; }
+
+      .dt-amt-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+      .dt-amt-pill {
+        height: 38px; border-radius: 30px;
+        background: transparent; border: 1px solid #8B193A;
+        color: #F7F5F4; font-size: 13px; font-weight: 700;
+        cursor: pointer; transition: all 0.2s; white-space: nowrap;
+      }
+      .dt-amt-pill:hover { border-color: #FDC104; color: #FDC104; }
+      .dt-amt-pill.active {
+        border: 1.5px solid #FDC104; color: #FDC104;
+        background: rgba(253,193,4,0.1);
+        box-shadow: 0 0 14px rgba(253,193,4,0.2);
+      }
+
+      .dt-submit-btn {
+        width: 100%; height: 48px; border-radius: 40px; border: none;
+        background: linear-gradient(110deg, #FFD21A 0%, #FDC104 55%, #E9A900 100%);
+        color: #160108; font-size: 19px; font-weight: 800;
+        cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+        box-shadow: 0 0 22px rgba(253,193,4,0.3);
+      }
+      .dt-submit-btn:hover { transform: scale(1.015); box-shadow: 0 0 28px rgba(253,193,4,0.45); }
+
+      /* Right Widgets Stack */
+      .dt-widgets { display: flex; flex-direction: column; gap: 12px; }
+      .dt-rewards-card {
+        height: 113px; padding: 14px 18px;
+        border-radius: 22px;
+        background: linear-gradient(135deg, #370413 0%, #21020A 100%);
+        border: 1px solid rgba(165,28,64,0.75);
+        display: flex; flex-direction: column; justify-content: space-between;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+      }
+      .dt-activity-card {
+        flex: 1; min-height: 218px; padding: 14px 16px;
+        border-radius: 22px;
+        background: #21030A;
+        border: 1px solid rgba(165,28,64,0.75);
+        display: flex; flex-direction: column;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+      }
+      .dt-act-row {
+        height: 37px; padding: 0 6px;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+        font-size: 12.5px;
+      }
+      .dt-act-row:last-child { border-bottom: none; }
+      .dt-act-ico {
+        width: 26px; height: 26px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 12px; flex-shrink: 0;
+      }
+
+      /* Fixed Footer (63px) */
+      .dt-footer {
+        position: fixed; bottom: 0; left: 0; right: 0;
+        height: 63px; padding: 0 32px;
+        background: linear-gradient(90deg, #28050F 0%, #160108 50%, #28050F 100%);
+        border-top: 1px solid rgba(253,193,4,0.2);
+        display: flex; align-items: center; justify-content: space-between;
+        z-index: 950; font-size: 12.5px; color: #BFA9A9;
+      }
+      .dt-socials { display: flex; align-items: center; gap: 14px; padding-right: 74px; }
+      .dt-socials a { color: #BFA9A9; transition: color 0.2s; text-decoration: none; font-weight: 700; }
+      .dt-socials a:hover { color: #FDC104; }
+
+      /* Floating Support Button (60x60px) */
+      .dt-fab-support {
+        position: fixed; bottom: 16px; right: 18px;
+        width: 58px; height: 58px; border-radius: 50%; border: none;
+        background: linear-gradient(135deg, #FFD21A 0%, #E9A900 100%);
+        color: #160108; cursor: pointer; z-index: 1050;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 0 25px rgba(253,193,4,0.4);
+        transition: transform 0.2s;
+      }
+      .dt-fab-support:hover { transform: scale(1.08); }
+
+      @media (max-width: 1360px) {
+        .dt-sidebar { width: 190px; padding: 14px 12px; }
+        .dt-main { margin-left: 190px; padding: 97px 18px 80px 16px; }
+        .dt-bottom-row { grid-template-columns: minmax(0, 1fr) 310px; }
+        .dt-hero-title { font-size: 22px; }
+        .dt-hero-sub { font-size: 14px; }
+        .dt-center-nav { gap: 10px; }
+        .dt-nav-btn { padding: 0 12px; font-size: 13px; }
+      }
+    }
+
   </style>
 </head>
-<body>
+<body class="dt-home-active">
 
   <!-- Toast Container -->
   <div id="toast-container"></div>
@@ -1059,6 +1492,315 @@
 
   <!-- Main PWA Shell -->
   <!-- Main PWA Shell -->
+
+  <!-- =========================================================
+       MASTER PROMPT PREMIUM DESKTOP DASHBOARD (>= 1024px ONLY)
+       ========================================================= -->
+  <div id="desktop-dashboard">
+    <header class="dt-header">
+      <div class="dt-header-left">
+        <button type="button" class="dt-burger" onclick="openQuickDrawer()" title="Menu">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="dt-divider"></div>
+        <div class="dt-logo-box">AR</div>
+        <div>
+          <div class="dt-brand-name">Payx<span>Market</span> <span class="dt-verified">✓</span></div>
+          <div class="dt-tagline">One Platform. Endless Services.</div>
+        </div>
+      </div>
+
+      <nav class="dt-center-nav">
+        <button type="button" class="dt-nav-btn active" onclick="dtGoHome()">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          Recharge
+        </button>
+        <button type="button" class="dt-nav-btn" onclick="dtOpenTab('game')">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4m-2-2v4m7-2h.01m3 0h.01"/></svg>
+          Game
+        </button>
+        <button type="button" class="dt-nav-btn hub-pill" onclick="dtOpenTab('hub')">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          AR Hub
+        </button>
+        <button type="button" class="dt-nav-btn" onclick="dtOpenTab('shop')">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          Shop
+        </button>
+        <button type="button" class="dt-nav-btn" onclick="dtOpenTab('profile')">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Profile
+        </button>
+      </nav>
+
+      <div class="dt-header-right">
+        <button type="button" class="dt-balance-pill" onclick="openAddMoneyModal()">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="dt-header-balance">৳1,146</span>
+        </button>
+        <button type="button" class="dt-notif-btn" onclick="openNotificationModal()" title="Notifications">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="dt-notif-dot"></span>
+        </button>
+      </div>
+    </header>
+
+    <aside class="dt-sidebar">
+      <button type="button" class="dt-side-item active" onclick="dtGoHome()">
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        Home
+      </button>
+      <button type="button" class="dt-side-item" onclick="document.getElementById('dt-recharge-phone')?.focus()">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        Recharge
+      </button>
+      <button type="button" class="dt-side-item" onclick="dtOpenTab('game')">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4m-2-2v4m7-2h.01m3 0h.01"/></svg>
+        Game
+      </button>
+      <button type="button" class="dt-side-item" onclick="dtOpenTab('hub')">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg>
+        AR Hub
+      </button>
+      <button type="button" class="dt-side-item" onclick="dtOpenTab('shop')">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+        Shop
+      </button>
+      <button type="button" class="dt-side-item" onclick="dtOpenTab('profile')">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile
+      </button>
+
+      <div class="dt-refer-card">
+        <div class="dt-refer-icon">🎁</div>
+        <div class="dt-refer-title">Refer &amp; Earn</div>
+        <p class="dt-refer-desc">বন্ধুকে রেফার করে পান আকর্ষণীয় বোনাস!</p>
+        <button type="button" class="dt-outline-pill" onclick="openReferModal()">Refer Now →</button>
+      </div>
+
+      <div class="dt-support-card">
+        <div style="display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:4px;">
+          <span style="color:#FDC104;font-size:17px;">🎧</span>
+          <strong style="font-size:13.5px;color:#F7F5F4;">Need Help?</strong>
+        </div>
+        <p style="font-size:11px;color:#BFA9A9;margin:0 0 8px;">আমাদের সাপোর্ট টিম ২৪/৭ সক্রিয়</p>
+        <button type="button" class="dt-outline-pill" style="height:30px;font-size:11.5px;" onclick="openSupportModal()">Contact Us →</button>
+      </div>
+    </aside>
+
+    <main class="dt-main">
+      <div class="dt-top-row">
+        <section class="dt-hero">
+          <div class="dt-hero-left">
+            <span class="dt-hero-badge">⚡ MEGA DRIVE OFFER</span>
+            <h1 class="dt-hero-title">৫০GB+ ড্রাইভ প্যাকে ধামাকা অফার!</h1>
+            <p class="dt-hero-sub">সাথে থাকুন, পাচ্ছেন ৯.৭% পর্যন্ত ইনস্ট্যান্ট বোনাস</p>
+            <button type="button" class="dt-hero-cta" onclick="dtOpenService('drive')">এখনই রিচার্জ করুন →</button>
+          </div>
+          <div class="dt-hero-art">
+            <svg viewBox="0 0 260 175" width="240" height="162" fill="none">
+              <defs>
+                <linearGradient id="dtGiftRed" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#A8183F"/><stop offset="100%" stop-color="#4A0618"/>
+                </linearGradient>
+                <linearGradient id="dtGoldRib" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#FFE15A"/><stop offset="100%" stop-color="#D99400"/>
+                </linearGradient>
+                <radialGradient id="dtOrbGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FDC104" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#FDC104" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <ellipse cx="135" cy="105" rx="95" ry="52" fill="url(#dtOrbGlow)"/>
+              <ellipse cx="135" cy="112" rx="92" ry="26" stroke="#FDC104" stroke-width="2.5" opacity="0.7" transform="rotate(-10 135 112)"/>
+              <ellipse cx="135" cy="112" rx="76" ry="18" stroke="#FFE15A" stroke-width="1.2" opacity="0.55" transform="rotate(-10 135 112)"/>
+              <rect x="92" y="68" width="84" height="66" rx="10" fill="url(#dtGiftRed)" stroke="#D99A00" stroke-width="1.2"/>
+              <rect x="85" y="54" width="98" height="22" rx="6" fill="#8C1234" stroke="#FDC104" stroke-width="1"/>
+              <rect x="125" y="54" width="18" height="80" fill="url(#dtGoldRib)"/>
+              <rect x="85" y="61" width="98" height="8" fill="url(#dtGoldRib)"/>
+              <path d="M134 54 C112 28, 92 42, 118 54 Z" fill="url(#dtGoldRib)"/>
+              <path d="M134 54 C156 28, 176 42, 150 54 Z" fill="url(#dtGoldRib)"/>
+              <circle cx="48" cy="60" r="14" fill="url(#dtGoldRib)" stroke="#FFF0A6" stroke-width="1.5"/>
+              <text x="48" y="65" text-anchor="middle" fill="#5E3900" font-size="14" font-weight="900">৳</text>
+              <circle cx="212" cy="48" r="11" fill="url(#dtGoldRib)" stroke="#FFF0A6" stroke-width="1.2"/>
+              <text x="212" y="52" text-anchor="middle" fill="#5E3900" font-size="11" font-weight="900">৳</text>
+              <circle cx="204" cy="134" r="9" fill="url(#dtGoldRib)" opacity="0.9"/>
+            </svg>
+          </div>
+          <div class="dt-hero-dots">
+            <span class="dt-dot"></span>
+            <span class="dt-dot active"></span>
+            <span class="dt-dot"></span>
+            <span class="dt-dot"></span>
+          </div>
+        </section>
+
+        <section class="dt-wallet-card">
+          <div class="dt-wallet-top">
+            <div class="dt-wallet-ico">
+              <svg width="26" height="26" fill="currentColor" viewBox="0 0 24 24"><path d="M21 7H5a2 2 0 010-4h14v2h2V4a2 2 0 00-2-2H5a4 4 0 000 8h16v9a2 2 0 01-2 2H5a2 2 0 01-2-2V6m18 7h-4v4h4v-4z"/></svg>
+            </div>
+            <div style="min-width:0;">
+              <div class="dt-wallet-label">ওয়ালেট ব্যালেন্স</div>
+              <div class="dt-wallet-bal" id="dt-wallet-balance">৳1,146</div>
+            </div>
+          </div>
+          <button type="button" class="dt-gold-btn" onclick="openAddMoneyModal()">ব্যালেন্স দেখুন →</button>
+        </section>
+      </div>
+
+      <section class="dt-services-card">
+        <div class="dt-sec-head">
+          <div>
+            <div class="dt-sec-title">
+              <svg width="24" height="24" fill="#FDC104" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+              <span>সকল সেবা</span>
+            </div>
+            <div class="dt-sec-sub">আপনার প্রয়োজনীয় সেবা এক জায়গায়</div>
+          </div>
+          <button type="button" class="dt-see-all" onclick="openQuickDrawer()">সব দেখুন →</button>
+        </div>
+
+        <div class="dt-services-grid">
+          <button type="button" class="dt-srv-tile active" onclick="document.getElementById('dt-recharge-phone')?.focus()">
+            <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span>মোবাইল রিচার্জ</span>
+          </button>
+          <button type="button" class="dt-srv-tile" onclick="dtOpenService('regular')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+            <span>ইন্টারনেট প্যাক</span>
+          </button>
+          <button type="button" class="dt-srv-tile" onclick="dtOpenTab('game')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4m-2-2v4m7-2h.01m3 0h.01"/></svg>
+            <span>গেম পিন</span>
+          </button>
+          <button type="button" class="dt-srv-tile" onclick="dtOpenService('drive')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 5v5m8-5v5"/></svg>
+            <span>ড্রাইভ অফার</span>
+          </button>
+          <button type="button" class="dt-srv-tile" onclick="dtOpenService('bill')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>বিদ্যুৎ বিল</span>
+          </button>
+          <button type="button" class="dt-srv-tile" onclick="openQuickDrawer()">
+            <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="8" cy="12" r="3"/><circle cx="16" cy="12" r="3"/></svg>
+            <span>আরও সেবা</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="dt-bottom-row">
+        <section class="dt-recharge-panel">
+          <div class="dt-recharge-form">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span style="font-size:30px;line-height:1;">🔥</span>
+              <div>
+                <h2 style="font-size:22px;font-weight:800;color:#F7F5F4;margin:0;line-height:1.15;">মোবাইল রিচার্জ করুন</h2>
+                <p style="font-size:12.5px;color:#BFA9A9;margin:2px 0 0;">দ্রুত, নিরাপদ ও সহজে রিচার্জ করুন</p>
+              </div>
+            </div>
+
+            <div class="dt-ops-row">
+              <button type="button" class="dt-op-btn active" data-dtop="Robi" onclick="dtSelectOperator('Robi')">
+                <span style="color:#E2136E;font-size:16px;">◆</span> Robi <span class="dt-op-check">✓</span>
+              </button>
+              <button type="button" class="dt-op-btn" data-dtop="GP" onclick="dtSelectOperator('GP')">
+                <span style="color:#00A8E8;font-size:16px;">●</span> GP <span class="dt-op-check">✓</span>
+              </button>
+              <button type="button" class="dt-op-btn" data-dtop="Airtel" onclick="dtSelectOperator('Airtel')">
+                <span style="color:#EF4444;font-size:16px;">◉</span> Airtel <span class="dt-op-check">✓</span>
+              </button>
+              <button type="button" class="dt-op-btn" data-dtop="BL" onclick="dtSelectOperator('BL')">
+                <span style="color:#F37021;font-size:16px;">▰</span> Banglalink <span class="dt-op-check">✓</span>
+              </button>
+            </div>
+
+            <div class="dt-input-wrap">
+              <svg width="20" height="20" fill="none" stroke="#BFA9A9" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              <input type="tel" id="dt-recharge-phone" placeholder="মোবাইল নম্বর লিখুন..." maxlength="14" oninput="dtSyncPhone(this.value)" />
+              <svg width="18" height="18" fill="none" stroke="#BFA9A9" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+
+            <div class="dt-amt-row">
+              <button type="button" class="dt-amt-pill" data-dtamt="20" onclick="dtSelectAmount(20)">৳20</button>
+              <button type="button" class="dt-amt-pill" data-dtamt="50" onclick="dtSelectAmount(50)">৳50</button>
+              <button type="button" class="dt-amt-pill" data-dtamt="100" onclick="dtSelectAmount(100)">৳100</button>
+              <button type="button" class="dt-amt-pill active" data-dtamt="312" onclick="dtSelectAmount(312)">৳312 (+1 Coin)</button>
+            </div>
+
+            <button type="button" class="dt-submit-btn" onclick="dtSubmitRecharge()">⚡ রিচার্জ করুন</button>
+          </div>
+
+          <div class="dt-recharge-art">
+            <svg viewBox="0 0 180 220" width="175" height="214" fill="none">
+              <defs>
+                <linearGradient id="dtPhoneFrame" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#D99A00"/><stop offset="100%" stop-color="#5B0C24"/>
+                </linearGradient>
+                <linearGradient id="dtPhoneScreen" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#4A0A24"/><stop offset="100%" stop-color="#1E0410"/>
+                </linearGradient>
+              </defs>
+              <path d="M10 190 Q60 120 120 155 T175 75" stroke="#FDC104" stroke-width="2" opacity="0.35" fill="none"/>
+              <path d="M5 160 Q70 80 130 125 T178 45" stroke="#FFD21A" stroke-width="1.2" opacity="0.25" fill="none"/>
+              <g transform="rotate(-10 92 110)">
+                <rect x="44" y="18" width="96" height="178" rx="18" fill="url(#dtPhoneFrame)"/>
+                <rect x="49" y="23" width="86" height="168" rx="14" fill="url(#dtPhoneScreen)"/>
+                <rect x="78" y="30" width="28" height="4" rx="2" fill="#000" opacity="0.5"/>
+                <path d="M84 82c0 22 18 40 40 40l8-10c2-2 5-3 7-2l12 5c3 1 4 4 3 7l-3 11c-1 4-5 6-9 6-36 0-66-30-66-66 0-4 2-8 6-9l11-3c3 1 6 0 7 3l5 12c1 2 0 5-2 7l-10 8z" fill="#F7F5F4" transform="translate(-18 -8) scale(0.75)"/>
+                <circle cx="92" cy="154" r="15" fill="#FDC104"/>
+                <path d="M85 154l5 5 10-10" stroke="#160108" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <aside class="dt-widgets">
+          <div class="dt-rewards-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <strong style="font-size:15px;color:#F7F5F4;display:flex;align-items:center;gap:7px;"><span>🏆</span> আমার পুরস্কার</strong>
+              <button type="button" class="dt-see-all" style="padding:3px 10px;font-size:11px;" onclick="openRewardDashboardModal()">সব দেখুন →</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:12px;">
+              <span style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#FFD21A,#D99400);display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 0 18px rgba(253,193,4,0.35);">⭐</span>
+              <div>
+                <div id="dt-reward-coins" style="font-size:25px;font-weight:800;color:#F7F5F4;line-height:1;">125</div>
+                <div style="font-size:11px;color:#BFA9A9;">পয়েন্ট</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dt-activity-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <strong style="font-size:15px;color:#F7F5F4;display:flex;align-items:center;gap:7px;"><span>🕒</span> আমার সাম্প্রতিক কার্যকলাপ</strong>
+              <button type="button" class="dt-see-all" style="padding:3px 10px;font-size:11px;" onclick="dtOpenTab('profile')">সব দেখুন →</button>
+            </div>
+            <div id="dt-recent-activity">
+              <div class="dt-act-row"><span style="display:flex;align-items:center;gap:8px;"><span class="dt-act-ico" style="background:rgba(243,112,33,0.2);color:#F37021;">📱</span>মোবাইল রিচার্জ</span><strong>৳100</strong><span style="color:#8F777C;font-size:11px;">২ ঘন্টা আগে</span></div>
+              <div class="dt-act-row"><span style="display:flex;align-items:center;gap:8px;"><span class="dt-act-ico" style="background:rgba(0,168,232,0.2);color:#00A8E8;">🌐</span>ইন্টারনেট প্যাক</span><strong>৳299</strong><span style="color:#8F777C;font-size:11px;">১ দিন আগে</span></div>
+              <div class="dt-act-row"><span style="display:flex;align-items:center;gap:8px;"><span class="dt-act-ico" style="background:rgba(22,199,132,0.2);color:#16C784;">🎮</span>গেম পিন</span><strong>৳50</strong><span style="color:#8F777C;font-size:11px;">২ দিন আগে</span></div>
+              <div class="dt-act-row"><span style="display:flex;align-items:center;gap:8px;"><span class="dt-act-ico" style="background:rgba(168,85,247,0.2);color:#A855F7;">🛍️</span>শপিং ক্রেডিট</span><strong>৳200</strong><span style="color:#8F777C;font-size:11px;">৩ দিন আগে</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="dt-footer">
+      <div>PayxMarket Digital Ecosystem · <span style="color:#16C784;font-weight:700;">🔒 SSL Secured</span></div>
+      <div>A Concern of: <span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#FDC104;color:#160108;font-weight:900;font-size:11px;margin:0 4px;">AR</span><strong style="color:#FDC104;">Group Of Companies</strong></div>
+      <div class="dt-socials">
+        <a href="https://facebook.com" target="_blank" aria-label="Facebook">f</a>
+        <a href="https://youtube.com" target="_blank" aria-label="YouTube">▶</a>
+        <a href="https://t.me" target="_blank" aria-label="Telegram">✈</a>
+        <a href="https://instagram.com" target="_blank" aria-label="Instagram">◎</a>
+      </div>
+    </footer>
+
+    <button type="button" class="dt-fab-support" onclick="openSupportModal()" title="24/7 Support">
+      <svg width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+    </button>
+  </div>
   <div class="app-shell">
 
     <!-- 1. TOP HEADER (Responsive: 54px Mobile -> 64px Desktop with Top Nav) -->
@@ -6975,6 +7717,104 @@
           .catch(() => {});
       }
     });
+  
+    // =========================================================
+    // DESKTOP DASHBOARD BRIDGE (>= 1024px ONLY)
+    // =========================================================
+    let dtSelectedAmount = 312;
+
+    function dtGoHome() {
+      document.body.classList.add('dt-home-active');
+      document.querySelectorAll('.dt-nav-btn, .dt-side-item').forEach(b => b.classList.remove('active'));
+      document.querySelector('.dt-header .dt-nav-btn')?.classList.add('active');
+      document.querySelector('.dt-sidebar .dt-side-item')?.classList.add('active');
+      dtSyncFromState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function dtOpenTab(tabName) {
+      document.body.classList.remove('dt-home-active');
+      if (typeof switchTab === 'function') switchTab(tabName);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function dtOpenService(srv) {
+      document.body.classList.remove('dt-home-active');
+      if (typeof switchTab === 'function') switchTab('recharge');
+      if (typeof switchRechargeOption === 'function') switchRechargeOption(srv);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function dtSelectOperator(op) {
+      document.querySelectorAll('.dt-op-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-dtop') === op);
+      });
+      if (typeof selectOperator === 'function') selectOperator(op);
+    }
+
+    function dtSyncPhone(val) {
+      const mobileInput = document.getElementById('recharge-phone');
+      if (mobileInput) mobileInput.value = val;
+      if (typeof detectOperatorFromPhone === 'function') detectOperatorFromPhone(val);
+    }
+
+    function dtSelectAmount(amt) {
+      dtSelectedAmount = Number(amt);
+      document.querySelectorAll('.dt-amt-pill').forEach(b => {
+        b.classList.toggle('active', Number(b.getAttribute('data-dtamt')) === dtSelectedAmount);
+      });
+      const mobileAmt = document.getElementById('recharge-amount');
+      if (mobileAmt) mobileAmt.value = String(amt);
+    }
+
+    function dtSubmitRecharge() {
+      const phoneVal = (document.getElementById('dt-recharge-phone')?.value || '').trim();
+      const mobilePhone = document.getElementById('recharge-phone');
+      const mobileAmt = document.getElementById('recharge-amount');
+      if (mobilePhone) mobilePhone.value = phoneVal;
+      if (mobileAmt) mobileAmt.value = String(dtSelectedAmount || '');
+      if (typeof processMobileRecharge === 'function') {
+        processMobileRecharge();
+        setTimeout(dtSyncFromState, 700);
+      }
+    }
+
+    function dtSyncFromState() {
+      const bal = Number(appState.walletBalance || 0).toLocaleString('en-IN');
+      const hBal = document.getElementById('dt-header-balance');
+      const wBal = document.getElementById('dt-wallet-balance');
+      const rCoins = document.getElementById('dt-reward-coins');
+      if (hBal) hBal.textContent = '৳' + bal;
+      if (wBal) wBal.textContent = '৳' + bal;
+      if (rCoins) rCoins.textContent = String(Number(appState.rewardCoins || 0));
+
+      const actBox = document.getElementById('dt-recent-activity');
+      if (actBox && Array.isArray(appState.ledger) && appState.ledger.length > 0) {
+        actBox.innerHTML = appState.ledger.slice(0, 4).map(t => {
+          const isCredit = t.type === 'credit';
+          const color = isCredit ? '#16C784' : '#F37021';
+          const ico = isCredit ? '💰' : '📱';
+          const title = String(t.title || t.desc || 'Transaction').slice(0, 22);
+          return '<div class="dt-act-row">' +
+            '<span style="display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
+            '<span class="dt-act-ico" style="background:rgba(255,196,0,0.14);color:' + color + ';">' + ico + '</span>' + title +
+            '</span>' +
+            '<strong style="color:' + (isCredit ? '#16C784' : '#F7F5F4') + ';">৳' + Number(t.amount || 0) + '</strong>' +
+            '<span style="color:#8F777C;font-size:10.5px;white-space:nowrap;">' + String(t.time || 'এইমাত্র').slice(0, 10) + '</span>' +
+            '</div>';
+        }).join('');
+      }
+    }
+
+    if (typeof syncUI === 'function') {
+      const _origSyncUI = syncUI;
+      syncUI = function() {
+        _origSyncUI.apply(this, arguments);
+        dtSyncFromState();
+      };
+    }
+    window.addEventListener('DOMContentLoaded', () => setTimeout(dtSyncFromState, 250));
+
   </script>
 </body>
 </html>
