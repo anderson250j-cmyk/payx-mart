@@ -956,11 +956,9 @@
       .dt-header-left { display: flex; align-items: center; gap: 14px; }
       .dt-burger {
         width: 38px; height: 38px; border-radius: 10px; border: none;
-        background: transparent; color: #F7F5F4; cursor: pointer;
+        background: transparent; color: #F7F5F4; cursor: default;
         display: flex; align-items: center; justify-content: center;
-        transition: background 0.2s, color 0.2s;
       }
-      .dt-burger:hover { background: rgba(253,193,4,0.12); color: #FDC104; }
       .dt-divider { width: 1px; height: 38px; background: rgba(255,255,255,0.14); }
       .dt-logo-box {
         width: 50px; height: 50px; border-radius: 14px;
@@ -1884,6 +1882,10 @@
   <div id="desktop-dashboard">
     <header class="dt-header">
       <div class="dt-header-left">
+        <button type="button" class="dt-burger" aria-label="Menu" title="Menu" tabindex="-1" onclick="return false;">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="dt-divider"></div>
         <div class="dt-logo-box">AR</div>
         <div>
           <div class="dt-brand-name">Payx<span>Market</span> <span class="dt-verified">✓</span></div>
