@@ -138,6 +138,12 @@
         border: 1px solid #592330 !important;
         transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
       }
+      .app-shell .service-tile-btn[style*="#FFC400"],
+      .app-shell .service-tile-btn[style*="255, 196, 0"] {
+        background: linear-gradient(135deg, #FFD233 0%, #FFC400 60%, #E0A800 100%) !important;
+        border: none !important;
+        box-shadow: 0 6px 16px -4px rgba(255, 196, 0, 0.45) !important;
+      }
       .app-shell .service-tile-btn:hover {
         border-color: #FFC400 !important;
         transform: translateY(-2px);
@@ -237,10 +243,26 @@
         box-shadow: 0 6px 18px -4px rgba(255, 196, 0, 0.45) !important;
       }
 
-      /* Full-screen desktop right column sticky */
+      /* Single-column vertical scroll layout matching mobile order on Desktop */
       #panel-recharge .lg\:col-span-5 {
-        position: sticky;
-        top: 80px;
+        position: static !important;
+        top: auto !important;
+      }
+      .top-hero-single {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      .top-hero-single > * {
+        grid-column: 1 / -1 !important;
+      }
+      #panel-recharge > div {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      #panel-recharge > div > * {
+        grid-column: 1 / -1 !important;
+      }
+      #promo-slider-container {
+        height: 150px !important;
+        min-height: 150px !important;
       }
 
       /* Anchor WhatsApp FAB neatly to screen corner on full-width desktop */
@@ -1137,10 +1159,10 @@
       </div>
     </div>
 
-    <!-- TOP HERO GRID: PROMO SLIDER + ALL SERVICES (Stacked on Mobile, 2-Column on Desktop) -->
-    <div class="w-full px-3 sm:px-5 lg:px-6 pt-2 grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-4 items-stretch">
+    <!-- TOP HERO GRID: PROMO SLIDER + ALL SERVICES (Single-column vertical scroll like mobile) -->
+    <div class="top-hero-single w-full px-3 sm:px-5 lg:px-6 pt-2 grid grid-cols-1 gap-2.5 lg:gap-4 items-stretch">
       <!-- 3. CASHBACK PROMOTIONAL SLIDER (Automatic Carousel) -->
-      <div id="promo-slider-container" class="lg:col-span-5 w-full h-[96px] sm:h-[110px] lg:h-full lg:min-h-[162px] rounded-[19px] border border-[#644600] relative overflow-hidden select-none" style="background: linear-gradient(120deg, #332400 0%, #171515 50%, #101010 100%);">
+      <div id="promo-slider-container" class="w-full h-[96px] sm:h-[110px] rounded-[19px] border border-[#644600] relative overflow-hidden select-none" style="background: linear-gradient(120deg, #332400 0%, #171515 50%, #101010 100%);">
       <!-- Carousel Track containing slides (100% width per slide, horizontally arranged) -->
       <div id="promo-slider-track" class="flex w-full h-full" style="transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);">
         
@@ -1423,9 +1445,9 @@
          TAB 1: RECHARGE & SERVICES (মোবাইল রিচার্জ ও সাবভিউ)
          ========================================================= -->
     <main id="panel-recharge" class="tab-panel active">
-      <div class="w-full px-3 sm:px-5 lg:px-6 pt-1 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-5 items-start">
-        <!-- LEFT / MAIN COLUMN (Offers, Rewards, Updates, Recharge Card) -->
-        <div class="lg:col-span-7 flex flex-col gap-2.5 min-w-0">
+      <div class="w-full px-3 sm:px-5 lg:px-6 pt-1 grid grid-cols-1 gap-3 lg:gap-4 items-start">
+        <!-- SINGLE COLUMN (Offers, Rewards, Updates, Recharge Card, Hot Bundles) -->
+        <div class="flex flex-col gap-2.5 lg:gap-4 min-w-0">
       <!-- ==================== NEW SECTION 01: আজকের স্পেশাল অফার ==================== -->
       <section id="section-special-offers" class="px-offer-section w-full select-none">
         <!-- Section Header -->
