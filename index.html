@@ -930,91 +930,116 @@
     .px-acc-stats {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
+      gap: 10px;
       margin-top: 15px;
     }
-    @media (min-width: 480px) {
-      .px-acc-stats {
-        gap: 10px;
-      }
-    }
     .px-acc-stat {
-      border-radius: 15px;
-      border: 1.2px solid rgba(181, 42, 67, 0.72);
-      background: rgba(32, 3, 12, 0.66);
-      padding: 10px 9px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1.5px solid rgba(217, 155, 0, 0.72);
+      background:
+        radial-gradient(circle at 96% 108%, rgba(217, 155, 0, 0.34) 0%, rgba(217, 155, 0, 0.08) 38%, transparent 62%),
+        radial-gradient(circle at 12% 50%, rgba(217, 155, 0, 0.14) 0%, transparent 48%),
+        linear-gradient(145deg, #3D0A18 0%, #24040D 56%, #3A1606 100%);
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.45),
+        0 0 16px rgba(217, 155, 0, 0.16),
+        inset 0 1px 0 rgba(255, 224, 128, 0.2);
+      padding: 12px 10px;
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       cursor: pointer;
       text-align: left;
       min-width: 0;
       transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease;
     }
+    .px-acc-stat::after {
+      content: '';
+      position: absolute;
+      right: -12px;
+      bottom: -14px;
+      width: 64px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(90deg, transparent 0%, rgba(217, 160, 8, 0.55) 55%, rgba(232, 201, 109, 0.85) 100%);
+      transform: rotate(-16deg);
+      pointer-events: none;
+      filter: blur(0.4px);
+    }
     .px-acc-stat-add {
-      position: relative;
-      overflow: hidden;
-      justify-content: flex-start;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 6px;
     }
     .px-acc-stat-add-left {
       position: relative;
       z-index: 1;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       min-width: 0;
       flex: 1;
     }
-    .px-acc-stat-wallet {
-      position: absolute;
-      right: 4px;
-      bottom: -5px;
-      width: 48px;
-      height: 48px;
-      color: #D9A008;
-      opacity: 0.2;
-      transform: rotate(-10deg);
+    .px-acc-stat-plus-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #E6B52E 0%, #D99B00 58%, #C28A00 100%);
+      color: #160108;
       display: flex;
       align-items: center;
       justify-content: center;
-      pointer-events: none;
-      z-index: 0;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(217, 155, 0, 0.42), inset 0 1px 0 rgba(255, 240, 166, 0.45);
     }
-    .px-acc-stat-add:hover .px-acc-stat-wallet {
-      opacity: 0.34;
-      transform: rotate(-6deg) scale(1.04);
-    }
-    .px-acc-stat:hover {
-      border-color: #D99B00;
-      box-shadow: 0 0 16px rgba(217, 155, 0, 0.22);
-    }
-    .px-acc-stat:active {
-      transform: scale(0.97);
-    }
-    .px-acc-stat-ico {
-      width: 24px;
-      height: 24px;
+    .px-acc-stat-wallet {
+      position: relative;
+      z-index: 1;
+      width: 22px;
+      height: 22px;
       color: #D9A008;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.4));
+    }
+    .px-acc-stat:hover {
+      border-color: #E6B52E;
+      box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.5),
+        0 0 22px rgba(217, 155, 0, 0.28),
+        inset 0 1px 0 rgba(255, 224, 128, 0.28);
+    }
+    .px-acc-stat:active {
+      transform: scale(0.97);
+    }
+    .px-acc-stat-ico {
+      position: relative;
+      z-index: 1;
+      width: 30px;
+      height: 30px;
+      color: #D9A008;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 2px 6px rgba(217, 155, 0, 0.28));
     }
     .px-acc-stat-title {
       font-family: var(--font-display);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
-      color: #DFCED1;
+      color: #F7F3EF;
       line-height: 1.15;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .px-acc-stat-sub {
-      font-size: 10px;
-      color: #B9A4AB;
+      font-size: 9px;
+      color: #C7B7BC;
       font-weight: 500;
       line-height: 1.2;
       margin-top: 2px;
@@ -1023,7 +1048,7 @@
       text-overflow: ellipsis;
     }
     .px-acc-stat-label {
-      font-size: 13.5px;
+      font-size: 12.5px;
       color: #DFCED1;
       font-weight: 700;
       line-height: 1.15;
@@ -1035,19 +1060,21 @@
       font-family: var(--font-display);
       font-size: 17px;
       font-weight: 800;
-      color: #D99B00;
+      color: #D9A008;
       line-height: 1.2;
       margin-top: 2px;
       white-space: nowrap;
     }
     @media (max-width: 375px) {
-      .px-acc-stat { padding: 10px 8px; gap: 6px; }
+      .px-acc-stat { padding: 10px 8px; gap: 6px; border-radius: 16px; }
       .px-acc-stat-add-left { gap: 6px; }
-      .px-acc-stat-ico { width: 22px; height: 22px; }
-      .px-acc-stat-wallet { width: 42px; height: 42px; right: 2px; bottom: -5px; }
-      .px-acc-stat-title { font-size: 12.2px; }
-      .px-acc-stat-sub { font-size: 9px; }
-      .px-acc-stat-label { font-size: 12.2px; }
+      .px-acc-stat-plus-badge { width: 30px; height: 30px; }
+      .px-acc-stat-ico { width: 26px; height: 26px; }
+      .px-acc-stat-wallet { width: 19px; height: 19px; }
+      .px-acc-stat-title { font-size: 12px; }
+      .px-acc-stat-sub { font-size: 8.3px; }
+      .px-acc-stat-label { font-size: 11.5px; }
+      .px-acc-stat-val { font-size: 15.5px; }
     }
     .px-acc-menu {
       border-radius: 22px;
@@ -5048,8 +5075,8 @@
           <div class="px-acc-stats">
             <button type="button" class="px-acc-stat px-acc-stat-add" onclick="openAddMoneyModal()" aria-label="Add Balance">
               <span class="px-acc-stat-add-left">
-                <span class="px-acc-stat-ico">
-                  <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="7.5" x2="12" y2="16.5"/><line x1="7.5" y1="12" x2="16.5" y2="12"/></svg>
+                <span class="px-acc-stat-plus-badge" aria-hidden="true">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 </span>
                 <span class="min-w-0">
                   <span class="px-acc-stat-title block">Add Balance</span>
@@ -5057,15 +5084,15 @@
                 </span>
               </span>
               <span class="px-acc-stat-wallet" aria-hidden="true">
-                <svg width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5z"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/></svg>
+                <svg width="21" height="21" fill="currentColor" viewBox="0 0 24 24"><path d="M21 7.28V5c0-1.1-.9-2-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-2.28A2 2 0 0 0 22 15V9a2 2 0 0 0-1-1.72zM20 9v6h-7V9h7z"/><circle cx="16.5" cy="12" r="1.4" fill="#160108"/></svg>
               </span>
             </button>
 
             <button type="button" class="px-acc-stat" onclick="openRewardDashboardModal()" aria-label="Total Cashback">
               <span class="px-acc-stat-ico">
-                <svg width="26" height="26" fill="currentColor" viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1a3 3 0 0 0-3-3c-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2a3 3 0 0 0-3 3c0 .35.07.69.18 1H4c-1.11 0-2 .89-2 2v3h20V8c0-1.11-.89-2-2-2zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm6 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM3 13v6c0 1.1.9 2 2 2h6v-8H3zm10 0v8h6c1.1 0 2-.9 2-2v-6h-8z"/></svg>
+                <svg width="28" height="28" fill="currentColor" viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1a3 3 0 0 0-3-3c-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2a3 3 0 0 0-3 3c0 .35.07.69.18 1H4c-1.11 0-2 .89-2 2v3h20V8c0-1.11-.89-2-2-2zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm6 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM3 13v6c0 1.1.9 2 2 2h6v-8H3zm10 0v8h6c1.1 0 2-.9 2-2v-6h-8z"/></svg>
               </span>
-              <span class="min-w-0">
+              <span class="min-w-0 relative z-10">
                 <span class="px-acc-stat-label block">Total Cashback</span>
                 <span class="px-acc-stat-val block" id="acc-cashback-val">৳0</span>
               </span>
