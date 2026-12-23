@@ -989,10 +989,12 @@
        INLINE SERVICE SLOT — EXACT RECHARGE WINE & GOLD THEME
        ========================================================= */
     #mh-recharge-card,
-    #mh-service-slot,
+    #mh-service-slot {
+      scroll-margin-top: 8px;
+    }
     #dt-recharge-card,
     #dt-service-slot {
-      scroll-margin-top: 78px;
+      scroll-margin-top: 70px;
     }
     .mh-service-slot,
     .dt-service-slot {
@@ -8901,6 +8903,23 @@
       });
     }
 
+    function scrollToInlineField(targetEl, isDesktop) {
+      if (!targetEl) return;
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          const hdr = document.querySelector(isDesktop ? '.dt-header' : '.mh-header');
+          let headerOffset = 0;
+          if (hdr) {
+            const pos = getComputedStyle(hdr).position;
+            if (pos === 'fixed') headerOffset = hdr.getBoundingClientRect().height;
+          }
+          const topGap = 8;
+          const y = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - headerOffset - topGap);
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }, 30);
+      });
+    }
+
     function mountInlineService(srv, mode) {
       const valid = ['mobile', 'drive', 'regular', 'intl', 'bill', 'banking', 'brilliant', 'reward'];
       if (!valid.includes(srv)) srv = 'mobile';
@@ -8923,10 +8942,10 @@
         slot.classList.add('hidden');
         rechargeCard.classList.remove('hidden');
         rechargeCard.style.display = '';
-        rechargeCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        scrollToInlineField(rechargeCard, isDesktop);
         setTimeout(() => {
           document.getElementById(isDesktop ? 'dt-recharge-phone' : 'mh-recharge-phone')?.focus({ preventScroll: true });
-        }, 380);
+        }, 420);
         return;
       }
 
@@ -8951,7 +8970,7 @@
       slot.appendChild(subEl);
       slot.classList.remove('hidden');
 
-      slot.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      scrollToInlineField(slot, isDesktop);
     }
 
     function dtGoHome() {
