@@ -2969,7 +2969,63 @@
       }
     }
 
+    /* Zero-flash pre-paint route guard (prevents Recharge flash when reloading on Profile / Shop / inline service) */
+    html[data-init-view="profile"] #mobile-home-view,
+    html[data-init-view="profile"] #desktop-dashboard,
+    html[data-init-view="shop"] #mobile-home-view,
+    html[data-init-view="shop"] #desktop-dashboard,
+    html[data-init-view="profile"] .whatsapp-fab,
+    html[data-init-view="shop"] .whatsapp-fab,
+    html[data-init-view="profile"] .tab-panel:not(#panel-profile),
+    html[data-init-view="shop"] .tab-panel:not(#panel-shop),
+    html[data-init-view="profile"] .app-shell > footer {
+      display: none !important;
+    }
+    html[data-init-view="profile"] body,
+    html[data-init-view="profile"] .app-shell,
+    html[data-init-view="shop"] body,
+    html[data-init-view="shop"] .app-shell {
+      display: block !important;
+      background: linear-gradient(135deg, #160108 0%, #28050F 50%, #160108 100%) !important;
+      color: #F7F5F4 !important;
+    }
+    html[data-init-view="profile"] #panel-profile,
+    html[data-init-view="shop"] #panel-shop {
+      display: flex !important;
+      flex-direction: column;
+      gap: 14px;
+    }
+    html[data-init-view="profile"] .app-shell > header,
+    html[data-init-view="shop"] .app-shell > header {
+      background: linear-gradient(110deg, #3B0615 0%, #24030B 100%) !important;
+      border-bottom: 1px solid rgba(217, 154, 0, 0.45) !important;
+    }
+    html[data-init-view="profile"] .shop-support-fab,
+    html[data-init-view="shop"] .shop-support-fab {
+      display: flex !important;
+    }
+    html[data-init-view="profile"] #nav-recharge,
+    html[data-init-view="shop"] #nav-recharge {
+      background: transparent !important;
+      box-shadow: none !important;
+      color: #F7F5F4 !important;
+    }
+    html[data-init-view^="recharge/"] #mh-recharge-card,
+    html[data-init-view^="recharge/"] #dt-recharge-card {
+      display: none !important;
+    }
   </style>
+  <script>
+    (function() {
+      try {
+        var r = (location.hash || '').replace(/^#/, '').trim();
+        if (!r) r = (sessionStorage.getItem('payx_active_view') || '').trim();
+        if (r === 'profile' || r === 'shop' || r.indexOf('recharge/') === 0) {
+          document.documentElement.setAttribute('data-init-view', r);
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body class="dt-home-active mob-home-active">
 
@@ -6769,24 +6825,32 @@
       if (!route) {
         try { route = (sessionStorage.getItem('payx_active_view') || '').trim(); } catch (e) {}
       }
-      if (!route || route === 'recharge' || route === 'home') return;
+
+      if (!route || route === 'recharge' || route === 'home') {
+        document.documentElement.removeAttribute('data-init-view');
+        return;
+      }
 
       const isDesktop = window.innerWidth >= 1024;
       if (route === 'shop' || route === 'profile') {
         document.body.classList.remove('mob-home-active', 'dt-home-active');
-        if (typeof switchTab === 'function') switchTab(route);
+        if (typeof switchTab === 'function') switchTab(route, true);
+        document.documentElement.removeAttribute('data-init-view');
         return;
       }
       if (route.startsWith('recharge/')) {
         const srv = route.slice('recharge/'.length);
         if (srv && typeof mountInlineService === 'function') {
-          setTimeout(() => mountInlineService(srv, isDesktop ? 'desktop' : 'mobile'), 120);
+          mountInlineService(srv, isDesktop ? 'desktop' : 'mobile', true);
         }
+        document.documentElement.removeAttribute('data-init-view');
+        return;
       }
+      document.documentElement.removeAttribute('data-init-view');
     }
 
     // Tab Navigation (Syncs Mobile Bottom Nav + Desktop Header Nav)
-    function switchTab(tabName) {
+    function switchTab(tabName, instant) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn, .desktop-nav-btn').forEach(b => b.classList.remove('active'));
 
@@ -6805,7 +6869,7 @@
       if (navBtn) navBtn.classList.add('active');
       if (dNavBtn) dNavBtn.classList.add('active');
       saveActiveRoute(tabName);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: instant ? 'auto' : 'smooth' });
     }
 
     // Sync UI Metrics
@@ -9603,7 +9667,7 @@
       });
     }
 
-    function scrollToInlineField(targetEl, isDesktop) {
+    function scrollToInlineField(targetEl, isDesktop, instant) {
       if (!targetEl) return;
       requestAnimationFrame(() => {
         setTimeout(() => {
@@ -9615,12 +9679,12 @@
           }
           const topGap = 8;
           const y = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - headerOffset - topGap);
-          window.scrollTo({ top: y, behavior: 'smooth' });
-        }, 30);
+          window.scrollTo({ top: y, behavior: instant ? 'auto' : 'smooth' });
+        }, instant ? 0 : 30);
       });
     }
 
-    function mountInlineService(srv, mode) {
+    function mountInlineService(srv, mode, instant) {
       const valid = ['mobile', 'drive', 'regular', 'intl', 'bill', 'banking', 'brilliant', 'reward'];
       if (!valid.includes(srv)) srv = 'mobile';
       const isDesktop = mode === 'desktop';
@@ -9673,7 +9737,7 @@
       slot.appendChild(subEl);
       slot.classList.remove('hidden');
 
-      scrollToInlineField(slot, isDesktop);
+      scrollToInlineField(slot, isDesktop, !!instant);
     }
 
     function dtGoHome() {
