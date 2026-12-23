@@ -1443,29 +1443,39 @@
     .px-acc-name-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 7px;
+      flex-wrap: nowrap;
+      min-width: 0;
     }
     .px-acc-name {
       font-family: var(--font-display);
-      font-size: 20px;
+      font-size: clamp(16px, 4.7vw, 20px);
       font-weight: 800;
       color: #F7F5F4;
       line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
     .px-acc-verified {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 3px 10px;
+      gap: 3px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: linear-gradient(135deg, #D9A008 0%, #D69802 60%, #C28A00 100%);
       color: #160108;
-      font-size: 11px;
+      font-size: clamp(10px, 2.7vw, 11px);
       font-weight: 800;
       line-height: 1.2;
       white-space: nowrap;
       flex-shrink: 0;
+    }
+    @media (max-width: 420px) {
+      .px-acc-top { gap: 11px; }
+      .px-acc-avatar { width: 70px; height: 70px; }
+      .px-acc-avatar svg { width: 38px; height: 38px; }
     }
     .px-acc-email {
       font-size: 13px;
@@ -9520,7 +9530,14 @@
     // =========================================================
     // TAB 4: E-COMMERCE SHOP & CHECKOUT
     // =========================================================
+    const SHOP_ACTIONS_ENABLED = false;
+
+    function notifyShopComingSoon() {
+      showToast('শীঘ্রই আসছে! শপের সকল অর্ডার সেবা খুব শীঘ্রই চালু হবে।', 'info');
+    }
+
     function filterShopCategory(cat) {
+      if (!SHOP_ACTIONS_ENABLED) { notifyShopComingSoon(); return; }
       appState.shopCategory = cat;
       document.querySelectorAll('.shop-cat-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.cat === cat);
@@ -9562,6 +9579,7 @@
     }
 
     function addToCart(prodId) {
+      if (!SHOP_ACTIONS_ENABLED) { notifyShopComingSoon(); return; }
       const prod = (appState.products || []).find(p => p.id === prodId);
       if (!prod) return;
       const existing = appState.cart.find(c => c.id === prodId);
@@ -9575,6 +9593,7 @@
     }
 
     function openCheckoutModal() {
+      if (!SHOP_ACTIONS_ENABLED) { notifyShopComingSoon(); return; }
       if (appState.cart.length === 0) {
         showToast('আপনার কার্ট খালি! প্রোডাক্ট নির্বাচন করুন।', 'error');
         return;
@@ -9596,6 +9615,7 @@
     }
 
     async function submitShopOrder() {
+      if (!SHOP_ACTIONS_ENABLED) { notifyShopComingSoon(); return; }
       if (!requireUserAuth()) return;
       const name = document.getElementById('chk-fullname').value.trim();
       const city = document.getElementById('chk-city').value.trim();
