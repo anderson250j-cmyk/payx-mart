@@ -988,6 +988,20 @@
     /* =========================================================
        INLINE SERVICE SLOT — EXACT RECHARGE WINE & GOLD THEME
        ========================================================= */
+    /* Official rounded-square app icons (Recharge, Banking, IP Phone) */
+    .px-real-icon {
+      display: block;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.38);
+      flex-shrink: 0;
+    }
+    .px-real-icon-op { width: 28px; height: 28px; border-radius: 8px; }
+    .px-real-icon-dt { width: 22px; height: 22px; border-radius: 6px; }
+    .px-real-icon-mfs { width: 38px; height: 38px; border-radius: 10px; }
+    .px-real-icon-ip { width: 24px; height: 24px; border-radius: 7px; }
+
     #mh-recharge-card,
     #mh-service-slot {
       scroll-margin-top: 8px;
@@ -2414,7 +2428,7 @@
       .mh-ops-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
       .mh-op { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; padding: 0 4px; }
       .mh-op {
-        position: relative; height: 62px; border-radius: 15px; padding: 4px;
+        position: relative; height: 66px; border-radius: 15px; padding: 5px 4px;
         border: 1.5px solid #6E102B; background: rgba(20,0,8,0.5);
         color: #F7F5F4; font-size: 12px; font-weight: 700;
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
@@ -2971,27 +2985,27 @@
             <div class="payx-rc-label">📶 অপারেটর নির্বাচন করুন</div>
             <div class="dt-ops-row">
               <button type="button" class="dt-op-btn" data-dtop="GP" onclick="dtSelectOperator('GP')">
-                <span style="color:#00A8E8;font-size:15px;">●</span> GP <span class="dt-op-check">✓</span>
+                <img src="./assets/icons/gp.png" alt="GP" class="px-real-icon px-real-icon-dt" /> GP <span class="dt-op-check">✓</span>
               </button>
               <button type="button" class="dt-op-btn active" data-dtop="Robi" onclick="dtSelectOperator('Robi')">
-                <span style="color:#E2136E;font-size:15px;">◆</span> Robi <span class="dt-op-check">✓</span>
+                <img src="./assets/icons/robi.png" alt="Robi" class="px-real-icon px-real-icon-dt" /> Robi <span class="dt-op-check">✓</span>
               </button>
               <button type="button" class="dt-op-btn" data-dtop="Airtel" onclick="dtSelectOperator('Airtel')">
-                <span style="color:#EF4444;font-size:15px;">◉</span> Airtel <span class="dt-op-check">✓</span>
+                <img src="./assets/icons/airtel.png" alt="Airtel" class="px-real-icon px-real-icon-dt" /> Airtel <span class="dt-op-check">✓</span>
               </button>
               <button type="button" class="dt-op-btn" data-dtop="BL" onclick="dtSelectOperator('BL')">
-                <span style="color:#F37021;font-size:15px;">▰</span> Banglalink <span class="dt-op-check">✓</span>
+                <img src="./assets/icons/bl.png" alt="Banglalink" class="px-real-icon px-real-icon-dt" /> Banglalink <span class="dt-op-check">✓</span>
               </button>
             </div>
             <div class="dt-ops-row-3">
               <button type="button" class="dt-op-btn" data-dtop="Teletalk" onclick="dtSelectOperator('Teletalk')">
-                <span style="color:#22C55E;font-size:15px;">⚡</span> Teletalk <span class="dt-op-check">✓</span>
+                <img src="./assets/icons/teletalk.png" alt="Teletalk" class="px-real-icon px-real-icon-dt" /> Teletalk <span class="dt-op-check">✓</span>
               </button>
               <button type="button" class="dt-op-btn" data-dtop="Brilliant" onclick="dtSelectOperator('Brilliant')">
-                <span style="color:#D69802;font-size:15px;">✦</span> Brilliant <span class="dt-op-check">✓</span>
+                <img src="./assets/icons/brilliant.png" alt="Brilliant" class="px-real-icon px-real-icon-dt" /> Brilliant <span class="dt-op-check">✓</span>
               </button>
               <button type="button" class="dt-op-btn" data-dtop="Alap" onclick="dtSelectOperator('Alap')">
-                <span style="color:#38BDF8;font-size:15px;">∞</span> Alap <span class="dt-op-check">✓</span>
+                <img src="./assets/icons/alap.png" alt="Alap" class="px-real-icon px-real-icon-dt" /> Alap <span class="dt-op-check">✓</span>
               </button>
             </div>
 
@@ -3318,33 +3332,33 @@
         <div class="payx-rc-label" style="font-size:11.5px;">📶 অপারেটর নির্বাচন করুন</div>
         <div class="mh-ops">
           <button type="button" class="mh-op" data-mhop="GP" onclick="mhSelectOp('GP')">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#0095DA"/><path d="M12 4.5c2.2 0 4 1.8 4 4 0 2.5-2.6 4.2-4 6.5-1.4-2.3-4-4-4-6.5 0-2.2 1.8-4 4-4z" fill="#fff"/></svg>
+            <img src="./assets/icons/gp.png" alt="GP" class="px-real-icon px-real-icon-op" />
             GP<span class="mh-op-check">✓</span>
           </button>
           <button type="button" class="mh-op active" data-mhop="Robi" onclick="mhSelectOp('Robi')">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><polygon points="12,2 22,12 12,22 2,12" fill="#E2136E"/><polygon points="12,6 18,12 12,18" fill="#FF6B9D"/></svg>
+            <img src="./assets/icons/robi.png" alt="Robi" class="px-real-icon px-real-icon-op" />
             Robi<span class="mh-op-check">✓</span>
           </button>
           <button type="button" class="mh-op" data-mhop="Airtel" onclick="mhSelectOp('Airtel')">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#E60000"/><circle cx="12" cy="12" r="3.2" fill="#fff"/></svg>
+            <img src="./assets/icons/airtel.png" alt="Airtel" class="px-real-icon px-real-icon-op" />
             Airtel<span class="mh-op-check">✓</span>
           </button>
           <button type="button" class="mh-op" data-mhop="BL" onclick="mhSelectOp('BL')">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="#F37021"/><path d="M6 16.5L10.5 7.5M10 16.5L14.5 7.5M14 16.5L18 9.5" stroke="#160108" stroke-width="2.1" stroke-linecap="round"/></svg>
+            <img src="./assets/icons/bl.png" alt="BL" class="px-real-icon px-real-icon-op" />
             BL<span class="mh-op-check">✓</span>
           </button>
         </div>
         <div class="mh-ops-3" style="margin-top:-4px;">
           <button type="button" class="mh-op" data-mhop="Teletalk" onclick="mhSelectOp('Teletalk')">
-            <span style="color:#22C55E;font-size:13px;">⚡</span>
+            <img src="./assets/icons/teletalk.png" alt="Teletalk" class="px-real-icon px-real-icon-op" />
             Teletalk<span class="mh-op-check">✓</span>
           </button>
           <button type="button" class="mh-op" data-mhop="Brilliant" onclick="mhSelectOp('Brilliant')">
-            <span style="color:#D69802;font-size:13px;">✦</span>
+            <img src="./assets/icons/brilliant.png" alt="Brilliant" class="px-real-icon px-real-icon-op" />
             Brilliant<span class="mh-op-check">✓</span>
           </button>
           <button type="button" class="mh-op" data-mhop="Alap" onclick="mhSelectOp('Alap')">
-            <span style="color:#38BDF8;font-size:13px;">∞</span>
+            <img src="./assets/icons/alap.png" alt="Alap" class="px-real-icon px-real-icon-op" />
             Alap<span class="mh-op-check">✓</span>
           </button>
         </div>
@@ -4373,20 +4387,20 @@
           </div>
 
           <div class="grid grid-cols-4 gap-2 text-center">
-            <button type="button" onclick="selectBankingMfs('bKash')" class="mfs-choice-btn active p-2.5 rounded-2xl bg-[#E2136E]/10 border-2 border-[#E2136E] text-xs font-bold text-white flex flex-col items-center gap-1" data-mfs="bKash">
-              <span class="text-lg">💖</span>
+            <button type="button" onclick="selectBankingMfs('bKash')" class="mfs-choice-btn active p-2.5 rounded-2xl bg-[#E2136E]/10 border-2 border-[#E2136E] text-xs font-bold text-white flex flex-col items-center gap-1.5" data-mfs="bKash">
+              <img src="./assets/icons/bkash.png" alt="bKash" class="px-real-icon px-real-icon-mfs" />
               <span class="text-[11px]">বিকাশ</span>
             </button>
-            <button type="button" onclick="selectBankingMfs('Nagad')" class="mfs-choice-btn p-2.5 rounded-2xl bg-[#241214] border border-[#3A1B1E] text-xs font-bold text-white flex flex-col items-center gap-1" data-mfs="Nagad">
-              <span class="text-lg">🧡</span>
+            <button type="button" onclick="selectBankingMfs('Nagad')" class="mfs-choice-btn p-2.5 rounded-2xl bg-[#241214] border border-[#3A1B1E] text-xs font-bold text-white flex flex-col items-center gap-1.5" data-mfs="Nagad">
+              <img src="./assets/icons/nagad.png" alt="Nagad" class="px-real-icon px-real-icon-mfs" />
               <span class="text-[11px]">নগদ</span>
             </button>
-            <button type="button" onclick="selectBankingMfs('Rocket')" class="mfs-choice-btn p-2.5 rounded-2xl bg-[#241214] border border-[#3A1B1E] text-xs font-bold text-white flex flex-col items-center gap-1" data-mfs="Rocket">
-              <span class="text-lg">💜</span>
+            <button type="button" onclick="selectBankingMfs('Rocket')" class="mfs-choice-btn p-2.5 rounded-2xl bg-[#241214] border border-[#3A1B1E] text-xs font-bold text-white flex flex-col items-center gap-1.5" data-mfs="Rocket">
+              <img src="./assets/icons/rocket.png" alt="Rocket" class="px-real-icon px-real-icon-mfs" />
               <span class="text-[11px]">রকেট</span>
             </button>
-            <button type="button" onclick="selectBankingMfs('Upay')" class="mfs-choice-btn p-2.5 rounded-2xl bg-[#241214] border border-[#3A1B1E] text-xs font-bold text-white flex flex-col items-center gap-1" data-mfs="Upay">
-              <span class="text-lg">💛</span>
+            <button type="button" onclick="selectBankingMfs('Upay')" class="mfs-choice-btn p-2.5 rounded-2xl bg-[#241214] border border-[#3A1B1E] text-xs font-bold text-white flex flex-col items-center gap-1.5" data-mfs="Upay">
+              <img src="./assets/icons/upay.png" alt="Upay" class="px-real-icon px-real-icon-mfs" />
               <span class="text-[11px]">উপায়</span>
             </button>
           </div>
@@ -4428,10 +4442,10 @@
 
           <div class="grid grid-cols-2 gap-2 text-center">
             <button type="button" onclick="selectIpApp('Brilliant')" class="ip-app-btn active p-2.5 rounded-2xl bg-[#D4980E]/10 border-2 border-[#D4980E] text-xs font-bold text-white flex items-center justify-center gap-2" data-ipapp="Brilliant">
-              <span>⭕</span> Brilliant (09638)
+              <img src="./assets/icons/brilliant.png" alt="Brilliant" class="px-real-icon px-real-icon-ip" /> Brilliant (09638)
             </button>
             <button type="button" onclick="selectIpApp('Alap')" class="ip-app-btn p-2.5 rounded-2xl bg-[#241214] border border-[#3A1B1E] text-xs font-semibold text-[#A89894] flex items-center justify-center gap-2" data-ipapp="Alap">
-              <span>📞</span> BTCL Alap (09696)
+              <img src="./assets/icons/alap.png" alt="Alap" class="px-real-icon px-real-icon-ip" /> BTCL Alap (09696)
             </button>
           </div>
 
