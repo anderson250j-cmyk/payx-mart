@@ -1347,6 +1347,64 @@
       }
     }
 
+    /* Auth Processing Overlay & Login Success Popup */
+    @keyframes pxAuthSpin { to { transform: rotate(360deg); } }
+    @keyframes pxAuthPopIn {
+      from { opacity: 0; transform: scale(0.92) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .px-auth-overlay-bd {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(16, 0, 6, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .px-auth-overlay-bd.hidden { display: none !important; }
+    .px-auth-overlay-card {
+      width: 100%;
+      max-width: 310px;
+      border-radius: 26px;
+      border: 1.5px solid rgba(255, 176, 0, 0.65);
+      background:
+        radial-gradient(circle at 80% 15%, rgba(255, 176, 0, 0.16) 0%, transparent 55%),
+        linear-gradient(145deg, #3A0414 0%, #20020B 60%, #140107 100%);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6), 0 0 28px rgba(255, 176, 0, 0.18);
+      padding: 28px 22px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      animation: pxAuthPopIn 0.22s ease-out;
+    }
+    .px-auth-spinner {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 196, 0, 0.2);
+      border-top-color: #FFC400;
+      border-right-color: #FFB000;
+      box-shadow: 0 0 18px rgba(255, 196, 0, 0.35);
+      animation: pxAuthSpin 0.8s linear infinite;
+    }
+    .px-auth-check-circle {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FFD84D 0%, #FFC400 55%, #D99A00 100%);
+      color: #1A0208;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px rgba(255, 196, 0, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.45);
+    }
+
     .px-acc-card {
       border-radius: 22px;
       border: 1.5px solid #B52A43;
@@ -7399,12 +7457,64 @@
       syncAccountAuthViews();
     }
 
+    let _pxSuccessTimer = null;
+
+    function showAuthLoadingOverlay() {
+      const el = document.getElementById('px-auth-loading-overlay');
+      if (el) el.classList.remove('hidden');
+    }
+
+    function hideAuthLoadingOverlay() {
+      const el = document.getElementById('px-auth-loading-overlay');
+      if (el) el.classList.add('hidden');
+    }
+
+    function showLoginSuccessPopup(message = 'সফল ভাবে লগইন সম্পন্ন হয়েছে') {
+      const modal = document.getElementById('px-login-success-modal');
+      const msgEl = document.getElementById('px-login-success-msg');
+      if (msgEl) msgEl.textContent = message;
+      if (modal) modal.classList.remove('hidden');
+      if (_pxSuccessTimer) clearTimeout(_pxSuccessTimer);
+      _pxSuccessTimer = setTimeout(closeLoginSuccessPopup, 3200);
+    }
+
+    function closeLoginSuccessPopup() {
+      if (_pxSuccessTimer) {
+        clearTimeout(_pxSuccessTimer);
+        _pxSuccessTimer = null;
+      }
+      const modal = document.getElementById('px-login-success-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function refreshCloudOrders() {
+      if (!cloudUserAuthed) return;
+      try {
+        const res = await fetch('/api/orders/my', { credentials: 'same-origin' });
+        if (!res.ok) return;
+        const j = await res.json().catch(() => null);
+        if (j && j.success && Array.isArray(j.transactions)) {
+          appState.ledger = j.transactions.map(t => ({
+            id: t.trx_id,
+            title: t.title || t.category || t.trx_id,
+            amount: Number(t.amount || 0),
+            type: t.tx_type || 'debit',
+            status: t.status || 'Completed',
+            time: t.created_at || ''
+          }));
+          if (typeof renderLedger === 'function') renderLedger();
+          if (typeof syncUI === 'function') syncUI();
+        }
+      } catch (e) {}
+    }
+
     async function handleGoogleCredentialResponse(response) {
       const credential = response && response.credential;
       if (!credential) {
         showToast('Google লগইন সম্পন্ন হয়নি।', 'error');
         return;
       }
+      showAuthLoadingOverlay();
       try {
         const res = await fetch('/api/auth/google', {
           method: 'POST',
@@ -7414,14 +7524,23 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.success || !data.user) {
+          hideAuthLoadingOverlay();
           showToast(data.message || 'Google লগইন ব্যর্থ হয়েছে।', 'error');
           return;
         }
         applyServerUser(data.user);
-        refreshCloudOrders();
-        closeModal('cloud-auth-modal');
-        showToast(data.message || 'Google দিয়ে সফলভাবে লগইন হয়েছে!', 'success');
-      } catch {
+        if (typeof closeModal === 'function') {
+          try { closeModal('cloud-auth-modal'); } catch (e) {}
+        }
+        // Keep loading overlay briefly on frame swap so main profile renders cleanly with zero login-card glitch
+        requestAnimationFrame(() => {
+          hideAuthLoadingOverlay();
+          showLoginSuccessPopup('সফল ভাবে লগইন সম্পন্ন হয়েছে');
+        });
+        // Load user orders safely in background
+        refreshCloudOrders().catch(() => {});
+      } catch (err) {
+        hideAuthLoadingOverlay();
         showToast('সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।', 'error');
       }
     }
@@ -11102,6 +11221,30 @@
         <button type="button" class="cs-close-btn" style="position:static;" onclick="closeAccSectionModal()" aria-label="বন্ধ করুন">✕</button>
       </div>
       <div id="acc-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Google Auth Processing Loading Overlay -->
+  <div id="px-auth-loading-overlay" class="px-auth-overlay-bd hidden" role="status" aria-live="polite">
+    <div class="px-auth-overlay-card">
+      <div class="px-auth-spinner" aria-hidden="true"></div>
+      <div style="font-family:var(--font-display);font-size:20px;font-weight:800;color:#FFFFFF;line-height:1.2;">Processing...</div>
+      <div style="font-family:var(--font-display);font-size:14px;font-weight:600;color:#FFC400;line-height:1.2;">Please wait...</div>
+      <div style="font-size:12px;color:#D8C5CB;margin-top:2px;">আপনার Google অ্যাকাউন্ট যাচাই করা হচ্ছে</div>
+    </div>
+  </div>
+
+  <!-- Login Success Popup Modal -->
+  <div id="px-login-success-modal" class="px-auth-overlay-bd hidden" role="dialog" aria-modal="true" onclick="if(event.target===this)closeLoginSuccessPopup()">
+    <div class="px-auth-overlay-card">
+      <div class="px-auth-check-circle" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <h3 id="px-login-success-msg" style="margin:2px 0 0;font-family:var(--font-display);font-size:19px;font-weight:800;color:#FFFFFF;line-height:1.35;">সফল ভাবে লগইন সম্পন্ন হয়েছে</h3>
+      <p style="margin:0;font-size:12.5px;color:#D8C5CB;line-height:1.5;">আপনার PayxMarket অ্যাকাউন্ট প্রস্তুত।</p>
+      <button type="button" class="cs-action-btn" style="margin-top:6px;width:100%;" onclick="closeLoginSuccessPopup()">ঠিক আছে</button>
     </div>
   </div>
 
