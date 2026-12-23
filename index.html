@@ -952,25 +952,39 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease;
     }
     .px-acc-stat-add {
-      justify-content: space-between;
-      gap: 6px;
+      position: relative;
+      overflow: hidden;
+      justify-content: flex-start;
+      gap: 8px;
     }
     .px-acc-stat-add-left {
+      position: relative;
+      z-index: 1;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       min-width: 0;
       flex: 1;
     }
     .px-acc-stat-wallet {
-      width: 26px;
-      height: 26px;
+      position: absolute;
+      right: 4px;
+      bottom: -5px;
+      width: 48px;
+      height: 48px;
       color: #D9A008;
-      flex-shrink: 0;
+      opacity: 0.2;
+      transform: rotate(-10deg);
       display: flex;
       align-items: center;
       justify-content: center;
-      opacity: 0.98;
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .px-acc-stat-add:hover .px-acc-stat-wallet {
+      opacity: 0.34;
+      transform: rotate(-6deg) scale(1.04);
     }
     .px-acc-stat:hover {
       border-color: #D99B00;
@@ -990,17 +1004,17 @@
     }
     .px-acc-stat-title {
       font-family: var(--font-display);
-      font-size: 14px;
-      font-weight: 800;
-      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #DFCED1;
       line-height: 1.15;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .px-acc-stat-sub {
-      font-size: 9.8px;
-      color: #C7B7BC;
+      font-size: 10px;
+      color: #B9A4AB;
       font-weight: 500;
       line-height: 1.2;
       margin-top: 2px;
@@ -1027,13 +1041,13 @@
       white-space: nowrap;
     }
     @media (max-width: 375px) {
-      .px-acc-stat { padding: 9px 7px; gap: 5px; }
-      .px-acc-stat-add-left { gap: 5px; }
-      .px-acc-stat-ico { width: 21px; height: 21px; }
-      .px-acc-stat-wallet { width: 22px; height: 22px; }
-      .px-acc-stat-title { font-size: 12.8px; }
-      .px-acc-stat-sub { font-size: 8.8px; }
-      .px-acc-stat-label { font-size: 12px; }
+      .px-acc-stat { padding: 10px 8px; gap: 6px; }
+      .px-acc-stat-add-left { gap: 6px; }
+      .px-acc-stat-ico { width: 22px; height: 22px; }
+      .px-acc-stat-wallet { width: 42px; height: 42px; right: 2px; bottom: -5px; }
+      .px-acc-stat-title { font-size: 12.2px; }
+      .px-acc-stat-sub { font-size: 9px; }
+      .px-acc-stat-label { font-size: 12.2px; }
     }
     .px-acc-menu {
       border-radius: 22px;
@@ -5043,7 +5057,7 @@
                 </span>
               </span>
               <span class="px-acc-stat-wallet" aria-hidden="true">
-                <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5z"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/></svg>
+                <svg width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5z"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/></svg>
               </span>
             </button>
 
@@ -6708,6 +6722,41 @@
       return true;
     }
 
+    // Persist & Restore Active Route/Tab across page reloads
+    function saveActiveRoute(route) {
+      if (!route) return;
+      try { sessionStorage.setItem('payx_active_view', route); } catch (e) {}
+      try {
+        if (location.hash !== '#' + route) {
+          history.replaceState(null, '', '#' + route);
+        }
+      } catch (e) {}
+    }
+
+    function restoreActiveRoute() {
+      let route = '';
+      try {
+        route = (location.hash || '').replace(/^#/, '').trim();
+      } catch (e) {}
+      if (!route) {
+        try { route = (sessionStorage.getItem('payx_active_view') || '').trim(); } catch (e) {}
+      }
+      if (!route || route === 'recharge' || route === 'home') return;
+
+      const isDesktop = window.innerWidth >= 1024;
+      if (route === 'shop' || route === 'profile') {
+        document.body.classList.remove('mob-home-active', 'dt-home-active');
+        if (typeof switchTab === 'function') switchTab(route);
+        return;
+      }
+      if (route.startsWith('recharge/')) {
+        const srv = route.slice('recharge/'.length);
+        if (srv && typeof mountInlineService === 'function') {
+          setTimeout(() => mountInlineService(srv, isDesktop ? 'desktop' : 'mobile'), 120);
+        }
+      }
+    }
+
     // Tab Navigation (Syncs Mobile Bottom Nav + Desktop Header Nav)
     function switchTab(tabName) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -6727,6 +6776,7 @@
       const dNavBtn = document.getElementById(`dnav-${tabName}`);
       if (navBtn) navBtn.classList.add('active');
       if (dNavBtn) dNavBtn.classList.add('active');
+      saveActiveRoute(tabName);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -9480,6 +9530,9 @@
       renderSpecialOffers();
       initAnnouncementsTicker();
 
+      // Restore the exact page/tab the user was on before reload
+      restoreActiveRoute();
+
       // Apply initial/loaded role (never auto-unlock admin from localStorage)
       const initialRole = appState.role === 'admin' ? 'user' : (appState.role || 'user');
       switchUserRole(initialRole, true);
@@ -9552,6 +9605,9 @@
       document.body.classList.add(isDesktop ? 'dt-home-active' : 'mob-home-active');
       _activeInlineSrv = srv;
       syncInlineServiceTiles(srv);
+      if (typeof saveActiveRoute === 'function') {
+        saveActiveRoute(srv === 'mobile' ? 'recharge' : `recharge/${srv}`);
+      }
 
       // Return previously mounted subview back to its original place
       restoreInlineSubviews();
@@ -9595,6 +9651,7 @@
     function dtGoHome() {
       document.body.classList.remove('shop-tab-active', 'profile-tab-active');
       document.body.classList.add('dt-home-active');
+      if (typeof saveActiveRoute === 'function') saveActiveRoute('recharge');
       restoreInlineSubviews();
       const rc = document.getElementById('dt-recharge-card');
       const sl = document.getElementById('dt-service-slot');
@@ -9735,6 +9792,7 @@
     function mhGoHome() {
       document.body.classList.remove('shop-tab-active', 'profile-tab-active');
       document.body.classList.add('mob-home-active');
+      if (typeof saveActiveRoute === 'function') saveActiveRoute('recharge');
       restoreInlineSubviews();
       const rc = document.getElementById('mh-recharge-card');
       const sl = document.getElementById('mh-service-slot');
