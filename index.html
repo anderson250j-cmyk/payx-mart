@@ -681,33 +681,44 @@
     }
 
     /* =========================================================
-       SHOP TAB — EXACT RECHARGE WINE & DEEPENED GOLD THEME
+       SHOP & PROFILE TABS — EXACT RECHARGE WINE & DEEPENED GOLD THEME
        ========================================================= */
     body.shop-tab-active,
-    body.shop-tab-active .app-shell {
+    body.shop-tab-active .app-shell,
+    body.profile-tab-active,
+    body.profile-tab-active .app-shell {
       background: linear-gradient(135deg, #160108 0%, #28050F 50%, #160108 100%) !important;
       color: #F7F5F4 !important;
     }
-    body.shop-tab-active .app-shell > header {
+    body.shop-tab-active .app-shell > header,
+    body.profile-tab-active .app-shell > header {
       background: linear-gradient(110deg, #3B0615 0%, #24030B 100%) !important;
       border-bottom: 1px solid rgba(217, 154, 0, 0.45) !important;
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45) !important;
     }
-    body.shop-tab-active .app-shell > header .absolute.inset-0 {
+    body.shop-tab-active .app-shell > header .absolute.inset-0,
+    body.profile-tab-active .app-shell > header .absolute.inset-0 {
       opacity: 0.14 !important;
     }
-    body.shop-tab-active #user-pill-btn {
+    body.shop-tab-active #user-pill-btn,
+    body.profile-tab-active #user-pill-btn {
       background: rgba(31, 2, 9, 0.92) !important;
       border: 1.5px solid #D69802 !important;
     }
-    body.shop-tab-active #header-balance {
+    body.shop-tab-active #header-balance,
+    body.profile-tab-active #header-balance {
       color: #D69802 !important;
     }
-    body.shop-tab-active .app-shell > header button[title="নোটিফিকেশন"] {
+    body.shop-tab-active .app-shell > header button[title="নোটিফিকেশন"],
+    body.profile-tab-active .app-shell > header button[title="নোটিফিকেশন"] {
       background: #27040A !important;
       border: 1px solid rgba(255, 255, 255, 0.14) !important;
     }
-    body.shop-tab-active .whatsapp-fab {
+    body.shop-tab-active .whatsapp-fab,
+    body.profile-tab-active .whatsapp-fab {
+      display: none !important;
+    }
+    body.profile-tab-active .app-shell > footer {
       display: none !important;
     }
     .shop-support-fab {
@@ -731,21 +742,25 @@
     .shop-support-fab:active {
       transform: scale(0.93);
     }
-    body.shop-tab-active .shop-support-fab {
+    body.shop-tab-active .shop-support-fab,
+    body.profile-tab-active .shop-support-fab {
       display: flex;
     }
     @media (max-width: 1023px) {
-      body.shop-tab-active .bottom-nav-wrap {
+      body.shop-tab-active .bottom-nav-wrap,
+      body.profile-tab-active .bottom-nav-wrap {
         height: calc(74px + env(safe-area-inset-bottom)) !important;
         padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important;
         background: linear-gradient(180deg, #2E0511 0%, #160108 100%) !important;
         border-top: 1px solid rgba(217, 154, 0, 0.45) !important;
         max-width: 100% !important;
       }
-      body.shop-tab-active .nav-grid {
+      body.shop-tab-active .nav-grid,
+      body.profile-tab-active .nav-grid {
         gap: 4px;
       }
-      body.shop-tab-active .nav-btn {
+      body.shop-tab-active .nav-btn,
+      body.profile-tab-active .nav-btn {
         height: 58px;
         border-radius: 16px;
         color: #F7F5F4;
@@ -753,28 +768,34 @@
         font-weight: 600;
         gap: 3px;
       }
-      body.shop-tab-active .nav-btn svg {
+      body.shop-tab-active .nav-btn svg,
+      body.profile-tab-active .nav-btn svg {
         width: 20px;
         height: 20px;
       }
-      body.shop-tab-active .nav-btn span {
+      body.shop-tab-active .nav-btn span,
+      body.profile-tab-active .nav-btn span {
         color: inherit;
         font-size: 10px;
       }
-      body.shop-tab-active .nav-btn.active {
+      body.shop-tab-active .nav-btn.active,
+      body.profile-tab-active .nav-btn.active {
         background: linear-gradient(135deg, #D9A008 0%, #D69802 60%, #C28A00 100%) !important;
         color: #160108 !important;
         font-weight: 800;
         box-shadow: 0 0 16px rgba(217, 155, 0, 0.35);
       }
-      body.shop-tab-active .nav-btn.active svg {
+      body.shop-tab-active .nav-btn.active svg,
+      body.profile-tab-active .nav-btn.active svg {
         stroke: #160108 !important;
       }
-      body.shop-tab-active .nav-btn.active span {
+      body.shop-tab-active .nav-btn.active span,
+      body.profile-tab-active .nav-btn.active span {
         color: #160108 !important;
         font-weight: 800;
       }
-      body.shop-tab-active .ar-hub-btn {
+      body.shop-tab-active .ar-hub-btn,
+      body.profile-tab-active .ar-hub-btn {
         width: 22px !important;
         height: 22px !important;
         border-radius: 7px !important;
@@ -785,20 +806,334 @@
         border: 1px solid rgba(217, 155, 0, 0.65) !important;
         color: #E6C45A !important;
       }
-      body.shop-tab-active #nav-hub + span {
+      body.shop-tab-active #nav-hub + span,
+      body.profile-tab-active #nav-hub + span {
         color: #F7F5F4 !important;
         font-size: 10px !important;
         font-weight: 600 !important;
         margin-top: 0 !important;
       }
-      body.shop-tab-active .nav-grid > div {
+      body.shop-tab-active .nav-grid > div,
+      body.profile-tab-active .nav-grid > div {
         justify-content: center !important;
         padding-bottom: 0 !important;
         height: 58px !important;
       }
-      body.shop-tab-active #panel-shop {
+      body.shop-tab-active #panel-shop,
+      body.profile-tab-active #panel-profile {
         padding-bottom: calc(96px + env(safe-area-inset-bottom));
       }
+    }
+
+    /* =========================================================
+       ACCOUNT / PROFILE PAGE (EXACT MATCH TO DESIGN SPEC)
+       ========================================================= */
+    .px-acc-wrap {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .px-acc-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 2px;
+    }
+    .px-acc-heading svg {
+      width: 28px;
+      height: 28px;
+      color: #D9A008;
+      flex-shrink: 0;
+    }
+    .px-acc-heading h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      color: #F7F5F4;
+      line-height: 1.1;
+    }
+    .px-acc-card {
+      border-radius: 22px;
+      border: 1.5px solid #B52A43;
+      background:
+        radial-gradient(circle at 88% 12%, rgba(217, 155, 0, 0.12) 0%, transparent 48%),
+        linear-gradient(145deg, #3A0716 0%, #24030D 60%, #1B0209 100%);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      padding: 16px;
+    }
+    .px-acc-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .px-acc-avatar {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 50% 35%, #4A0B1E 0%, #20030C 100%);
+      border: 2.5px solid #D99B00;
+      box-shadow: 0 0 18px rgba(217, 155, 0, 0.3), inset 0 2px 8px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #D9A008;
+    }
+    .px-acc-avatar svg {
+      width: 44px;
+      height: 44px;
+    }
+    .px-acc-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .px-acc-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .px-acc-name {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      color: #F7F5F4;
+      line-height: 1.15;
+    }
+    .px-acc-verified {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #D9A008 0%, #D69802 60%, #C28A00 100%);
+      color: #160108;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .px-acc-email {
+      font-size: 13px;
+      color: #DFCED1;
+      margin-top: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .px-acc-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .px-acc-stat {
+      border-radius: 15px;
+      border: 1.2px solid rgba(181, 42, 67, 0.7);
+      background: rgba(32, 3, 12, 0.62);
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.18s ease, transform 0.14s ease;
+    }
+    .px-acc-stat:hover {
+      border-color: rgba(217, 155, 0, 0.6);
+    }
+    .px-acc-stat:active {
+      transform: scale(0.97);
+    }
+    .px-acc-stat-ico {
+      width: 28px;
+      height: 28px;
+      color: #D9A008;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .px-acc-stat-label {
+      font-size: 11px;
+      color: #DFCED1;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .px-acc-stat-val {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 800;
+      color: #D99B00;
+      line-height: 1.2;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+    .px-acc-menu {
+      border-radius: 22px;
+      border: 1.5px solid #B52A43;
+      background: linear-gradient(155deg, #3A0716 0%, #24030D 62%, #190209 100%);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+    }
+    .px-acc-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border: none;
+      background: transparent;
+      color: #F7F5F4;
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      border-radius: 14px;
+      position: relative;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .px-acc-item + .px-acc-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 14px;
+      right: 14px;
+      height: 1px;
+      background: rgba(181, 42, 67, 0.38);
+    }
+    .px-acc-item.active::before,
+    .px-acc-item.active + .px-acc-item::before {
+      display: none;
+    }
+    .px-acc-item-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .px-acc-item-ico {
+      width: 22px;
+      height: 22px;
+      color: #D9A008;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .px-acc-item-chev {
+      width: 18px;
+      height: 18px;
+      color: #E8DDE0;
+      flex-shrink: 0;
+    }
+    .px-acc-item:hover:not(.active) {
+      background: rgba(217, 155, 0, 0.08);
+    }
+    .px-acc-item.active {
+      background: linear-gradient(135deg, #D9A008 0%, #D69802 60%, #C28A00 100%);
+      color: #160108;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(217, 155, 0, 0.28);
+    }
+    .px-acc-item.active .px-acc-item-ico,
+    .px-acc-item.active .px-acc-item-chev {
+      color: #160108;
+    }
+    .px-acc-help {
+      border-radius: 20px;
+      border: 1.5px solid #B52A43;
+      background: linear-gradient(135deg, #3A0716 0%, #24030D 65%, #1B0209 100%);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+    }
+    .px-acc-help-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .px-acc-info-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #D9A008 0%, #C28A00 100%);
+      color: #160108;
+      font-family: Georgia, serif;
+      font-weight: 900;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .px-acc-contact-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid #D99B00;
+      background: rgba(217, 155, 0, 0.08);
+      color: #E6C45A;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .px-acc-contact-btn:hover {
+      background: #D99B00;
+      color: #160108;
+    }
+    /* Account sub-modal (My Profile, Transactions, Orders, FAQs, Security, Settings) */
+    .px-acc-modal-bd {
+      position: fixed;
+      inset: 0;
+      z-index: 230;
+      background: rgba(8, 2, 4, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .px-acc-modal-bd.hidden { display: none !important; }
+    .px-acc-modal-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 82dvh;
+      overflow-y: auto;
+      border-radius: 24px;
+      border: 1.5px solid rgba(217, 155, 0, 0.45);
+      background: linear-gradient(160deg, #340614 0%, #1C030B 60%, #120207 100%);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      padding: 18px;
+      color: #F7F5F4;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: csPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (max-width: 375px) {
+      .px-acc-avatar { width: 70px; height: 70px; }
+      .px-acc-name { font-size: 18px; }
+      .px-acc-stat-val { font-size: 15.5px; }
+      .px-acc-item { padding: 10px 12px; font-size: 13.5px; }
     }
 
     /* Shop Page Elements */
@@ -4615,7 +4950,141 @@
          TAB 5: PROFILE, WALLET, REWARDS & SUPER ADMIN DASHBOARD
          ========================================================= -->
     <main id="panel-profile" class="tab-panel">
-      <div class="w-full px-3 sm:px-5 lg:px-6 pt-2 flex flex-col gap-4">
+      <div class="px-acc-wrap">
+        <!-- Heading -->
+        <div class="px-acc-heading">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.34 0-10 1.67-10 5v2h20v-2c0-3.33-6.66-5-10-5z"/></svg>
+          <h2>Account</h2>
+        </div>
+
+        <!-- Top User Card -->
+        <section class="px-acc-card">
+          <div class="px-acc-top">
+            <div class="px-acc-avatar">
+              <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.34 0-10 1.67-10 5v2h20v-2c0-3.33-6.66-5-10-5z"/></svg>
+            </div>
+            <div class="px-acc-info">
+              <div class="px-acc-name-row">
+                <span class="px-acc-name" id="acc-user-name">AR Member</span>
+                <span class="px-acc-verified" id="acc-verified-badge">✓ Verified</span>
+              </div>
+              <div class="px-acc-email" id="acc-user-email">member@payx.market</div>
+            </div>
+          </div>
+
+          <div class="px-acc-stats">
+            <button type="button" class="px-acc-stat" onclick="openAddMoneyModal()">
+              <span class="px-acc-stat-ico">
+                <svg width="26" height="26" fill="currentColor" viewBox="0 0 24 24"><path d="M21 7.28V5c0-1.1-.9-2-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-2.28A2 2 0 0 0 22 15V9a2 2 0 0 0-1-1.72zM20 9v6h-7V9h7zM5 19V5h14v2h-6c-1.1 0-2 .9-2 2v6c0 1.1.9 2 2 2h6v2H5z"/><circle cx="16" cy="12" r="1.5"/></svg>
+              </span>
+              <span class="min-w-0">
+                <span class="px-acc-stat-label block">Wallet Balance</span>
+                <span class="px-acc-stat-val block" id="acc-wallet-val">৳1,146</span>
+              </span>
+            </button>
+
+            <button type="button" class="px-acc-stat" onclick="openRewardDashboardModal()">
+              <span class="px-acc-stat-ico">
+                <svg width="26" height="26" fill="currentColor" viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1a3 3 0 0 0-3-3c-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2a3 3 0 0 0-3 3c0 .35.07.69.18 1H4c-1.11 0-2 .89-2 2v3h20V8c0-1.11-.89-2-2-2zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm6 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM3 13v6c0 1.1.9 2 2 2h6v-8H3zm10 0v8h6c1.1 0 2-.9 2-2v-6h-8z"/></svg>
+              </span>
+              <span class="min-w-0">
+                <span class="px-acc-stat-label block">Total Cashback</span>
+                <span class="px-acc-stat-val block" id="acc-cashback-val">৳0</span>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Menu List Card -->
+        <nav class="px-acc-menu" aria-label="Account Menu">
+          <button type="button" class="px-acc-item active" onclick="setAccMenuActive(this); openAccSectionModal('profile')">
+            <span class="px-acc-item-left">
+              <span class="px-acc-item-ico"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.34 0-10 1.67-10 5v2h20v-2c0-3.33-6.66-5-10-5z"/></svg></span>
+              <span>My Profile</span>
+            </span>
+            <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <button type="button" class="px-acc-item" onclick="setAccMenuActive(this); openAccSectionModal('transactions')">
+            <span class="px-acc-item-left">
+              <span class="px-acc-item-ico"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span>
+              <span>Transaction History</span>
+            </span>
+            <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <button type="button" class="px-acc-item" onclick="setAccMenuActive(this); openAccSectionModal('orders')">
+            <span class="px-acc-item-left">
+              <span class="px-acc-item-ico"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M18 6h-2a4 4 0 0 0-8 0H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-6-2a2 2 0 0 1 2 2h-4a2 2 0 0 1 2-2z"/></svg></span>
+              <span>My Orders</span>
+            </span>
+            <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <button type="button" class="px-acc-item" onclick="setAccMenuActive(this); openRewardDashboardModal()">
+            <span class="px-acc-item-left">
+              <span class="px-acc-item-ico"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1a3 3 0 0 0-3-3c-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2a3 3 0 0 0-3 3c0 .35.07.69.18 1H4c-1.11 0-2 .89-2 2v3h20V8c0-1.11-.89-2-2-2zM3 13v6c0 1.1.9 2 2 2h6v-8H3zm10 0v8h6c1.1 0 2-.9 2-2v-6h-8z"/></svg></span>
+              <span>My Rewards &amp; Cashback</span>
+            </span>
+            <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <button type="button" class="px-acc-item" onclick="setAccMenuActive(this); openSupportModal()">
+            <span class="px-acc-item-left">
+              <span class="px-acc-item-ico"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>
+              <span>Support Center</span>
+            </span>
+            <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <button type="button" class="px-acc-item" onclick="setAccMenuActive(this); openAccSectionModal('faqs')">
+            <span class="px-acc-item-left">
+              <span class="px-acc-item-ico"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><line x1="12" y1="17.5" x2="12.01" y2="17.5"/></svg></span>
+              <span>FAQs</span>
+            </span>
+            <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <button type="button" class="px-acc-item" onclick="setAccMenuActive(this); openAccSectionModal('security')">
+            <span class="px-acc-item-left">
+              <span class="px-acc-item-ico"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/></svg></span>
+              <span>Privacy &amp; Security</span>
+            </span>
+            <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <button type="button" class="px-acc-item" onclick="setAccMenuActive(this); openAccSectionModal('settings')">
+            <span class="px-acc-item-left">
+              <span class="px-acc-item-ico"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></span>
+              <span>Settings</span>
+            </span>
+            <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <button type="button" class="px-acc-item" onclick="logoutAccount()">
+            <span class="px-acc-item-left">
+              <span class="px-acc-item-ico"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+              <span>Logout</span>
+            </span>
+            <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </nav>
+
+        <!-- Need Help Card -->
+        <section class="px-acc-help">
+          <div class="px-acc-help-left">
+            <span class="px-acc-info-dot">i</span>
+            <div class="min-w-0">
+              <strong style="display:block;font-size:15px;color:#F7F5F4;line-height:1.2;">Need Help?</strong>
+              <span style="display:block;font-size:11.5px;color:#DFCED1;margin-top:2px;">Our support team is always here for you.</span>
+            </div>
+          </div>
+          <button type="button" class="px-acc-contact-btn" onclick="openSupportModal()">Contact Us ›</button>
+        </section>
+      </div>
+
+      <!-- Hidden container keeping existing IDs & owner controls intact for JS compatibility -->
+      <div class="hidden w-full px-3 sm:px-5 lg:px-6 pt-2 flex-col gap-4" id="profile-legacy-storage">
         <!-- Top Account Overview Cards (1 col mobile, 2 cols tablet, 3 cols desktop) -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 items-stretch">
       <!-- Wallet Balance Card -->
@@ -6181,6 +6650,7 @@
       document.querySelectorAll('.nav-btn, .desktop-nav-btn').forEach(b => b.classList.remove('active'));
 
       document.body.classList.toggle('shop-tab-active', tabName === 'shop');
+      document.body.classList.toggle('profile-tab-active', tabName === 'profile');
 
       const targetPanel = document.getElementById(`panel-${tabName}`);
       if (targetPanel) targetPanel.classList.add('active');
@@ -6294,6 +6764,20 @@
       const headerRoleLabel = document.getElementById('header-role-label');
       if (headerRoleLabel) {
         headerRoleLabel.textContent = appState.role === 'admin' ? 'Admin' : (appState.role === 'guest' ? 'Guest' : 'User');
+      }
+
+      // Sync Account / Profile page card
+      const accName = document.getElementById('acc-user-name');
+      if (accName) accName.textContent = appState.userProfile?.name || 'AR Member';
+      const accEmail = document.getElementById('acc-user-email');
+      if (accEmail) accEmail.textContent = appState.userProfile?.email || appState.userProfile?.phone || 'member@payx.market';
+      const accWallet = document.getElementById('acc-wallet-val');
+      if (accWallet) accWallet.textContent = `৳${Number(appState.walletBalance || 0).toLocaleString('en-IN')}`;
+      const accCb = document.getElementById('acc-cashback-val');
+      if (accCb) accCb.textContent = `৳${Number(appState.totalCashback || 0).toLocaleString('en-IN')}`;
+      const accVer = document.getElementById('acc-verified-badge');
+      if (accVer) {
+        accVer.textContent = appState.role === 'guest' ? 'Guest' : '✓ Verified';
       }
 
       updateRewardSubview();
@@ -9043,7 +9527,7 @@
     }
 
     function dtGoHome() {
-      document.body.classList.remove('shop-tab-active');
+      document.body.classList.remove('shop-tab-active', 'profile-tab-active');
       document.body.classList.add('dt-home-active');
       restoreInlineSubviews();
       const rc = document.getElementById('dt-recharge-card');
@@ -9183,7 +9667,7 @@
     let mhSelectedAmount = 312;
 
     function mhGoHome() {
-      document.body.classList.remove('shop-tab-active');
+      document.body.classList.remove('shop-tab-active', 'profile-tab-active');
       document.body.classList.add('mob-home-active');
       restoreInlineSubviews();
       const rc = document.getElementById('mh-recharge-card');
@@ -9466,8 +9950,134 @@
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeComingSoonModal();
+      if (e.key === 'Escape') {
+        closeComingSoonModal();
+        closeAccSectionModal();
+      }
     });
+
+    // Account Menu & Sub-Modal Controller
+    function setAccMenuActive(btn) {
+      document.querySelectorAll('.px-acc-menu .px-acc-item').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function openAccSectionModal(type) {
+      const modal = document.getElementById('acc-section-modal');
+      const titleEl = document.getElementById('acc-modal-title');
+      const bodyEl = document.getElementById('acc-modal-body');
+      if (!modal || !titleEl || !bodyEl) return;
+
+      const u = appState.userProfile || {};
+      const ledger = Array.isArray(appState.ledger) ? appState.ledger : [];
+
+      if (type === 'profile') {
+        titleEl.textContent = '👤 My Profile';
+        bodyEl.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+            <div style="display:flex;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
+              <span style="color:#C8AEB4;">নাম</span><strong style="color:#F7F5F4;">${u.name || 'AR Member'}</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
+              <span style="color:#C8AEB4;">মোবাইল</span><strong style="color:#F7F5F4;">${u.phone || '—'}</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
+              <span style="color:#C8AEB4;">ইমেইল</span><strong style="color:#F7F5F4;">${u.email || '—'}</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
+              <span style="color:#C8AEB4;">অবস্থা</span><strong style="color:#00D878;">${appState.isVipMember ? 'VIP Member' : 'Verified Member'}</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
+              <span style="color:#C8AEB4;">ওয়ালেট ব্যালেন্স</span><strong style="color:#D99B00;">৳${Number(appState.walletBalance || 0).toLocaleString('en-IN')}</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
+              <span style="color:#C8AEB4;">রিওয়ার্ড কয়েন</span><strong style="color:#D99B00;">${Number(appState.rewardCoins || 0)} Coins</strong>
+            </div>
+          </div>
+          <button type="button" class="cs-action-btn" onclick="closeAccSectionModal(); openAddMoneyModal();">+ অ্যাড মানি করুন</button>
+        `;
+      } else if (type === 'transactions' || type === 'orders') {
+        const list = type === 'orders' ? ledger.filter(t => t.type !== 'credit') : ledger;
+        titleEl.textContent = type === 'orders' ? '🛍️ My Orders' : '↻ Transaction History';
+        if (!list.length) {
+          bodyEl.innerHTML = `<div style="text-align:center;padding:24px 8px;color:#C8AEB4;font-size:13px;">এখনো কোনো রেকর্ড নেই।</div>`;
+        } else {
+          bodyEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;max-height:52dvh;overflow-y:auto;">` +
+            list.slice(0, 25).map(t => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:13px;background:rgba(20,0,8,0.62);border:1px solid rgba(181,42,67,0.5);">
+                <div style="min-width:0;">
+                  <div style="font-size:12.5px;font-weight:700;color:#F7F5F4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.title || t.id}</div>
+                  <div style="font-size:10.5px;color:#BFA9A9;margin-top:2px;">${t.time || ''} • <span style="color:#00D878;">${t.status || 'Completed'}</span></div>
+                </div>
+                <strong style="font-size:13.5px;color:${t.type === 'credit' ? '#00D878' : '#D99B00'};white-space:nowrap;">${t.type === 'credit' ? '+' : '-'}৳${Number(t.amount || 0).toLocaleString('en-IN')}</strong>
+              </div>
+            `).join('') + `</div>`;
+        }
+      } else if (type === 'faqs') {
+        titleEl.textContent = '❓ FAQs';
+        bodyEl.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.55;">
+            <div style="padding:10px 12px;border-radius:13px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
+              <strong style="color:#E6C45A;display:block;margin-bottom:3px;">রিচার্জ কতক্ষণে সম্পন্ন হয়?</strong>
+              <span style="color:#DFCED1;">সাধারণত ৩-১০ সেকেন্ডের মধ্যে ইনস্ট্যান্ট রিচার্জ সম্পন্ন হয়।</span>
+            </div>
+            <div style="padding:10px 12px;border-radius:13px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
+              <strong style="color:#E6C45A;display:block;margin-bottom:3px;">রিওয়ার্ড কয়েন কীভাবে পাওয়া যায়?</strong>
+              <span style="color:#DFCED1;">৳312 বা তার বেশি মোবাইল রিচার্জে +1 রিওয়ার্ড কয়েন (১ কয়েন = ৳১) পাওয়া যায়।</span>
+            </div>
+            <div style="padding:10px 12px;border-radius:13px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
+              <strong style="color:#E6C45A;display:block;margin-bottom:3px;">পেমেন্ট ফেইল হলে টাকা কি ফেরত পাওয়া যায়?</strong>
+              <span style="color:#DFCED1;">হ্যাঁ, কোনো অর্ডার ব্যর্থ হলে সাথে সাথে আপনার ওয়ালেটে অটো-রিফান্ড হয়।</span>
+            </div>
+          </div>
+        `;
+      } else if (type === 'security') {
+        titleEl.textContent = '🛡️ Privacy & Security';
+        bodyEl.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:9px;font-size:12.5px;line-height:1.55;">
+            <div style="padding:10px 12px;border-radius:13px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
+              <strong style="color:#00D878;">🔒 SSL Secured &amp; Encrypted</strong>
+              <p style="color:#DFCED1;margin:4px 0 0;">আপনার সেশন ও লেনদেন সম্পূর্ণ নিরাপদ HttpOnly এনক্রিপ্টেড কুকির মাধ্যমে সুরক্ষিত।</p>
+            </div>
+            <button type="button" class="cs-action-btn" onclick="closeAccSectionModal(); openChangePasswordModal();">🔑 পাসওয়ার্ড পরিবর্তন করুন</button>
+          </div>
+        `;
+      } else if (type === 'settings') {
+        titleEl.textContent = '⚙️ Settings';
+        bodyEl.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button type="button" class="px-acc-item" style="background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);" onclick="closeAccSectionModal(); openChangePasswordModal();"><span>🔑 পাসওয়ার্ড পরিবর্তন</span><span>›</span></button>
+            <button type="button" class="px-acc-item" style="background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);" onclick="closeAccSectionModal(); openLanguageModal();"><span>🌐 ভাষা পরিবর্তন</span><span>›</span></button>
+            <button type="button" class="px-acc-item" style="background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);" onclick="closeAccSectionModal(); openTermsModal();"><span>📄 নিয়ম ও শর্তাবলী</span><span>›</span></button>
+          </div>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeAccSectionModal() {
+      const modal = document.getElementById('acc-section-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    async function logoutAccount() {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+      } catch (e) {}
+      appState.role = 'guest';
+      try { localStorage.removeItem('payx_app_state'); } catch (e) {}
+      syncUI();
+      showToast('সফলভাবে লগআউট সম্পন্ন হয়েছে!', 'success');
+      if (window.innerWidth < 1024 && typeof mhGoHome === 'function') {
+        mhGoHome();
+      } else if (typeof dtGoHome === 'function') {
+        dtGoHome();
+      }
+    }
 
   </script>
 
@@ -9496,5 +10106,16 @@
       <button type="button" class="cs-action-btn" onclick="closeComingSoonModal()">ঠিক আছে, বুঝেছি</button>
     </div>
   </div>
+  <!-- Account Section Sub-Modal -->
+  <div id="acc-section-modal" class="px-acc-modal-bd hidden" role="dialog" aria-modal="true" onclick="if(event.target===this)closeAccSectionModal()">
+    <div class="px-acc-modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(181,42,67,0.4);padding-bottom:10px;">
+        <h3 id="acc-modal-title" style="margin:0;font-family:var(--font-display);font-size:17px;font-weight:800;color:#F7F5F4;">Account</h3>
+        <button type="button" class="cs-close-btn" style="position:static;" onclick="closeAccSectionModal()" aria-label="বন্ধ করুন">✕</button>
+      </div>
+      <div id="acc-modal-body"></div>
+    </div>
+  </div>
+
 </body>
 </html>
