@@ -24,9 +24,11 @@ export async function onRequest(context) {
   // Use a separate derived secret for user tokens so user & admin cookies can never collide
   const userSecret = await sha256Hex(`USER_TOKEN:${env.ADMIN_SESSION_SECRET}`);
 
+const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of.apps.googleusercontent.com';
+
   // GET /api/auth/config — Public Google Sign-In config (Web Client ID is public by design)
   if (method === 'GET' && action === 'config') {
-    const clientId = String(env.GOOGLE_CLIENT_ID || '').trim();
+    const clientId = String(env.GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID).trim();
     return json({
       success: true,
       googleEnabled: Boolean(clientId && clientId.length > 10),
@@ -36,7 +38,7 @@ export async function onRequest(context) {
 
   // POST /api/auth/google — Verify real Google ID token server-side & sign in / auto-create D1 user
   if (method === 'POST' && action === 'google') {
-    const clientId = String(env.GOOGLE_CLIENT_ID || '').trim();
+    const clientId = String(env.GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID).trim();
     if (!clientId || clientId.length < 10) {
       return json({
         success: false,
