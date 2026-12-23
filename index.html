@@ -929,13 +929,12 @@
     }
     .px-acc-stats {
       display: grid;
-      grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.86fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 9px;
       margin-top: 15px;
     }
     @media (min-width: 480px) {
       .px-acc-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
       }
     }
@@ -943,10 +942,10 @@
       border-radius: 15px;
       border: 1.2px solid rgba(181, 42, 67, 0.72);
       background: rgba(32, 3, 12, 0.66);
-      padding: 11px 10px;
+      padding: 10px 9px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       cursor: pointer;
       text-align: left;
       min-width: 0;
@@ -954,23 +953,24 @@
     }
     .px-acc-stat-add {
       justify-content: space-between;
+      gap: 6px;
     }
     .px-acc-stat-add-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
       flex: 1;
     }
     .px-acc-stat-wallet {
-      width: 22px;
-      height: 22px;
+      width: 26px;
+      height: 26px;
       color: #D9A008;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      opacity: 0.95;
+      opacity: 0.98;
     }
     .px-acc-stat:hover {
       border-color: #D99B00;
@@ -980,8 +980,8 @@
       transform: scale(0.97);
     }
     .px-acc-stat-ico {
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       color: #D9A008;
       flex-shrink: 0;
       display: flex;
@@ -990,7 +990,7 @@
     }
     .px-acc-stat-title {
       font-family: var(--font-display);
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 800;
       color: #FFFFFF;
       line-height: 1.15;
@@ -999,10 +999,10 @@
       text-overflow: ellipsis;
     }
     .px-acc-stat-sub {
-      font-size: 10px;
+      font-size: 9.2px;
       color: #C7B7BC;
       font-weight: 500;
-      line-height: 1.25;
+      line-height: 1.2;
       margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
@@ -1027,12 +1027,13 @@
       white-space: nowrap;
     }
     @media (max-width: 375px) {
-      .px-acc-stat { padding: 10px 8px; gap: 6px; }
-      .px-acc-stat-add-left { gap: 6px; }
-      .px-acc-stat-ico { width: 24px; height: 24px; }
-      .px-acc-stat-wallet { width: 18px; height: 18px; }
-      .px-acc-stat-title { font-size: 12.5px; }
-      .px-acc-stat-sub { font-size: 9.5px; }
+      .px-acc-stat { padding: 9px 7px; gap: 5px; }
+      .px-acc-stat-add-left { gap: 5px; }
+      .px-acc-stat-ico { width: 22px; height: 22px; }
+      .px-acc-stat-wallet { width: 23px; height: 23px; }
+      .px-acc-stat-title { font-size: 11.5px; }
+      .px-acc-stat-sub { font-size: 8.6px; }
+      .px-acc-stat-label { font-size: 10px; }
     }
     .px-acc-menu {
       border-radius: 22px;
@@ -5042,7 +5043,7 @@
                 </span>
               </span>
               <span class="px-acc-stat-wallet" aria-hidden="true">
-                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5z"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/></svg>
+                <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5z"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/></svg>
               </span>
             </button>
 
