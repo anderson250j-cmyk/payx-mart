@@ -222,10 +222,6 @@
           <span class="flex items-center gap-2.5"><span>📱</span> Mobile &amp; Bundles</span>
           <span class="sidebar-chevron text-[#6E675C]">›</span>
         </button>
-        <button onclick="switchAdminTab('games')" id="tab-btn-games" class="sidebar-item">
-          <span class="flex items-center gap-2.5"><span>🎮</span> Game Top-Up</span>
-          <span class="sidebar-chevron text-[#6E675C]">›</span>
-        </button>
         <button onclick="switchAdminTab('shop')" id="tab-btn-shop" class="sidebar-item">
           <span class="flex items-center gap-2.5"><span>🛍️</span> Shop Products</span>
           <span class="sidebar-chevron text-[#6E675C]">›</span>
@@ -840,31 +836,6 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 8: GAMES ==================== -->
-      <section id="tab-content-games" class="admin-tab-content hidden space-y-5">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div>
-            <h3 class="text-base font-bold text-[#F5F2EF] flex items-center gap-2">
-              <span class="text-[#FFC400]">🎮</span> গেম টপ-আপ প্যাকেজ ম্যানেজমেন্ট
-            </h3>
-            <p class="text-xs text-[#AAA4A4]">PUBG Mobile, Free Fire এবং Mobile Legends এর রেট ও প্যাকেজ পরিবর্তন</p>
-          </div>
-          <button onclick="openGamePackageModal()" class="px-btn-gold px-4 py-2 rounded-xl text-xs transition">
-            ➕ নতুন প্যাকেজ যোগ করুন
-          </button>
-        </div>
-
-        <div class="flex items-center gap-1.5 p-1 bg-[#140B0B] rounded-2xl border border-[#3B2020] w-fit">
-          <button onclick="switchAdminGameTab('PUBG')" id="adm-game-tab-PUBG" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#FFC400] text-[#080808] transition">PUBG Mobile</button>
-          <button onclick="switchAdminGameTab('FF')" id="adm-game-tab-FF" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#AAA4A4] hover:text-[#F5F2EF] transition">Free Fire</button>
-          <button onclick="switchAdminGameTab('MLBB')" id="adm-game-tab-MLBB" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#AAA4A4] hover:text-[#F5F2EF] transition">Mobile Legends</button>
-        </div>
-
-        <div id="admin-games-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          <!-- Packages loaded dynamically -->
-        </div>
-      </section>
-
       <!-- ==================== TAB 9: SHOP ==================== -->
       <section id="tab-content-shop" class="admin-tab-content hidden space-y-5">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -1018,40 +989,6 @@
     </div>
   </div>
 
-  <!-- 3. GAME PACKAGE MODAL -->
-  <div id="modal-game-pkg" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="px-card max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between pb-2.5 border-b border-[#341B1B]">
-        <h4 id="game-modal-title" class="text-sm font-bold text-[#F5F2EF] flex items-center gap-2">
-          <span class="text-[#FFC400]">🎮</span> গেম প্যাকেজ তৈরি
-        </h4>
-        <button onclick="closeGamePackageModal()" class="w-7 h-7 rounded-full bg-[#211413] border border-[#402020] text-[#AAA4A4] hover:text-white flex items-center justify-center">✕</button>
-      </div>
-      <form onsubmit="handleSaveGamePackage(event)" class="space-y-3.5">
-        <input type="hidden" id="game-pkg-id">
-        <div>
-          <label class="block text-xs font-bold text-[#E4DCDC] mb-1">গেম নির্বাচন</label>
-          <select id="game-key" class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
-            <option value="PUBG">PUBG Mobile (UC)</option>
-            <option value="FF">Free Fire (Diamonds)</option>
-            <option value="MLBB">Mobile Legends (Diamonds)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-[#E4DCDC] mb-1">প্যাকেজ নাম / পরিমাণ</label>
-          <input type="text" id="game-pkg-label" placeholder="যেমন: 60 UC বা 115 Diamonds" required class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-[#E4DCDC] mb-1">মূল্য (টাকা)</label>
-          <input type="number" id="game-pkg-price" placeholder="যেমন: ১১৫" min="1" required class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
-        </div>
-        <button type="submit" class="px-btn-gold w-full py-3 rounded-xl text-xs transition">
-          প্যাকেজ সংরক্ষণ করুন
-        </button>
-      </form>
-    </div>
-  </div>
-
   <!-- 4. PRODUCT MODAL -->
   <div id="modal-product" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="px-card max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4">
@@ -1172,7 +1109,6 @@
         ledger: [],
         deposits: [],
         bundles: [],
-        games: {},
         products: [],
         shopCategories: ['All']
       };
@@ -1426,26 +1362,6 @@
         return { success: true, message: 'বান্ডেল মুছে ফেলা হয়েছে!' };
       }
 
-      if (method === 'GET' && endpoint === '/api/admin/games') {
-        return { success: true, games: db.games || {} };
-      }
-
-      if (method === 'POST' && endpoint === '/api/admin/game-package/save') {
-        db.games = db.games || {};
-        if (!db.games[body.game]) db.games[body.game] = { name: body.game, currency: 'Items', packages: [] };
-        db.games[body.game].packages.push({ id: body.game.toLowerCase() + '_' + Date.now(), label: body.label, price: Number(body.price) });
-        saveStaticDb(db);
-        return { success: true, message: 'গেম প্যাকেজ সফলভাবে যুক্ত করা হয়েছে!' };
-      }
-
-      if (method === 'POST' && endpoint === '/api/admin/game-package/delete') {
-        if (db.games && db.games[body.game]) {
-          db.games[body.game].packages = db.games[body.game].packages.filter(p => p.id !== body.id);
-          saveStaticDb(db);
-        }
-        return { success: true, message: 'গেম প্যাকেজ মুছে ফেলা হয়েছে!' };
-      }
-
       if (method === 'GET' && endpoint === '/api/admin/products') {
         return { success: true, products: db.products || [], categories: db.shopCategories || [] };
       }
@@ -1574,7 +1490,6 @@
       notice: 'Notice Board',
       settings: 'Settings',
       bundles: 'Mobile & Bundles',
-      games: 'Game Top-Up',
       shop: 'Shop Products'
     };
 
@@ -1646,7 +1561,6 @@
       if (tabName === 'notice') fetchAdminNotice();
       if (tabName === 'settings') fetchAdminSettings();
       if (tabName === 'bundles') fetchAdminBundles();
-      if (tabName === 'games') fetchAdminGames();
       if (tabName === 'shop') fetchAdminProducts();
     }
 
@@ -2088,94 +2002,6 @@
       if (res.success) {
         admToast(res.message);
         fetchAdminBundles();
-      }
-    }
-
-    // ==================== GAMES MANAGEMENT ====================
-    let adminGames = {};
-    let selectedAdminGame = 'PUBG';
-
-    async function fetchAdminGames() {
-      const res = await admApi('/api/admin/games');
-      if (res.success && res.games) {
-        adminGames = res.games;
-        renderAdminGames();
-      }
-    }
-
-    function switchAdminGameTab(gameKey) {
-      selectedAdminGame = gameKey;
-      ['PUBG', 'FF', 'MLBB'].forEach(k => {
-        const btn = document.getElementById(`adm-game-tab-${k}`);
-        if (btn) {
-          if (k === gameKey) {
-            btn.classList.add('bg-[#FFC400]', 'text-[#080808]');
-            btn.classList.remove('text-[#AAA4A4]');
-          } else {
-            btn.classList.remove('bg-[#FFC400]', 'text-[#080808]');
-            btn.classList.add('text-[#AAA4A4]');
-          }
-        }
-      });
-      renderAdminGames();
-    }
-
-    function renderAdminGames() {
-      const container = document.getElementById('admin-games-container');
-      if (!container) return;
-      const game = adminGames[selectedAdminGame];
-      if (!game || !game.packages || game.packages.length === 0) {
-        container.innerHTML = '<p class="col-span-full text-center text-[#AAA4A4] py-8 text-xs font-semibold">কোনো প্যাকেজ পাওয়া যায়নি।</p>';
-        return;
-      }
-
-      container.innerHTML = game.packages.map(p => `
-        <div class="px-card rounded-2xl p-4 border border-[#341B1B] space-y-3 relative">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-bold text-[#FFC400] font-mono">${game.currency}</span>
-            <span class="text-sm font-black text-[#00D878]">৳${p.price}</span>
-          </div>
-          <h4 class="text-xs font-bold text-white">${p.label || p.name || ''}</h4>
-          <div class="pt-2 border-t border-[#341B1B] flex items-center justify-end">
-            <button onclick="deleteAdminGamePackage('${selectedAdminGame}', '${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-300 text-[11px] font-bold transition">মুছুন</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function openGamePackageModal() {
-      document.getElementById('game-key').value = selectedAdminGame;
-      document.getElementById('game-pkg-label').value = '';
-      document.getElementById('game-pkg-price').value = '';
-      document.getElementById('modal-game-pkg').classList.remove('hidden');
-    }
-
-    function closeGamePackageModal() {
-      document.getElementById('modal-game-pkg').classList.add('hidden');
-    }
-
-    async function handleSaveGamePackage(e) {
-      e.preventDefault();
-      const game = document.getElementById('game-key').value;
-      const label = document.getElementById('game-pkg-label').value;
-      const price = parseFloat(document.getElementById('game-pkg-price').value);
-
-      const res = await admApi('/api/admin/game-package/save', 'POST', { game, label, price });
-      if (res.success) {
-        closeGamePackageModal();
-        admToast(res.message);
-        fetchAdminGames();
-      } else {
-        admToast(res.message || 'সংরক্ষণ ব্যর্থ হয়েছে');
-      }
-    }
-
-    async function deleteAdminGamePackage(game, id) {
-      if (!confirm('আপনি কি এই প্যাকেজটি মুছে ফেলতে চান?')) return;
-      const res = await admApi('/api/admin/game-package/delete', 'POST', { game, id });
-      if (res.success) {
-        admToast(res.message);
-        fetchAdminGames();
       }
     }
 

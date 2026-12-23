@@ -2,7 +2,7 @@
   "settings": {
     "siteName": "PayxMarket",
     "tagline": "One Platform. Endless Possibilities.",
-    "marqueeText": "🎉 আজ রবি ও এয়ারটেল রিচার্জে পাচ্ছেন ১৫% পর্যন্ত ইনস্ট্যান্ট ক্যাশব্যাক এবং বিশেষ বোনাস অফার! • ⚡ ৳৩১২ বা তার বেশি যেকোনো মোবাইল রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন একদম ফ্রি, যা জমিয়ে ক্যাশ রিডিম করা যায়। • 📦 GP, Robi, Airtel, Banglalink ও Teletalk-এর ৩৪০টিরও বেশি লাইভ ড্রাইভ, রেগুলার ও বান্ডেল প্যাক এখন এক ক্লিকেই অ্যাক্টিভ হচ্ছে। • 💳 বিকাশ, নগদ ও রকেটের নিরাপদ অটো পেমেন্টের মাধ্যমে ২৪/৭ তাৎক্ষণিক অ্যাড মানি, বিদ্যুৎ বিল পে ও গেম টপ-আপ সুবিধা চালু রয়েছে। • 🚀 যেকোনো সহায়তায় আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন—PayxMarket, বিশ্বস্ত ডিজিটাল সেবা।",
+    "marqueeText": "🎉 আজ রবি ও এয়ারটেল রিচার্জে পাচ্ছেন ১৫% পর্যন্ত ইনস্ট্যান্ট ক্যাশব্যাক এবং বিশেষ বোনাস অফার! • ⚡ ৳৩১২ বা তার বেশি যেকোনো মোবাইল রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন একদম ফ্রি, যা জমিয়ে ক্যাশ রিডিম করা যায়। • 📦 GP, Robi, Airtel, Banglalink ও Teletalk-এর ৩৪০টিরও বেশি লাইভ ড্রাইভ, রেগুলার ও বান্ডেল প্যাক এখন এক ক্লিকেই অ্যাক্টিভ হচ্ছে। • 💳 বিকাশ, নগদ ও রকেটের নিরাপদ অটো পেমেন্টের মাধ্যমে ২৪/৭ তাৎক্ষণিক অ্যাড মানি, বিদ্যুৎ বিল পে ও শপিং সুবিধা চালু রয়েছে। • 🚀 যেকোনো সহায়তায় আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন—PayxMarket, বিশ্বস্ত ডিজিটাল সেবা।",
     "whatsapp": "8801934109081",
     "minRecharge": 10,
     "maxRecharge": 5000,
@@ -114,86 +114,6 @@
       "validity": "৩০ দিন"
     }
   ],
-  "games": {
-    "PUBG": {
-      "name": "PUBG Mobile",
-      "currency": "UC",
-      "packages": [
-        {
-          "id": "pubg_60",
-          "label": "60 UC (Special)",
-          "price": 115
-        },
-        {
-          "id": "pubg_325",
-          "label": "325 UC",
-          "price": 550
-        },
-        {
-          "id": "pubg_660",
-          "label": "660 UC",
-          "price": 1080
-        },
-        {
-          "id": "pubg_1800",
-          "label": "1800 UC",
-          "price": 2750
-        }
-      ]
-    },
-    "FF": {
-      "name": "Free Fire",
-      "currency": "Diamonds",
-      "packages": [
-        {
-          "id": "ff_115",
-          "label": "115 Diamonds",
-          "price": 95
-        },
-        {
-          "id": "ff_240",
-          "label": "240 Diamonds",
-          "price": 190
-        },
-        {
-          "id": "ff_610",
-          "label": "610 Diamonds",
-          "price": 460
-        },
-        {
-          "id": "ff_weekly",
-          "label": "Weekly Membership",
-          "price": 165
-        }
-      ]
-    },
-    "MLBB": {
-      "name": "Mobile Legends",
-      "currency": "Diamonds",
-      "packages": [
-        {
-          "id": "mlbb_86",
-          "label": "86 Diamonds",
-          "price": 145
-        },
-        {
-          "id": "mlbb_172",
-          "label": "172 Diamonds",
-          "price": 285
-        },
-        {
-          "id": "mlbb_257",
-          "label": "257 Diamonds",
-          "price": 420
-        },
-        {
-          "id": "mlbb_pass",
-          "label": "Twilight Pass",
-          "price": 890
-        }
-      ]
-    }
-  },
   "products": [
     {
       "id": "p1",
@@ -250,43 +170,6 @@
     "Books",
     "Clothing"
   ],
-  "posts": [
-    {
-      "id": "post_1794908058911",
-      "author": "Foisal Ahamed",
-      "verified": true,
-      "badge": "Mention Bonus +1🪙",
-      "time": "এইমাত্র",
-      "content": "আলহামদুলিল্লাহ, @PayX.Market দিয়ে মাত্র ৩ সেকেন্ডে রিচার্জ ও টপ-আপ পেলাম! বেস্ট প্ল্যাটফর্ম।",
-      "likes": 1,
-      "liked": true,
-      "comments": []
-    },
-    {
-      "id": "post1",
-      "author": "Admin AR Group",
-      "verified": true,
-      "badge": "Official",
-      "time": "এইমাত্র",
-      "content": "স্বাগতম @PayX.Market প্ল্যাটফর্মে! আমাদের অটোমেটিক পেমেন্ট গেটওয়ে, মোবাইল রিচার্জ এবং ফিজিক্যাল শপ সম্পর্কে আপনার মতামত শেয়ার করুন।",
-      "likes": 42,
-      "liked": false,
-      "comments": [
-        "অসাধারণ সার্ভিস ভাই! ৫ সেকেন্ডে রিচার্জ পেয়েছি।"
-      ]
-    },
-    {
-      "id": "post2",
-      "author": "Tanvir Ahmed",
-      "verified": true,
-      "badge": "Top Reviewer",
-      "time": "২৫ মিনিট আগে",
-      "content": "@PayX.Market থেকে PUBG 325 UC টপ-আপ করলাম, সাথে সাথেই একাউন্টে চলে এসেছে এবং রিওয়ার্ড কয়েনও পেলাম!",
-      "likes": 19,
-      "liked": true,
-      "comments": []
-    }
-  ],
   "ledger": [
     {
       "id": "TXN-5678",
@@ -341,15 +224,6 @@
       "status": "Completed",
       "time": "আজ, ০৯:৪৫ PM",
       "timestamp": "2026-11-17T08:00:00Z"
-    },
-    {
-      "id": "TXN-9041",
-      "title": "PUBG Mobile 60 UC Top-up",
-      "amount": 110,
-      "type": "debit",
-      "status": "Completed",
-      "time": "আজ, ০৮:২০ PM",
-      "timestamp": "2026-11-17T07:20:00Z"
     },
     {
       "id": "TXN-9039",

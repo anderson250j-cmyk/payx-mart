@@ -53,38 +53,6 @@ function defaultDb() {
       { id: "b3", title: "৩২০ মিনিট টকটাইম বান্ডেল (৩০ দিন)", op: "সকল অপারেটর", price: 198, cashback: "ইনস্ট্যান্ট অ্যাক্টিভেশন", validity: "৩০ দিন" },
       { id: "b4", title: "৫০ জিবি মেগা ইন্টারনেট প্যাক (৩০ দিন)", op: "সকল অপারেটর", price: 498, cashback: "৳৩০ ক্যাশব্যাক + ২ কয়েন", validity: "৩০ দিন" }
     ],
-    games: {
-      PUBG: {
-        name: "PUBG Mobile",
-        currency: "UC",
-        packages: [
-          { id: "pubg_60", label: "60 UC", price: 110 },
-          { id: "pubg_325", label: "325 UC", price: 550 },
-          { id: "pubg_660", label: "660 UC", price: 1080 },
-          { id: "pubg_1800", label: "1800 UC", price: 2750 }
-        ]
-      },
-      FF: {
-        name: "Free Fire",
-        currency: "Diamonds",
-        packages: [
-          { id: "ff_115", label: "115 Diamonds", price: 95 },
-          { id: "ff_240", label: "240 Diamonds", price: 190 },
-          { id: "ff_610", label: "610 Diamonds", price: 460 },
-          { id: "ff_weekly", label: "Weekly Membership", price: 165 }
-        ]
-      },
-      MLBB: {
-        name: "Mobile Legends",
-        currency: "Diamonds",
-        packages: [
-          { id: "mlbb_86", label: "86 Diamonds", price: 145 },
-          { id: "mlbb_172", label: "172 Diamonds", price: 285 },
-          { id: "mlbb_257", label: "257 Diamonds", price: 420 },
-          { id: "mlbb_pass", label: "Twilight Pass", price: 890 }
-        ]
-      }
-    },
     products: [
       { id: "p1", name: "Aluminum Baseball Bat (30\")", category: "Gadgets", price: 1200, stock: 14, emoji: "⚾" },
       { id: "p2", name: "QCY Buds ANC HT15 Earbuds", category: "Gadgets", price: 2150, stock: 9, emoji: "🎧" },
@@ -94,33 +62,8 @@ function defaultDb() {
       { id: "p6", name: "Premium Cotton Hoodie (Dark)", category: "Clothing", price: 1150, stock: 11, emoji: "🧥" }
     ],
     shopCategories: ["All", "Gadgets", "Books", "Clothing"],
-    posts: [
-      {
-        id: "post1",
-        author: "Admin AR Group",
-        verified: true,
-        badge: "Official",
-        time: "এইমাত্র",
-        content: "স্বাগতম @PayX.Market প্ল্যাটফর্মে! আমাদের অটোমেটিক পেমেন্ট গেটওয়ে, মোবাইল রিচার্জ এবং ফিজিক্যাল শপ সম্পর্কে আপনার মতামত শেয়ার করুন।",
-        likes: 42,
-        liked: false,
-        comments: ["অসাধারণ সার্ভিস ভাই! ৫ সেকেন্ডে রিচার্জ পেয়েছি।"]
-      },
-      {
-        id: "post2",
-        author: "Tanvir Ahmed",
-        verified: true,
-        badge: "Top Reviewer",
-        time: "২৫ মিনিট আগে",
-        content: "@PayX.Market থেকে PUBG 325 UC টপ-আপ করলাম, সাথে সাথেই একাউন্টে চলে এসেছে এবং রিওয়ার্ড কয়েনও পেলাম!",
-        likes: 19,
-        liked: true,
-        comments: []
-      }
-    ],
     ledger: [
       { id: "TXN-9042", title: "GP Mobile Recharge (01711-XXXXXX)", amount: 100, type: "debit", status: "Completed", time: "আজ, ০৯:৪৫ PM", timestamp: new Date().toISOString() },
-      { id: "TXN-9041", title: "PUBG Mobile 60 UC Top-up", amount: 110, type: "debit", status: "Processing", time: "আজ, ০৮:২০ PM", timestamp: new Date().toISOString() },
       { id: "TXN-9039", title: "QCY Buds ANC HT15 Order", amount: 2150, type: "debit", status: "Pending", time: "গতকাল", timestamp: new Date().toISOString() },
       { id: "TXN-9035", title: "bKash Instant Add Money", amount: 1000, type: "credit", status: "Completed", time: "গতকাল", timestamp: new Date().toISOString() }
     ],
@@ -183,10 +126,8 @@ function readDb() {
     if (!parsed.settings) parsed.settings = def.settings;
     if (!parsed.operators || !parsed.operators.length) parsed.operators = def.operators;
     if (!parsed.bundles) parsed.bundles = def.bundles;
-    if (!parsed.games) parsed.games = def.games;
     if (!parsed.products) parsed.products = def.products;
     if (!parsed.shopCategories) parsed.shopCategories = def.shopCategories;
-    if (!parsed.posts) parsed.posts = def.posts;
     if (!parsed.ledger) parsed.ledger = def.ledger;
     if (!parsed.users || !parsed.users.length) parsed.users = def.users;
     if (!parsed.metrics) parsed.metrics = def.metrics;
@@ -294,10 +235,8 @@ const server = http.createServer(async (req, res) => {
       settings: db.settings,
       operators: db.operators,
       bundles: db.bundles,
-      games: db.games,
       products: db.products,
       shopCategories: db.shopCategories,
-      posts: db.posts,
       ledger: db.ledger,
       users: db.users,
       metrics: db.metrics,
@@ -688,12 +627,6 @@ const server = http.createServer(async (req, res) => {
     return jsonResponse(res, 200, { success: true, bundles: db.bundles || [] });
   }
 
-  // GET /api/admin/games — List all games and packages
-  if (method === 'GET' && pathname === '/api/admin/games') {
-    const db = readDb();
-    return jsonResponse(res, 200, { success: true, games: db.games || {} });
-  }
-
   // GET /api/admin/products — List all digital shop products
   if (method === 'GET' && pathname === '/api/admin/products') {
     const db = readDb();
@@ -759,66 +692,6 @@ const server = http.createServer(async (req, res) => {
         success: true,
         message: 'বান্ডেল প্যাকেজ সফলভাবে ডিলিট করা হয়েছে!',
         bundles: db.bundles
-      });
-    } catch (err) {
-      return jsonResponse(res, 500, { success: false, message: err.message });
-    }
-  }
-
-  // POST /api/admin/game-package/save — Create or Edit Game Topup Packages (PUBG UC, Free Fire Diamonds, etc.)
-  if (method === 'POST' && pathname === '/api/admin/game-package/save') {
-    try {
-      const { gameKey, pkgIndex, label, price, id } = await parseBody(req);
-      if (!gameKey || !label || !price) {
-        return jsonResponse(res, 400, { success: false, message: 'গেম, প্যাকেজ নাম ও মূল্য আবশ্যক' });
-      }
-      const db = readDb();
-      if (!db.games[gameKey]) {
-        return jsonResponse(res, 404, { success: false, message: 'গেম পাওয়া যায়নি' });
-      }
-
-      const pkgs = db.games[gameKey].packages;
-      const parsedIdx = typeof pkgIndex === 'number' ? pkgIndex : parseInt(pkgIndex, 10);
-
-      if (!isNaN(parsedIdx) && parsedIdx >= 0 && parsedIdx < pkgs.length) {
-        pkgs[parsedIdx].label = label;
-        pkgs[parsedIdx].price = Number(price);
-        if (id) pkgs[parsedIdx].id = id;
-      } else {
-        pkgs.push({
-          id: id || `${gameKey.toLowerCase()}_${Date.now().toString().slice(-4)}`,
-          label,
-          price: Number(price)
-        });
-      }
-
-      writeDb(db);
-      return jsonResponse(res, 200, {
-        success: true,
-        message: `${db.games[gameKey].name} প্যাকেজ সফলভাবে সেভ করা হয়েছে!`,
-        games: db.games
-      });
-    } catch (err) {
-      return jsonResponse(res, 500, { success: false, message: err.message });
-    }
-  }
-
-  // POST /api/admin/game-package/delete — Delete a package from a game
-  if (method === 'POST' && pathname === '/api/admin/game-package/delete') {
-    try {
-      const { gameKey, pkgIndex } = await parseBody(req);
-      const db = readDb();
-      if (!db.games[gameKey]) return jsonResponse(res, 404, { success: false, message: 'গেম পাওয়া যায়নি' });
-      const idx = parseInt(pkgIndex, 10);
-      if (isNaN(idx) || idx < 0 || idx >= db.games[gameKey].packages.length) {
-        return jsonResponse(res, 400, { success: false, message: 'ভুল প্যাকেজ ইন্ডেক্স' });
-      }
-      db.games[gameKey].packages.splice(idx, 1);
-      writeDb(db);
-      return jsonResponse(res, 200, {
-        success: true,
-        message: 'প্যাকেজ ডিলিট করা হয়েছে!',
-        games: db.games
       });
     } catch (err) {
       return jsonResponse(res, 500, { success: false, message: err.message });
@@ -1098,59 +971,6 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // POST /api/game/topup — Process Game UC / Diamonds Topup
-  if (method === 'POST' && pathname === '/api/game/topup') {
-    try {
-      const { gameKey, pkgIndex, playerUid, userPhone } = await parseBody(req);
-      if (!gameKey || !playerUid || playerUid.length < 5) {
-        return jsonResponse(res, 400, { success: false, message: 'সঠিক Player UID লিখুন' });
-      }
-
-      const db = readDb();
-      const gameObj = db.games[gameKey];
-      if (!gameObj) return jsonResponse(res, 404, { success: false, message: 'গেম পাওয়া যায়নি' });
-
-      const idx = parseInt(pkgIndex, 10);
-      const pkg = gameObj.packages[idx] || gameObj.packages[0];
-
-      const user = getOrCreateUser(db, userPhone);
-      if (user.walletBalance < pkg.price) {
-        return jsonResponse(res, 400, { success: false, message: 'টপ-আপের জন্য ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই!' });
-      }
-
-      user.walletBalance -= pkg.price;
-      user.lifetimeSpend = (user.lifetimeSpend || 0) + pkg.price;
-      if (pkg.price >= (db.settings.coinRechargeThreshold || 312)) {
-        user.rewardCoins = (user.rewardCoins || 0) + 1;
-      }
-
-      const txId = 'TXN-' + Math.floor(1000 + Math.random() * 9000);
-      const entry = {
-        id: txId,
-        title: `${gameObj.name} ${pkg.label} (UID: ${playerUid})`,
-        amount: pkg.price,
-        type: 'debit',
-        status: 'Processing',
-        time: 'এইমাত্র',
-        timestamp: new Date().toISOString()
-      };
-      db.ledger.unshift(entry);
-
-      writeDb(db);
-      return jsonResponse(res, 200, {
-        success: true,
-        message: `${gameObj.name} (${pkg.label}) অর্ডার সফলভাবে জমা হয়েছে এবং প্রসেসিং চলছে!`,
-        newBalance: user.walletBalance,
-        rewardCoins: user.rewardCoins,
-        lifetimeSpend: user.lifetimeSpend,
-        transaction: entry,
-        ledger: db.ledger
-      });
-    } catch (err) {
-      return jsonResponse(res, 500, { success: false, message: err.message });
-    }
-  }
-
   // POST /api/shop/checkout — Submit E-Commerce Order
   if (method === 'POST' && pathname === '/api/shop/checkout') {
     try {
@@ -1339,117 +1159,6 @@ const server = http.createServer(async (req, res) => {
         user,
         transaction: entry,
         ledger: db.ledger
-      });
-    } catch (err) {
-      return jsonResponse(res, 500, { success: false, message: err.message });
-    }
-  }
-
-  // POST /api/posts/create — Create Community Social Post
-  if (method === 'POST' && pathname === '/api/posts/create') {
-    try {
-      const { content, author, userPhone } = await parseBody(req);
-      if (!content || !content.trim()) {
-        return jsonResponse(res, 400, { success: false, message: 'পোস্ট করার জন্য কিছু লিখুন' });
-      }
-
-      const db = readDb();
-      const user = getOrCreateUser(db, userPhone);
-
-      const hasMention = /@payx\.market/i.test(content);
-      if (hasMention) {
-        user.rewardCoins = (user.rewardCoins || 0) + 1;
-      }
-
-      const newPost = {
-        id: 'post_' + Date.now(),
-        author: author || user.name || 'AR Member',
-        verified: !!user.isVerified,
-        badge: hasMention ? 'Mention Bonus +1🪙' : (user.isVipMember ? 'VIP Member' : 'Member'),
-        time: 'এইমাত্র',
-        content: content.trim(),
-        likes: 1,
-        liked: true,
-        comments: []
-      };
-
-      db.posts.unshift(newPost);
-      writeDb(db);
-
-      return jsonResponse(res, 201, {
-        success: true,
-        message: hasMention ? 'পোস্ট প্রকাশিত হয়েছে এবং @PayX.Market মেনশনের জন্য পেয়েছেন +1 Coin!' : 'পোস্ট প্রকাশিত হয়েছে!',
-        post: newPost,
-        posts: db.posts,
-        rewardCoins: user.rewardCoins
-      });
-    } catch (err) {
-      return jsonResponse(res, 500, { success: false, message: err.message });
-    }
-  }
-
-  // POST /api/posts/like — Toggle Like on Post
-  if (method === 'POST' && pathname === '/api/posts/like') {
-    try {
-      const { postId } = await parseBody(req);
-      const db = readDb();
-      const post = db.posts.find(p => p.id === postId);
-      if (!post) return jsonResponse(res, 404, { success: false, message: 'পোস্ট পাওয়া যায়নি' });
-
-      post.liked = !post.liked;
-      post.likes = Math.max(0, (post.likes || 0) + (post.liked ? 1 : -1));
-      writeDb(db);
-
-      return jsonResponse(res, 200, {
-        success: true,
-        post,
-        posts: db.posts
-      });
-    } catch (err) {
-      return jsonResponse(res, 500, { success: false, message: err.message });
-    }
-  }
-
-  // POST /api/posts/comment — Add Comment to Post
-  if (method === 'POST' && pathname === '/api/posts/comment') {
-    try {
-      const { postId, comment, author } = await parseBody(req);
-      if (!comment || !comment.trim()) {
-        return jsonResponse(res, 400, { success: false, message: 'কমেন্ট লিখুন' });
-      }
-
-      const db = readDb();
-      const post = db.posts.find(p => p.id === postId);
-      if (!post) return jsonResponse(res, 404, { success: false, message: 'পোস্ট পাওয়া যায়নি' });
-
-      if (!Array.isArray(post.comments)) post.comments = [];
-      post.comments.push(comment.trim());
-      writeDb(db);
-
-      return jsonResponse(res, 200, {
-        success: true,
-        message: 'কমেন্ট সফলভাবে যোগ হয়েছে!',
-        post,
-        posts: db.posts
-      });
-    } catch (err) {
-      return jsonResponse(res, 500, { success: false, message: err.message });
-    }
-  }
-
-  // POST /api/posts/delete — Admin Delete Post
-  if (method === 'POST' && pathname === '/api/posts/delete') {
-    try {
-      const { postId } = await parseBody(req);
-      const db = readDb();
-      const idx = db.posts.findIndex(p => p.id === postId);
-      if (idx === -1) return jsonResponse(res, 404, { success: false, message: 'পোস্ট পাওয়া যায়নি' });
-      db.posts.splice(idx, 1);
-      writeDb(db);
-      return jsonResponse(res, 200, {
-        success: true,
-        message: 'পোস্ট মুছে ফেলা হয়েছে!',
-        posts: db.posts
       });
     } catch (err) {
       return jsonResponse(res, 500, { success: false, message: err.message });
