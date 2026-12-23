@@ -1224,117 +1224,126 @@
 
     /* Responsive: Mobile (320px - 639px) */
     @media (max-width: 639px) {
-      .px-login-card {
-        width: 100%;
-        padding: 26px 18px 24px;
-        border-radius: 32px;
-        border-width: 4px;
-      }
-      .px-login-lock-stage {
-        width: 190px;
-        height: 152px;
-      }
-      .px-login-lock-circle {
-        width: 135px;
-        height: 135px;
-        border-width: 4.5px;
-      }
-      .px-login-lock-svg {
-        width: 65px;
-        height: 65px;
-      }
-      .px-login-orbit {
-        width: 215px;
-        height: 76px;
-        border-width: 2.5px;
-      }
-      .px-login-particle.p1 { width: 11px; height: 11px; top: 10px; left: 10px; }
-      .px-login-particle.p2 { width: 10px; height: 10px; bottom: 18px; right: 2px; }
-      .px-login-particle.p3 { width: 6px; height: 6px; top: 68%; left: -4px; }
-      .px-login-title {
-        margin-top: 24px;
-        font-size: clamp(26px, 8vw, 34px);
-      }
-      .px-login-desc {
-        margin-top: 10px;
-        font-size: clamp(14px, 4.2vw, 18px);
-        line-height: 1.72;
-      }
-      .px-login-google-shell {
-        margin-top: 22px;
-      }
-      .px-login-google-btn {
-        height: clamp(64px, 18vw, 76px);
-        padding: 0 18px;
-        gap: 10px;
-      }
-      .px-login-google-left {
-        gap: 12px;
-      }
-      .px-login-g-logo {
-        width: clamp(32px, 9.5vw, 42px);
-        height: clamp(32px, 9.5vw, 42px);
-      }
-      .px-login-g-divider {
-        height: 28px;
-      }
-      .px-login-g-text {
-        font-size: clamp(14px, 4.3vw, 19px);
-      }
-      .px-login-g-chevron {
-        width: 22px;
-        height: 22px;
-      }
-      #px-acc-google-btn-wrap.px-login-gsi-overlay > div {
-        transform: scale(1.6, 1.9);
-      }
-      .px-login-divider {
-        margin: 22px 0 18px;
-        gap: 10px;
-      }
-      .px-login-div-pill {
-        width: 32px;
-        height: 10px;
-      }
-      .px-login-quick-row {
+      #panel-profile .px-acc-wrap:has(#px-acc-guest-view:not(.hidden)) {
+        padding: 8px 12px 10px;
         gap: 8px;
       }
-      .px-login-quick-btn {
-        height: clamp(56px, 15.5vw, 65px);
-        padding: 0 7px;
-        border-radius: 20px;
-        border-width: 1.6px;
-        gap: 5px;
-        font-size: clamp(10.5px, 2.95vw, 13.5px);
-      }
-      .px-login-quick-btn svg {
-        width: clamp(18px, 5vw, 24px);
-        height: clamp(18px, 5vw, 24px);
-      }
-    }
-    @media (max-width: 360px) {
       .px-login-card {
-        padding: 22px 13px 20px;
+        width: 100%;
+        padding: 18px 14px 16px;
         border-radius: 28px;
+        border-width: 3.5px;
+      }
+      .px-login-lock-stage {
+        width: 150px;
+        height: 112px;
+        margin-top: 0;
+      }
+      .px-login-lock-circle {
+        width: 102px;
+        height: 102px;
+        border-width: 4px;
+      }
+      .px-login-lock-svg {
+        width: 48px;
+        height: 48px;
+      }
+      .px-login-orbit {
+        width: 162px;
+        height: 58px;
+        border-width: 2.2px;
+      }
+      .px-login-particle.p1 { width: 9px; height: 9px; top: 8px; left: 10px; }
+      .px-login-particle.p2 { width: 8px; height: 8px; bottom: 14px; right: 2px; }
+      .px-login-particle.p3 { width: 5px; height: 5px; top: 68%; left: 0; }
+      .px-login-title {
+        margin-top: 12px;
+        font-size: clamp(22px, 6.6vw, 27px);
+      }
+      .px-login-desc {
+        margin-top: 7px;
+        font-size: clamp(12.5px, 3.5vw, 14.5px);
+        line-height: 1.55;
+      }
+      .px-login-google-shell {
+        margin-top: 15px;
       }
       .px-login-google-btn {
+        height: clamp(50px, 14vw, 56px);
         padding: 0 14px;
+        gap: 8px;
       }
       .px-login-google-left {
         gap: 9px;
       }
+      .px-login-g-logo {
+        width: clamp(26px, 7.5vw, 30px);
+        height: clamp(26px, 7.5vw, 30px);
+      }
+      .px-login-g-divider {
+        height: 22px;
+      }
+      .px-login-g-text {
+        font-size: clamp(12.5px, 3.65vw, 15.5px);
+      }
+      .px-login-g-chevron {
+        width: 18px;
+        height: 18px;
+      }
+      #px-acc-google-btn-wrap.px-login-gsi-overlay > div {
+        transform: scale(1.4, 1.55);
+      }
+      .px-login-divider {
+        margin: 14px 0 12px;
+        gap: 10px;
+      }
+      .px-login-div-pill {
+        width: 30px;
+        height: 9px;
+      }
+      .px-login-quick-row {
+        gap: 7px;
+      }
+      .px-login-quick-btn {
+        height: clamp(46px, 12.8vw, 52px);
+        padding: 0 6px;
+        border-radius: 16px;
+        border-width: 1.6px;
+        gap: 4px;
+        font-size: clamp(9.8px, 2.75vw, 12px);
+      }
+      .px-login-quick-btn svg {
+        width: clamp(15px, 4.2vw, 19px);
+        height: clamp(15px, 4.2vw, 19px);
+      }
+    }
+    @media (max-width: 360px) {
+      .px-login-card {
+        padding: 16px 11px 14px;
+        border-radius: 24px;
+      }
+      .px-login-google-btn {
+        padding: 0 11px;
+        gap: 6px;
+      }
+      .px-login-google-left {
+        gap: 7px;
+      }
+      .px-login-g-text {
+        font-size: 12px;
+      }
       .px-login-quick-row {
         gap: 5px;
       }
       .px-login-quick-btn {
-        padding: 0 5px;
-        border-radius: 16px;
-        font-size: 10px;
-        gap: 4px;
+        padding: 0 4px;
+        border-radius: 14px;
+        font-size: 9.5px;
+        gap: 3px;
       }
       .px-login-quick-btn svg {
-        width: 16px;
-        height: 16px;
+        width: 14px;
+        height: 14px;
       }
     }
 
@@ -5670,7 +5679,7 @@
 
             <!-- Description -->
             <p class="px-login-desc">
-              অফার কেনা, মোবাইল রিচার্জ, অ্যাড মানি ও অন্যান্য কিছু দেখতে আপনার
+              অফার কেনা, মোবাইল রিচার্জ, অ্যাড মানি ও অন্যান্য সেবা উপভোগ করতে আপনার
               <span class="px-login-g-inline">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
