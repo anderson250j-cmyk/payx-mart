@@ -6827,26 +6827,14 @@
           <span class="flex items-center gap-2.5"><span>🛍️</span> ই-কমার্স শপ</span>
           <span class="drawer-chevron text-[#6E675C]">›</span>
         </button>
-        <button type="button" onclick="closeQuickDrawer(); openTalikhataModal();" class="drawer-item">
-          <span class="flex items-center gap-2.5"><span>📒</span> টালিখাতা</span>
-          <span class="drawer-chevron text-[#6E675C]">›</span>
-        </button>
 
         <div class="drawer-section">Wallet &amp; Account</div>
         <button type="button" onclick="closeQuickDrawer(); openAddMoneyModal();" class="drawer-item">
           <span class="flex items-center gap-2.5"><span>➕</span> অ্যাড মানি</span>
           <span class="drawer-chevron text-[#6E675C]">›</span>
         </button>
-        <button type="button" onclick="closeQuickDrawer(); openTransferModal();" class="drawer-item">
-          <span class="flex items-center gap-2.5"><span>⇄</span> ব্যালেন্স ট্রান্সফার</span>
-          <span class="drawer-chevron text-[#6E675C]">›</span>
-        </button>
         <button type="button" onclick="closeQuickDrawer(); openWithdrawModal();" class="drawer-item">
           <span class="flex items-center gap-2.5"><span>💸</span> উইথড্র</span>
-          <span class="drawer-chevron text-[#6E675C]">›</span>
-        </button>
-        <button type="button" onclick="closeQuickDrawer(); openRoleModal();" class="drawer-item">
-          <span class="flex items-center gap-2.5"><span>👤</span> প্রোফাইল ও মোড</span>
           <span class="drawer-chevron text-[#6E675C]">›</span>
         </button>
         <button type="button" onclick="closeQuickDrawer(); openChangePasswordModal();" class="drawer-item">
@@ -6876,8 +6864,12 @@
       </nav>
 
       <!-- Sidebar Footer Actions (Matches Admin Sidebar) -->
-      <div class="p-3 border-t border-[#241E17] space-y-2 shrink-0">
-        <p class="text-[10px] text-center text-[#6E675C] font-medium">PayX Telecom Engine v3.0</p>
+      <div class="p-3 border-t border-[#A51C40]/40 space-y-2 shrink-0">
+        <button type="button" onclick="closeQuickDrawer(); logoutAccount();" class="w-full h-11 px-3.5 rounded-xl border border-[#B52A43]/75 bg-[#4A091B]/70 hover:bg-[#610D24] hover:border-[#D99B00] text-[#F7F5F4] font-bold text-[13.5px] flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer">
+          <svg width="17" height="17" fill="none" stroke="#D9A008" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>লগআউট</span>
+        </button>
+        <p class="text-[10px] text-center text-[#9E888C] font-medium">PayX Telecom Engine v3.0</p>
       </div>
     </aside>
   </div>
