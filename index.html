@@ -7260,6 +7260,36 @@
       renderDrivePacks();
     }
 
+    function interleaveByOperator(list) {
+      if (!Array.isArray(list) || list.length <= 1) return list || [];
+      const buckets = new Map();
+      for (const item of list) {
+        const key = String(item.op || 'OTHER').trim().toUpperCase();
+        if (!buckets.has(key)) buckets.set(key, []);
+        buckets.get(key).push(item);
+      }
+      const order = ['GP', 'ROBI', 'BL', 'AIRTEL', 'TT'];
+      const sortedKeys = [
+        ...order.filter(k => buckets.has(k)),
+        ...[...buckets.keys()].filter(k => !order.includes(k))
+      ];
+      const out = [];
+      let idx = 0;
+      let added = true;
+      while (added) {
+        added = false;
+        for (const k of sortedKeys) {
+          const arr = buckets.get(k);
+          if (idx < arr.length) {
+            out.push(arr[idx]);
+            added = true;
+          }
+        }
+        idx += 1;
+      }
+      return out;
+    }
+
     function renderDrivePacks() {
       const container = document.getElementById('drive-packs-list');
       if (!container) return;
@@ -7269,6 +7299,9 @@
       }
       if (driveSearchQuery) {
         filtered = filtered.filter(p => p.title.toLowerCase().includes(driveSearchQuery) || p.op.toLowerCase().includes(driveSearchQuery));
+      }
+      if (selectedDriveOp === 'all') {
+        filtered = interleaveByOperator(filtered);
       }
       if (filtered.length === 0) {
         container.innerHTML = `<div class="p-4 text-center text-xs text-[#A89894] bg-[#241214] rounded-2xl border border-[#3A1B1E]">কোনো ড্রাইভ অফার পাওয়া যায়নি</div>`;
@@ -7361,6 +7394,7 @@
       if (selectedRegFilter !== 'all') {
         filtered = filtered.filter(p => p.type === selectedRegFilter);
       }
+      filtered = interleaveByOperator(filtered);
       container.innerHTML = filtered.map(item => `
         <div class="card-2 p-3 flex items-center justify-between gap-2.5 border border-[#3A1B1E] hover:border-[#D4980E]/50 transition rounded-2xl bg-[#241214]">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
