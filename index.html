@@ -985,6 +985,199 @@
       .px-shop-add-btn { padding: 6px 9px; font-size: 11px; }
     }
 
+    /* =========================================================
+       INLINE SERVICE SLOT — EXACT RECHARGE WINE & GOLD THEME
+       ========================================================= */
+    #mh-recharge-card,
+    #mh-service-slot,
+    #dt-recharge-card,
+    #dt-service-slot {
+      scroll-margin-top: 78px;
+    }
+    .mh-service-slot,
+    .dt-service-slot {
+      position: relative;
+      padding: 16px 14px;
+      border-radius: 22px;
+      border: 1.5px solid #B31B3D;
+      background:
+        radial-gradient(circle at 90% 18%, rgba(217, 155, 0, 0.16) 0%, transparent 45%),
+        linear-gradient(135deg, #370413 0%, #25030C 65%, #4B0719 100%);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42);
+      color: #F7F5F4;
+      overflow: hidden;
+      animation: inlineSlotIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dt-service-slot {
+      padding: 16px 18px;
+      border-radius: 18px;
+      border-color: #8B193A;
+    }
+    .mh-service-slot.hidden,
+    .dt-service-slot.hidden {
+      display: none !important;
+    }
+    @keyframes inlineSlotIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .mh-service-slot .recharge-sub-view,
+    .dt-service-slot .recharge-sub-view {
+      display: flex !important;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .mh-service-slot h2,
+    .dt-service-slot h2 {
+      font-family: var(--font-display);
+      font-size: 18px !important;
+      font-weight: 800 !important;
+      color: #F7F5F4 !important;
+      line-height: 1.2;
+    }
+    .mh-service-slot label,
+    .dt-service-slot label {
+      color: #E8D4D8 !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      margin-bottom: 5px;
+    }
+    .mh-service-slot .input-field,
+    .dt-service-slot .input-field,
+    .mh-service-slot select,
+    .dt-service-slot select,
+    .mh-service-slot input:not([type="checkbox"]):not([type="radio"]),
+    .dt-service-slot input:not([type="checkbox"]):not([type="radio"]),
+    .mh-service-slot textarea,
+    .dt-service-slot textarea {
+      background: rgba(20, 0, 8, 0.72) !important;
+      border: 1.5px solid #7C1532 !important;
+      color: #F7F5F4 !important;
+      border-radius: 14px !important;
+      padding: 11px 13px !important;
+      font-size: 13px !important;
+      outline: none !important;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .mh-service-slot select option,
+    .dt-service-slot select option {
+      background: #24030C;
+      color: #F7F5F4;
+    }
+    .mh-service-slot .input-field:focus,
+    .dt-service-slot .input-field:focus,
+    .mh-service-slot select:focus,
+    .dt-service-slot select:focus,
+    .mh-service-slot input:focus,
+    .dt-service-slot input:focus,
+    .mh-service-slot textarea:focus,
+    .dt-service-slot textarea:focus {
+      border-color: #D69802 !important;
+      box-shadow: 0 0 0 3px rgba(217, 155, 0, 0.16) !important;
+    }
+    .mh-service-slot input::placeholder,
+    .dt-service-slot input::placeholder,
+    .mh-service-slot textarea::placeholder,
+    .dt-service-slot textarea::placeholder {
+      color: #9F8389 !important;
+    }
+    /* Match Recharge dark wine sub-cards (total box, pack items, reward cards) */
+    .mh-service-slot .card-2,
+    .dt-service-slot .card-2,
+    .mh-service-slot [class*="bg-[#241214]"],
+    .dt-service-slot [class*="bg-[#241214]"],
+    .mh-service-slot [class*="bg-[#1F1414]"],
+    .dt-service-slot [class*="bg-[#1F1414]"],
+    .mh-service-slot [class*="bg-[#190D0D]"],
+    .dt-service-slot [class*="bg-[#190D0D]"] {
+      background: rgba(24, 2, 10, 0.62) !important;
+      border: 1.3px solid rgba(181, 42, 67, 0.58) !important;
+      border-radius: 15px !important;
+      box-shadow: none !important;
+    }
+    /* Reward hero card inside inline slot */
+    .mh-service-slot > #subview-reward > div.rounded-2xl,
+    .dt-service-slot > #subview-reward > div.rounded-2xl {
+      background:
+        radial-gradient(circle at 85% 25%, rgba(217, 155, 0, 0.18) 0%, transparent 55%),
+        linear-gradient(135deg, #4A0B1E 0%, #24030C 100%) !important;
+      border: 1.5px solid rgba(217, 155, 0, 0.55) !important;
+      border-radius: 18px !important;
+    }
+    /* International amount chips matching Recharge operator pills */
+    .mh-service-slot .intl-chip-btn,
+    .dt-service-slot .intl-chip-btn {
+      background: rgba(20, 0, 8, 0.62) !important;
+      border: 1.5px solid #6E102B !important;
+      border-radius: 14px !important;
+      padding: 11px 8px !important;
+      color: #F7F5F4 !important;
+      transition: all 0.18s ease;
+    }
+    .mh-service-slot .intl-chip-btn.active,
+    .dt-service-slot .intl-chip-btn.active {
+      background: rgba(90, 15, 35, 0.72) !important;
+      border: 2px solid #D69802 !important;
+      box-shadow: 0 0 14px rgba(217, 155, 0, 0.25) !important;
+      color: #E8C96D !important;
+    }
+    .mh-service-slot .intl-chip-btn span:last-child,
+    .dt-service-slot .intl-chip-btn span:last-child {
+      color: #C7B1B6 !important;
+    }
+    /* Filter pills inside regular / drive subviews */
+    .mh-service-slot .reg-filter-btn,
+    .dt-service-slot .reg-filter-btn,
+    .mh-service-slot .drive-filter-btn,
+    .dt-service-slot .drive-filter-btn {
+      border-radius: 999px !important;
+    }
+    .mh-service-slot .reg-filter-btn:not(.active):not([class*="bg-[#D"]),
+    .dt-service-slot .reg-filter-btn:not(.active):not([class*="bg-[#D"]),
+    .mh-service-slot .drive-filter-btn:not(.active):not([class*="bg-[#D"]),
+    .dt-service-slot .drive-filter-btn:not(.active):not([class*="bg-[#D"]) {
+      background: rgba(20, 0, 8, 0.6) !important;
+      border: 1.3px solid rgba(181, 42, 67, 0.65) !important;
+      color: #F0E6E8 !important;
+    }
+    /* Primary deepened gold CTA matching Recharge submit button */
+    .mh-service-slot .btn-primary,
+    .dt-service-slot .btn-primary,
+    .mh-service-slot #reward-subview-redeem-btn,
+    .dt-service-slot #reward-subview-redeem-btn {
+      background: linear-gradient(135deg, #D9A008 0%, #D69802 58%, #C28A00 100%) !important;
+      color: #160108 !important;
+      font-weight: 800 !important;
+      border: none !important;
+      border-radius: 14px !important;
+      box-shadow: 0 6px 18px rgba(217, 155, 0, 0.28) !important;
+      transition: transform 0.14s ease, filter 0.18s ease;
+    }
+    .mh-service-slot .btn-primary:active,
+    .dt-service-slot .btn-primary:active {
+      transform: scale(0.97);
+    }
+    .mh-service-slot #intl-total-bdt,
+    .dt-service-slot #intl-total-bdt {
+      color: #D9A008 !important;
+      font-size: 16px !important;
+      font-weight: 900 !important;
+    }
+    .mh-service-slot [class*="text-[#A89894]"],
+    .dt-service-slot [class*="text-[#A89894]"],
+    .mh-service-slot [class*="text-[#A3A099]"],
+    .dt-service-slot [class*="text-[#A3A099]"] {
+      color: #CBB5BA !important;
+    }
+    .mh-service-slot #regular-packs-list,
+    .dt-service-slot #regular-packs-list,
+    .mh-service-slot #drive-packs-list,
+    .dt-service-slot #drive-packs-list {
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
     .nav-btn {
       display: flex;
       flex-direction: column;
@@ -2635,38 +2828,38 @@
         </div>
 
         <div class="dt-services-grid">
-          <button type="button" class="dt-srv-tile active" onclick="document.getElementById('dt-recharge-phone')?.focus()">
+          <button type="button" class="dt-srv-tile active" data-srv="mobile" onclick="dtOpenService('mobile')">
             <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
             <span>রিচার্জ</span>
           </button>
-          <button type="button" class="dt-srv-tile" onclick="dtOpenService('intl')">
+          <button type="button" class="dt-srv-tile" data-srv="intl" onclick="dtOpenService('intl')">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
             <span>আন্তর্জাতিক</span>
           </button>
-          <button type="button" class="dt-srv-tile" onclick="dtOpenService('regular')">
+          <button type="button" class="dt-srv-tile" data-srv="regular" onclick="dtOpenService('regular')">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
             <span>রেগুলার প্যাক</span>
           </button>
-          <button type="button" class="dt-srv-tile" onclick="dtOpenService('reward')">
+          <button type="button" class="dt-srv-tile" data-srv="reward" onclick="dtOpenService('reward')">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V4a2 2 0 112 2h-2zm0 0V4a2 2 0 10-2 2h2zm0 0H4a2 2 0 00-2 2v3a2 2 0 002 2h16a2 2 0 002-2V10a2 2 0 00-2-2h-8z"/></svg>
             <span>রিওয়ার্ড প্যাক</span>
           </button>
-          <button type="button" class="dt-srv-tile" onclick="dtOpenService('drive')">
+          <button type="button" class="dt-srv-tile" data-srv="drive" onclick="dtOpenService('drive')">
             <span class="dt-srv-pct">%</span>
             <span>ড্রাইভ অফার</span>
           </button>
-          <button type="button" class="dt-srv-tile" onclick="dtOpenService('bill')">
+          <button type="button" class="dt-srv-tile" data-srv="bill" onclick="dtOpenService('bill')">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             <span>বিল পে</span>
           </button>
         </div>
 
         <div id="dt-extra-services-grid" class="dt-services-extra hidden">
-          <button type="button" class="dt-srv-tile" onclick="dtOpenService('banking')">
+          <button type="button" class="dt-srv-tile" data-srv="banking" onclick="dtOpenService('banking')">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 14v5m4-5v5m4-5v5M4 11h16M3 7l9-4 9 4M4 21h16"/></svg>
             <span>ব্যাংকিং</span>
           </button>
-          <button type="button" class="dt-srv-tile" onclick="dtOpenService('brilliant')">
+          <button type="button" class="dt-srv-tile" data-srv="brilliant" onclick="dtOpenService('brilliant')">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="6" cy="12" r="4"/><circle cx="18" cy="12" r="4"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
             <span>ব্রিলিয়ান্ট</span>
           </button>
@@ -2710,7 +2903,7 @@
       </section>
 
       <div class="dt-bottom-row">
-        <section class="dt-recharge-panel">
+        <section class="dt-recharge-panel" id="dt-recharge-card">
           <div class="dt-recharge-form">
             <div class="payx-rc-title-box" style="flex-wrap:wrap;">
               <div style="display:flex;align-items:center;gap:12px;">
@@ -2803,6 +2996,8 @@
             </svg>
           </div>
         </section>
+
+        <section id="dt-service-slot" class="dt-service-slot hidden"></section>
 
         <aside class="dt-widgets">
           <div class="dt-rewards-card">
@@ -2984,38 +3179,38 @@
           <button type="button" class="mh-pill-link" onclick="toggleMhServices(true)">সব দেখুন &gt;</button>
         </div>
         <div class="mh-srv-grid">
-          <button type="button" class="mh-srv-tile active" onclick="document.getElementById('mh-recharge-phone')?.focus()">
+          <button type="button" class="mh-srv-tile active" data-srv="mobile" onclick="mhOpenService('mobile')">
             <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
             <span>রিচার্জ</span>
           </button>
-          <button type="button" class="mh-srv-tile" onclick="mhOpenService('intl')">
+          <button type="button" class="mh-srv-tile" data-srv="intl" onclick="mhOpenService('intl')">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
             <span>আন্তর্জাতিক</span>
           </button>
-          <button type="button" class="mh-srv-tile" onclick="mhOpenService('regular')">
+          <button type="button" class="mh-srv-tile" data-srv="regular" onclick="mhOpenService('regular')">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
             <span>রেগুলার প্যাক</span>
           </button>
-          <button type="button" class="mh-srv-tile" onclick="mhOpenService('reward')">
+          <button type="button" class="mh-srv-tile" data-srv="reward" onclick="mhOpenService('reward')">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V4a2 2 0 112 2h-2zm0 0V4a2 2 0 10-2 2h2zm0 0H4a2 2 0 00-2 2v3a2 2 0 002 2h16a2 2 0 002-2V10a2 2 0 00-2-2h-8z"/></svg>
             <span>রিওয়ার্ড প্যাক</span>
           </button>
-          <button type="button" class="mh-srv-tile" onclick="mhOpenService('drive')">
+          <button type="button" class="mh-srv-tile" data-srv="drive" onclick="mhOpenService('drive')">
             <span class="mh-srv-pct">%</span>
             <span>ড্রাইভ অফার</span>
           </button>
-          <button type="button" class="mh-srv-tile" onclick="mhOpenService('bill')">
+          <button type="button" class="mh-srv-tile" data-srv="bill" onclick="mhOpenService('bill')">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             <span>বিল পে</span>
           </button>
         </div>
 
         <div id="mh-extra-services-grid" class="mh-srv-grid mh-srv-extra hidden">
-          <button type="button" class="mh-srv-tile" onclick="mhOpenService('banking')">
+          <button type="button" class="mh-srv-tile" data-srv="banking" onclick="mhOpenService('banking')">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 14v5m4-5v5m4-5v5M4 11h16M3 7l9-4 9 4M4 21h16"/></svg>
             <span>ব্যাংকিং</span>
           </button>
-          <button type="button" class="mh-srv-tile" onclick="mhOpenService('brilliant')">
+          <button type="button" class="mh-srv-tile" data-srv="brilliant" onclick="mhOpenService('brilliant')">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="6" cy="12" r="4"/><circle cx="18" cy="12" r="4"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
             <span>ব্রিলিয়ান্ট</span>
           </button>
@@ -3059,7 +3254,7 @@
       </section>
 
       <!-- Mobile Recharge Panel -->
-      <section class="mh-recharge">
+      <section class="mh-recharge" id="mh-recharge-card">
         <div class="payx-rc-title-box">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;">
             <span style="font-size:22px;line-height:1;">📱</span>
@@ -3131,6 +3326,9 @@
 
         <button type="button" class="mh-cta" onclick="mhSubmitRecharge()">⚡ ইনস্ট্যান্ট রিচার্জ করুন</button>
       </section>
+
+      <!-- Inline Service Slot (Swaps in place of Recharge card, exact same wine + gold theme) -->
+      <section id="mh-service-slot" class="mh-service-slot hidden"></section>
 
       <!-- Rewards Card -->
       <section class="mh-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
@@ -6829,6 +7027,19 @@
     function switchRechargeOption(opt) {
       if (!validSubviews.includes(opt)) opt = 'mobile';
 
+      // If user is currently on the main Wine Home view (mobile or desktop), swap inline instead of jumping to .app-shell!
+      if (window.innerWidth < 1024 && document.body.classList.contains('mob-home-active') && typeof mountInlineService === 'function') {
+        mountInlineService(opt, 'mobile');
+        return;
+      }
+      if (window.innerWidth >= 1024 && document.body.classList.contains('dt-home-active') && typeof mountInlineService === 'function') {
+        mountInlineService(opt, 'desktop');
+        return;
+      }
+
+      // Restore any inline-mounted subview back to #panel-recharge first
+      if (typeof restoreInlineSubviews === 'function') restoreInlineSubviews();
+
       // Ensure main tab is recharge
       switchTab('recharge');
 
@@ -8611,9 +8822,91 @@
     // =========================================================
     let dtSelectedAmount = 312;
 
+    const _inlineSubviewHomes = new Map();
+    let _activeInlineSrv = 'mobile';
+
+    function restoreInlineSubviews() {
+      _inlineSubviewHomes.forEach((home, el) => {
+        if (el && home && home.parent && el.parentNode !== home.parent) {
+          if (home.nextSibling && home.nextSibling.parentNode === home.parent) {
+            home.parent.insertBefore(el, home.nextSibling);
+          } else {
+            home.parent.appendChild(el);
+          }
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    function syncInlineServiceTiles(srv) {
+      document.querySelectorAll('.mh-srv-tile[data-srv], .dt-srv-tile[data-srv]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-srv') === srv);
+      });
+    }
+
+    function mountInlineService(srv, mode) {
+      const valid = ['mobile', 'drive', 'regular', 'intl', 'bill', 'banking', 'brilliant', 'reward'];
+      if (!valid.includes(srv)) srv = 'mobile';
+      const isDesktop = mode === 'desktop';
+      const rechargeCard = document.getElementById(isDesktop ? 'dt-recharge-card' : 'mh-recharge-card');
+      const slot = document.getElementById(isDesktop ? 'dt-service-slot' : 'mh-service-slot');
+      if (!rechargeCard || !slot) return;
+
+      // Always keep user inside the main wine theme
+      document.body.classList.remove('shop-tab-active');
+      document.body.classList.add(isDesktop ? 'dt-home-active' : 'mob-home-active');
+      _activeInlineSrv = srv;
+      syncInlineServiceTiles(srv);
+
+      // Return previously mounted subview back to its original place
+      restoreInlineSubviews();
+      slot.innerHTML = '';
+
+      if (srv === 'mobile') {
+        slot.classList.add('hidden');
+        rechargeCard.classList.remove('hidden');
+        rechargeCard.style.display = '';
+        rechargeCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => {
+          document.getElementById(isDesktop ? 'dt-recharge-phone' : 'mh-recharge-phone')?.focus({ preventScroll: true });
+        }, 380);
+        return;
+      }
+
+      const subEl = document.getElementById(`subview-${srv}`);
+      if (!subEl) return;
+
+      // Remember original home once so DOM stays clean across switches
+      if (!_inlineSubviewHomes.has(subEl)) {
+        _inlineSubviewHomes.set(subEl, { parent: subEl.parentNode, nextSibling: subEl.nextSibling });
+      }
+
+      // Refresh dynamic data for the chosen service
+      if (srv === 'intl' && typeof updateIntlRates === 'function') updateIntlRates();
+      if (srv === 'regular' && typeof renderRegularPacks === 'function') renderRegularPacks();
+      if (srv === 'drive' && typeof renderDrivePacks === 'function') renderDrivePacks();
+      if (srv === 'reward' && typeof syncUI === 'function') syncUI();
+
+      // Hide Recharge card & mount this service's real card right in its exact slot
+      rechargeCard.classList.add('hidden');
+      rechargeCard.style.display = 'none';
+      subEl.classList.remove('hidden');
+      slot.appendChild(subEl);
+      slot.classList.remove('hidden');
+
+      slot.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function dtGoHome() {
       document.body.classList.remove('shop-tab-active');
       document.body.classList.add('dt-home-active');
+      restoreInlineSubviews();
+      const rc = document.getElementById('dt-recharge-card');
+      const sl = document.getElementById('dt-service-slot');
+      if (sl) { sl.innerHTML = ''; sl.classList.add('hidden'); }
+      if (rc) { rc.classList.remove('hidden'); rc.style.display = ''; }
+      _activeInlineSrv = 'mobile';
+      syncInlineServiceTiles('mobile');
       document.querySelectorAll('.dt-nav-btn, .dt-side-item').forEach(b => b.classList.remove('active'));
       document.querySelector('.dt-header .dt-nav-btn')?.classList.add('active');
       document.querySelector('.dt-sidebar .dt-side-item')?.classList.add('active');
@@ -8622,16 +8915,14 @@
     }
 
     function dtOpenTab(tabName) {
+      restoreInlineSubviews();
       document.body.classList.remove('dt-home-active');
       if (typeof switchTab === 'function') switchTab(tabName);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function dtOpenService(srv) {
-      document.body.classList.remove('dt-home-active');
-      if (typeof switchTab === 'function') switchTab('recharge');
-      if (typeof switchRechargeOption === 'function') switchRechargeOption(srv);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      mountInlineService(srv, 'desktop');
     }
 
     function dtSelectOperator(op) {
@@ -8749,21 +9040,26 @@
     function mhGoHome() {
       document.body.classList.remove('shop-tab-active');
       document.body.classList.add('mob-home-active');
+      restoreInlineSubviews();
+      const rc = document.getElementById('mh-recharge-card');
+      const sl = document.getElementById('mh-service-slot');
+      if (sl) { sl.innerHTML = ''; sl.classList.add('hidden'); }
+      if (rc) { rc.classList.remove('hidden'); rc.style.display = ''; }
+      _activeInlineSrv = 'mobile';
+      syncInlineServiceTiles('mobile');
       mhSyncFromState();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function mhOpenTab(tabName) {
+      restoreInlineSubviews();
       document.body.classList.remove('mob-home-active');
       if (typeof switchTab === 'function') switchTab(tabName);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function mhOpenService(srv) {
-      document.body.classList.remove('mob-home-active');
-      if (typeof switchTab === 'function') switchTab('recharge');
-      if (typeof switchRechargeOption === 'function') switchRechargeOption(srv);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      mountInlineService(srv, 'mobile');
     }
 
     function mhSelectOp(op) {
