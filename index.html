@@ -860,6 +860,484 @@
       color: #F7F5F4;
       line-height: 1.1;
     }
+    /* =========================================================
+       PREMIUM LOGIN / SIGN UP CARD (GUEST PROFILE VIEW)
+       ========================================================= */
+    #panel-profile .px-acc-wrap:has(#px-acc-guest-view:not(.hidden)) {
+      max-width: 820px;
+    }
+    .px-login-card {
+      position: relative;
+      width: 100%;
+      max-width: 790px;
+      margin: 2px auto 0;
+      padding: 38px 36px 36px;
+      border-radius: 48px;
+      border: 5px solid transparent;
+      background:
+        linear-gradient(145deg, #43000F 0%, #300009 45%, #210006 100%) padding-box,
+        linear-gradient(120deg, #FF1680 0%, #FF1744 35%, #FFB000 72%, #FF1744 100%) border-box;
+      box-shadow:
+        0 15px 45px rgba(255, 0, 65, 0.16),
+        0 0 32px rgba(255, 22, 128, 0.14),
+        inset 0 1px 0 rgba(255, 225, 190, 0.18);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-sizing: border-box;
+      isolation: isolate;
+    }
+    .px-login-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 68% 48% at 96% 4%, rgba(255, 138, 0, 0.34) 0%, rgba(255, 138, 0, 0.08) 45%, transparent 72%),
+        radial-gradient(ellipse 58% 42% at 10% 8%, rgba(255, 23, 68, 0.36) 0%, rgba(160, 0, 53, 0.18) 44%, transparent 74%),
+        radial-gradient(ellipse 62% 38% at 6% 96%, rgba(255, 22, 128, 0.24) 0%, rgba(121, 0, 31, 0.14) 45%, transparent 75%),
+        radial-gradient(ellipse 52% 24% at 32% 102%, rgba(255, 176, 0, 0.26) 0%, transparent 70%);
+    }
+    .px-login-card::after {
+      content: "";
+      position: absolute;
+      inset: -12% -18% auto -18%;
+      height: 58%;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 62% 72% at 22% 18%, rgba(160, 0, 53, 0.42) 0%, rgba(121, 0, 31, 0.18) 54%, transparent 72%),
+        radial-gradient(ellipse 55% 60% at 88% 12%, rgba(255, 138, 0, 0.24) 0%, rgba(255, 23, 68, 0.12) 48%, transparent 72%);
+      transform: rotate(-8deg);
+    }
+    .px-login-waves {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .px-login-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Premium Lock Icon + Orbital Ring + Particles */
+    .px-login-lock-stage {
+      position: relative;
+      width: 245px;
+      height: 205px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .px-login-lock-circle {
+      position: relative;
+      z-index: 2;
+      width: 185px;
+      height: 185px;
+      border-radius: 50%;
+      border: 5px solid #FFC400;
+      background: radial-gradient(circle at 50% 34%, rgba(76, 12, 22, 0.88) 0%, rgba(40, 0, 10, 0.9) 70%);
+      box-shadow:
+        0 0 20px #FFB000,
+        0 0 45px rgba(255, 174, 0, 0.35),
+        inset 0 0 24px rgba(255, 176, 0, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .px-login-lock-svg {
+      width: 90px;
+      height: 90px;
+      color: #FFC400;
+      filter: drop-shadow(0 0 14px rgba(255, 196, 0, 0.55));
+    }
+    .px-login-orbit {
+      position: absolute;
+      z-index: 3;
+      width: 295px;
+      height: 104px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      border-top-color: rgba(255, 196, 0, 0.25);
+      border-right-color: rgba(255, 196, 0, 0.88);
+      border-bottom-color: rgba(255, 176, 0, 0.95);
+      border-left-color: rgba(255, 196, 0, 0.35);
+      transform: rotate(-18deg);
+      box-shadow:
+        0 0 18px rgba(255, 176, 0, 0.32),
+        inset 0 0 12px rgba(255, 176, 0, 0.18);
+      pointer-events: none;
+    }
+    .px-login-orbit::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-bottom-color: #FFE48A;
+      border-right-color: rgba(255, 228, 138, 0.65);
+      filter: blur(1px);
+    }
+    .px-login-particle {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #FFF3B8 0%, #FFC400 50%, #C47A00 100%);
+      box-shadow: 0 0 12px rgba(255, 196, 0, 0.85), 0 0 24px rgba(255, 138, 0, 0.45);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .px-login-particle.p1 { width: 15px; height: 15px; top: 18px; left: 10px; }
+    .px-login-particle.p2 { width: 13px; height: 13px; bottom: 26px; right: -4px; }
+    .px-login-particle.p3 { width: 8px; height: 8px; top: 68%; left: -12px; opacity: 0.85; }
+
+    /* Heading & Description */
+    .px-login-title {
+      margin: 35px 0 0;
+      font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+      font-weight: 800;
+      font-size: 48px;
+      line-height: 1.2;
+      color: #FFFFFF;
+      text-align: center;
+      letter-spacing: -0.01em;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+    }
+    .px-login-desc {
+      margin: 14px auto 0;
+      max-width: 650px;
+      font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+      font-size: 25px;
+      line-height: 1.8;
+      font-weight: 400;
+      color: #D8C5CB;
+      text-align: center;
+    }
+    .px-login-g-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      vertical-align: middle;
+      white-space: nowrap;
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .px-login-g-inline svg {
+      width: 1.12em;
+      height: 1.12em;
+      display: inline-block;
+      vertical-align: -0.18em;
+      flex-shrink: 0;
+    }
+
+    /* Premium Google Login Button */
+    .px-login-google-shell {
+      position: relative;
+      width: 100%;
+      margin-top: 32px;
+      border-radius: 60px;
+    }
+    .px-login-google-btn {
+      width: 100%;
+      height: 100px;
+      padding: 0 34px;
+      border-radius: 60px;
+      background: linear-gradient(135deg, #090306 0%, #100609 100%);
+      border: 2px solid #D99A00;
+      box-shadow: 0 0 15px rgba(255, 184, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      cursor: pointer;
+      color: #FFFFFF;
+      transition: all 0.25s ease;
+      box-sizing: border-box;
+    }
+    .px-login-google-shell:hover .px-login-google-btn,
+    .px-login-google-btn:hover {
+      border-color: #FFC400;
+      box-shadow: 0 0 26px rgba(255, 196, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+    .px-login-google-shell:active .px-login-google-btn,
+    .px-login-google-btn:active {
+      transform: scale(0.98);
+    }
+    .px-login-google-left {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      min-width: 0;
+      flex: 1;
+      justify-content: center;
+    }
+    .px-login-g-logo {
+      width: 55px;
+      height: 55px;
+      flex-shrink: 0;
+    }
+    .px-login-g-divider {
+      width: 2px;
+      height: 44px;
+      background: #777777;
+      border-radius: 2px;
+      flex-shrink: 0;
+      opacity: 0.78;
+    }
+    .px-login-g-text {
+      font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+      font-size: 28px;
+      font-weight: 600;
+      color: #FFFFFF;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .px-login-g-chevron {
+      width: 30px;
+      height: 30px;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+    /* Transparent official GSI overlay so clicking anywhere on the pill triggers real Google OAuth */
+    #px-acc-google-btn-wrap.px-login-gsi-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 60px;
+      overflow: hidden;
+      opacity: 0.001;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #px-acc-google-btn-wrap.px-login-gsi-overlay:empty {
+      pointer-events: none;
+    }
+    #px-acc-google-btn-wrap.px-login-gsi-overlay > div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(2.8, 2.7);
+      transform-origin: center;
+      cursor: pointer;
+    }
+    #px-acc-google-btn-wrap.px-login-gsi-overlay iframe {
+      cursor: pointer !important;
+    }
+    .px-login-status {
+      margin: 8px 0 0;
+      min-height: 0;
+      font-size: 12px;
+      color: #D8C5CB;
+      max-width: 92%;
+    }
+    .px-login-status:empty {
+      display: none;
+    }
+
+    /* Decorative Divider */
+    .px-login-divider {
+      width: 100%;
+      margin: 28px 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .px-login-div-line {
+      flex: 1;
+      height: 2px;
+      border-radius: 2px;
+    }
+    .px-login-div-line.left {
+      background: linear-gradient(90deg, #650019 0%, #FFB000 100%);
+    }
+    .px-login-div-line.right {
+      background: linear-gradient(270deg, #650019 0%, #FFB000 100%);
+    }
+    .px-login-div-pill {
+      width: 38px;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FFE169 0%, #FFC400 58%, #E09B00 100%);
+      box-shadow: 0 0 14px rgba(255, 196, 0, 0.72), 0 0 4px rgba(255, 255, 255, 0.45);
+      flex-shrink: 0;
+    }
+
+    /* Three Quick Action Buttons */
+    .px-login-quick-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .px-login-quick-btn {
+      height: 85px;
+      padding: 0 14px;
+      border-radius: 30px;
+      background: rgba(20, 0, 8, 0.55);
+      border: 2px solid #D9004D;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #F8E9ED;
+      font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+      font-size: 23px;
+      font-weight: 600;
+      line-height: 1.1;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      min-width: 0;
+    }
+    .px-login-quick-btn:hover {
+      border-color: #FFB000;
+      background: rgba(120, 0, 35, 0.35);
+      transform: translateY(-1px);
+    }
+    .px-login-quick-btn:active {
+      transform: scale(0.97);
+    }
+    .px-login-quick-btn svg {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+    }
+    .px-login-quick-btn .ico-white { color: #FFFFFF; }
+    .px-login-quick-btn .ico-gold { color: #FFC400; }
+
+    /* Responsive: Mobile (320px - 639px) */
+    @media (max-width: 639px) {
+      .px-login-card {
+        width: 100%;
+        padding: 26px 18px 24px;
+        border-radius: 32px;
+        border-width: 4px;
+      }
+      .px-login-lock-stage {
+        width: 190px;
+        height: 152px;
+      }
+      .px-login-lock-circle {
+        width: 135px;
+        height: 135px;
+        border-width: 4.5px;
+      }
+      .px-login-lock-svg {
+        width: 65px;
+        height: 65px;
+      }
+      .px-login-orbit {
+        width: 215px;
+        height: 76px;
+        border-width: 2.5px;
+      }
+      .px-login-particle.p1 { width: 11px; height: 11px; top: 10px; left: 10px; }
+      .px-login-particle.p2 { width: 10px; height: 10px; bottom: 18px; right: 2px; }
+      .px-login-particle.p3 { width: 6px; height: 6px; top: 68%; left: -4px; }
+      .px-login-title {
+        margin-top: 24px;
+        font-size: clamp(26px, 8vw, 34px);
+      }
+      .px-login-desc {
+        margin-top: 10px;
+        font-size: clamp(14px, 4.2vw, 18px);
+        line-height: 1.72;
+      }
+      .px-login-google-shell {
+        margin-top: 22px;
+      }
+      .px-login-google-btn {
+        height: clamp(64px, 18vw, 76px);
+        padding: 0 18px;
+        gap: 10px;
+      }
+      .px-login-google-left {
+        gap: 12px;
+      }
+      .px-login-g-logo {
+        width: clamp(32px, 9.5vw, 42px);
+        height: clamp(32px, 9.5vw, 42px);
+      }
+      .px-login-g-divider {
+        height: 28px;
+      }
+      .px-login-g-text {
+        font-size: clamp(14px, 4.3vw, 19px);
+      }
+      .px-login-g-chevron {
+        width: 22px;
+        height: 22px;
+      }
+      #px-acc-google-btn-wrap.px-login-gsi-overlay > div {
+        transform: scale(1.6, 1.9);
+      }
+      .px-login-divider {
+        margin: 22px 0 18px;
+        gap: 10px;
+      }
+      .px-login-div-pill {
+        width: 32px;
+        height: 10px;
+      }
+      .px-login-quick-row {
+        gap: 8px;
+      }
+      .px-login-quick-btn {
+        height: clamp(56px, 15.5vw, 65px);
+        padding: 0 7px;
+        border-radius: 20px;
+        border-width: 1.6px;
+        gap: 5px;
+        font-size: clamp(10.5px, 2.95vw, 13.5px);
+      }
+      .px-login-quick-btn svg {
+        width: clamp(18px, 5vw, 24px);
+        height: clamp(18px, 5vw, 24px);
+      }
+    }
+    @media (max-width: 360px) {
+      .px-login-card {
+        padding: 22px 13px 20px;
+        border-radius: 28px;
+      }
+      .px-login-google-btn {
+        padding: 0 14px;
+      }
+      .px-login-google-left {
+        gap: 9px;
+      }
+      .px-login-quick-row {
+        gap: 5px;
+      }
+      .px-login-quick-btn {
+        padding: 0 5px;
+        border-radius: 16px;
+        font-size: 10px;
+        gap: 4px;
+      }
+      .px-login-quick-btn svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
     .px-acc-card {
       border-radius: 22px;
       border: 1.5px solid #B52A43;
@@ -5151,35 +5629,114 @@
         </div>
 
         <!-- GUEST / NOT LOGGED IN VIEW (Shown until real Google Sign-In succeeds) -->
-        <section id="px-acc-guest-view" class="px-acc-card" style="text-align:center;padding:28px 20px;display:flex;flex-direction:column;align-items:center;gap:14px;">
-          <div class="px-acc-avatar" style="width:76px;height:76px;">
-            <svg width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          </div>
-          <div>
-            <h3 style="margin:0;font-family:var(--font-display);font-size:20px;font-weight:800;color:#F7F5F4;">লগইন / সাইন আপ করুন</h3>
-            <p style="margin:6px auto 0;font-size:12.5px;line-height:1.55;color:#DFCED1;max-width:300px;">
-              অফার কেনা, মোবাইল রিচার্জ, অ্যাড মানি ও অর্ডার হিস্ট্রি দেখতে আপনার <strong>Google অ্যাকাউন্ট</strong> দিয়ে নিরাপদে লগইন করুন।
+        <section id="px-acc-guest-view" class="px-login-card" aria-label="লগইন বা সাইন আপ করুন">
+          <svg class="px-login-waves" viewBox="0 0 800 760" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="pxWaveA" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FF1744" stop-opacity="0.30"/>
+                <stop offset="55%" stop-color="#A00035" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#79001F" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="pxWaveB" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FF8A00" stop-opacity="0.28"/>
+                <stop offset="48%" stop-color="#A00035" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#300009" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M-20,170 C140,40 310,160 520,55 C640,-5 730,-10 830,30 L830,-20 L-20,-20 Z" fill="url(#pxWaveA)"/>
+            <path d="M240,-20 C420,95 610,15 830,120 L830,-20 Z" fill="url(#pxWaveB)"/>
+            <path d="M-20,660 C160,720 380,670 620,740 L830,770 L-20,770 Z" fill="url(#pxWaveA)" opacity="0.55"/>
+          </svg>
+
+          <div class="px-login-inner">
+            <!-- Premium Lock Icon + Orbital Ring + 3 Golden Particles -->
+            <div class="px-login-lock-stage" aria-hidden="true">
+              <span class="px-login-particle p1"></span>
+              <span class="px-login-particle p2"></span>
+              <span class="px-login-particle p3"></span>
+              <div class="px-login-orbit"></div>
+              <div class="px-login-lock-circle">
+                <svg class="px-login-lock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="10" width="18" height="12" rx="3" fill="#FFC400" stroke="#FFC400"/>
+                  <path d="M7 10V7a5 5 0 0 1 10 0v3" stroke="#FFC400" stroke-width="2.7"/>
+                  <circle cx="12" cy="15.2" r="1.7" fill="#2A000A" stroke="none"/>
+                  <path d="M12 16.4v2.7" stroke="#2A000A" stroke-width="2.1" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Heading -->
+            <h3 class="px-login-title">লগইন / সাইন আপ করুন</h3>
+
+            <!-- Description -->
+            <p class="px-login-desc">
+              অফার কেনা, মোবাইল রিচার্জ, অ্যাড মানি ও অন্যান্য কিছু দেখতে আপনার
+              <span class="px-login-g-inline">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+                  <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+                  <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"/>
+                  <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
+                </svg>
+                Google
+              </span>
+              অ্যাকাউন্ট দিয়ে সাইনআপ করুন।
             </p>
-          </div>
 
-          <div id="px-acc-google-btn-wrap" style="min-height:44px;display:flex;align-items:center;justify-content:center;width:100%;"></div>
+            <!-- Premium Google Login Button (Connected to Real Google OAuth) -->
+            <div class="px-login-google-shell">
+              <button type="button" id="px-acc-google-fallback-btn" class="px-login-google-btn" onclick="triggerGoogleSignIn()" aria-label="Google-এর ব্যবহার চালিয়ে যান">
+                <span class="px-login-google-left">
+                  <svg class="px-login-g-logo" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+                    <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+                    <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"/>
+                    <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
+                  </svg>
+                  <span class="px-login-g-divider" aria-hidden="true"></span>
+                  <span class="px-login-g-text">Google-এর ব্যবহার চালিয়ে যান</span>
+                </span>
+                <svg class="px-login-g-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6"/>
+                </svg>
+              </button>
+              <div id="px-acc-google-btn-wrap" class="px-login-gsi-overlay" aria-label="Google Sign-In"></div>
+            </div>
 
-          <button type="button" id="px-acc-google-fallback-btn" onclick="triggerGoogleSignIn()" style="width:100%;max-width:300px;height:44px;border-radius:999px;border:1.5px solid rgba(217,155,0,0.65);background:linear-gradient(135deg,#FFFFFF 0%,#F2EFE9 100%);color:#160108;font-family:var(--font-display);font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.35);">
-            <svg width="20" height="20" viewBox="0 0 24 24">
-              <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
-              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
-              <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"/>
-              <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
-            </svg>
-            <span>Continue with Google</span>
-          </button>
+            <p id="px-acc-google-status" class="px-login-status"></p>
 
-          <p id="px-acc-google-status" style="margin:0;font-size:11px;color:#C7B7BC;max-width:300px;"></p>
+            <!-- Decorative Divider -->
+            <div class="px-login-divider" aria-hidden="true">
+              <span class="px-login-div-line left"></span>
+              <span class="px-login-div-pill"></span>
+              <span class="px-login-div-line right"></span>
+            </div>
 
-          <div style="width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px;">
-            <div style="padding:9px 6px;border-radius:12px;background:rgba(20,0,8,0.58);border:1px solid rgba(181,42,67,0.5);font-size:10.5px;color:#DFCED1;font-weight:600;">দ্রুত রিচার্জ</div>
-            <div style="padding:9px 6px;border-radius:12px;background:rgba(20,0,8,0.58);border:1px solid rgba(181,42,67,0.5);font-size:10.5px;color:#DFCED1;font-weight:600;">নিরাপদ ওয়ালেট</div>
-            <div style="padding:9px 6px;border-radius:12px;background:rgba(20,0,8,0.58);border:1px solid rgba(181,42,67,0.5);font-size:10.5px;color:#DFCED1;font-weight:600;">রিওয়ার্ড কয়েন</div>
+            <!-- Three Quick Action Buttons -->
+            <div class="px-login-quick-row">
+              <button type="button" class="px-login-quick-btn" onclick="switchTab('recharge')">
+                <svg class="ico-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="8" width="18" height="4" rx="1"/>
+                  <path d="M12 8v13"/>
+                  <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+                  <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>
+                </svg>
+                <span>দ্রুত রিচার্জ</span>
+              </button>
+              <button type="button" class="px-login-quick-btn" onclick="requireUserAuth()">
+                <svg class="ico-gold" viewBox="0 0 24 24" fill="#FFC400" stroke="#FFC400" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+                </svg>
+                <span>নিরাপদ ওয়ালেট</span>
+              </button>
+              <button type="button" class="px-login-quick-btn" onclick="openRewardDashboardModal()">
+                <svg class="ico-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/>
+                  <path d="M21 16v2a4 4 0 0 1-4 4h-5"/>
+                </svg>
+                <span>রিওয়ার্ড কয়েন</span>
+              </button>
+            </div>
           </div>
         </section>
 
@@ -6875,17 +7432,16 @@
         if (!wrap) return;
         wrap.innerHTML = '';
         window.google.accounts.id.renderButton(wrap, {
-          theme: 'outline',
+          theme: id === 'px-acc-google-btn-wrap' ? 'filled_black' : 'outline',
           size: 'large',
           shape: 'pill',
           text: 'continue_with',
-          width: 280
+          width: id === 'px-acc-google-btn-wrap' ? 320 : 280
         });
       });
-      ['px-acc-google-fallback-btn', 'ca-google-fallback-btn'].forEach(id => {
-        const btn = document.getElementById(id);
-        if (btn) btn.style.display = 'none';
-      });
+      // Keep the custom premium Profile login button visible (GSI overlay handles direct click)
+      const caFallback = document.getElementById('ca-google-fallback-btn');
+      if (caFallback) caFallback.style.display = 'none';
       ['px-acc-google-status', 'ca-google-status'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.textContent = '';
