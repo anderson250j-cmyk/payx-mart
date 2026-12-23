@@ -1184,8 +1184,28 @@
       gap: 9px !important;
     }
     .mh-service-slot #subview-drive h2,
-    .mh-service-slot #subview-regular h2 {
-      font-size: 16px !important;
+    .mh-service-slot #subview-regular h2,
+    .mh-service-slot .payx-rc-title-box h2,
+    .dt-service-slot .payx-rc-title-box h2 {
+      font-size: 16.5px !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mh-service-slot .payx-rc-badge,
+    .dt-service-slot .payx-rc-badge {
+      font-size: 9.5px !important;
+      padding: 3.5px 9px !important;
+      color: #D4BFC0 !important;
+    }
+    @media (min-width: 1024px) {
+      .dt-service-slot .payx-rc-title-box h2 {
+        font-size: 19px !important;
+      }
+      .dt-service-slot .payx-rc-badge {
+        font-size: 10.5px !important;
+        padding: 4px 10px !important;
+      }
     }
     .mh-service-slot #subview-drive .drive-op-filter {
       padding: 4px 10px !important;
@@ -3286,11 +3306,11 @@
       <!-- Mobile Recharge Panel -->
       <section class="mh-recharge" id="mh-recharge-card">
         <div class="payx-rc-title-box">
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-            <span style="font-size:22px;line-height:1;">📱</span>
-            <h2 style="font-size:21px;font-weight:800;margin:0;line-height:1.15;white-space:nowrap;">মোবাইল রিচার্জ</h2>
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+            <span style="font-size:21px;line-height:1;flex-shrink:0;">📱</span>
+            <h2 style="font-size:17px;font-weight:800;margin:0;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">মোবাইল রিচার্জ</h2>
           </div>
-          <span class="payx-rc-badge" style="font-size:9.5px;padding:3px 8px;">অটো অপারেটর ডিটেকশন</span>
+          <span class="payx-rc-badge" style="font-size:9.5px;padding:3.5px 9px;">অটো অপারেটর ডিটেকশন</span>
         </div>
 
         <div class="payx-rc-label" style="font-size:11.5px;">📶 অপারেটর নির্বাচন করুন</div>
@@ -4173,11 +4193,12 @@
 
         <!-- ==================== SUBVIEW 2: ড্রাইভ অফার ==================== -->
         <div id="subview-drive" class="recharge-sub-view hidden flex flex-col gap-3.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-extrabold flex items-center gap-2 text-white">
-              <span class="text-[#D4980E]">🏷️</span> ড্রাইভ প্যাক ও ক্যাশব্যাক অফার
-            </h2>
-            <span class="text-xs text-[#2ECC71] font-bold">লাইভ স্টক</span>
+          <div class="payx-rc-title-box">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+              <span style="font-size:20px;line-height:1;flex-shrink:0;">🏷️</span>
+              <h2 class="font-extrabold text-white" style="margin:0;line-height:1.15;">ড্রাইভ অফার</h2>
+            </div>
+            <span class="payx-rc-badge">লাইভ স্টক</span>
           </div>
 
           <!-- Operator Filter Pills -->
@@ -4203,11 +4224,12 @@
 
         <!-- ==================== SUBVIEW 3: রেগুলার প্যাক ==================== -->
         <div id="subview-regular" class="recharge-sub-view hidden flex flex-col gap-3.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-extrabold flex items-center gap-2 text-white">
-              <span class="text-[#D4980E]">🎁</span> রেগুলার ইন্টারনেট ও কম্বো প্যাক
-            </h2>
-            <span class="text-xs text-[#3B82F6] font-semibold">সকল সিমে সক্রিয়</span>
+          <div class="payx-rc-title-box">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+              <span style="font-size:20px;line-height:1;flex-shrink:0;">🎁</span>
+              <h2 class="font-extrabold text-white" style="margin:0;line-height:1.15;">রেগুলার প্যাক</h2>
+            </div>
+            <span class="payx-rc-badge">সকল সিমে সক্রিয়</span>
           </div>
 
           <!-- Category filter -->
@@ -4224,11 +4246,12 @@
 
         <!-- ==================== SUBVIEW 4: আন্তর্জাতিক রিচার্জ ==================== -->
         <div id="subview-intl" class="recharge-sub-view hidden flex flex-col gap-3.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-extrabold flex items-center gap-2 text-white">
-              <span class="text-[#D4980E]">🌐</span> আন্তর্জাতিক মোবাইল রিচার্জ
-            </h2>
-            <span class="text-xs text-[#2ECC71] font-semibold">লাইভ রেট</span>
+          <div class="payx-rc-title-box">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+              <span style="font-size:20px;line-height:1;flex-shrink:0;">🌐</span>
+              <h2 class="font-extrabold text-white" style="margin:0;line-height:1.15;">আন্তর্জাতিক রিচার্জ</h2>
+            </div>
+            <span class="payx-rc-badge">লাইভ রেট</span>
           </div>
 
           <div>
@@ -4266,11 +4289,12 @@
 
         <!-- ==================== SUBVIEW 5: বিল পে ==================== -->
         <div id="subview-bill" class="recharge-sub-view hidden flex flex-col gap-3.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-extrabold flex items-center gap-2 text-white">
-              <span class="text-[#D4980E]">🧾</span> ইউটিলিটি ও বিদ্যুৎ বিল পরিশোধ
-            </h2>
-            <span class="text-xs text-[#2ECC71] font-semibold">০% এক্সট্রা চার্জ</span>
+          <div class="payx-rc-title-box">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+              <span style="font-size:20px;line-height:1;flex-shrink:0;">🧾</span>
+              <h2 class="font-extrabold text-white" style="margin:0;line-height:1.15;">বিল পে</h2>
+            </div>
+            <span class="payx-rc-badge">০% এক্সট্রা চার্জ</span>
           </div>
 
           <div>
@@ -4338,11 +4362,12 @@
 
         <!-- ==================== SUBVIEW 6: মোবাইল ব্যাংকিং ==================== -->
         <div id="subview-banking" class="recharge-sub-view hidden flex flex-col gap-3.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-extrabold flex items-center gap-2 text-white">
-              <span class="text-[#D4980E]">🏛️</span> মোবাইল ফাইন্যান্সিয়াল সার্ভিস (MFS)
-            </h2>
-            <span class="text-xs text-[#D4980E] font-bold">ইনস্ট্যান্ট ট্রান্সফার</span>
+          <div class="payx-rc-title-box">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+              <span style="font-size:20px;line-height:1;flex-shrink:0;">🏛️</span>
+              <h2 class="font-extrabold text-white" style="margin:0;line-height:1.15;">মোবাইল ব্যাংকিং</h2>
+            </div>
+            <span class="payx-rc-badge">ইনস্ট্যান্ট ট্রান্সফার</span>
           </div>
 
           <div class="grid grid-cols-4 gap-2 text-center">
@@ -4391,11 +4416,12 @@
 
         <!-- ==================== SUBVIEW 7: ব্রিলিয়ান্ট ও আলাপ ==================== -->
         <div id="subview-brilliant" class="recharge-sub-view hidden flex flex-col gap-3.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-extrabold flex items-center gap-2 text-white">
-              <span class="text-[#D4980E]">⭕</span> ব্রিলিয়ান্ট ও আলাপ IP ফোন রিচার্জ
-            </h2>
-            <span class="text-xs text-[#2ECC71] font-semibold">৪৫ পয়সা/মিনিট কলরেট</span>
+          <div class="payx-rc-title-box">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+              <span style="font-size:20px;line-height:1;flex-shrink:0;">⭕</span>
+              <h2 class="font-extrabold text-white" style="margin:0;line-height:1.15;">ব্রিলিয়ান্ট ও আলাপ</h2>
+            </div>
+            <span class="payx-rc-badge">৪৫ পয়সা/মিনিট</span>
           </div>
 
           <div class="grid grid-cols-2 gap-2 text-center">
@@ -4430,11 +4456,12 @@
 
         <!-- ==================== SUBVIEW 8: রিওয়ার্ড প্যাক ==================== -->
         <div id="subview-reward" class="recharge-sub-view hidden flex flex-col gap-3.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-extrabold flex items-center gap-2 text-white">
-              <span class="text-[#D99B00]">🎁</span> রিওয়ার্ড ও ক্যাশব্যাক প্যাক
-            </h2>
-            <span class="text-xs text-[#D99B00] font-bold px-2 py-0.5 rounded-full bg-[#D99B00]/10 border border-[#D99B00]/30">১ কয়েন = ৳১ ক্যাশ</span>
+          <div class="payx-rc-title-box">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+              <span style="font-size:20px;line-height:1;flex-shrink:0;">🎁</span>
+              <h2 class="font-extrabold text-white" style="margin:0;line-height:1.15;">রিওয়ার্ড প্যাক</h2>
+            </div>
+            <span class="payx-rc-badge">১ কয়েন = ৳১ ক্যাশ</span>
           </div>
 
           <!-- Reward Coins Status Box -->
