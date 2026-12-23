@@ -680,6 +680,311 @@
       50% { opacity: 0.45; transform: scale(0.8); }
     }
 
+    /* =========================================================
+       SHOP TAB — EXACT RECHARGE WINE & DEEPENED GOLD THEME
+       ========================================================= */
+    body.shop-tab-active,
+    body.shop-tab-active .app-shell {
+      background: linear-gradient(135deg, #160108 0%, #28050F 50%, #160108 100%) !important;
+      color: #F7F5F4 !important;
+    }
+    body.shop-tab-active .app-shell > header {
+      background: linear-gradient(110deg, #3B0615 0%, #24030B 100%) !important;
+      border-bottom: 1px solid rgba(217, 154, 0, 0.45) !important;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45) !important;
+    }
+    body.shop-tab-active .app-shell > header .absolute.inset-0 {
+      opacity: 0.14 !important;
+    }
+    body.shop-tab-active #user-pill-btn {
+      background: rgba(31, 2, 9, 0.92) !important;
+      border: 1.5px solid #D69802 !important;
+    }
+    body.shop-tab-active #header-balance {
+      color: #D69802 !important;
+    }
+    body.shop-tab-active .app-shell > header button[title="নোটিফিকেশন"] {
+      background: #27040A !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    }
+    body.shop-tab-active .whatsapp-fab {
+      display: none !important;
+    }
+    .shop-support-fab {
+      display: none;
+      position: fixed;
+      right: 14px;
+      bottom: calc(88px + env(safe-area-inset-bottom));
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: none;
+      z-index: 45;
+      background: linear-gradient(135deg, #D9A008 0%, #D69802 58%, #C28A00 100%);
+      color: #160108;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 22px rgba(217, 155, 0, 0.4);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .shop-support-fab:active {
+      transform: scale(0.93);
+    }
+    body.shop-tab-active .shop-support-fab {
+      display: flex;
+    }
+    @media (max-width: 1023px) {
+      body.shop-tab-active .bottom-nav-wrap {
+        height: calc(74px + env(safe-area-inset-bottom)) !important;
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important;
+        background: linear-gradient(180deg, #2E0511 0%, #160108 100%) !important;
+        border-top: 1px solid rgba(217, 154, 0, 0.45) !important;
+        max-width: 100% !important;
+      }
+      body.shop-tab-active .nav-grid {
+        gap: 4px;
+      }
+      body.shop-tab-active .nav-btn {
+        height: 58px;
+        border-radius: 16px;
+        color: #F7F5F4;
+        font-size: 10px;
+        font-weight: 600;
+        gap: 3px;
+      }
+      body.shop-tab-active .nav-btn svg {
+        width: 20px;
+        height: 20px;
+      }
+      body.shop-tab-active .nav-btn span {
+        color: inherit;
+        font-size: 10px;
+      }
+      body.shop-tab-active .nav-btn.active {
+        background: linear-gradient(135deg, #D9A008 0%, #D69802 60%, #C28A00 100%) !important;
+        color: #160108 !important;
+        font-weight: 800;
+        box-shadow: 0 0 16px rgba(217, 155, 0, 0.35);
+      }
+      body.shop-tab-active .nav-btn.active svg {
+        stroke: #160108 !important;
+      }
+      body.shop-tab-active .nav-btn.active span {
+        color: #160108 !important;
+        font-weight: 800;
+      }
+      body.shop-tab-active .ar-hub-btn {
+        width: 22px !important;
+        height: 22px !important;
+        border-radius: 7px !important;
+        margin: 0 auto 3px !important;
+        font-size: 10px !important;
+        box-shadow: none !important;
+        background: rgba(217, 155, 0, 0.2) !important;
+        border: 1px solid rgba(217, 155, 0, 0.65) !important;
+        color: #E6C45A !important;
+      }
+      body.shop-tab-active #nav-hub + span {
+        color: #F7F5F4 !important;
+        font-size: 10px !important;
+        font-weight: 600 !important;
+        margin-top: 0 !important;
+      }
+      body.shop-tab-active .nav-grid > div {
+        justify-content: center !important;
+        padding-bottom: 0 !important;
+        height: 58px !important;
+      }
+      body.shop-tab-active #panel-shop {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      }
+    }
+
+    /* Shop Page Elements */
+    #panel-shop {
+      min-height: calc(100dvh - 130px);
+    }
+    .px-shop-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 2px 2px;
+    }
+    .px-shop-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      color: #F7F3EF;
+      margin: 0;
+      line-height: 1.2;
+    }
+    .px-shop-cart-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #D9A008 0%, #D69802 60%, #C28A00 100%);
+      color: #160108;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(217, 155, 0, 0.28);
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+    .px-shop-cart-btn:active {
+      transform: scale(0.95);
+    }
+    .px-shop-cart-count {
+      min-width: 21px;
+      height: 21px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #1B040B;
+      color: #E6C45A;
+      font-size: 11px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .shop-cat-btn {
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: linear-gradient(135deg, #320512 0%, #1D0209 100%);
+      border: 1.3px solid rgba(181, 42, 67, 0.72);
+      color: #F0E6E8;
+    }
+    .shop-cat-btn:hover {
+      border-color: rgba(217, 155, 0, 0.65);
+      color: #E8C96D;
+    }
+    .shop-cat-btn.active {
+      background: linear-gradient(135deg, #D9A008 0%, #D69802 60%, #C28A00 100%);
+      border-color: #D9AE34;
+      color: #160108;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(217, 155, 0, 0.26);
+    }
+    .px-shop-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 13px 13px;
+      border-radius: 20px;
+      background: linear-gradient(165deg, #3B0716 0%, #24040D 58%, #1A0209 100%);
+      border: 1.5px solid rgba(181, 42, 67, 0.8);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .px-shop-card:hover {
+      border-color: rgba(217, 155, 0, 0.62);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42), 0 0 18px rgba(217, 155, 0, 0.14);
+    }
+    .px-shop-media {
+      width: 100%;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 68px;
+      line-height: 1;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.38));
+      user-select: none;
+    }
+    .px-shop-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .px-shop-cat {
+      color: #C8AEB4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .px-shop-stock {
+      color: #00D878;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .px-shop-name {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: #F7F3EF;
+      line-height: 1.3;
+      min-height: 2.6em;
+      margin: 3px 0 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .px-shop-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+    }
+    .px-shop-price {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      color: #D99B00;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .px-shop-add-btn {
+      padding: 7px 11px;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(135deg, #D9A008 0%, #D69802 60%, #C28A00 100%);
+      color: #160108;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(217, 155, 0, 0.24);
+      transition: transform 0.14s ease, filter 0.18s ease;
+    }
+    .px-shop-add-btn:hover {
+      filter: brightness(1.06);
+    }
+    .px-shop-add-btn:active {
+      transform: scale(0.94);
+    }
+    @media (max-width: 375px) {
+      .px-shop-media { height: 96px; font-size: 58px; }
+      .px-shop-name { font-size: 13.5px; }
+      .px-shop-price { font-size: 16px; }
+      .px-shop-add-btn { padding: 6px 9px; font-size: 11px; }
+    }
+
     .nav-btn {
       display: flex;
       flex-direction: column;
@@ -4002,23 +4307,24 @@
          TAB 4: E-COMMERCE SHOP (ফিজিক্যাল প্রোডাক্ট শপ)
          ========================================================= -->
     <main id="panel-shop" class="tab-panel">
-      <div class="w-full px-3 sm:px-5 lg:px-6 pt-2 flex flex-col gap-3.5">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-lg sm:text-xl font-extrabold flex items-center gap-2">
-            <span class="text-[#D4980E]">🛍️</span> PayX ফিজিক্যাল শপ
+      <div class="w-full px-3.5 sm:px-5 lg:px-6 pt-3 flex flex-col gap-3.5 max-w-6xl mx-auto">
+        <div class="px-shop-header">
+          <h2 class="px-shop-title">
+            <span class="text-[22px] leading-none">🛍️</span>
+            <span>PayX ফিজিক্যাল শপ</span>
           </h2>
-          <button type="button" onclick="openCheckoutModal()" class="px-3.5 py-1.5 rounded-full bg-[#D4980E] text-[#17120A] text-xs font-extrabold flex items-center gap-1.5 shadow shrink-0">
+          <button type="button" onclick="openCheckoutModal()" class="px-shop-cart-btn">
             <span>🛒 কার্ট</span>
-            <span id="cart-count-badge" class="px-1.5 py-0.2 rounded-full bg-[#17120A] text-[#D4980E] text-[11px]">0</span>
+            <span id="cart-count-badge" class="px-shop-cart-count">0</span>
           </button>
         </div>
 
         <!-- Category Filter Tabs -->
-        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="shop-category-tabs">
-          <button onclick="filterShopCategory('All')" class="shop-cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#D4980E] text-[#17120A] shrink-0" data-cat="All">সব প্রোডাক্ট</button>
-          <button onclick="filterShopCategory('Gadgets')" class="shop-cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#151517] border border-[#2B2B30] text-[#A3A099] shrink-0" data-cat="Gadgets">গ্যাজেট ও স্পোর্টস</button>
-          <button onclick="filterShopCategory('Books')" class="shop-cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#151517] border border-[#2B2B30] text-[#A3A099] shrink-0" data-cat="Books">বই (Books)</button>
-          <button onclick="filterShopCategory('Clothing')" class="shop-cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#151517] border border-[#2B2B30] text-[#A3A099] shrink-0" data-cat="Clothing">পোশাক (Clothing)</button>
+        <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1" id="shop-category-tabs">
+          <button type="button" onclick="filterShopCategory('All')" class="shop-cat-btn active" data-cat="All">সব প্রোডাক্ট</button>
+          <button type="button" onclick="filterShopCategory('Gadgets')" class="shop-cat-btn" data-cat="Gadgets">গ্যাজেট ও স্পোর্টস</button>
+          <button type="button" onclick="filterShopCategory('Books')" class="shop-cat-btn" data-cat="Books">বই (Books)</button>
+          <button type="button" onclick="filterShopCategory('Clothing')" class="shop-cat-btn" data-cat="Clothing">পোশাক (Clothing)</button>
         </div>
 
         <!-- Products Grid -->
@@ -4464,6 +4770,11 @@
       <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
     </svg>
   </a>
+
+  <!-- Floating Support Button for Shop Tab (Matches Recharge Support FAB) -->
+  <button type="button" class="shop-support-fab" onclick="openSupportModal()" aria-label="Live Support" title="সাপোর্ট">
+    <svg width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+  </button>
 
   <!-- 5-TAB FIXED BOTTOM NAVIGATION BAR (59px) -->
   <nav class="bottom-nav-wrap" aria-label="Primary Navigation">
@@ -5591,6 +5902,8 @@
     function switchTab(tabName) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn, .desktop-nav-btn').forEach(b => b.classList.remove('active'));
+
+      document.body.classList.toggle('shop-tab-active', tabName === 'shop');
 
       const targetPanel = document.getElementById(`panel-${tabName}`);
       if (targetPanel) targetPanel.classList.add('active');
@@ -7307,11 +7620,7 @@
     function filterShopCategory(cat) {
       appState.shopCategory = cat;
       document.querySelectorAll('.shop-cat-btn').forEach(btn => {
-        if (btn.dataset.cat === cat) {
-          btn.className = 'shop-cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#D4980E] text-[#17120A]';
-        } else {
-          btn.className = 'shop-cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#151517] border border-[#2B2B30] text-[#A3A099]';
-        }
+        btn.classList.toggle('active', btn.dataset.cat === cat);
       });
       renderShopProducts();
     }
@@ -7323,23 +7632,26 @@
         ? (appState.products || [])
         : (appState.products || []).filter(p => p.category === appState.shopCategory);
 
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-[#C8AEB4]">এই ক্যাটাগরিতে এখনো কোনো প্রোডাক্ট নেই।</div>`;
+        return;
+      }
+
       grid.innerHTML = filtered.map(p => `
-        <div class="card p-3.5 flex flex-col justify-between gap-2.5">
+        <div class="px-shop-card">
           <div>
-            <div class="w-full h-24 rounded-xl bg-[#1E1E21] border border-[#2B2B30] flex items-center justify-center text-4xl mb-2.5">
-              ${p.emoji}
+            <div class="px-shop-media">${p.emoji}</div>
+            <div class="px-shop-meta">
+              <span class="px-shop-cat">${p.category}</span>
+              <span class="px-shop-stock">স্টক: ${p.stock}</span>
             </div>
-            <div class="flex items-center justify-between text-[10.5px] text-[#A3A099]">
-              <span>${p.category}</span>
-              <span class="text-[#2ECC71]">স্টক: ${p.stock}</span>
-            </div>
-            <h4 class="font-bold text-sm text-[#F4F2EA] leading-snug mt-0.5 line-clamp-2">${p.name}</h4>
+            <h4 class="px-shop-name">${p.name}</h4>
           </div>
 
-          <div class="pt-2 border-t border-[#2B2B30] flex items-center justify-between gap-1">
-            <strong class="font-display font-extrabold text-base text-[#D4980E]">৳${p.price.toLocaleString()}</strong>
-            <button type="button" onclick="addToCart('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#D4980E] text-[#17120A] text-xs font-extrabold">
-              + অর্ডার
+          <div class="px-shop-foot">
+            <strong class="px-shop-price">৳${Number(p.price || 0).toLocaleString()}</strong>
+            <button type="button" onclick="addToCart('${p.id}')" class="px-shop-add-btn">
+              + কার্ট
             </button>
           </div>
         </div>
@@ -8299,6 +8611,7 @@
     let dtSelectedAmount = 312;
 
     function dtGoHome() {
+      document.body.classList.remove('shop-tab-active');
       document.body.classList.add('dt-home-active');
       document.querySelectorAll('.dt-nav-btn, .dt-side-item').forEach(b => b.classList.remove('active'));
       document.querySelector('.dt-header .dt-nav-btn')?.classList.add('active');
@@ -8433,6 +8746,7 @@
     let mhSelectedAmount = 312;
 
     function mhGoHome() {
+      document.body.classList.remove('shop-tab-active');
       document.body.classList.add('mob-home-active');
       mhSyncFromState();
       window.scrollTo({ top: 0, behavior: 'smooth' });
