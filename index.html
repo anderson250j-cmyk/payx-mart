@@ -4166,9 +4166,9 @@
               <button type="button" class="dt-see-all" style="padding:3px 10px;font-size:11px;" onclick="dtOpenTab('profile')">সব দেখুন →</button>
             </div>
             <div id="dt-recent-activity">
-              <div class="dt-act-row"><span style="display:flex;align-items:center;gap:8px;"><span class="dt-act-ico" style="background:rgba(243,112,33,0.2);color:#F37021;">📱</span>মোবাইল রিচার্জ</span><strong>৳100</strong><span style="color:#8F777C;font-size:11px;">২ ঘন্টা আগে</span></div>
-              <div class="dt-act-row"><span style="display:flex;align-items:center;gap:8px;"><span class="dt-act-ico" style="background:rgba(0,168,232,0.2);color:#00A8E8;">🌐</span>ইন্টারনেট প্যাক</span><strong>৳299</strong><span style="color:#8F777C;font-size:11px;">১ দিন আগে</span></div>
-              <div class="dt-act-row"><span style="display:flex;align-items:center;gap:8px;"><span class="dt-act-ico" style="background:rgba(168,85,247,0.2);color:#A855F7;">🛍️</span>শপিং ক্রেডিট</span><strong>৳200</strong><span style="color:#8F777C;font-size:11px;">৩ দিন আগে</span></div>
+              <div class="dt-act-row"><span style="display:flex;align-items:center;gap:8px;color:#BFA9A9;font-weight:500;"><span class="dt-act-ico" style="background:rgba(243,112,33,0.2);color:#F37021;">📱</span>মোবাইল রিচার্জ</span><strong>৳100</strong><span style="color:#8F777C;font-size:11px;">২ ঘন্টা আগে</span></div>
+              <div class="dt-act-row"><span style="display:flex;align-items:center;gap:8px;color:#BFA9A9;font-weight:500;"><span class="dt-act-ico" style="background:rgba(0,168,232,0.2);color:#00A8E8;">🌐</span>ইন্টারনেট প্যাক</span><strong>৳299</strong><span style="color:#8F777C;font-size:11px;">১ দিন আগে</span></div>
+              <div class="dt-act-row"><span style="display:flex;align-items:center;gap:8px;color:#BFA9A9;font-weight:500;"><span class="dt-act-ico" style="background:rgba(168,85,247,0.2);color:#A855F7;">🛍️</span>শপিং ক্রেডিট</span><strong>৳200</strong><span style="color:#8F777C;font-size:11px;">৩ দিন আগে</span></div>
             </div>
           </div>
         </aside>
@@ -4469,7 +4469,7 @@
         <div style="display:flex;align-items:center;gap:12px;">
           <span style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#D9A008,#BA7F00);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 0 18px rgba(217,155,0,0.3);flex-shrink:0;">⭐</span>
           <div>
-            <div style="font-size:13px;color:#BFA9A9;font-weight:600;">🏆 আমার পুরস্কার</div>
+            <div style="font-size:15.5px;color:#F7F5F4;font-weight:800;line-height:1.2;">🏆 আমার পুরস্কার</div>
             <div style="font-size:22px;font-weight:800;color:#F7F5F4;line-height:1.1;"><span id="mh-reward-coins">0</span> <span style="font-size:12px;color:#D69802;font-weight:600;">পয়েন্ট</span></div>
           </div>
         </div>
@@ -10694,7 +10694,7 @@
           const ico = isCredit ? '💰' : '📱';
           const title = String(t.title || t.desc || 'Transaction').slice(0, 22);
           return '<div class="dt-act-row">' +
-            '<span style="display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
+            '<span style="display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#BFA9A9;font-weight:500;">' +
             '<span class="dt-act-ico" style="background:rgba(217,155,0,0.14);color:' + color + ';">' + ico + '</span>' + title +
             '</span>' +
             '<strong style="color:' + (isCredit ? '#16C784' : '#F7F5F4') + ';">৳' + Number(t.amount || 0) + '</strong>' +
@@ -10823,7 +10823,7 @@
           const color = isCredit ? '#16C784' : '#F37021';
           const title = String(t.title || t.desc || 'Transaction').slice(0, 22);
           return '<div class="mh-act-row">' +
-            '<span style="color:#F7F5F4;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + title + '</span>' +
+            '<span style="color:#BFA9A9;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + title + '</span>' +
             '<span style="display:flex;align-items:center;gap:8px;flex-shrink:0;">' +
             '<strong style="color:' + color + ';">৳' + Number(t.amount || 0) + '</strong>' +
             '<span style="color:#8F777C;font-size:10px;">' + String(t.time || 'এইমাত্র').slice(0, 10) + '</span>' +
