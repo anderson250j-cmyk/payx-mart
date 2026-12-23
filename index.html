@@ -4074,7 +4074,7 @@
                 <img src="./assets/icons/airtel.png" alt="Airtel" class="px-real-icon px-real-icon-dt" /> Airtel <span class="dt-op-check">✓</span>
               </button>
               <button type="button" class="dt-op-btn" data-dtop="BL" onclick="dtSelectOperator('BL')">
-                <img src="./assets/icons/bl.png" alt="Banglalink" class="px-real-icon px-real-icon-dt" /> Banglalink <span class="dt-op-check">✓</span>
+                <img src="./assets/icons/bl.png?v=2" alt="Banglalink" class="px-real-icon px-real-icon-dt" /> Banglalink <span class="dt-op-check">✓</span>
               </button>
             </div>
             <div class="dt-ops-row-3">
@@ -4412,7 +4412,7 @@
             Airtel<span class="mh-op-check">✓</span>
           </button>
           <button type="button" class="mh-op" data-mhop="BL" onclick="mhSelectOp('BL')">
-            <img src="./assets/icons/bl.png" alt="BL" class="px-real-icon px-real-icon-op" />
+            <img src="./assets/icons/bl.png?v=2" alt="BL" class="px-real-icon px-real-icon-op" />
             BL<span class="mh-op-check">✓</span>
           </button>
         </div>
@@ -5258,7 +5258,7 @@
             <button type="button" onclick="filterDriveByOp('all')" class="drive-op-filter active inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-[#D4980E] text-[#17120A]" data-dop="all">সকল</button>
             <button type="button" onclick="filterDriveByOp('GP')" class="drive-op-filter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-dop="GP"><img src="./assets/icons/gp.png" alt="GP" class="px-real-icon px-real-icon-pill" />GP</button>
             <button type="button" onclick="filterDriveByOp('Robi')" class="drive-op-filter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-dop="Robi"><img src="./assets/icons/robi.png" alt="Robi" class="px-real-icon px-real-icon-pill" />Robi</button>
-            <button type="button" onclick="filterDriveByOp('BL')" class="drive-op-filter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-dop="BL"><img src="./assets/icons/bl.png" alt="Banglalink" class="px-real-icon px-real-icon-pill" />Banglalink</button>
+            <button type="button" onclick="filterDriveByOp('BL')" class="drive-op-filter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-dop="BL"><img src="./assets/icons/bl.png?v=2" alt="Banglalink" class="px-real-icon px-real-icon-pill" />Banglalink</button>
             <button type="button" onclick="filterDriveByOp('Airtel')" class="drive-op-filter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-dop="Airtel"><img src="./assets/icons/airtel.png" alt="Airtel" class="px-real-icon px-real-icon-pill" />Airtel</button>
             <button type="button" onclick="filterDriveByOp('TT')" class="drive-op-filter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-dop="TT"><img src="./assets/icons/teletalk.png" alt="Teletalk" class="px-real-icon px-real-icon-pill" />Teletalk</button>
           </div>
@@ -6754,8 +6754,11 @@
             AR
           </div>
           <div class="leading-tight min-w-0">
-            <span class="font-display font-extrabold text-[15px] text-[#F5F2EF] truncate block">PayxMarket</span>
-            <span class="text-[10px] text-[#9E9488] font-medium block truncate">User Portal</span>
+            <div style="display:flex;align-items:center;gap:4px;font-size:16px;font-weight:800;line-height:1.1;color:#F7F5F4;white-space:nowrap;">
+              <span>Payx<span style="color:#D69802;">Market</span></span>
+              <span class="w-[14px] h-[14px] rounded-full bg-[#1877F2] text-white text-[8.5px] font-black inline-flex items-center justify-center shrink-0" title="Verified">✓</span>
+            </div>
+            <span class="text-[9px] text-[#BFA9A9] font-medium block truncate mt-[2px]">One Platform. Endless Services.</span>
           </div>
         </div>
         <button type="button" onclick="closeQuickDrawer()" class="w-7 h-7 rounded-lg bg-[#4A091B] hover:bg-[#610D24] text-[#D4BFC0] hover:text-[#F5F2EF] flex items-center justify-center text-sm shrink-0 cursor-pointer transition" title="বন্ধ করুন">✕</button>
@@ -8741,7 +8744,7 @@
       if (k === 'GP' || k === 'GRAMEENPHONE' || k === 'SK' || k === 'SKITTO') return './assets/icons/gp.png';
       if (k === 'ROBI' || k === 'RB') return './assets/icons/robi.png';
       if (k === 'AIRTEL' || k === 'AT') return './assets/icons/airtel.png';
-      if (k === 'BL' || k === 'BANGLALINK') return './assets/icons/bl.png';
+      if (k === 'BL' || k === 'BANGLALINK') return './assets/icons/bl.png?v=2';
       if (k === 'TT' || k === 'TELETALK') return './assets/icons/teletalk.png';
       if (k === 'BRILLIANT' || k === 'BT') return './assets/icons/brilliant.png';
       if (k === 'ALAP' || k === 'ALAAP' || k === 'AP') return './assets/icons/alap.png';
