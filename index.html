@@ -3017,6 +3017,12 @@
     html[data-init-view^="recharge/"] #dt-recharge-card {
       display: none !important;
     }
+    html[data-init-auth="1"] #px-acc-guest-view {
+      display: none !important;
+    }
+    html[data-init-auth="1"] #px-acc-authed-view {
+      display: flex !important;
+    }
   </style>
   <script>
     (function() {
@@ -3027,6 +3033,33 @@
           document.documentElement.setAttribute('data-init-view', r);
         }
       } catch (e) {}
+      try {
+        var rawHint = localStorage.getItem('payx_user_hint_v1');
+        if (rawHint) {
+          var parsedHint = JSON.parse(rawHint);
+          if (parsedHint && (parsedHint.email || parsedHint.name)) {
+            window.__payxAuthHint = parsedHint;
+            document.documentElement.setAttribute('data-init-auth', '1');
+          }
+        }
+      } catch (e) {}
+      window.__payxHydrateHint = function() {
+        var h = window.__payxAuthHint;
+        if (!h) return;
+        var bal = '৳' + Number(h.walletBalance || 0).toLocaleString('en-IN');
+        var cb = '৳' + Number(h.totalCashback || 0).toLocaleString('en-IN');
+        var set = function(id, val) {
+          var el = document.getElementById(id);
+          if (el && val !== undefined && val !== null) el.textContent = val;
+        };
+        set('header-balance', bal);
+        set('mh-header-balance', bal);
+        set('dt-header-balance', bal);
+        set('acc-user-name', h.name || 'AR Member');
+        set('acc-user-email', h.email || h.phone || '');
+        set('acc-cashback-val', cb);
+        set('acc-verified-badge', '✓ Verified');
+      };
     })();
   </script>
 </head>
@@ -3214,7 +3247,7 @@
       <div class="dt-header-right">
         <button type="button" class="dt-balance-pill" onclick="openAddMoneyModal()">
           <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <span id="dt-header-balance">লগইন</span>
+          <span id="dt-header-balance">লগইন</span><script>if(window.__payxHydrateHint)window.__payxHydrateHint();</script>
         </button>
         <button type="button" class="dt-notif-btn" onclick="openNotificationModal()" title="Notifications">
           <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -3630,7 +3663,7 @@
       <div class="mh-header-right">
         <button type="button" class="mh-bal-pill" onclick="openAddMoneyModal()">
           <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v2h20v-2c0-3.3-6.7-5-10-5z"/></svg>
-          <span id="mh-header-balance">লগইন</span>
+          <span id="mh-header-balance">লগইন</span><script>if(window.__payxHydrateHint)window.__payxHydrateHint();</script>
         </button>
         <button type="button" class="mh-notif" onclick="openNotificationModal()" aria-label="Notifications">
           <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -4015,7 +4048,7 @@
         <!-- Right-side balance container -->
         <button type="button" onclick="openRoleModal()" id="user-pill-btn" class="h-[29px] lg:h-[34px] px-2.5 lg:px-3 rounded-full border border-[#6C480B] flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer" style="background: #25170B;">
           <span class="text-[13px]">👤</span>
-          <span class="text-[#D99B00] font-black text-[13px] sm:text-[14px] font-mono leading-none" id="header-balance">লগইন</span>
+          <span class="text-[#D99B00] font-black text-[13px] sm:text-[14px] font-mono leading-none" id="header-balance">লগইন</span><script>if(window.__payxHydrateHint)window.__payxHydrateHint();</script>
         </button>
 
         <!-- Notification button -->
@@ -5282,6 +5315,7 @@
           <button type="button" class="px-acc-contact-btn" onclick="openSupportModal()">Contact Us ›</button>
         </section>
         </div> <!-- /#px-acc-authed-view -->
+        <script>if(window.__payxHydrateHint)window.__payxHydrateHint();</script>
       </div>
 
       <!-- Hidden container keeping existing IDs & owner controls intact for JS compatibility -->
@@ -6658,7 +6692,7 @@
         }
 
         // Do NOT overwrite profile with demo database.json user — real user data comes from /api/auth/me or Google Sign-In
-        if (!cloudUserAuthed) {
+        if (!cloudUserAuthed && !hasPendingAuthHint()) {
           appState.walletBalance = 0;
           appState.rewardCoins = 0;
           appState.totalCashback = 0;
@@ -6709,7 +6743,9 @@
     }
 
     // Real Cloudflare D1 Auth State
+    const AUTH_HINT_KEY = 'payx_user_hint_v1';
     let cloudUserAuthed = false;
+    let authSessionChecked = false;
     let cloudAuthMode = 'login';
     let paymentGatewayInfo = {
       bkashNumber: '01934109081',
@@ -6722,11 +6758,35 @@
     let googleClientId = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of.apps.googleusercontent.com';
     let googleGsiInitialized = false;
 
+    function hasPendingAuthHint() {
+      return !authSessionChecked && !!(window.__payxAuthHint && (window.__payxAuthHint.email || window.__payxAuthHint.name));
+    }
+
+    function saveAuthHint(u) {
+      if (!u) return;
+      const hint = {
+        name: u.name || '',
+        email: u.email || '',
+        phone: u.phone || '',
+        walletBalance: Number(u.walletBalance || 0),
+        totalCashback: Number(u.totalCashback ?? appState.totalCashback ?? 0)
+      };
+      window.__payxAuthHint = hint;
+      try { localStorage.setItem(AUTH_HINT_KEY, JSON.stringify(hint)); } catch (e) {}
+    }
+
+    function clearAuthHint() {
+      window.__payxAuthHint = null;
+      try { localStorage.removeItem(AUTH_HINT_KEY); } catch (e) {}
+      document.documentElement.removeAttribute('data-init-auth');
+    }
+
     function syncAccountAuthViews() {
+      const showAuthed = cloudUserAuthed || hasPendingAuthHint();
       const guestEl = document.getElementById('px-acc-guest-view');
       const authEl = document.getElementById('px-acc-authed-view');
       if (guestEl && authEl) {
-        if (cloudUserAuthed) {
+        if (showAuthed) {
           guestEl.style.display = 'none';
           guestEl.classList.add('hidden');
           authEl.style.display = 'flex';
@@ -6738,22 +6798,28 @@
           authEl.classList.add('hidden');
         }
       }
-      if (!cloudUserAuthed) {
+      if (!showAuthed) {
         const hb = document.getElementById('header-balance');
         const mhb = document.getElementById('mh-header-balance');
         const dhb = document.getElementById('dt-header-balance');
         if (hb) hb.textContent = 'লগইন';
         if (mhb) mhb.textContent = 'লগইন';
         if (dhb) dhb.textContent = 'লগইন';
+      } else if (!cloudUserAuthed && window.__payxHydrateHint) {
+        window.__payxHydrateHint();
       }
     }
 
     function applyServerUser(u) {
       if (!u) return;
       cloudUserAuthed = true;
+      authSessionChecked = true;
       appState.role = 'user';
       appState.walletBalance = Number(u.walletBalance || 0);
       appState.rewardCoins = Number(u.rewardCoins || 0);
+      if (u.totalCashback !== undefined) {
+        appState.totalCashback = Number(u.totalCashback || 0);
+      }
       appState.lifetimeSpend = Number(u.lifetimeSpend || 0);
       appState.userProfile = {
         ...appState.userProfile,
@@ -6761,6 +6827,8 @@
         phone: u.phone || appState.userProfile.phone,
         email: u.email || appState.userProfile.email
       };
+      saveAuthHint({ ...u, totalCashback: appState.totalCashback });
+      document.documentElement.removeAttribute('data-init-auth');
       if (typeof syncUI === 'function') syncUI();
       syncAccountAuthViews();
     }
@@ -6845,12 +6913,33 @@
 
     async function loadCloudSession() {
       try {
-        syncAccountAuthViews();
-        const [meRes, infoRes, cfgRes] = await Promise.all([
-          fetch('/api/auth/me', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).catch(() => null),
-          fetch('/api/payment/info').then(r => r.ok ? r.json() : null).catch(() => null),
-          fetch('/api/auth/config').then(r => r.ok ? r.json() : null).catch(() => null)
-        ]);
+        if (hasPendingAuthHint() && window.__payxHydrateHint) {
+          window.__payxHydrateHint();
+        } else {
+          syncAccountAuthViews();
+        }
+
+        const mePromise = fetch('/api/auth/me', { credentials: 'same-origin' })
+          .then(async r => ({ status: r.status, ok: r.ok, networkError: false, data: r.ok ? await r.json().catch(() => null) : null }))
+          .catch(() => ({ status: 0, ok: false, networkError: true, data: null }));
+
+        const infoPromise = fetch('/api/payment/info').then(r => r.ok ? r.json() : null).catch(() => null);
+        const cfgPromise = fetch('/api/auth/config').then(r => r.ok ? r.json() : null).catch(() => null);
+
+        mePromise.then(meRes => {
+          if (meRes.ok && meRes.data && meRes.data.success && meRes.data.authenticated && meRes.data.user) {
+            applyServerUser(meRes.data.user);
+            refreshCloudOrders();
+          } else if (!meRes.networkError) {
+            authSessionChecked = true;
+            cloudUserAuthed = false;
+            clearAuthHint();
+            if (typeof syncUI === 'function') syncUI();
+            syncAccountAuthViews();
+          }
+        });
+
+        const [infoRes, cfgRes] = await Promise.all([infoPromise, cfgPromise]);
         if (infoRes && infoRes.success && infoRes.info) {
           paymentGatewayInfo = infoRes.info;
           updateGatewayNumberUI();
@@ -6860,15 +6949,9 @@
           setTimeout(renderGoogleButtons, 150);
           setTimeout(renderGoogleButtons, 800);
         }
-        if (meRes && meRes.success && meRes.authenticated && meRes.user) {
-          applyServerUser(meRes.user);
-          refreshCloudOrders();
-        } else {
-          cloudUserAuthed = false;
-          syncAccountAuthViews();
-        }
+        await mePromise;
       } catch {
-        syncAccountAuthViews();
+        if (!hasPendingAuthHint()) syncAccountAuthViews();
       }
     }
 
@@ -6956,7 +7039,15 @@
     // Sync UI Metrics
     function syncUI() {
       const hb = document.getElementById('header-balance');
-      if (hb) hb.textContent = cloudUserAuthed ? `৳${appState.walletBalance.toLocaleString()}` : 'লগইন';
+      if (hb) {
+        if (cloudUserAuthed) {
+          hb.textContent = `৳${appState.walletBalance.toLocaleString()}`;
+        } else if (hasPendingAuthHint()) {
+          hb.textContent = `৳${Number(window.__payxAuthHint.walletBalance || 0).toLocaleString('en-IN')}`;
+        } else {
+          hb.textContent = 'লগইন';
+        }
+      }
       const wb = document.getElementById('wallet-balance-display');
       if (wb) wb.textContent = appState.walletBalance.toLocaleString('en-US', { minimumFractionDigits: 2 });
       const rc = document.getElementById('reward-coins-display');
@@ -7058,15 +7149,16 @@
       }
 
       // Sync Account / Profile page card (dynamic from appState/backend)
+      const hintUser = (!cloudUserAuthed && hasPendingAuthHint()) ? window.__payxAuthHint : null;
       const accName = document.getElementById('acc-user-name');
-      if (accName) accName.textContent = appState.userProfile?.name || 'AR Member';
+      if (accName) accName.textContent = hintUser ? (hintUser.name || 'AR Member') : (appState.userProfile?.name || 'AR Member');
       const accEmail = document.getElementById('acc-user-email');
-      if (accEmail) accEmail.textContent = appState.userProfile?.email || appState.userProfile?.phone || 'member@payx.market';
+      if (accEmail) accEmail.textContent = hintUser ? (hintUser.email || hintUser.phone || '') : (appState.userProfile?.email || appState.userProfile?.phone || 'member@payx.market');
       const accCb = document.getElementById('acc-cashback-val');
-      if (accCb) accCb.textContent = `৳${Number(appState.totalCashback || 0).toLocaleString('en-IN')}`;
+      if (accCb) accCb.textContent = `৳${Number(hintUser ? (hintUser.totalCashback || 0) : (appState.totalCashback || 0)).toLocaleString('en-IN')}`;
       const accVer = document.getElementById('acc-verified-badge');
       if (accVer) {
-        accVer.textContent = appState.role === 'guest' ? 'Guest' : '✓ Verified';
+        accVer.textContent = (!hintUser && appState.role === 'guest') ? 'Guest' : '✓ Verified';
       }
 
       updateRewardSubview();
@@ -7730,7 +7822,10 @@
         });
         const data = await res.json().catch(() => ({ success: false, message: 'সার্ভার থেকে অবৈধ রেসপন্স এসেছে' }));
         if (res.status === 401) {
+          authSessionChecked = true;
           cloudUserAuthed = false;
+          clearAuthHint();
+          syncAccountAuthViews();
           openCloudAuthModal('login');
           return { ok: false, data, message: data.message || 'অর্ডার করতে আগে লগইন করুন!' };
         }
@@ -9927,7 +10022,15 @@
       const hBal = document.getElementById('dt-header-balance');
       const wBal = document.getElementById('dt-wallet-balance');
       const rCoins = document.getElementById('dt-reward-coins');
-      if (hBal) hBal.textContent = cloudUserAuthed ? ('৳' + bal) : 'লগইন';
+      if (hBal) {
+        if (cloudUserAuthed) {
+          hBal.textContent = '৳' + bal;
+        } else if (hasPendingAuthHint()) {
+          hBal.textContent = '৳' + Number(window.__payxAuthHint.walletBalance || 0).toLocaleString('en-IN');
+        } else {
+          hBal.textContent = 'লগইন';
+        }
+      }
       if (wBal) wBal.textContent = '৳' + bal;
       if (rCoins) rCoins.textContent = String(Number(appState.rewardCoins || 0));
 
@@ -10050,7 +10153,15 @@
       const bal = Number(appState.walletBalance || 0).toLocaleString('en-IN');
       const hBal = document.getElementById('mh-header-balance');
       const rCoins = document.getElementById('mh-reward-coins');
-      if (hBal) hBal.textContent = cloudUserAuthed ? ('৳' + bal) : 'লগইন';
+      if (hBal) {
+        if (cloudUserAuthed) {
+          hBal.textContent = '৳' + bal;
+        } else if (hasPendingAuthHint()) {
+          hBal.textContent = '৳' + Number(window.__payxAuthHint.walletBalance || 0).toLocaleString('en-IN');
+        } else {
+          hBal.textContent = 'লগইন';
+        }
+      }
       if (rCoins) rCoins.textContent = String(Number(appState.rewardCoins || 0));
 
       const actBox = document.getElementById('mh-recent-activity');
@@ -10375,7 +10486,9 @@
       try {
         await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
       } catch (e) {}
+      authSessionChecked = true;
       cloudUserAuthed = false;
+      clearAuthHint();
       appState.role = 'guest';
       appState.walletBalance = 0;
       appState.rewardCoins = 0;
