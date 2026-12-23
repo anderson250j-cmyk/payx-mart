@@ -1173,9 +1173,39 @@
     .dt-service-slot #regular-packs-list,
     .mh-service-slot #drive-packs-list,
     .dt-service-slot #drive-packs-list {
-      max-height: 460px;
-      overflow-y: auto;
-      padding-right: 2px;
+      max-height: clamp(230px, calc(100dvh - 330px), 360px) !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 3px;
+      gap: 8px !important;
+    }
+    .mh-service-slot #subview-drive,
+    .mh-service-slot #subview-regular {
+      gap: 9px !important;
+    }
+    .mh-service-slot #subview-drive h2,
+    .mh-service-slot #subview-regular h2 {
+      font-size: 16px !important;
+    }
+    .mh-service-slot #subview-drive .drive-op-filter {
+      padding: 4px 10px !important;
+      font-size: 11px !important;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .mh-service-slot #drive-search-input,
+    .dt-service-slot #drive-search-input {
+      padding: 8px 12px 8px 34px !important;
+      font-size: 12px !important;
+    }
+    .mh-service-slot #drive-packs-list > div,
+    .mh-service-slot #regular-packs-list > div {
+      padding: 9px 11px !important;
+    }
+    .mh-service-slot #drive-packs-list .btn-primary,
+    .mh-service-slot #regular-packs-list .btn-primary {
+      padding: 6px 11px !important;
+      font-size: 11.5px !important;
     }
 
     .nav-btn {
