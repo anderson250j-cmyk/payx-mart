@@ -929,24 +929,52 @@
     }
     .px-acc-stats {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+      grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.86fr);
+      gap: 9px;
       margin-top: 15px;
+    }
+    @media (min-width: 480px) {
+      .px-acc-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
     }
     .px-acc-stat {
       border-radius: 15px;
-      border: 1.2px solid rgba(181, 42, 67, 0.7);
-      background: rgba(32, 3, 12, 0.62);
-      padding: 11px 12px;
+      border: 1.2px solid rgba(181, 42, 67, 0.72);
+      background: rgba(32, 3, 12, 0.66);
+      padding: 11px 10px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       cursor: pointer;
       text-align: left;
-      transition: border-color 0.18s ease, transform 0.14s ease;
+      min-width: 0;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease;
+    }
+    .px-acc-stat-add {
+      justify-content: space-between;
+    }
+    .px-acc-stat-add-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .px-acc-stat-wallet {
+      width: 22px;
+      height: 22px;
+      color: #D9A008;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.95;
     }
     .px-acc-stat:hover {
-      border-color: rgba(217, 155, 0, 0.6);
+      border-color: #D99B00;
+      box-shadow: 0 0 16px rgba(217, 155, 0, 0.22);
     }
     .px-acc-stat:active {
       transform: scale(0.97);
@@ -960,21 +988,51 @@
       align-items: center;
       justify-content: center;
     }
+    .px-acc-stat-title {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .px-acc-stat-sub {
+      font-size: 10px;
+      color: #C7B7BC;
+      font-weight: 500;
+      line-height: 1.25;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .px-acc-stat-label {
       font-size: 11px;
       color: #DFCED1;
       font-weight: 600;
       line-height: 1.2;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .px-acc-stat-val {
       font-family: var(--font-display);
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 800;
       color: #D99B00;
       line-height: 1.2;
       margin-top: 2px;
       white-space: nowrap;
+    }
+    @media (max-width: 375px) {
+      .px-acc-stat { padding: 10px 8px; gap: 6px; }
+      .px-acc-stat-add-left { gap: 6px; }
+      .px-acc-stat-ico { width: 24px; height: 24px; }
+      .px-acc-stat-wallet { width: 18px; height: 18px; }
+      .px-acc-stat-title { font-size: 12.5px; }
+      .px-acc-stat-sub { font-size: 9.5px; }
     }
     .px-acc-menu {
       border-radius: 22px;
@@ -4973,17 +5031,22 @@
           </div>
 
           <div class="px-acc-stats">
-            <button type="button" class="px-acc-stat" onclick="openAddMoneyModal()">
-              <span class="px-acc-stat-ico">
-                <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            <button type="button" class="px-acc-stat px-acc-stat-add" onclick="openAddMoneyModal()" aria-label="Add Balance">
+              <span class="px-acc-stat-add-left">
+                <span class="px-acc-stat-ico">
+                  <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="7.5" x2="12" y2="16.5"/><line x1="7.5" y1="12" x2="16.5" y2="12"/></svg>
+                </span>
+                <span class="min-w-0">
+                  <span class="px-acc-stat-title block">Add Balance</span>
+                  <span class="px-acc-stat-sub block">Quickly add balance</span>
+                </span>
               </span>
-              <span class="min-w-0">
-                <span class="px-acc-stat-label block">অ্যাড মানি</span>
-                <span class="px-acc-stat-val block" style="font-size:13.5px;">+ টাকা যোগ করুন</span>
+              <span class="px-acc-stat-wallet" aria-hidden="true">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5z"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4z"/></svg>
               </span>
             </button>
 
-            <button type="button" class="px-acc-stat" onclick="openRewardDashboardModal()">
+            <button type="button" class="px-acc-stat" onclick="openRewardDashboardModal()" aria-label="Total Cashback">
               <span class="px-acc-stat-ico">
                 <svg width="26" height="26" fill="currentColor" viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1a3 3 0 0 0-3-3c-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2a3 3 0 0 0-3 3c0 .35.07.69.18 1H4c-1.11 0-2 .89-2 2v3h20V8c0-1.11-.89-2-2-2zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm6 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM3 13v6c0 1.1.9 2 2 2h6v-8H3zm10 0v8h6c1.1 0 2-.9 2-2v-6h-8z"/></svg>
               </span>
@@ -6651,6 +6714,10 @@
 
       document.body.classList.toggle('shop-tab-active', tabName === 'shop');
       document.body.classList.toggle('profile-tab-active', tabName === 'profile');
+      if (tabName === 'profile') {
+        const firstAcc = document.querySelector('.px-acc-menu .px-acc-item');
+        if (firstAcc && typeof setAccMenuActive === 'function') setAccMenuActive(firstAcc);
+      }
 
       const targetPanel = document.getElementById(`panel-${tabName}`);
       if (targetPanel) targetPanel.classList.add('active');
@@ -6766,13 +6833,11 @@
         headerRoleLabel.textContent = appState.role === 'admin' ? 'Admin' : (appState.role === 'guest' ? 'Guest' : 'User');
       }
 
-      // Sync Account / Profile page card
+      // Sync Account / Profile page card (dynamic from appState/backend)
       const accName = document.getElementById('acc-user-name');
       if (accName) accName.textContent = appState.userProfile?.name || 'AR Member';
       const accEmail = document.getElementById('acc-user-email');
       if (accEmail) accEmail.textContent = appState.userProfile?.email || appState.userProfile?.phone || 'member@payx.market';
-      const accWallet = document.getElementById('acc-wallet-val');
-      if (accWallet) accWallet.textContent = `৳${Number(appState.walletBalance || 0).toLocaleString('en-IN')}`;
       const accCb = document.getElementById('acc-cashback-val');
       if (accCb) accCb.textContent = `৳${Number(appState.totalCashback || 0).toLocaleString('en-IN')}`;
       const accVer = document.getElementById('acc-verified-badge');
@@ -9962,93 +10027,101 @@
       if (btn) btn.classList.add('active');
     }
 
-    function openAccSectionModal(type) {
+    async function openAccSectionModal(type) {
       const modal = document.getElementById('acc-section-modal');
       const titleEl = document.getElementById('acc-modal-title');
       const bodyEl = document.getElementById('acc-modal-body');
       if (!modal || !titleEl || !bodyEl) return;
 
       const u = appState.userProfile || {};
-      const ledger = Array.isArray(appState.ledger) ? appState.ledger : [];
+      let ledger = Array.isArray(appState.ledger) ? appState.ledger : [];
+      const rowStyle = 'display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:12px;background:rgba(20,0,8,0.62);border:1px solid rgba(169,27,60,0.52);';
+      const iconWrap = (path) => `<svg width="18" height="18" style="display:inline;vertical-align:-3px;margin-right:6px;color:#D9A008;" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${path}</svg>`;
 
       if (type === 'profile') {
-        titleEl.textContent = '👤 My Profile';
+        titleEl.innerHTML = iconWrap('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>') + 'My Profile';
         bodyEl.innerHTML = `
           <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
-            <div style="display:flex;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
-              <span style="color:#C8AEB4;">নাম</span><strong style="color:#F7F5F4;">${u.name || 'AR Member'}</strong>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
-              <span style="color:#C8AEB4;">মোবাইল</span><strong style="color:#F7F5F4;">${u.phone || '—'}</strong>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
-              <span style="color:#C8AEB4;">ইমেইল</span><strong style="color:#F7F5F4;">${u.email || '—'}</strong>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
-              <span style="color:#C8AEB4;">অবস্থা</span><strong style="color:#00D878;">${appState.isVipMember ? 'VIP Member' : 'Verified Member'}</strong>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
-              <span style="color:#C8AEB4;">ওয়ালেট ব্যালেন্স</span><strong style="color:#D99B00;">৳${Number(appState.walletBalance || 0).toLocaleString('en-IN')}</strong>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
-              <span style="color:#C8AEB4;">রিওয়ার্ড কয়েন</span><strong style="color:#D99B00;">${Number(appState.rewardCoins || 0)} Coins</strong>
-            </div>
+            <div style="${rowStyle}"><span style="color:#C7B7BC;">Name</span><strong style="color:#FFFFFF;">${u.name || 'AR Member'}</strong></div>
+            <div style="${rowStyle}"><span style="color:#C7B7BC;">Phone</span><strong style="color:#FFFFFF;">${u.phone || '—'}</strong></div>
+            <div style="${rowStyle}"><span style="color:#C7B7BC;">Email</span><strong style="color:#FFFFFF;">${u.email || '—'}</strong></div>
+            <div style="${rowStyle}"><span style="color:#C7B7BC;">Status</span><strong style="color:#D9A008;">${appState.isVipMember ? 'VIP Member' : (appState.role === 'guest' ? 'Guest' : 'Verified Member')}</strong></div>
+            <div style="${rowStyle}"><span style="color:#C7B7BC;">Wallet Balance</span><strong style="color:#D99B00;">৳${Number(appState.walletBalance || 0).toLocaleString('en-IN')}</strong></div>
+            <div style="${rowStyle}"><span style="color:#C7B7BC;">Total Cashback</span><strong style="color:#D99B00;">৳${Number(appState.totalCashback || 0).toLocaleString('en-IN')}</strong></div>
           </div>
-          <button type="button" class="cs-action-btn" onclick="closeAccSectionModal(); openAddMoneyModal();">+ অ্যাড মানি করুন</button>
+          <button type="button" class="cs-action-btn" onclick="closeAccSectionModal(); openAddMoneyModal();">+ Add Balance</button>
         `;
       } else if (type === 'transactions' || type === 'orders') {
+        titleEl.innerHTML = type === 'orders'
+          ? iconWrap('<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>') + 'My Orders'
+          : iconWrap('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>') + 'Transaction History';
+        try {
+          const r = await fetch('/api/orders/my', { credentials: 'same-origin' });
+          if (r.ok) {
+            const j = await r.json();
+            if (j && j.success && Array.isArray(j.transactions) && j.transactions.length) {
+              ledger = j.transactions.map(t => ({
+                id: t.trx_id,
+                title: t.title || t.category || t.trx_id,
+                amount: Number(t.amount || 0),
+                type: t.tx_type || 'debit',
+                status: t.status || 'Completed',
+                time: t.created_at || ''
+              }));
+            }
+          }
+        } catch (e) {}
         const list = type === 'orders' ? ledger.filter(t => t.type !== 'credit') : ledger;
-        titleEl.textContent = type === 'orders' ? '🛍️ My Orders' : '↻ Transaction History';
         if (!list.length) {
-          bodyEl.innerHTML = `<div style="text-align:center;padding:24px 8px;color:#C8AEB4;font-size:13px;">এখনো কোনো রেকর্ড নেই।</div>`;
+          bodyEl.innerHTML = `<div style="text-align:center;padding:24px 8px;color:#C7B7BC;font-size:13px;">No records found yet.</div>`;
         } else {
           bodyEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;max-height:52dvh;overflow-y:auto;">` +
             list.slice(0, 25).map(t => `
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:13px;background:rgba(20,0,8,0.62);border:1px solid rgba(181,42,67,0.5);">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:13px;background:rgba(20,0,8,0.62);border:1px solid rgba(169,27,60,0.52);">
                 <div style="min-width:0;">
-                  <div style="font-size:12.5px;font-weight:700;color:#F7F5F4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.title || t.id}</div>
-                  <div style="font-size:10.5px;color:#BFA9A9;margin-top:2px;">${t.time || ''} • <span style="color:#00D878;">${t.status || 'Completed'}</span></div>
+                  <div style="font-size:12.5px;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.title || t.id}</div>
+                  <div style="font-size:10.5px;color:#C7B7BC;margin-top:2px;">${t.time || ''} • <span style="color:#D9A008;">${t.status || 'Completed'}</span></div>
                 </div>
-                <strong style="font-size:13.5px;color:${t.type === 'credit' ? '#00D878' : '#D99B00'};white-space:nowrap;">${t.type === 'credit' ? '+' : '-'}৳${Number(t.amount || 0).toLocaleString('en-IN')}</strong>
+                <strong style="font-size:13.5px;color:#D99B00;white-space:nowrap;">${t.type === 'credit' ? '+' : '-'}৳${Number(t.amount || 0).toLocaleString('en-IN')}</strong>
               </div>
             `).join('') + `</div>`;
         }
       } else if (type === 'faqs') {
-        titleEl.textContent = '❓ FAQs';
+        titleEl.innerHTML = iconWrap('<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><line x1="12" y1="17.5" x2="12.01" y2="17.5"/>') + 'FAQs';
         bodyEl.innerHTML = `
           <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.55;">
-            <div style="padding:10px 12px;border-radius:13px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
-              <strong style="color:#E6C45A;display:block;margin-bottom:3px;">রিচার্জ কতক্ষণে সম্পন্ন হয়?</strong>
-              <span style="color:#DFCED1;">সাধারণত ৩-১০ সেকেন্ডের মধ্যে ইনস্ট্যান্ট রিচার্জ সম্পন্ন হয়।</span>
+            <div style="padding:10px 12px;border-radius:13px;background:rgba(20,0,8,0.62);border:1px solid rgba(169,27,60,0.52);">
+              <strong style="color:#E6C45A;display:block;margin-bottom:3px;">How fast is mobile recharge?</strong>
+              <span style="color:#DFCED1;">Most recharges complete instantly within 3–10 seconds.</span>
             </div>
-            <div style="padding:10px 12px;border-radius:13px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
-              <strong style="color:#E6C45A;display:block;margin-bottom:3px;">রিওয়ার্ড কয়েন কীভাবে পাওয়া যায়?</strong>
-              <span style="color:#DFCED1;">৳312 বা তার বেশি মোবাইল রিচার্জে +1 রিওয়ার্ড কয়েন (১ কয়েন = ৳১) পাওয়া যায়।</span>
+            <div style="padding:10px 12px;border-radius:13px;background:rgba(20,0,8,0.62);border:1px solid rgba(169,27,60,0.52);">
+              <strong style="color:#E6C45A;display:block;margin-bottom:3px;">How do I earn reward coins?</strong>
+              <span style="color:#DFCED1;">Recharge ৳312 or more to earn +1 reward coin (1 coin = ৳1).</span>
             </div>
-            <div style="padding:10px 12px;border-radius:13px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
-              <strong style="color:#E6C45A;display:block;margin-bottom:3px;">পেমেন্ট ফেইল হলে টাকা কি ফেরত পাওয়া যায়?</strong>
-              <span style="color:#DFCED1;">হ্যাঁ, কোনো অর্ডার ব্যর্থ হলে সাথে সাথে আপনার ওয়ালেটে অটো-রিফান্ড হয়।</span>
+            <div style="padding:10px 12px;border-radius:13px;background:rgba(20,0,8,0.62);border:1px solid rgba(169,27,60,0.52);">
+              <strong style="color:#E6C45A;display:block;margin-bottom:3px;">What if an order fails?</strong>
+              <span style="color:#DFCED1;">Failed orders are automatically refunded back to your wallet balance.</span>
             </div>
           </div>
         `;
       } else if (type === 'security') {
-        titleEl.textContent = '🛡️ Privacy & Security';
+        titleEl.innerHTML = iconWrap('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>') + 'Privacy &amp; Security';
         bodyEl.innerHTML = `
-          <div style="display:flex;flex-direction:column;gap:9px;font-size:12.5px;line-height:1.55;">
-            <div style="padding:10px 12px;border-radius:13px;background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);">
-              <strong style="color:#00D878;">🔒 SSL Secured &amp; Encrypted</strong>
-              <p style="color:#DFCED1;margin:4px 0 0;">আপনার সেশন ও লেনদেন সম্পূর্ণ নিরাপদ HttpOnly এনক্রিপ্টেড কুকির মাধ্যমে সুরক্ষিত।</p>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.55;">
+            <div style="padding:11px 12px;border-radius:13px;background:rgba(20,0,8,0.62);border:1px solid rgba(169,27,60,0.52);">
+              <strong style="color:#D9A008;display:block;margin-bottom:3px;">SSL Encrypted Session</strong>
+              <p style="color:#DFCED1;margin:0;">Your account and transactions are protected using encrypted HttpOnly session cookies.</p>
             </div>
-            <button type="button" class="cs-action-btn" onclick="closeAccSectionModal(); openChangePasswordModal();">🔑 পাসওয়ার্ড পরিবর্তন করুন</button>
+            <button type="button" class="cs-action-btn" onclick="closeAccSectionModal(); openChangePasswordModal();">Change Password</button>
           </div>
         `;
       } else if (type === 'settings') {
-        titleEl.textContent = '⚙️ Settings';
+        titleEl.innerHTML = iconWrap('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>') + 'Settings';
         bodyEl.innerHTML = `
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <button type="button" class="px-acc-item" style="background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);" onclick="closeAccSectionModal(); openChangePasswordModal();"><span>🔑 পাসওয়ার্ড পরিবর্তন</span><span>›</span></button>
-            <button type="button" class="px-acc-item" style="background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);" onclick="closeAccSectionModal(); openLanguageModal();"><span>🌐 ভাষা পরিবর্তন</span><span>›</span></button>
-            <button type="button" class="px-acc-item" style="background:rgba(20,0,8,0.6);border:1px solid rgba(181,42,67,0.5);" onclick="closeAccSectionModal(); openTermsModal();"><span>📄 নিয়ম ও শর্তাবলী</span><span>›</span></button>
+            <button type="button" class="px-acc-item" style="background:rgba(20,0,8,0.62);border:1px solid rgba(169,27,60,0.52);" onclick="closeAccSectionModal(); openChangePasswordModal();"><span class="px-acc-item-left"><span class="px-acc-item-ico">${iconWrap('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>').replace('margin-right:6px;', '')}</span><span>Change Password</span></span><span style="color:#FFFFFF;">›</span></button>
+            <button type="button" class="px-acc-item" style="background:rgba(20,0,8,0.62);border:1px solid rgba(169,27,60,0.52);" onclick="closeAccSectionModal(); openLanguageModal();"><span class="px-acc-item-left"><span class="px-acc-item-ico">${iconWrap('<circle cx="12" cy="12" r="9"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>').replace('margin-right:6px;', '')}</span><span>Language</span></span><span style="color:#FFFFFF;">›</span></button>
+            <button type="button" class="px-acc-item" style="background:rgba(20,0,8,0.62);border:1px solid rgba(169,27,60,0.52);" onclick="closeAccSectionModal(); openTermsModal();"><span class="px-acc-item-left"><span class="px-acc-item-ico">${iconWrap('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>').replace('margin-right:6px;', '')}</span><span>Terms &amp; Conditions</span></span><span style="color:#FFFFFF;">›</span></button>
           </div>
         `;
       }
