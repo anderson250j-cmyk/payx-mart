@@ -2090,7 +2090,7 @@
       }
       .dt-input-wrap input::placeholder { color: #9F8589; }
 
-      .dt-amt-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .dt-amt-row { display: grid; grid-template-columns: 0.85fr 0.85fr 0.9fr 1.5fr; gap: 6px; }
       .dt-amt-pill {
         height: 27px; border-radius: 20px;
         background: transparent; border: 1px solid #8B193A;
@@ -2462,7 +2462,7 @@
       }
       .mh-input input::placeholder { color: #9F8589; }
 
-      .mh-amts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+      .mh-amts { display: grid; grid-template-columns: 0.82fr 0.82fr 0.88fr 1.62fr; gap: 6px; }
       .mh-amt {
         height: 38px; border-radius: 30px; padding: 0 4px;
         border: 1.5px solid #6E102B; background: rgba(20,0,8,0.45);
@@ -3038,7 +3038,7 @@
               <button type="button" class="dt-amt-pill" data-dtamt="20" onclick="dtSelectAmount(20)">৳20</button>
               <button type="button" class="dt-amt-pill" data-dtamt="50" onclick="dtSelectAmount(50)">৳50</button>
               <button type="button" class="dt-amt-pill" data-dtamt="100" onclick="dtSelectAmount(100)">৳100</button>
-              <button type="button" class="dt-amt-pill active" data-dtamt="312" onclick="dtSelectAmount(312)">৳312 (+1 Coin)</button>
+              <button type="button" class="dt-amt-pill active" data-dtamt="312" onclick="dtSelectAmount(312)">৳312+=(1 coin)</button>
             </div>
 
             <button type="button" class="dt-submit-btn" onclick="dtSubmitRecharge()">⚡ ইনস্ট্যান্ট রিচার্জ করুন</button>
@@ -3392,7 +3392,7 @@
           <button type="button" class="mh-amt" data-mhamt="20" onclick="mhSelectAmt(20)">৳20</button>
           <button type="button" class="mh-amt" data-mhamt="50" onclick="mhSelectAmt(50)">৳50</button>
           <button type="button" class="mh-amt" data-mhamt="100" onclick="mhSelectAmt(100)">৳100</button>
-          <button type="button" class="mh-amt active" data-mhamt="312" onclick="mhSelectAmt(312)">৳312 (+1)</button>
+          <button type="button" class="mh-amt active" data-mhamt="312" onclick="mhSelectAmt(312)">৳312+=(1 coin)</button>
         </div>
 
         <button type="button" class="mh-cta" onclick="mhSubmitRecharge()">⚡ ইনস্ট্যান্ট রিচার্জ করুন</button>
@@ -4198,7 +4198,7 @@
             <button type="button" onclick="setRechargeAmount(50)" data-amt="50" class="amount-chip-btn h-[30px] rounded-[18px] text-[12px] font-bold transition flex items-center justify-center border border-[#444444] text-[#F5F2EF] cursor-pointer" style="background: #202020;">৳50</button>
             <button type="button" onclick="setRechargeAmount(100)" data-amt="100" class="amount-chip-btn h-[30px] rounded-[18px] text-[12px] font-bold transition flex items-center justify-center border border-[#444444] text-[#F5F2EF] cursor-pointer" style="background: #202020;">৳100</button>
             <button type="button" onclick="setRechargeAmount(312)" data-amt="312" class="amount-chip-btn h-[30px] rounded-[18px] text-[12px] font-bold transition flex items-center justify-center gap-1 border-2 border-[#D99B00] text-[#D99B00] cursor-pointer whitespace-nowrap px-1" style="background: #302400; box-shadow: 0 0 7px rgba(217,155,0,0.2);">
-              <span>৳312 (+1 Coin)</span>
+              <span>৳312+=(1 coin)</span>
               <span class="w-[14px] h-[14px] rounded-full bg-[#D99B00] text-black text-[9px] font-black inline-flex items-center justify-center leading-none">🪙</span>
             </button>
           </div>
