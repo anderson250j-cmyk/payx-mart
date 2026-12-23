@@ -1001,6 +1001,8 @@
     .px-real-icon-dt { width: 22px; height: 22px; border-radius: 6px; }
     .px-real-icon-mfs { width: 38px; height: 38px; border-radius: 10px; }
     .px-real-icon-ip { width: 24px; height: 24px; border-radius: 7px; }
+    .px-real-icon-pill { width: 16px; height: 16px; border-radius: 4px; }
+    .px-real-icon-pack { width: 32px; height: 32px; border-radius: 9px; }
 
     #mh-recharge-card,
     #mh-service-slot {
@@ -1224,10 +1226,13 @@
       }
     }
     .mh-service-slot #subview-drive .drive-op-filter {
-      padding: 4px 10px !important;
+      padding: 4px 9px !important;
       font-size: 11px !important;
       white-space: nowrap;
       flex-shrink: 0;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 5px !important;
     }
     .mh-service-slot #drive-search-input,
     .dt-service-slot #drive-search-input {
@@ -4219,12 +4224,12 @@
 
           <!-- Operator Filter Pills -->
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
-            <button type="button" onclick="filterDriveByOp('all')" class="drive-op-filter active px-3 py-1 rounded-xl text-xs font-bold bg-[#D4980E] text-[#17120A]" data-dop="all">সকল</button>
-            <button type="button" onclick="filterDriveByOp('GP')" class="drive-op-filter px-3 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-dop="GP">GP</button>
-            <button type="button" onclick="filterDriveByOp('Robi')" class="drive-op-filter px-3 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-dop="Robi">Robi</button>
-            <button type="button" onclick="filterDriveByOp('BL')" class="drive-op-filter px-3 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-dop="BL">Banglalink</button>
-            <button type="button" onclick="filterDriveByOp('Airtel')" class="drive-op-filter px-3 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-dop="Airtel">Airtel</button>
-            <button type="button" onclick="filterDriveByOp('TT')" class="drive-op-filter px-3 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-dop="TT">Teletalk</button>
+            <button type="button" onclick="filterDriveByOp('all')" class="drive-op-filter active inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-[#D4980E] text-[#17120A]" data-dop="all">সকল</button>
+            <button type="button" onclick="filterDriveByOp('GP')" class="drive-op-filter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-dop="GP"><img src="./assets/icons/gp.png" alt="GP" class="px-real-icon px-real-icon-pill" />GP</button>
+            <button type="button" onclick="filterDriveByOp('Robi')" class="drive-op-filter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-dop="Robi"><img src="./assets/icons/robi.png" alt="Robi" class="px-real-icon px-real-icon-pill" />Robi</button>
+            <button type="button" onclick="filterDriveByOp('BL')" class="drive-op-filter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-dop="BL"><img src="./assets/icons/bl.png" alt="Banglalink" class="px-real-icon px-real-icon-pill" />Banglalink</button>
+            <button type="button" onclick="filterDriveByOp('Airtel')" class="drive-op-filter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-dop="Airtel"><img src="./assets/icons/airtel.png" alt="Airtel" class="px-real-icon px-real-icon-pill" />Airtel</button>
+            <button type="button" onclick="filterDriveByOp('TT')" class="drive-op-filter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-dop="TT"><img src="./assets/icons/teletalk.png" alt="Teletalk" class="px-real-icon px-real-icon-pill" />Teletalk</button>
           </div>
 
           <!-- Drive Search -->
@@ -7221,14 +7226,30 @@
     let selectedDriveOp = 'all';
     let driveSearchQuery = '';
 
+    function getOfficialOpIconPath(op) {
+      const k = String(op || '').trim().toUpperCase();
+      if (k === 'GP' || k === 'GRAMEENPHONE' || k === 'SK' || k === 'SKITTO') return './assets/icons/gp.png';
+      if (k === 'ROBI' || k === 'RB') return './assets/icons/robi.png';
+      if (k === 'AIRTEL' || k === 'AT') return './assets/icons/airtel.png';
+      if (k === 'BL' || k === 'BANGLALINK') return './assets/icons/bl.png';
+      if (k === 'TT' || k === 'TELETALK') return './assets/icons/teletalk.png';
+      if (k === 'BRILLIANT' || k === 'BT') return './assets/icons/brilliant.png';
+      if (k === 'ALAP' || k === 'ALAAP' || k === 'AP') return './assets/icons/alap.png';
+      return './assets/icons/gp.png';
+    }
+
+    function cleanPackValidity(val) {
+      return String(val || '').replace(/\b(days?)\s+\1\b/gi, '$1').trim();
+    }
+
     function filterDriveByOp(op) {
       selectedDriveOp = op;
       document.querySelectorAll('.drive-op-filter').forEach(btn => {
         const dop = btn.getAttribute('data-dop');
         if (dop === op) {
-          btn.className = 'drive-op-filter active px-3 py-1 rounded-xl text-xs font-bold bg-[#D4980E] text-[#17120A]';
+          btn.className = 'drive-op-filter active inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-[#D4980E] text-[#17120A]';
         } else {
-          btn.className = 'drive-op-filter px-3 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]';
+          btn.className = 'drive-op-filter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]';
         }
       });
       renderDrivePacks();
@@ -7254,18 +7275,18 @@
         return;
       }
       container.innerHTML = filtered.map(item => `
-        <div class="card-2 p-3 flex items-center justify-between gap-3 border border-[#3A1B1E] hover:border-[#E11D48]/50 transition rounded-2xl bg-[#241214]">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-[#E11D48]/20 text-[#E11D48] border border-[#E11D48]/30">${item.op}</span>
-              <span class="text-xs font-bold text-white truncate">${item.title}</span>
+        <div class="card-2 p-3 flex items-center justify-between gap-2.5 border border-[#3A1B1E] hover:border-[#E11D48]/50 transition rounded-2xl bg-[#241214]">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <img src="${getOfficialOpIconPath(item.op)}" alt="${item.op}" class="px-real-icon px-real-icon-pack" />
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-white truncate">${item.title}</div>
+              <div class="flex items-center flex-wrap gap-1.5 mt-1 text-[11px]">
+                <span class="text-[#A89894] line-through text-[10px]">৳${item.regularPrice}</span>
+                <span class="text-[#D4980E] font-black text-xs">৳${item.offerPrice}</span>
+                <span class="text-[#2ECC71] font-bold bg-[#2ECC71]/10 px-1.5 py-0.5 rounded text-[10px]">ক্যাশব্যাক ৳${item.cashback}</span>
+              </div>
+              <p class="text-[10px] text-[#A89894] mt-0.5">${cleanPackValidity(item.validity)}</p>
             </div>
-            <div class="flex items-center gap-2 mt-1 text-[11px]">
-              <span class="text-[#A89894] line-through text-[10px]">৳${item.regularPrice}</span>
-              <span class="text-[#D4980E] font-black text-xs">৳${item.offerPrice}</span>
-              <span class="text-[#2ECC71] font-bold bg-[#2ECC71]/10 px-1.5 py-0.5 rounded text-[10px]">ক্যাশব্যাক ৳${item.cashback}</span>
-            </div>
-            <p class="text-[10px] text-[#A89894] mt-0.5">${item.validity}</p>
           </div>
           <button type="button" onclick="buyDrivePack('${item.id}', '${String(item.title).replace(/'/g, "\\'")}', ${item.offerPrice}, ${item.cashback || 0}, '${item.op || ''}')" class="btn-primary py-1.5 px-3 text-xs shrink-0 rounded-xl">
             অফার নিন
@@ -7341,13 +7362,13 @@
         filtered = filtered.filter(p => p.type === selectedRegFilter);
       }
       container.innerHTML = filtered.map(item => `
-        <div class="card-2 p-3 flex items-center justify-between gap-3 border border-[#3A1B1E] hover:border-[#D4980E]/50 transition rounded-2xl bg-[#241214]">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-[#3A1B1E] text-[#D4980E]">${item.op}</span>
-              <span class="text-xs font-bold text-white truncate">${item.title}</span>
+        <div class="card-2 p-3 flex items-center justify-between gap-2.5 border border-[#3A1B1E] hover:border-[#D4980E]/50 transition rounded-2xl bg-[#241214]">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <img src="${getOfficialOpIconPath(item.op)}" alt="${item.op}" class="px-real-icon px-real-icon-pack" />
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-white truncate">${item.title}</div>
+              <p class="text-[11px] text-[#A89894] mt-0.5">${cleanPackValidity(item.validity)} মেয়াদ • সকল সিমে সক্রিয়</p>
             </div>
-            <p class="text-[11px] text-[#A89894] mt-0.5">${item.validity} মেয়াদ • সকল সিমে সক্রিয়</p>
           </div>
           <button type="button" onclick="buyRegularPack('${item.id}', '${String(item.title).replace(/'/g, "\\'")}', ${item.price}, '${item.op || ''}')" class="btn-primary py-1.5 px-3 text-xs shrink-0 rounded-xl">
             ৳${item.price} কিনুন
