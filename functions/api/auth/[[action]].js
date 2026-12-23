@@ -24,6 +24,99 @@ export async function onRequest(context) {
   // Use a separate derived secret for user tokens so user & admin cookies can never collide
   const userSecret = await sha256Hex(`USER_TOKEN:${env.ADMIN_SESSION_SECRET}`);
 
+  // GET /api/auth/config — Public Google Sign-In config (Web Client ID is public by design)
+  if (method === 'GET' && action === 'config') {
+    const clientId = String(env.GOOGLE_CLIENT_ID || '').trim();
+    return json({
+      success: true,
+      googleEnabled: Boolean(clientId && clientId.length > 10),
+      googleClientId: clientId
+    });
+  }
+
+  // POST /api/auth/google — Verify real Google ID token server-side & sign in / auto-create D1 user
+  if (method === 'POST' && action === 'google') {
+    const clientId = String(env.GOOGLE_CLIENT_ID || '').trim();
+    if (!clientId || clientId.length < 10) {
+      return json({
+        success: false,
+        googleNotConfigured: true,
+        message: 'Google Sign-In এখনো কনফিগার করা হয়নি। Cloudflare Pages-এ GOOGLE_CLIENT_ID এনভায়রনমেন্ট ভ্যারিয়েবল যোগ করুন।'
+      }, 503);
+    }
+
+    let body = {};
+    try { body = await request.json(); } catch { return json({ success: false, message: 'অবৈধ রিকোয়েস্ট।' }, 400); }
+
+    const credential = String(body.credential || '').trim();
+    if (!credential || credential.split('.').length !== 3) {
+      return json({ success: false, message: 'অবৈধ Google টোকেন।' }, 400);
+    }
+
+    let info = null;
+    try {
+      const verifyRes = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
+      );
+      if (!verifyRes.ok) {
+        return json({ success: false, message: 'Google টোকেন যাচাই ব্যর্থ হয়েছে। আবার চেষ্টা করুন।' }, 401);
+      }
+      info = await verifyRes.json();
+    } catch {
+      return json({ success: false, message: 'Google সার্ভারে সংযোগ করা যায়নি।' }, 502);
+    }
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    const audOk = String(info.aud || '') === clientId;
+    const issOk = info.iss === 'https://accounts.google.com' || info.iss === 'accounts.google.com';
+    const expOk = Number(info.exp || 0) > nowSec;
+    const emailVerified = info.email_verified === true || info.email_verified === 'true';
+    const email = String(info.email || '').trim().toLowerCase().slice(0, 120);
+    const sub = String(info.sub || '').trim();
+    const gName = String(info.name || email.split('@')[0] || 'PayxMarket User').trim().slice(0, 80);
+
+    if (!audOk || !issOk || !expOk || !emailVerified || !email || !sub) {
+      return json({ success: false, message: 'Google অ্যাকাউন্ট ভেরিফিকেশন অসম্পূর্ণ বা অবৈধ।' }, 401);
+    }
+
+    let userRow = await env.DB.prepare('SELECT * FROM users WHERE LOWER(email) = ? LIMIT 1').bind(email).first();
+
+    if (!userRow) {
+      const placeholderPhone = `G-${sub.slice(-14)}`;
+      // Ensure placeholder uniqueness even in extreme edge cases
+      const phoneTaken = await env.DB.prepare('SELECT id FROM users WHERE phone = ?').bind(placeholderPhone).first();
+      const finalPhone = phoneTaken ? `G-${randomHex(6)}` : placeholderPhone;
+      const salt = randomHex(16);
+      const hash = await sha256Hex(`GOOGLE_OAUTH:${randomHex(32)}`);
+      const userCode = `PX-${Math.floor(100000 + Math.random() * 900000)}`;
+
+      const insert = await env.DB.prepare(
+        'INSERT INTO users (user_code, name, phone, email, password_salt, password_hash, role, wallet_balance, drive_balance, status) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?)'
+      ).bind(userCode, gName, finalPhone, email, salt, hash, 'Retailer', 'active').run();
+
+      const newId = insert.meta?.last_row_id;
+      userRow = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(newId).first();
+    } else if (userRow.status === 'blocked') {
+      return json({ success: false, message: 'আপনার অ্যাকাউন্টটি স্থগিত করা হয়েছে। সাপোর্টে যোগাযোগ করুন।' }, 403);
+    }
+
+    const token = await signToken(userSecret, {
+      uid: userRow.id,
+      phone: userRow.phone,
+      email: userRow.email || email,
+      iat: nowSec,
+      exp: nowSec + USER_TTL_SEC
+    });
+
+    const cookie = `${USER_COOKIE}=${encodeURIComponent(token)}; Path=/; Max-Age=${USER_TTL_SEC}; HttpOnly; Secure; SameSite=Lax`;
+    return json({
+      success: true,
+      authenticated: true,
+      message: 'Google অ্যাকাউন্ট দিয়ে সফলভাবে লগইন হয়েছে!',
+      user: sanitizeUser(userRow)
+    }, 200, { 'Set-Cookie': cookie });
+  }
+
   // POST /api/auth/register
   if (method === 'POST' && action === 'register') {
     let body = {};

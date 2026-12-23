@@ -10,6 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+  <!-- Google Identity Services (Official Google Sign-In) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -5114,6 +5117,41 @@
           <h2>Account</h2>
         </div>
 
+        <!-- GUEST / NOT LOGGED IN VIEW (Shown until real Google Sign-In succeeds) -->
+        <section id="px-acc-guest-view" class="px-acc-card" style="text-align:center;padding:28px 20px;display:flex;flex-direction:column;align-items:center;gap:14px;">
+          <div class="px-acc-avatar" style="width:76px;height:76px;">
+            <svg width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div>
+            <h3 style="margin:0;font-family:var(--font-display);font-size:20px;font-weight:800;color:#F7F5F4;">লগইন / সাইন আপ করুন</h3>
+            <p style="margin:6px auto 0;font-size:12.5px;line-height:1.55;color:#DFCED1;max-width:300px;">
+              অফার কেনা, মোবাইল রিচার্জ, অ্যাড মানি ও অর্ডার হিস্ট্রি দেখতে আপনার <strong>Google অ্যাকাউন্ট</strong> দিয়ে নিরাপদে লগইন করুন।
+            </p>
+          </div>
+
+          <div id="px-acc-google-btn-wrap" style="min-height:44px;display:flex;align-items:center;justify-content:center;width:100%;"></div>
+
+          <button type="button" id="px-acc-google-fallback-btn" onclick="triggerGoogleSignIn()" style="width:100%;max-width:300px;height:44px;border-radius:999px;border:1.5px solid rgba(217,155,0,0.65);background:linear-gradient(135deg,#FFFFFF 0%,#F2EFE9 100%);color:#160108;font-family:var(--font-display);font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.35);">
+            <svg width="20" height="20" viewBox="0 0 24 24">
+              <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+              <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"/>
+              <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+
+          <p id="px-acc-google-status" style="margin:0;font-size:11px;color:#C7B7BC;max-width:300px;"></p>
+
+          <div style="width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px;">
+            <div style="padding:9px 6px;border-radius:12px;background:rgba(20,0,8,0.58);border:1px solid rgba(181,42,67,0.5);font-size:10.5px;color:#DFCED1;font-weight:600;">দ্রুত রিচার্জ</div>
+            <div style="padding:9px 6px;border-radius:12px;background:rgba(20,0,8,0.58);border:1px solid rgba(181,42,67,0.5);font-size:10.5px;color:#DFCED1;font-weight:600;">নিরাপদ ওয়ালেট</div>
+            <div style="padding:9px 6px;border-radius:12px;background:rgba(20,0,8,0.58);border:1px solid rgba(181,42,67,0.5);font-size:10.5px;color:#DFCED1;font-weight:600;">রিওয়ার্ড কয়েন</div>
+          </div>
+        </section>
+
+        <!-- AUTHENTICATED VIEW (Shown ONLY after real login) -->
+        <div id="px-acc-authed-view" class="hidden" style="display:none;flex-direction:column;gap:14px;">
         <!-- Top User Card -->
         <section class="px-acc-card">
           <div class="px-acc-top">
@@ -5243,6 +5281,7 @@
           </div>
           <button type="button" class="px-acc-contact-btn" onclick="openSupportModal()">Contact Us ›</button>
         </section>
+        </div> <!-- /#px-acc-authed-view -->
       </div>
 
       <!-- Hidden container keeping existing IDs & owner controls intact for JS compatibility -->
@@ -5773,39 +5812,33 @@
   </div>
 
   <!-- Cloud Account Sign In / Register Modal (Cloudflare D1) -->
-  <div id="cloud-auth-modal" class="hidden fixed inset-0 z-[120] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#14110D] border border-[#2A2218] rounded-2xl w-full max-w-sm p-5 flex flex-col gap-3.5 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 id="cloud-auth-title" class="font-display font-extrabold text-base text-[#F5F2EF]">PayxMarket লগইন</h3>
-          <p class="text-[11px] text-[#9E9488]">আপনার রিয়েল ক্লাউড ওয়ালেট অ্যাকাউন্ট</p>
-        </div>
-        <button onclick="closeModal('cloud-auth-modal')" class="w-8 h-8 rounded-lg bg-[#1C1712] text-[#9E9488] hover:text-white font-bold">✕</button>
+  <!-- Real Google Sign-In / Sign-Up Modal (Wine & Deepened Gold Theme) -->
+  <div id="cloud-auth-modal" class="hidden fixed inset-0 z-[240] bg-black/80 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('cloud-auth-modal')">
+    <div style="width:100%;max-width:370px;border-radius:26px;padding:24px 20px 20px;background:linear-gradient(165deg,#340614 0%,#1C030B 60%,#120207 100%);border:1.5px solid rgba(217,155,0,0.48);box-shadow:0 24px 60px rgba(0,0,0,0.72),0 0 32px rgba(217,155,0,0.14);text-align:center;color:#F7F5F4;position:relative;display:flex;flex-direction:column;gap:14px;">
+      <button type="button" onclick="closeModal('cloud-auth-modal')" class="cs-close-btn" aria-label="বন্ধ করুন">✕</button>
+      <div class="px-acc-avatar" style="width:68px;height:68px;margin:2px auto 0;">
+        <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       </div>
-
-      <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#0F0C08] rounded-xl border border-[#241E17]">
-        <button type="button" onclick="switchCloudAuthMode('login')" id="ca-tab-login" class="py-1.5 rounded-lg text-xs font-bold bg-[#D99B00] text-[#0A0806]">লগইন</button>
-        <button type="button" onclick="switchCloudAuthMode('register')" id="ca-tab-register" class="py-1.5 rounded-lg text-xs font-bold text-[#9E9488]">নতুন অ্যাকাউন্ট</button>
-      </div>
-
-      <div id="ca-name-wrap" class="hidden">
-        <label class="text-[11px] text-[#9E9488] block mb-1">পূর্ণ নাম</label>
-        <input type="text" id="ca-name" placeholder="আপনার নাম" class="input-field text-xs" />
-      </div>
-
       <div>
-        <label class="text-[11px] text-[#9E9488] block mb-1">মোবাইল নম্বর (১১ ডিজিট)</label>
-        <input type="tel" id="ca-phone" placeholder="01XXXXXXXXX" class="input-field text-xs font-mono" />
+        <h3 id="cloud-auth-title" style="margin:0;font-family:var(--font-display);font-size:19px;font-weight:800;color:#F7F5F4;">Google দিয়ে লগইন করুন</h3>
+        <p style="margin:6px auto 0;font-size:12.5px;line-height:1.55;color:#DFCED1;">
+          যেকোনো অফার কেনা, রিচার্জ বা অর্ডার করতে অবশ্যই একটি ভেরিফাইড Google অ্যাকাউন্ট দিয়ে লগইন / সাইন আপ করতে হবে।
+        </p>
       </div>
 
-      <div>
-        <label class="text-[11px] text-[#9E9488] block mb-1">পাসওয়ার্ড</label>
-        <input type="password" id="ca-pass" placeholder="কমপক্ষে ৬ অক্ষর" class="input-field text-xs" />
-      </div>
+      <div id="ca-google-btn-wrap" style="min-height:44px;display:flex;align-items:center;justify-content:center;width:100%;"></div>
 
-      <button type="button" onclick="submitCloudAuth()" id="ca-submit-btn" class="btn-primary w-full text-sm">
-        লগইন করুন →
+      <button type="button" id="ca-google-fallback-btn" onclick="triggerGoogleSignIn()" style="width:100%;height:46px;border-radius:999px;border:1.5px solid rgba(217,155,0,0.65);background:linear-gradient(135deg,#FFFFFF 0%,#F2EFE9 100%);color:#160108;font-family:var(--font-display);font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,0.38);">
+        <svg width="20" height="20" viewBox="0 0 24 24">
+          <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+          <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
+        </svg>
+        <span>Continue with Google</span>
       </button>
+
+      <p id="ca-google-status" style="margin:0;font-size:11px;color:#C7B7BC;"></p>
     </div>
   </div>
 
@@ -6696,9 +6729,39 @@
     };
     let lastOrderServerUser = null;
 
+    let googleClientId = '';
+    let googleGsiInitialized = false;
+
+    function syncAccountAuthViews() {
+      const guestEl = document.getElementById('px-acc-guest-view');
+      const authEl = document.getElementById('px-acc-authed-view');
+      if (guestEl && authEl) {
+        if (cloudUserAuthed) {
+          guestEl.style.display = 'none';
+          guestEl.classList.add('hidden');
+          authEl.style.display = 'flex';
+          authEl.classList.remove('hidden');
+        } else {
+          guestEl.style.display = 'flex';
+          guestEl.classList.remove('hidden');
+          authEl.style.display = 'none';
+          authEl.classList.add('hidden');
+        }
+      }
+      if (!cloudUserAuthed) {
+        const hb = document.getElementById('header-balance');
+        const mhb = document.getElementById('mh-header-balance');
+        const dhb = document.getElementById('dt-header-balance');
+        if (hb) hb.textContent = 'লগইন';
+        if (mhb) mhb.textContent = 'লগইন';
+        if (dhb) dhb.textContent = 'লগইন';
+      }
+    }
+
     function applyServerUser(u) {
       if (!u) return;
       cloudUserAuthed = true;
+      appState.role = 'user';
       appState.walletBalance = Number(u.walletBalance || 0);
       appState.rewardCoins = Number(u.rewardCoins || 0);
       appState.lifetimeSpend = Number(u.lifetimeSpend || 0);
@@ -6709,98 +6772,126 @@
         email: u.email || appState.userProfile.email
       };
       if (typeof syncUI === 'function') syncUI();
+      syncAccountAuthViews();
     }
 
-    async function refreshCloudOrders() {
-      if (!cloudUserAuthed) return;
+    async function handleGoogleCredentialResponse(response) {
+      const credential = response && response.credential;
+      if (!credential) {
+        showToast('Google লগইন সম্পন্ন হয়নি।', 'error');
+        return;
+      }
       try {
-        const res = await fetch('/api/orders/my', { credentials: 'same-origin' });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data.success && Array.isArray(data.transactions)) {
-          appState.ledger = data.transactions.map(t => ({
-            id: t.trx_id,
-            title: t.title,
-            desc: t.title,
-            amount: Number(t.amount || 0),
-            type: t.tx_type,
-            status: t.status,
-            time: t.created_at
-          }));
-          if (typeof renderLedger === 'function') renderLedger();
-        }
-      } catch {}
-    }
-
-    async function loadCloudSession() {
-      try {
-        const [meRes, infoRes] = await Promise.all([
-          fetch('/api/auth/me', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).catch(() => null),
-          fetch('/api/payment/info').then(r => r.ok ? r.json() : null).catch(() => null)
-        ]);
-        if (infoRes && infoRes.success && infoRes.info) {
-          paymentGatewayInfo = infoRes.info;
-          updateGatewayNumberUI();
-        }
-        if (meRes && meRes.success && meRes.authenticated && meRes.user) {
-          applyServerUser(meRes.user);
-          refreshCloudOrders();
-        }
-      } catch {}
-    }
-
-    function openCloudAuthModal(mode = 'login') {
-      switchCloudAuthMode(mode);
-      document.getElementById('cloud-auth-modal')?.classList.remove('hidden');
-    }
-
-    function switchCloudAuthMode(mode) {
-      cloudAuthMode = mode;
-      const isReg = mode === 'register';
-      document.getElementById('ca-name-wrap')?.classList.toggle('hidden', !isReg);
-      const titleEl = document.getElementById('cloud-auth-title');
-      if (titleEl) titleEl.textContent = isReg ? 'PayxMarket রেজিস্ট্রেশন' : 'PayxMarket লগইন';
-      const btn = document.getElementById('ca-submit-btn');
-      if (btn) btn.textContent = isReg ? 'অ্যাকাউন্ট তৈরি করুন →' : 'লগইন করুন →';
-      const tLogin = document.getElementById('ca-tab-login');
-      const tReg = document.getElementById('ca-tab-register');
-      if (tLogin) tLogin.className = isReg ? 'py-1.5 rounded-lg text-xs font-bold text-[#9E9488]' : 'py-1.5 rounded-lg text-xs font-bold bg-[#D99B00] text-[#0A0806]';
-      if (tReg) tReg.className = isReg ? 'py-1.5 rounded-lg text-xs font-bold bg-[#D99B00] text-[#0A0806]' : 'py-1.5 rounded-lg text-xs font-bold text-[#9E9488]';
-    }
-
-    async function submitCloudAuth() {
-      const name = (document.getElementById('ca-name')?.value || '').trim();
-      const phone = (document.getElementById('ca-phone')?.value || '').trim();
-      const password = document.getElementById('ca-pass')?.value || '';
-      const endpoint = cloudAuthMode === 'register' ? '/api/auth/register' : '/api/auth/login';
-      const body = cloudAuthMode === 'register' ? { name, phone, password } : { phone, password };
-
-      try {
-        const res = await fetch(endpoint, {
+        const res = await fetch('/api/auth/google', {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
+          body: JSON.stringify({ credential })
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.success) {
-          showToast(data.message || 'লগইন/রেজিস্ট্রেশন ব্যর্থ হয়েছে।', 'error');
+        if (!res.ok || !data.success || !data.user) {
+          showToast(data.message || 'Google লগইন ব্যর্থ হয়েছে।', 'error');
           return;
         }
         applyServerUser(data.user);
         refreshCloudOrders();
         closeModal('cloud-auth-modal');
-        showToast(data.message || 'সফলভাবে লগইন হয়েছে!', 'success');
+        showToast(data.message || 'Google দিয়ে সফলভাবে লগইন হয়েছে!', 'success');
       } catch {
         showToast('সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।', 'error');
       }
     }
 
-    // Guard Check (Requires real server-side D1 account)
+    function renderGoogleButtons() {
+      if (!googleClientId || !window.google?.accounts?.id) return;
+      if (!googleGsiInitialized) {
+        window.google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: handleGoogleCredentialResponse,
+          auto_select: false
+        });
+        googleGsiInitialized = true;
+      }
+      ['px-acc-google-btn-wrap', 'ca-google-btn-wrap'].forEach(id => {
+        const wrap = document.getElementById(id);
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        window.google.accounts.id.renderButton(wrap, {
+          theme: 'outline',
+          size: 'large',
+          shape: 'pill',
+          text: 'continue_with',
+          width: 280
+        });
+      });
+      ['px-acc-google-fallback-btn', 'ca-google-fallback-btn'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.style.display = 'none';
+      });
+      ['px-acc-google-status', 'ca-google-status'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '';
+      });
+    }
+
+    function triggerGoogleSignIn() {
+      if (!googleClientId) {
+        const msg = 'Google Sign-In এখনো সক্রিয় করা হয়নি। Cloudflare Pages-এ GOOGLE_CLIENT_ID সেটআপ করলেই সরাসরি Google লগইন কাজ করবে।';
+        ['px-acc-google-status', 'ca-google-status'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = msg;
+        });
+        showToast(msg, 'error');
+        return;
+      }
+      if (window.google?.accounts?.id) {
+        renderGoogleButtons();
+        window.google.accounts.id.prompt();
+      } else {
+        showToast('Google লগইন স্ক্রিপ্ট লোড হচ্ছে... ১ সেকেন্ড পর আবার চেষ্টা করুন।', 'info');
+        setTimeout(renderGoogleButtons, 700);
+      }
+    }
+
+    async function loadCloudSession() {
+      try {
+        syncAccountAuthViews();
+        const [meRes, infoRes, cfgRes] = await Promise.all([
+          fetch('/api/auth/me', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch('/api/payment/info').then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch('/api/auth/config').then(r => r.ok ? r.json() : null).catch(() => null)
+        ]);
+        if (infoRes && infoRes.success && infoRes.info) {
+          paymentGatewayInfo = infoRes.info;
+          updateGatewayNumberUI();
+        }
+        if (cfgRes && cfgRes.success && cfgRes.googleEnabled && cfgRes.googleClientId) {
+          googleClientId = cfgRes.googleClientId;
+          setTimeout(renderGoogleButtons, 150);
+          setTimeout(renderGoogleButtons, 800);
+        }
+        if (meRes && meRes.success && meRes.authenticated && meRes.user) {
+          applyServerUser(meRes.user);
+          refreshCloudOrders();
+        } else {
+          cloudUserAuthed = false;
+          syncAccountAuthViews();
+        }
+      } catch {
+        syncAccountAuthViews();
+      }
+    }
+
+    function openCloudAuthModal() {
+      document.getElementById('cloud-auth-modal')?.classList.remove('hidden');
+      if (googleClientId) setTimeout(renderGoogleButtons, 50);
+    }
+
+    // Guard Check (Strictly requires verified server-side Google account)
     function requireUserAuth() {
       if (!cloudUserAuthed) {
-        showToast('অর্ডার বা অ্যাড মানি করতে আগে অ্যাকাউন্টে লগইন করুন।', 'info');
-        openCloudAuthModal('login');
+        showToast('যেকোনো অর্ডার বা কেনাকাটা করতে আগে Google দিয়ে লগইন করুন।', 'info');
+        openCloudAuthModal();
         return false;
       }
       return true;
@@ -8849,6 +8940,7 @@
     }
 
     async function redeemRewardCoins() {
+      if (!requireUserAuth()) return;
       if (appState.lifetimeSpend < (appState.settings.lifetimeRedeemThreshold || 1000)) {
         showToast(`৳${appState.settings.lifetimeRedeemThreshold || 1000} লাইফটাইম ট্রানজ্যাকশন পূর্ণ হলে রিডিম আনলক হবে।`, 'error');
         return;
@@ -10292,15 +10384,18 @@
       try {
         await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
       } catch (e) {}
+      cloudUserAuthed = false;
       appState.role = 'guest';
+      appState.walletBalance = 0;
+      appState.rewardCoins = 0;
+      appState.totalCashback = 0;
+      appState.ledger = [];
+      appState.userProfile = { name: '', phone: '', email: '', profession: '', location: '' };
       try { localStorage.removeItem('payx_app_state'); } catch (e) {}
       syncUI();
+      syncAccountAuthViews();
       showToast('সফলভাবে লগআউট সম্পন্ন হয়েছে!', 'success');
-      if (window.innerWidth < 1024 && typeof mhGoHome === 'function') {
-        mhGoHome();
-      } else if (typeof dtGoHome === 'function') {
-        dtGoHome();
-      }
+      if (googleClientId) setTimeout(renderGoogleButtons, 80);
     }
 
   </script>
