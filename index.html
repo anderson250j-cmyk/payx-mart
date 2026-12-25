@@ -8510,10 +8510,10 @@
         }
         if (res.ok && data && data.success === true) {
           lastOrderServerUser = data.user || null;
-          return { ok: true, pending: Boolean(data.pending), data, message: data.message || 'অর্ডারটি সফলভাবে জমা হয়েছে!' };
+          return { ok: true, pending: Boolean(data.pending), data, message: data.message || 'অর্ডার সফলভাবে API দিয়ে সম্পন্ন হয়েছে!' };
         }
         if (data && data.user) applyServerUser(data.user);
-        return { ok: false, data, message: (data && data.message) || 'অর্ডার জমা দেওয়া যায়নি।' };
+        return { ok: false, data, message: (data && data.message) || 'API অর্ডার সম্পন্ন হয়নি (ব্যালেন্স রিফান্ড করা হয়েছে)।' };
       } catch (err) {
         return { ok: false, data: null, message: 'সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।' };
       }
@@ -8550,7 +8550,7 @@
 
       const apiOp = toStuApiOperator(appState.selectedOperator, phone);
       const trxid = `PAYX-REC-${Date.now()}`;
-      showToast('অর্ডারটি অ্যাডমিন প্যানেলে জমা হচ্ছে...', 'info');
+      showToast('API দিয়ে রিচার্জ প্রসেস হচ্ছে...', 'info');
 
       const apiRes = await executeStuApiOrder('recharge', {
         kind: 'recharge',
@@ -8588,7 +8588,7 @@
 
       const apiOp = toStuApiOperator(op, phone);
       const trxid = `PAYX-BND-${Date.now()}`;
-      showToast('বান্ডেল অর্ডার অ্যাডমিন প্যানেলে জমা হচ্ছে...', 'info');
+      showToast('API দিয়ে বান্ডেল অর্ডার প্রসেস হচ্ছে...', 'info');
 
       const apiRes = await executeStuApiOrder('recharge', {
         kind: 'bundle',
@@ -8890,7 +8890,7 @@
       const phone = targetPhone.trim();
       const apiOp = toStuApiOperator(op, phone);
       const trxid = `PAYX-DRV-${Date.now()}`;
-      showToast('ড্রাইভ অফার অর্ডার অ্যাডমিন প্যানেলে জমা হচ্ছে...', 'info');
+      showToast('API দিয়ে ড্রাইভ অফার প্রসেস হচ্ছে...', 'info');
 
       const apiRes = await executeStuApiOrder('recharge', {
         kind: 'drive',
@@ -8975,7 +8975,7 @@
       const phone = targetPhone.trim();
       const apiOp = toStuApiOperator(op, phone);
       const trxid = `PAYX-REG-${Date.now()}`;
-      showToast('রেগুলার প্যাক অর্ডার অ্যাডমিন প্যানেলে জমা হচ্ছে...', 'info');
+      showToast('API দিয়ে রেগুলার প্যাক প্রসেস হচ্ছে...', 'info');
 
       const apiRes = await executeStuApiOrder('recharge', {
         kind: 'regular',
@@ -9149,7 +9149,7 @@
       }
 
       const trxid = `PAYX-BILL-${Date.now()}`;
-      showToast('বিল পেমেন্ট অর্ডার অ্যাডমিন প্যানেলে জমা হচ্ছে...', 'info');
+      showToast('API দিয়ে বিল পেমেন্ট প্রসেস হচ্ছে...', 'info');
 
       const apiRes = await executeStuApiOrder('bill-pay', {
         title: `Bill Pay: ${org}`,
@@ -9297,7 +9297,7 @@
       }
 
       const apiOp = toStuApiOperator(selectedIpApp, phone);
-      showToast('আইপি রিচার্জ অর্ডার অ্যাডমিন প্যানেলে জমা হচ্ছে...', 'info');
+      showToast('API দিয়ে আইপি রিচার্জ প্রসেস হচ্ছে...', 'info');
       const apiRes = await executeStuApiOrder('recharge', {
         kind: 'ip-recharge',
         title: `${selectedIpApp} IP Topup`,

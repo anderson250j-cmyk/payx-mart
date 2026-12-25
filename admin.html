@@ -450,22 +450,10 @@
               </div>
 
               <div class="p-1.5 mt-1 space-y-0.5">
-                <button type="button" onclick="closeAdminProfileMenu(); switchAdminTab('settings');" class="w-full px-3 py-2.5 rounded-xl hover:bg-[#22123F] text-xs font-semibold text-[#EDE9FE] flex items-center justify-between gap-2 transition text-left">
-                  <span class="flex items-center gap-2.5"><span>⚙️</span> Settings &amp; Server</span>
+                <button type="button" onclick="closeAdminProfileMenu(); switchAdminTab('settings');" class="w-full px-3 py-2 rounded-xl hover:bg-[#22123F] text-xs font-semibold text-[#EDE9FE] flex items-center justify-between gap-2 transition text-left">
+                  <span class="flex items-center gap-2.5"><span>⚙️</span> Settings</span>
                   <span class="text-[#8B7FA3]">›</span>
                 </button>
-                <button type="button" onclick="closeAdminProfileMenu(); switchAdminTab('deposits');" class="w-full px-3 py-2.5 rounded-xl hover:bg-[#22123F] text-xs font-semibold text-[#EDE9FE] flex items-center justify-between gap-2 transition text-left">
-                  <span class="flex items-center gap-2.5"><span>💳</span> Balance Requests</span>
-                  <span class="text-[#8B7FA3]">›</span>
-                </button>
-                <button type="button" onclick="closeAdminProfileMenu(); switchAdminTab('notice');" class="w-full px-3 py-2.5 rounded-xl hover:bg-[#22123F] text-xs font-semibold text-[#EDE9FE] flex items-center justify-between gap-2 transition text-left">
-                  <span class="flex items-center gap-2.5"><span>📢</span> Notice Board</span>
-                  <span class="text-[#8B7FA3]">›</span>
-                </button>
-                <a href="./" target="_blank" onclick="closeAdminProfileMenu();" class="w-full px-3 py-2.5 rounded-xl hover:bg-[#22123F] text-xs font-semibold text-[#C4B5FD] flex items-center justify-between gap-2 transition">
-                  <span class="flex items-center gap-2.5"><span>🌐</span> View Main Site</span>
-                  <span class="text-[#8B7FA3]">↗</span>
-                </a>
               </div>
 
               <div class="p-1.5 border-t border-[#A855F7]/20">
@@ -2229,6 +2217,8 @@
         tbody.innerHTML = transactions.map(t => {
           const isPending = t.rawStatus === 'Pending' || t.status === 'পেন্ডিং';
           const canDispatch = Boolean(t.dispatchable);
+          const isShop = Boolean(t.isShop || t.category === 'shop');
+          const isCod = Boolean(t.isCodShop || t.operator === 'Shop-COD');
           const safeId = escHtml(t.id);
           const errTitle = t.lastError ? ` title="সর্বশেষ API ত্রুটি: ${escHtml(t.lastError)}"` : '';
           return `
@@ -2237,7 +2227,8 @@
             <td class="px-4 py-3 text-[#EDE9FE]">${escHtml(t.userName || t.userPhone || '-')}</td>
             <td class="px-4 py-3 font-mono font-bold text-white">${escHtml(t.number)}</td>
             <td class="px-4 py-3 font-semibold text-[#C084FC]">
-              <div>${escHtml(t.operator)} (${escHtml(t.type)})</div>
+              <div>${isShop ? '🛍️ ' : ''}${escHtml(t.operator)} (${escHtml(t.type)})</div>
+              ${t.address ? `<div class="text-[10px] text-[#C4B5FD] truncate max-w-[200px] mt-0.5">📍 ${escHtml(t.address)}</div>` : ''}
               ${t.lastError ? `<div class="text-[9.5px] text-[#FB7185] truncate max-w-[180px] mt-0.5">⚠ ${escHtml(t.lastError)}</div>` : ''}
             </td>
             <td class="px-4 py-3 font-black text-[#22C55E]">৳${t.amount}</td>
@@ -2251,7 +2242,7 @@
               ${isPending ? `
                 ${canDispatch ? `<button type="button" onclick="dispatchTransaction('${safeId}', this)" class="px-2.5 py-1 rounded-lg px-btn-purple text-[10px] font-bold">API পাঠান</button>` : ''}
                 <button type="button" onclick="updateTxStatus('${safeId}', 'সফল')" class="px-2.5 py-1 rounded-lg bg-[#0F2A1F] hover:bg-[#163D2D] border border-[#22C55E]/35 text-[#22C55E] text-[10px] font-bold">সফল</button>
-                <button type="button" onclick="updateTxStatus('${safeId}', 'বাতিল')" class="px-2.5 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] border border-[#FB7185]/35 text-[#FB7185] text-[10px] font-bold">রিফান্ড</button>
+                <button type="button" onclick="updateTxStatus('${safeId}', 'বাতিল', ${isCod})" class="px-2.5 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] border border-[#FB7185]/35 text-[#FB7185] text-[10px] font-bold">${isCod ? 'বাতিল' : 'রিফান্ড'}</button>
               ` : `<span class="text-[10px] text-[#8B7FA3]">নিষ্পন্ন</span>`}
             </td>
           </tr>`;
@@ -2262,11 +2253,13 @@
         mobList.innerHTML = transactions.map((t, idx) => {
           const isPending = t.rawStatus === 'Pending' || t.status === 'পেন্ডিং';
           const canDispatch = Boolean(t.dispatchable);
+          const isShop = Boolean(t.isShop || t.category === 'shop');
+          const isCod = Boolean(t.isCodShop || t.operator === 'Shop-COD');
           const safeId = escHtml(t.id);
           return `
           <div class="px-card rounded-2xl overflow-hidden">
             <button type="button" onclick="toggleMobDrawer('tx', ${idx})" class="w-full px-3 py-2.5 flex items-center gap-2 text-left">
-              <span class="w-7 h-7 rounded-lg bg-[#241342] border border-[#A855F7]/35 text-[#C084FC] flex items-center justify-center text-[11px] shrink-0">⇄</span>
+              <span class="w-7 h-7 rounded-lg bg-[#241342] border border-[#A855F7]/35 text-[#C084FC] flex items-center justify-center text-[11px] shrink-0">${isShop ? '🛍️' : '⇄'}</span>
               <span class="flex-1 min-w-0 text-[12px] font-bold text-white truncate">${escHtml(t.userName || t.number || '-')}</span>
               <span class="text-[12px] font-extrabold text-[#22C55E] tabular-nums whitespace-nowrap shrink-0">৳${t.amount}</span>
               <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold whitespace-nowrap shrink-0 ${statusBadgeCls(t.status)}">
@@ -2282,7 +2275,7 @@
                   <strong class="font-mono text-[#DDD6FE] text-[11px] truncate">${safeId}</strong>
                 </div>
                 <div class="rounded-xl bg-[#150C28] border border-[#A855F7]/20 px-2.5 py-1.5">
-                  <span class="text-[#9C8FB8] block text-[9.5px]">টার্গেট নম্বর</span>
+                  <span class="text-[#9C8FB8] block text-[9.5px]">${isShop ? 'ডেলিভারি ফোন' : 'টার্গেট নম্বর'}</span>
                   <strong class="font-mono text-white text-[11px]">${escHtml(t.number)}</strong>
                 </div>
                 <div class="rounded-xl bg-[#150C28] border border-[#A855F7]/20 px-2.5 py-1.5">
@@ -2291,7 +2284,8 @@
                 </div>
               </div>
 
-              ${t.title ? `<div class="text-[11px] text-[#EDE9FE] px-0.5 truncate">${escHtml(t.title)}</div>` : ''}
+              ${t.title ? `<div class="text-[11px] text-[#EDE9FE] px-0.5 break-words">${escHtml(t.title)}</div>` : ''}
+              ${t.address ? `<div class="rounded-xl bg-[#150C28] border border-[#A855F7]/25 px-2.5 py-1.5 text-[10.5px] text-[#C4B5FD]">📍 ডেলিভারি ঠিকানা: ${escHtml(t.address)}</div>` : ''}
               ${t.lastError ? `<div class="rounded-xl bg-[#2E0F20] border border-[#FB7185]/35 px-2.5 py-1.5 text-[10.5px] text-[#FDA4AF]">⚠ সর্বশেষ API ত্রুটি: ${escHtml(t.lastError)}</div>` : ''}
 
               <div class="flex items-center justify-between text-[11px] px-0.5">
@@ -2309,8 +2303,8 @@
                     <button type="button" onclick="updateTxStatus('${safeId}', 'সফল')" class="py-2 rounded-xl bg-[#0F2A1F] border border-[#22C55E]/35 text-[#22C55E] font-bold text-[11.5px]">
                       ✓ সফল করুন
                     </button>
-                    <button type="button" onclick="updateTxStatus('${safeId}', 'বাতিল')" class="py-2 rounded-xl bg-[#2E0F20] border border-[#FB7185]/35 text-[#FB7185] font-bold text-[11.5px]">
-                      ↺ বাতিল / রিফান্ড
+                    <button type="button" onclick="updateTxStatus('${safeId}', 'বাতিল', ${isCod})" class="py-2 rounded-xl bg-[#2E0F20] border border-[#FB7185]/35 text-[#FB7185] font-bold text-[11.5px]">
+                      ${isCod ? '✕ বাতিল করুন' : '↺ বাতিল / রিফান্ড'}
                     </button>
                   </div>
                 </div>
@@ -2343,9 +2337,12 @@
       if (res.success) fetchAdminApiBalance(true);
     }
 
-    async function updateTxStatus(id, status) {
+    async function updateTxStatus(id, status, isCod = false) {
       if (status === 'বাতিল') {
-        if (!confirm(`আপনি কি "${id}" অর্ডারটি বাতিল করে ইউজারের ওয়ালেটে ব্যালেন্স রিফান্ড করতে চান?`)) return;
+        const promptMsg = isCod
+          ? `আপনি কি "${id}" COD শপ অর্ডারটি বাতিল করতে চান?`
+          : `আপনি কি "${id}" অর্ডারটি বাতিল করে ইউজারের ওয়ালেটে ব্যালেন্স রিফান্ড করতে চান?`;
+        if (!confirm(promptMsg)) return;
       }
       const res = await admApi('/api/admin/transaction/status', 'POST', { id, status });
       admToast(res.message || (res.success ? 'আপডেট সম্পন্ন হয়েছে!' : 'আপডেট ব্যর্থ হয়েছে।'));

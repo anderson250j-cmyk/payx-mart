@@ -299,6 +299,8 @@ export async function onRequest(context) {
       const isPending = t.status === 'Pending';
       const isDebit = t.tx_type === 'debit';
       const cat = String(t.category || '');
+      const isShop = cat === 'shop';
+      const isCodShop = isShop && (t.operator === 'Shop-COD' || meta?.payMethod === 'COD');
       const hasDispatch = Boolean(meta && meta.dispatch && meta.dispatch.apiEndpoint);
       return {
         id: t.trx_id,
@@ -308,14 +310,18 @@ export async function onRequest(context) {
         operator: t.operator || 'All',
         category: cat,
         title: t.title || '',
+        address: meta?.address ? String(meta.address) : '',
+        payMethod: meta?.payMethod ? String(meta.payMethod) : (isCodShop ? 'COD' : isShop ? 'Wallet' : ''),
+        isShop,
+        isCodShop,
         txType: t.tx_type || 'debit',
-        type: t.tx_type === 'credit' ? 'অ্যাড মানি' : (cat || 'অর্ডার'),
+        type: t.tx_type === 'credit' ? 'অ্যাড মানি' : isShop ? (isCodShop ? 'শপ (COD)' : 'শপ (ওয়ালেট)') : (cat || 'অর্ডার'),
         amount: Number(t.amount || 0),
         date: t.created_at,
         rawStatus: t.status,
-        dispatchable: isPending && isDebit && cat !== 'shop' && hasDispatch,
+        dispatchable: isPending && isDebit && !isShop && hasDispatch,
         lastError: meta?.lastError ? String(meta.lastError) : '',
-        status: t.status === 'Completed' ? 'সফল' : t.status === 'Pending' ? 'পেন্ডিং' : t.status === 'Rejected' ? 'বাতিল (রিফান্ড)' : t.status
+        status: t.status === 'Completed' ? 'সফল' : t.status === 'Pending' ? 'পেন্ডিং' : t.status === 'Rejected' ? (isCodShop ? 'বাতিল' : 'বাতিল (রিফান্ড)') : t.status
       };
     });
     return json({ success: true, transactions });
@@ -439,6 +445,9 @@ export async function onRequest(context) {
     }
 
     // Atomic state transition prevents double-refund / double-coin race conditions!
+    const meta = safeParseJson(row.api_response) || {};
+    const isCodShop = row.category === 'shop' && (row.operator === 'Shop-COD' || meta?.payMethod === 'COD');
+
     if (row.status === 'Pending' && row.tx_type === 'debit' && newStatus === 'Rejected') {
       const claim = await env.DB.prepare(
         "UPDATE transactions SET status = 'Rejected' WHERE trx_id = ? AND status = 'Pending'"
@@ -446,11 +455,12 @@ export async function onRequest(context) {
       if (!claim.meta?.changes) {
         return json({ success: false, message: 'অর্ডারটি ইতিমধ্যেই অন্য অ্যাকশনে আপডেট হয়েছে।' }, 409);
       }
-      if (row.user_id) {
+      if (!isCodShop && row.user_id) {
         await env.DB.prepare('UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?')
           .bind(Number(row.amount || 0), row.user_id).run();
+        return json({ success: true, refunded: true, message: `অর্ডার বাতিল করা হয়েছে এবং ৳${Number(row.amount || 0)} ইউজারের ওয়ালেটে রিফান্ড করা হয়েছে!` });
       }
-      return json({ success: true, refunded: true, message: `অর্ডার বাতিল করা হয়েছে এবং ৳${Number(row.amount || 0)} ইউজারের ওয়ালেটে রিফান্ড করা হয়েছে!` });
+      return json({ success: true, refunded: false, message: `COD শপ অর্ডার (${trxId}) বাতিল করা হয়েছে!` });
     }
 
     if (row.status === 'Pending' && row.tx_type === 'debit' && newStatus === 'Completed') {
@@ -462,12 +472,12 @@ export async function onRequest(context) {
       }
       if (row.user_id) {
         const amount = Number(row.amount || 0);
-        const coinAdd = amount >= 312 ? 1 : 0;
+        const coinAdd = row.category !== 'shop' && amount >= 312 ? 1 : 0;
         await env.DB.prepare(
           'UPDATE users SET lifetime_spend = lifetime_spend + ?, reward_coins = reward_coins + ? WHERE id = ?'
         ).bind(amount, coinAdd, row.user_id).run();
       }
-      return json({ success: true, message: `অর্ডার ম্যানুয়ালি "সফল" হিসেবে সম্পন্ন করা হয়েছে!` });
+      return json({ success: true, message: row.category === 'shop' ? `শপ অর্ডার (${trxId}) সফলভাবে সম্পন্ন করা হয়েছে!` : `অর্ডার ম্যানুয়ালি "সফল" হিসেবে সম্পন্ন করা হয়েছে!` });
     }
 
     await env.DB.prepare('UPDATE transactions SET status = ? WHERE trx_id = ?').bind(newStatus, trxId).run();

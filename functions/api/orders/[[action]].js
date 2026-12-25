@@ -1,4 +1,4 @@
-// Server-Side Order Processing (Admin-First Queue: Atomic D1 Wallet Deduction -> Pending in Admin Panel)
+// Server-Side Order Processing (Atomic D1 Wallet Deduction + Direct Live Success TopUp API + Auto-Refund)
 import {
   USER_COOKIE,
   json,
@@ -6,6 +6,8 @@ import {
   verifyToken,
   sanitizeUser
 } from '../../../lib/server.js';
+
+const STU_BASE_URL = 'https://api.successtopup.com/api';
 
 function inferOp(raw, phone = '') {
   const code = String(raw || '').trim().toUpperCase();
@@ -50,8 +52,12 @@ export async function onRequest(context) {
     return json({ success: true, transactions: results || [] });
   }
 
-  // POST /api/orders/create — Atomic balance deduction + queue Pending order for Admin Panel approval/API dispatch
+  // POST /api/orders/create — Atomic balance deduction + DIRECT live Success TopUp API call + auto-refund on failure
   if (method === 'POST' && action === 'create') {
+    if (!env.SUCCESSTOPUP_KEY || !env.SUCCESSTOPUP_SECRET) {
+      return json({ success: false, message: 'রিচার্জ API সার্ভার কনফিগার করা হয়নি।' }, 503);
+    }
+
     const userRow = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(payload.uid).first();
     if (!userRow || userRow.status === 'blocked') {
       return json({ success: false, message: 'অ্যাকাউন্ট স্থগিত করা হয়েছে।' }, 403);
@@ -83,16 +89,21 @@ export async function onRequest(context) {
     }
 
     const trxId = `PX-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 899)}`;
+    let apiEndpoint = '/recharge';
+    let apiPayload = {
+      successtopup_key: env.SUCCESSTOPUP_KEY,
+      successtopup_secret: env.SUCCESSTOPUP_SECRET,
+      trxid: trxId
+    };
     let targetNumber = '';
     let operatorCode = '';
-    let dispatchSpec = null;
 
     if (kind === 'bill-pay') {
+      apiEndpoint = '/bill-pay';
       targetNumber = String(body.billNumber || '').trim();
       operatorCode = String(body.billOperator || '').trim();
-      dispatchSpec = {
-        apiEndpoint: '/bill-pay',
-        kind,
+      apiPayload = {
+        ...apiPayload,
         billOperator: operatorCode,
         billNumber: targetNumber,
         billAmount: amount,
@@ -103,9 +114,8 @@ export async function onRequest(context) {
     } else {
       targetNumber = String(body.number || body.phone || '').trim();
       operatorCode = inferOp(body.operator, targetNumber);
-      dispatchSpec = {
-        apiEndpoint: '/recharge',
-        kind,
+      apiPayload = {
+        ...apiPayload,
         number: targetNumber,
         type: String(body.type || 'prepaid').toLowerCase(),
         operator: operatorCode,
@@ -113,40 +123,55 @@ export async function onRequest(context) {
       };
     }
 
-    // Never store API keys/secrets in D1! Only queue the clean order payload for Admin dispatch.
-    const queueMeta = {
-      dispatch: dispatchSpec,
-      queuedAt: new Date().toISOString()
-    };
-
+    // 2. Call live Success TopUp API directly
+    let apiOk = false;
+    let apiData = {};
     try {
+      const upstream = await fetch(`${STU_BASE_URL}${apiEndpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(apiPayload)
+      });
+      apiData = await upstream.json().catch(() => ({ result: false, message: 'Invalid upstream response' }));
+      apiOk = upstream.ok && apiData && apiData.result === true;
+    } catch (err) {
+      apiData = { result: false, message: err.message || 'Upstream network error' };
+    }
+
+    // 3. Auto-refund if upstream API rejected/failed
+    if (!apiOk) {
+      await env.DB.prepare('UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?').bind(amount, userRow.id).run();
       await env.DB.prepare(
         `INSERT INTO transactions (trx_id, user_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status, api_response)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'debit', ?, 'Pending', ?)`
-      ).bind(
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'debit', ?, 'Failed (Refunded)', ?)`
+      ).bind(trxId, userRow.id, userRow.name, userRow.phone, targetNumber, operatorCode, kind, `${title} (${targetNumber})`, amount, JSON.stringify(apiData).slice(0, 400)).run();
+
+      const freshUser = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userRow.id).first();
+      return json({
+        success: false,
+        refunded: true,
         trxId,
-        userRow.id,
-        userRow.name,
-        userRow.phone,
-        targetNumber,
-        operatorCode,
-        kind,
-        `${title} (${targetNumber})`,
-        amount,
-        JSON.stringify(queueMeta).slice(0, 900)
-      ).run();
-    } catch (err) {
-      // Safe rollback if transaction insert fails
-      await env.DB.prepare('UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?').bind(amount, userRow.id).run();
-      return json({ success: false, message: 'অর্ডার জমা দিতে সমস্যা হয়েছে। ব্যালেন্স ফেরত দেওয়া হয়েছে।' }, 500);
+        user: sanitizeUser(freshUser),
+        message: `${apiData.message || 'API অর্ডার সম্পন্ন হয়নি।'} (আপনার ব্যালেন্স রিফান্ড করা হয়েছে)`
+      }, 400);
     }
+
+    // 4. Success — record transaction + reward coin (>= 312)
+    const coinAdd = amount >= 312 ? 1 : 0;
+    await env.DB.prepare(
+      'UPDATE users SET lifetime_spend = lifetime_spend + ?, reward_coins = reward_coins + ? WHERE id = ?'
+    ).bind(amount, coinAdd, userRow.id).run();
+
+    await env.DB.prepare(
+      `INSERT INTO transactions (trx_id, user_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status, api_response)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'debit', ?, 'Completed', ?)`
+    ).bind(trxId, userRow.id, userRow.name, userRow.phone, targetNumber, operatorCode, kind, `${title} (${targetNumber})`, amount, JSON.stringify(apiData).slice(0, 400)).run();
 
     const updatedUser = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userRow.id).first();
     return json({
       success: true,
-      pending: true,
       trxId,
-      message: `অর্ডারটি সফলভাবে অ্যাডমিন প্যানেলে জমা হয়েছে! (ID: ${trxId}) অ্যাডমিন অনুমোদন করলে দ্রুত সম্পন্ন হবে।`,
+      message: apiData.message || 'অর্ডার সফলভাবে API দিয়ে সম্পন্ন হয়েছে!',
       user: sanitizeUser(updatedUser)
     });
   }

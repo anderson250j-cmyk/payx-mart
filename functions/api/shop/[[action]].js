@@ -69,8 +69,8 @@ export async function onRequest(context) {
 
     if (payMethod === 'Wallet') {
       const deduct = await env.DB.prepare(
-        'UPDATE users SET wallet_balance = wallet_balance - ?, lifetime_spend = lifetime_spend + ? WHERE id = ? AND wallet_balance >= ?'
-      ).bind(total, total, userRow.id, total).run();
+        'UPDATE users SET wallet_balance = wallet_balance - ? WHERE id = ? AND wallet_balance >= ?'
+      ).bind(total, userRow.id, total).run();
       if (!deduct.meta?.changes) {
         return json({
           success: false,
@@ -90,8 +90,9 @@ export async function onRequest(context) {
     const trxId = `SHP-${Date.now().toString(36).toUpperCase()}`;
     const itemSummary = verifiedItems.map(i => `${i.name} ×${i.qty}`).join(', ').slice(0, 140);
     const title = `Shop Order (${payMethod}): ${itemSummary}`;
-    const txStatus = payMethod === 'Wallet' ? 'Completed' : 'Pending';
-    const operator = payMethod === 'Wallet' ? 'Shop' : 'Shop-COD';
+    // All shop orders (both Wallet and COD) go straight to Admin Panel as Pending!
+    const txStatus = 'Pending';
+    const operator = payMethod === 'Wallet' ? 'Shop-Wallet' : 'Shop-COD';
 
     await env.DB.prepare(
       `INSERT INTO transactions (trx_id, user_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status, api_response)
@@ -125,11 +126,12 @@ export async function onRequest(context) {
 
     return json({
       success: true,
+      pending: true,
       trxId,
       total,
       message: payMethod === 'Wallet'
-        ? `✅ শপ অর্ডার সফল হয়েছে! (ID: ${trxId}, ৳${total})`
-        : `✅ Cash on Delivery অর্ডার জমা হয়েছে! (ID: ${trxId}, ৳${total})`,
+        ? `✅ শপ অর্ডার অ্যাডমিন প্যানেলে জমা হয়েছে! (ID: ${trxId}, ৳${total} — ওয়ালেট পেইড)`
+        : `✅ Cash on Delivery অর্ডার অ্যাডমিন প্যানেলে জমা হয়েছে! (ID: ${trxId}, ৳${total})`,
       user: sanitizeUser(updatedUser),
       products
     });
