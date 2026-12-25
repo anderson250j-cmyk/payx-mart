@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn" class="h-full bg-[#090707] text-[#F5F2EF]">
+<html lang="bn" class="h-full bg-[#07030D] text-[#F5F3FF]">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -21,14 +21,15 @@
           },
           colors: {
             px: {
-              bg: '#090707',
-              surface: '#190D0D',
-              surface2: '#211817',
-              line: '#402020',
-              gold: '#FFC400',
-              green: '#00D878',
-              red: '#FF6B5E',
-              muted: '#AAA4A4'
+              bg: '#07030D',
+              surface: '#120A22',
+              surface2: '#1B1033',
+              line: '#3B1E6E',
+              accent: '#A855F7',
+              violet: '#7C3AED',
+              green: '#22C55E',
+              red: '#FB7185',
+              muted: '#9C8FB8'
             }
           }
         }
@@ -38,113 +39,211 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0A0806;
-      --sidebar: #0D0B08;
-      --surface: #14110D;
-      --surface2: #1C1712;
-      --line: #2B2318;
-      --ink: #F5F2EF;
-      --muted: #9E9488;
-      --gold: #FFC400;
+      --bg: #07030D;
+      --sidebar: #0B0516;
+      --surface: #130A24;
+      --surface2: #1C1034;
+      --line: rgba(168, 85, 247, 0.28);
+      --ink: #F5F3FF;
+      --muted: #9C8FB8;
+      --accent: #A855F7;
+      --accent-deep: #7C3AED;
       --green: #22C55E;
-      --red: #EF4444;
+      --red: #FB7185;
+    }
+    html, body {
+      overflow-x: hidden;
     }
     body {
       font-family: 'Hind Siliguri', system-ui, sans-serif;
-      background-color: #0A0806;
+      background-color: #07030D;
       background-image:
-        radial-gradient(circle at 20% 0%, rgba(255, 196, 0, 0.04) 0%, transparent 45%),
-        radial-gradient(circle at 85% 90%, rgba(255, 196, 0, 0.03) 0%, transparent 40%);
-      color: #F5F2EF;
+        radial-gradient(ellipse 65% 42% at 96% 0%, rgba(124, 58, 237, 0.34) 0%, rgba(91, 33, 182, 0.14) 45%, transparent 72%),
+        radial-gradient(ellipse 60% 42% at 0% 92%, rgba(147, 51, 234, 0.26) 0%, rgba(76, 29, 149, 0.12) 48%, transparent 74%),
+        radial-gradient(circle at 50% 40%, rgba(30, 14, 58, 0.55) 0%, transparent 70%);
+      background-attachment: fixed;
+      color: #F5F3FF;
     }
     .px-card {
-      background: linear-gradient(180deg, #16120D 0%, #110E0A 100%);
-      border: 1px solid #2A2218;
-      box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 196, 0, 0.04);
+      background:
+        radial-gradient(circle at 92% 0%, rgba(168, 85, 247, 0.12) 0%, transparent 48%),
+        linear-gradient(155deg, rgba(28, 16, 52, 0.94) 0%, rgba(16, 9, 32, 0.96) 58%, rgba(11, 5, 21, 0.98) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.30);
+      box-shadow:
+        0 12px 30px -14px rgba(0, 0, 0, 0.88),
+        0 0 22px -12px rgba(139, 92, 246, 0.34),
+        inset 0 1px 0 rgba(216, 180, 254, 0.12);
     }
     .px-subcard {
-      background: #1A1510;
-      border: 1px solid #2C2318;
+      background: rgba(13, 7, 26, 0.82);
+      border: 1px solid rgba(168, 85, 247, 0.22);
     }
     .px-input {
-      background: #0F0C09;
-      border: 1px solid #33291C;
-      color: #F5F2EF;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      background: rgba(10, 5, 20, 0.92);
+      border: 1px solid rgba(168, 85, 247, 0.30);
+      color: #F5F3FF;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
     .px-input:focus {
       outline: none;
-      border-color: #FFC400;
-      box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.14);
+      border-color: #A855F7;
+      background: rgba(15, 8, 30, 0.98);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.22), 0 0 18px -6px rgba(168, 85, 247, 0.5);
     }
+    .px-btn-purple,
     .px-btn-gold {
-      background: linear-gradient(135deg, #FFD233 0%, #FFC400 60%, #E0A800 100%);
-      color: #0A0806;
+      background: linear-gradient(135deg, #A855F7 0%, #7C3AED 55%, #5B21B6 100%);
+      color: #FFFFFF;
       font-weight: 800;
-      box-shadow: 0 6px 18px -6px rgba(255, 196, 0, 0.4);
+      border: 1px solid rgba(216, 180, 254, 0.32);
+      box-shadow: 0 8px 22px -6px rgba(124, 58, 237, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: all 0.18s ease;
     }
-    .px-btn-gold:hover { filter: brightness(1.06); }
+    .px-btn-purple:hover,
+    .px-btn-gold:hover { filter: brightness(1.08); }
+    .px-btn-purple:active,
     .px-btn-gold:active { transform: scale(0.98); }
+    .px-ar-badge {
+      background: linear-gradient(135deg, #A855F7 0%, #7C3AED 60%, #5B21B6 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(216, 180, 254, 0.45);
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .px-login-orb {
+      position: relative;
+      width: 108px;
+      height: 108px;
+      border-radius: 999px;
+      border: 3.5px solid #A855F7;
+      background: radial-gradient(circle at 50% 35%, rgba(88, 28, 135, 0.72) 0%, rgba(16, 7, 32, 0.96) 72%);
+      box-shadow: 0 0 26px rgba(168, 85, 247, 0.55), inset 0 0 20px rgba(168, 85, 247, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+    .px-login-orb::before {
+      content: "";
+      position: absolute;
+      width: 152px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2.5px solid transparent;
+      border-bottom-color: rgba(192, 132, 252, 0.95);
+      border-right-color: rgba(168, 85, 247, 0.78);
+      border-top-color: rgba(168, 85, 247, 0.22);
+      transform: rotate(-16deg);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.45);
+      pointer-events: none;
+    }
+    .px-login-card-glow {
+      background:
+        radial-gradient(ellipse 75% 45% at 88% 0%, rgba(147, 51, 234, 0.34) 0%, transparent 65%),
+        radial-gradient(ellipse 65% 40% at 10% 100%, rgba(124, 58, 237, 0.28) 0%, transparent 65%),
+        linear-gradient(155deg, rgba(28, 14, 56, 0.96) 0%, rgba(14, 7, 29, 0.98) 55%, rgba(9, 4, 18, 0.99) 100%);
+      border: 1.5px solid rgba(168, 85, 247, 0.55);
+      box-shadow: 0 20px 55px -12px rgba(0, 0, 0, 0.85), 0 0 42px -12px rgba(147, 51, 234, 0.42), inset 0 1px 0 rgba(216, 180, 254, 0.22);
+    }
     .sidebar-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      padding: 8px 12px;
-      border-radius: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
       font-size: 12.5px;
       font-weight: 600;
-      color: #C8C0B4;
-      transition: all 0.15s ease;
+      color: #C7BCE0;
+      transition: all 0.16s ease;
       text-align: left;
+      border: 1px solid transparent;
     }
     .sidebar-item:hover {
-      background: rgba(255, 196, 0, 0.08);
-      color: #F5F2EF;
+      background: rgba(168, 85, 247, 0.14);
+      border-color: rgba(168, 85, 247, 0.25);
+      color: #FFFFFF;
     }
     .sidebar-item.active {
-      background: linear-gradient(90deg, #FFC400 0%, #F0B400 100%);
-      color: #0A0806;
+      background: linear-gradient(135deg, #A855F7 0%, #7C3AED 62%, #5B21B6 100%);
+      color: #FFFFFF;
       font-weight: 800;
-      box-shadow: 0 4px 14px -4px rgba(255, 196, 0, 0.45);
+      border-color: rgba(216, 180, 254, 0.35);
+      box-shadow: 0 6px 18px -4px rgba(124, 58, 237, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
-    .sidebar-item.active .sidebar-chevron { color: #0A0806; opacity: 0.7; }
+    .sidebar-item.active .sidebar-chevron { color: #FFFFFF; opacity: 0.9; }
+    .sidebar-item.active span[id^="badge-"] {
+      background: rgba(255, 255, 255, 0.22) !important;
+      color: #FFFFFF !important;
+    }
     .sidebar-section {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
-      letter-spacing: 0.07em;
-      color: #D4A11B;
-      padding: 12px 12px 4px;
+      letter-spacing: 0.08em;
+      color: #A78BFA;
+      padding: 13px 12px 5px;
       text-transform: uppercase;
     }
-    .table-row:hover { background-color: rgba(255, 196, 0, 0.04); }
+    .bnav-dock {
+      background: rgba(13, 7, 26, 0.94);
+      border: 1px solid rgba(168, 85, 247, 0.34);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.72), 0 0 26px -6px rgba(124, 58, 237, 0.4);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .bnav-btn.bnav-active {
+      background: linear-gradient(135deg, #A855F7 0%, #7C3AED 62%, #5B21B6 100%);
+      color: #FFFFFF !important;
+      border-color: rgba(216, 180, 254, 0.4) !important;
+      box-shadow: 0 6px 18px -4px rgba(124, 58, 237, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .table-row:hover { background-color: rgba(168, 85, 247, 0.08); }
+    .adm-table th,
+    .adm-table td {
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .adm-scroll-hint {
+      font-size: 10.5px;
+      color: #A78BFA;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      padding: 0 2px;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: #0E0B08; }
-    ::-webkit-scrollbar-thumb { background: #33291C; border-radius: 9999px; }
+    ::-webkit-scrollbar-track { background: #0B0516; }
+    ::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(192, 132, 252, 0.7); }
   </style>
 </head>
-<body class="min-h-full flex flex-col bg-[#090707] text-[#F5F2EF] selection:bg-[#FFC400] selection:text-[#080808]">
+<body class="min-h-full flex flex-col bg-[#07030D] text-[#F5F3FF] selection:bg-[#A855F7] selection:text-white">
 
   <!-- ==================== 1. ADMIN LOGIN VIEW ==================== -->
   <div id="admin-login-view" class="flex-1 flex items-center justify-center p-4">
-    <div class="px-card w-full max-w-md rounded-3xl p-7 sm:p-8 relative overflow-hidden">
-      <div class="pointer-events-none absolute -right-14 -top-14 w-44 h-44 bg-[#FFC400]/10 rounded-full blur-3xl"></div>
-      <div class="pointer-events-none absolute -left-14 -bottom-14 w-44 h-44 bg-[#FF4D4D]/10 rounded-full blur-3xl"></div>
+    <div class="px-login-card-glow w-full max-w-md rounded-[32px] p-6 sm:p-8 relative overflow-hidden">
+      <div class="pointer-events-none absolute -right-14 -top-14 w-48 h-48 bg-[#9333EA]/25 rounded-full blur-3xl"></div>
+      <div class="pointer-events-none absolute -left-14 -bottom-14 w-48 h-48 bg-[#7C3AED]/20 rounded-full blur-3xl"></div>
 
-      <!-- Brand Header (Matches PayX.Market Main Site) -->
+      <!-- Brand Header (Matches Purple + Black Reference Screenshot) -->
       <div class="text-center mb-6 relative z-10">
-        <div class="w-16 h-16 rounded-2xl bg-[#FFC400] mx-auto flex items-center justify-center text-2xl font-black shadow-xl shadow-[#FFC400]/25 mb-3 text-[#080808] tracking-tighter">
-          AR
+        <div class="px-login-orb">
+          <svg class="w-12 h-12 text-[#C084FC]" style="filter: drop-shadow(0 0 12px rgba(192,132,252,0.75));" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="10" width="16" height="11" rx="3" fill="#C084FC"/>
+            <path d="M8 10V7.2a4 4 0 0 1 8 0V10" stroke="#C084FC" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="12" cy="14.6" r="1.6" fill="#130826"/>
+            <path d="M12 15.8v2.3" stroke="#130826" stroke-width="2" stroke-linecap="round"/>
+          </svg>
         </div>
         <div class="flex items-center justify-center gap-1.5">
-          <h1 class="text-2xl font-display font-extrabold tracking-tight text-[#F5F2EF]">PayX.Market</h1>
-          <svg class="w-4 h-4 text-[#3B82F6]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.4 4.1L17.5 3.6L18.4 6.6L21.4 7.5L20.9 10.6L23 13L20.9 15.4L21.4 18.5L18.4 19.4L17.5 22.4L14.4 21.9L12 24L9.6 21.9L6.5 22.4L5.6 19.4L2.6 18.5L3.1 15.4L1 13L3.1 10.6L2.6 7.5L5.6 6.6L6.5 3.6L9.6 4.1L12 2ZM10.5 16.5L17 10L15.6 8.6L10.5 13.7L8.4 11.6L7 13L10.5 16.5Z"/></svg>
+          <h1 class="text-2xl font-display font-extrabold tracking-tight text-white">PayX.<span class="text-[#C084FC]">Market</span></h1>
+          <svg class="w-4 h-4 text-[#A855F7]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.4 4.1L17.5 3.6L18.4 6.6L21.4 7.5L20.9 10.6L23 13L20.9 15.4L21.4 18.5L18.4 19.4L17.5 22.4L14.4 21.9L12 24L9.6 21.9L6.5 22.4L5.6 19.4L2.6 18.5L3.1 15.4L1 13L3.1 10.6L2.6 7.5L5.6 6.6L6.5 3.6L9.6 4.1L12 2ZM10.5 16.5L17 10L15.6 8.6L10.5 13.7L8.4 11.6L7 13L10.5 16.5Z"/></svg>
         </div>
-        <p class="text-xs text-[#FFC400] font-semibold mt-0.5">সুপার অ্যাডমিন কন্ট্রোল প্যানেল</p>
-        <span class="inline-flex items-center gap-1.5 mt-2.5 px-3 py-1 rounded-full text-[11px] bg-[#120909] border border-[#402020] text-[#AAA4A4]">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#00D878] animate-pulse"></span>
+        <p class="text-xs text-[#C084FC] font-semibold mt-0.5">সুপার অ্যাডমিন কন্ট্রোল প্যানেল</p>
+        <span class="inline-flex items-center gap-1.5 mt-2.5 px-3 py-1 rounded-full text-[11px] bg-[#0B0516]/85 border border-[#A855F7]/35 text-[#C4B5FD]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse"></span>
           সিকিউর কমান্ড গেটওয়ে v3.0
         </span>
       </div>
@@ -152,27 +251,31 @@
       <!-- Login Form -->
       <form onsubmit="handleAdminLogin(event)" class="space-y-4 relative z-10">
         <div>
-          <label class="block text-xs font-bold text-[#E4DCDC] mb-1.5">অ্যাডমিন ইউজারনেম</label>
+          <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">অ্যাডমিন ইউজারনেম</label>
           <div class="relative">
-            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#AAA4A4] text-sm">👤</span>
-            <input type="text" id="adm-user" placeholder="admin" required class="px-input w-full rounded-xl pl-10 pr-4 py-3 text-sm placeholder-[#736868]">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A78BFA] text-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            </span>
+            <input type="text" id="adm-user" placeholder="payxmarket" required class="px-input w-full rounded-xl pl-10 pr-4 py-3 text-sm placeholder-[#786A94]">
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-[#E4DCDC] mb-1.5">অ্যাডমিন পাসওয়ার্ড / পিন</label>
+          <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">অ্যাডমিন পাসওয়ার্ড</label>
           <div class="relative">
-            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#AAA4A4] text-sm">🔒</span>
-            <input type="password" id="adm-pass" placeholder="••••••" required class="px-input w-full rounded-xl pl-10 pr-4 py-3 text-sm placeholder-[#736868]">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A78BFA] text-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            </span>
+            <input type="password" id="adm-pass" placeholder="••••••" required class="px-input w-full rounded-xl pl-10 pr-4 py-3 text-sm placeholder-[#786A94]">
           </div>
         </div>
 
-        <button type="submit" id="btn-admin-login" class="px-btn-gold w-full py-3.5 rounded-xl text-sm transition">
+        <button type="submit" id="btn-admin-login" class="px-btn-purple w-full py-3.5 rounded-2xl text-sm transition">
           অ্যাডমিন প্যানেলে প্রবেশ করুন →
         </button>
 
-        <div class="text-center pt-2">
-          <a href="./" class="text-xs text-[#AAA4A4] hover:text-[#FFC400] transition inline-flex items-center justify-center gap-1.5 font-medium">
+        <div class="text-center pt-1.5">
+          <a href="./" class="text-xs text-[#B4A7C7] hover:text-[#C084FC] transition inline-flex items-center justify-center gap-1.5 font-medium">
             ← PayX.Market মূল সাইটে ফিরে যান
           </a>
         </div>
@@ -181,25 +284,25 @@
   </div>
 
   <!-- ==================== 2. MAIN ADMIN WORKSPACE ==================== -->
-  <div id="admin-workspace-view" class="hidden flex-1 flex min-h-screen bg-[#0A0806]">
+  <div id="admin-workspace-view" class="hidden flex-1 flex min-h-screen bg-transparent">
 
     <!-- Mobile Sidebar Backdrop -->
-    <div id="sidebar-backdrop" onclick="toggleAdminSidebar()" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-xs lg:hidden"></div>
+    <div id="sidebar-backdrop" onclick="toggleAdminSidebar()" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm lg:hidden"></div>
 
     <!-- Left Navigation Sidebar -->
-    <aside id="admin-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-60 bg-[#0D0B08] border-r border-[#241E17] flex flex-col shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+    <aside id="admin-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-[100dvh] w-[252px] max-w-[82vw] bg-[#0B0516]/98 border-r border-[#A855F7]/25 backdrop-blur-xl flex flex-col shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-2xl shadow-black/70">
       <!-- Brand Logo -->
-      <div class="h-16 px-4 flex items-center justify-between border-b border-[#241E17] shrink-0">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-[#FFC400] flex items-center justify-center text-[#0A0806] font-black text-base tracking-tighter shadow-md shadow-[#FFC400]/20">
+      <div class="h-16 px-4 flex items-center justify-between border-b border-[#A855F7]/20 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="px-ar-badge w-9 h-9 rounded-xl flex items-center justify-center font-black text-base tracking-tighter shrink-0">
             AR
           </div>
-          <div class="leading-tight">
-            <span class="font-display font-extrabold text-[15px] text-[#F5F2EF]">PayxMarket</span>
-            <span class="text-xs text-[#9E9488] font-medium ml-1">Admin</span>
+          <div class="leading-tight min-w-0 truncate">
+            <span class="font-display font-extrabold text-[15.5px] text-white">PayX.<span class="text-[#C084FC]">Market</span></span>
+            <span class="block text-[10px] text-[#9C8FB8] font-medium">Admin Control</span>
           </div>
         </div>
-        <button onclick="toggleAdminSidebar()" class="lg:hidden w-7 h-7 rounded-lg bg-[#1A1510] text-[#9E9488] flex items-center justify-center text-sm">✕</button>
+        <button onclick="toggleAdminSidebar()" class="lg:hidden w-7 h-7 rounded-lg bg-[#1A1030] border border-[#A855F7]/25 text-[#C4B5FD] hover:text-white flex items-center justify-center text-sm shrink-0">✕</button>
       </div>
 
       <!-- Categorized Navigation Links -->
@@ -210,46 +313,46 @@
         </button>
         <button onclick="switchAdminTab('users')" id="tab-btn-users" class="sidebar-item">
           <span class="flex items-center gap-2.5"><span>👥</span> User Management</span>
-          <span id="badge-users-count" class="px-1.5 py-0.5 rounded-full text-[10px] bg-[#241D13] text-[#FFC400]">0</span>
+          <span id="badge-users-count" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#241342] text-[#C084FC]">0</span>
         </button>
         <button onclick="switchAdminTab('recharges')" id="tab-btn-recharges" class="sidebar-item">
           <span class="flex items-center gap-2.5"><span>⇄</span> Transactions</span>
-          <span class="sidebar-chevron text-[#6E675C]">›</span>
+          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
         </button>
 
         <div class="sidebar-section">Recharge &amp; Services</div>
         <button onclick="switchAdminTab('bundles')" id="tab-btn-bundles" class="sidebar-item">
           <span class="flex items-center gap-2.5"><span>📱</span> Mobile &amp; Bundles</span>
-          <span class="sidebar-chevron text-[#6E675C]">›</span>
+          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
         </button>
         <button onclick="switchAdminTab('shop')" id="tab-btn-shop" class="sidebar-item">
           <span class="flex items-center gap-2.5"><span>🛍️</span> Shop Products</span>
-          <span class="sidebar-chevron text-[#6E675C]">›</span>
+          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
         </button>
         <button onclick="switchAdminTab('notice')" id="tab-btn-notice" class="sidebar-item">
           <span class="flex items-center gap-2.5"><span>📢</span> Notice Board</span>
-          <span class="sidebar-chevron text-[#6E675C]">›</span>
+          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
         </button>
 
         <div class="sidebar-section">Finance Management</div>
         <button onclick="switchAdminTab('deposits')" id="tab-btn-deposits" class="sidebar-item">
           <span class="flex items-center gap-2.5"><span>💳</span> Balance Requests</span>
-          <span id="badge-pending-deposits" class="px-1.5 py-0.5 rounded-full text-[10px] bg-[#2C1E10] text-[#FFC400]">0</span>
+          <span id="badge-pending-deposits" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#241342] text-[#C084FC]">0</span>
         </button>
 
         <div class="sidebar-section">System Management</div>
         <button onclick="switchAdminTab('settings')" id="tab-btn-settings" class="sidebar-item">
           <span class="flex items-center gap-2.5"><span>⚙️</span> Settings</span>
-          <span class="sidebar-chevron text-[#6E675C]">›</span>
+          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
         </button>
       </nav>
 
       <!-- Sidebar Footer Actions -->
-      <div class="p-3 border-t border-[#241E17] space-y-2 shrink-0">
-        <a href="./" target="_blank" class="w-full py-2 px-3 rounded-xl bg-[#16120D] hover:bg-[#1E1912] border border-[#2C2318] text-xs font-semibold text-[#FFC400] flex items-center justify-center gap-2 transition">
+      <div class="p-3 border-t border-[#A855F7]/20 space-y-2 shrink-0">
+        <a href="./" target="_blank" class="w-full py-2.5 px-3 rounded-xl bg-[#1A1030] hover:bg-[#241642] border border-[#A855F7]/30 text-xs font-bold text-[#C4B5FD] flex items-center justify-center gap-2 transition">
           <span>🌐</span> View Main Site
         </a>
-        <button onclick="handleAdminLogout()" class="w-full py-2 px-3 rounded-xl bg-[#1F1212] hover:bg-[#2C1717] border border-[#452222] text-xs font-bold text-[#FF6B5E] flex items-center justify-center gap-2 transition">
+        <button onclick="handleAdminLogout()" class="w-full py-2.5 px-3 rounded-xl bg-[#240B1A] hover:bg-[#331024] border border-[#FB7185]/35 text-xs font-bold text-[#FB7185] flex items-center justify-center gap-2 transition">
           Logout
         </button>
       </div>
@@ -259,128 +362,124 @@
     <div class="flex-1 flex flex-col min-w-0">
 
       <!-- Top Header Bar -->
-      <header class="h-14 sm:h-16 bg-[#0D0B08]/95 border-b border-[#241E17] backdrop-blur-md sticky top-0 z-30 px-3.5 sm:px-6 flex items-center justify-between gap-2.5">
+      <header class="h-14 sm:h-16 bg-[#0B0516]/94 border-b border-[#A855F7]/25 backdrop-blur-xl sticky top-0 z-30 px-3.5 sm:px-6 flex items-center justify-between gap-2.5 shadow-lg shadow-black/40">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button onclick="toggleAdminSidebar()" class="lg:hidden w-8 h-8 rounded-lg text-[#F5F2EF] flex items-center justify-center shrink-0 hover:bg-[#1A1510]" aria-label="Menu">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+          <button onclick="toggleAdminSidebar()" class="lg:hidden w-9 h-9 rounded-xl bg-[#180E2D] border border-[#A855F7]/28 text-[#EDE9FE] flex items-center justify-center shrink-0 hover:bg-[#241442] transition" aria-label="Menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
           </button>
-          <!-- Mobile Brand Logo (matches target Screenshot 2) -->
+          <!-- Mobile Brand Logo (matches Purple + Black Reference) -->
           <div class="lg:hidden flex items-center gap-2 min-w-0">
-            <div class="w-8 h-8 rounded-lg bg-[#FFC400] flex items-center justify-center text-[#0A0806] font-black text-sm tracking-tighter shrink-0">AR</div>
+            <div class="px-ar-badge w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm tracking-tighter shrink-0">AR</div>
             <div class="truncate leading-none">
-              <span class="font-display font-extrabold text-[16px] text-[#F5F2EF]">PayxMarket</span>
-              <span class="text-[11px] text-[#9E9488] font-medium ml-1">Admin</span>
+              <span class="font-display font-extrabold text-[16px] text-white">PayX.<span class="text-[#C084FC]">Market</span></span>
+              <span class="text-[10.5px] text-[#A78BFA] font-semibold ml-1">Admin</span>
             </div>
           </div>
           <!-- Desktop Page Title -->
           <div class="hidden lg:block min-w-0">
-            <h1 id="admin-page-title" class="text-lg font-display font-extrabold text-[#F5F2EF] leading-tight truncate">Dashboard</h1>
-            <p class="text-[11px] text-[#9E9488] truncate">Welcome back, Super Admin</p>
+            <h1 id="admin-page-title" class="text-lg font-display font-extrabold text-white leading-tight truncate">Dashboard</h1>
+            <p class="text-[11px] text-[#9C8FB8] truncate">Welcome back, Super Admin</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#14110D] border border-[#2A2218] text-[11px] text-[#C8C0B4]">
-            <svg class="w-3.5 h-3.5 text-[#FFC400]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#150C28] border border-[#A855F7]/25 text-[11px] text-[#DDD6FE]">
+            <svg class="w-3.5 h-3.5 text-[#C084FC]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
             <span id="admin-live-clock">—</span>
           </div>
-          <button onclick="switchAdminTab('deposits')" class="relative w-9 h-9 rounded-full bg-[#14110D] hover:bg-[#1E1912] border border-[#2A2218] text-[#E4DCDC] flex items-center justify-center transition" title="Pending Deposits">
+          <button onclick="switchAdminTab('deposits')" class="relative w-9 h-9 rounded-full bg-[#150C28] hover:bg-[#22133F] border border-[#A855F7]/30 text-[#EDE9FE] flex items-center justify-center transition" title="Pending Deposits">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-            <span class="w-2 h-2 rounded-full bg-[#FFC400] absolute top-1.5 right-1.5 ring-2 ring-[#0D0B08]"></span>
+            <span class="w-2 h-2 rounded-full bg-[#A855F7] absolute top-1.5 right-1.5 ring-2 ring-[#0B0516]"></span>
           </button>
-          <div class="flex items-center gap-2 lg:pl-2 lg:border-l lg:border-[#241E17]">
-            <div class="w-9 h-9 lg:w-8 lg:h-8 rounded-full bg-[#FFC400] text-[#0A0806] font-extrabold text-sm flex items-center justify-center shrink-0">A</div>
+          <div class="flex items-center gap-2 lg:pl-2.5 lg:border-l lg:border-[#A855F7]/20">
+            <div class="px-ar-badge w-9 h-9 lg:w-8 lg:h-8 rounded-full font-extrabold text-sm flex items-center justify-center shrink-0">A</div>
             <div class="hidden lg:block leading-tight">
-              <div id="admin-name-badge" class="text-xs font-bold text-[#F5F2EF]">Super Admin</div>
-              <div class="text-[10px] text-[#9E9488]">Administrator</div>
+              <div id="admin-name-badge" class="text-xs font-bold text-white">Super Admin</div>
+              <div class="text-[10px] text-[#A78BFA]">Administrator</div>
             </div>
           </div>
         </div>
       </header>
 
       <!-- Main Tab Content Container -->
-      <main class="flex-1 w-full max-w-[1440px] mx-auto px-3 sm:p-5 pt-2.5 pb-24 lg:pb-6 space-y-3 sm:space-y-4">
+      <main class="flex-1 w-full max-w-[1440px] mx-auto px-3 sm:p-5 pt-3 pb-28 lg:pb-6 space-y-3.5 sm:space-y-4">
 
         <!-- ==================== TAB 1: OVERVIEW ==================== -->
-        <section id="tab-content-overview" class="admin-tab-content space-y-3 sm:space-y-4">
+        <section id="tab-content-overview" class="admin-tab-content space-y-3.5 sm:space-y-4">
 
-          <!-- Mobile Date & Period Filter Bar (exact match to target Screenshot 2) -->
-          <div class="lg:hidden px-card rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 text-[11px] font-medium text-[#E4DCDC] min-w-0 truncate">
-              <svg class="w-3.5 h-3.5 text-[#FFC400] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <!-- Mobile Date & Period Filter Bar -->
+          <div class="lg:hidden px-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-[11.5px] font-semibold text-[#EDE9FE] min-w-0 truncate">
+              <svg class="w-4 h-4 text-[#C084FC] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
               <span id="admin-mobile-clock" class="truncate">—</span>
             </div>
-            <button onclick="refreshAdminData()" class="px-2.5 py-1 rounded-lg bg-[#1C1712] border border-[#2C2318] text-[10.5px] font-semibold text-[#E4DCDC] flex items-center gap-1 shrink-0">
+            <button onclick="refreshAdminData()" class="px-3 py-1 rounded-xl bg-[#22123F] hover:bg-[#2F1A56] border border-[#A855F7]/35 text-[11px] font-semibold text-[#DDD6FE] flex items-center gap-1 shrink-0 transition">
               <span>This Month</span>
-              <svg class="w-3 h-3 text-[#9E9488]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+              <svg class="w-3 h-3 text-[#C084FC]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
             </button>
           </div>
 
-          <!-- Row 1: 5 KPI Cards (Mobile: 3 on top + 2 on bottom | Desktop: 5 in a row) -->
-          <div class="space-y-2.5 xl:space-y-0 xl:grid xl:grid-cols-5 xl:gap-3.5">
-            <!-- Top 3 KPI Cards -->
-            <div class="grid grid-cols-3 gap-2 xl:contents">
-              <!-- Total Users -->
-              <div class="px-card rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 flex items-start sm:items-center gap-2 sm:gap-3">
-                <div class="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-[#10233F] border border-[#3B82F6]/30 flex items-center justify-center shrink-0">
-                  <svg class="w-3.5 h-3.5 sm:w-5 sm:h-5 text-[#3B82F6]" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v2h20v-2c0-3.3-6.7-5-10-5z"/></svg>
-                </div>
-                <div class="min-w-0 flex-1">
-                  <p class="text-[9.5px] sm:text-[11px] text-[#B8AFA3] font-medium leading-tight">Total Users</p>
-                  <h3 id="stat-total-users" class="text-[15px] sm:text-xl font-display font-extrabold text-[#F5F2EF] tabular-nums leading-tight mt-0.5">0</h3>
-                  <p class="text-[8.5px] sm:text-[10px] leading-tight mt-0.5"><span class="text-[#22C55E] font-bold">↑ 2.45%</span><span class="hidden sm:inline text-[#9E9488]"> from yesterday</span><span class="sm:hidden block text-[#9E9488]">from yesterday</span></p>
-                </div>
+          <!-- Row 1: 5 KPI Cards (Mobile: Clean 2-col + Featured Full-Width Revenue | Desktop: 5 in a row) -->
+          <div class="grid grid-cols-2 gap-2.5 xl:grid-cols-5 xl:gap-3.5">
+            <!-- Total Users -->
+            <div class="px-card rounded-2xl p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3">
+              <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#1E143B] border border-[#8B5CF6]/40 flex items-center justify-center shrink-0">
+                <svg class="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#A78BFA]" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v2h20v-2c0-3.3-6.7-5-10-5z"/></svg>
               </div>
-
-              <!-- Total Agents -->
-              <div class="px-card rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 flex items-start sm:items-center gap-2 sm:gap-3">
-                <div class="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-[#2E2308] border border-[#FFC400]/30 flex items-center justify-center shrink-0">
-                  <svg class="w-3.5 h-3.5 sm:w-5 sm:h-5 text-[#FFC400]" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v2h20v-2c0-3.3-6.7-5-10-5z"/></svg>
-                </div>
-                <div class="min-w-0 flex-1">
-                  <p class="text-[9.5px] sm:text-[11px] text-[#B8AFA3] font-medium leading-tight">Total Agents</p>
-                  <h3 id="stat-total-agents" class="text-[15px] sm:text-xl font-display font-extrabold text-[#F5F2EF] tabular-nums leading-tight mt-0.5">12</h3>
-                  <p class="text-[8.5px] sm:text-[10px] leading-tight mt-0.5"><span class="text-[#22C55E] font-bold">↑ 3.12%</span><span class="hidden sm:inline text-[#9E9488]"> from yesterday</span><span class="sm:hidden block text-[#9E9488]">from yesterday</span></p>
-                </div>
-              </div>
-
-              <!-- Total Transactions -->
-              <div class="px-card rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 flex items-start sm:items-center gap-2 sm:gap-3">
-                <div class="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-[#241638] border border-[#A855F7]/30 flex items-center justify-center shrink-0">
-                  <svg class="w-3.5 h-3.5 sm:w-5 sm:h-5 text-[#A855F7]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
-                </div>
-                <div class="min-w-0 flex-1">
-                  <p class="text-[9.5px] sm:text-[11px] text-[#B8AFA3] font-medium leading-tight">Transactions</p>
-                  <h3 id="stat-today-count" class="text-[15px] sm:text-xl font-display font-extrabold text-[#F5F2EF] tabular-nums leading-tight mt-0.5">0</h3>
-                  <p class="text-[8.5px] sm:text-[10px] leading-tight mt-0.5"><span class="text-[#22C55E] font-bold">↑ 6.25%</span><span class="hidden sm:inline text-[#9E9488]"> from yesterday</span><span class="sm:hidden block text-[#9E9488]">from yesterday</span></p>
-                </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-[10.5px] sm:text-[11px] text-[#C4B5FD] font-medium leading-tight truncate">Total Users</p>
+                <h3 id="stat-total-users" class="text-[18px] sm:text-xl font-display font-extrabold text-white tabular-nums leading-tight mt-0.5">0</h3>
+                <p class="text-[9.5px] sm:text-[10px] text-[#9C8FB8] leading-tight mt-0.5 whitespace-nowrap"><span class="text-[#22C55E] font-bold">↑ 2.45%</span> today</p>
               </div>
             </div>
 
-            <!-- Bottom 2 KPI Cards -->
-            <div class="grid grid-cols-2 gap-2.5 xl:contents">
-              <!-- Total Revenue -->
-              <div class="px-card rounded-xl sm:rounded-2xl p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#0F2A1A] border border-[#22C55E]/30 flex items-center justify-center shrink-0">
-                  <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#22C55E]" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C7.03 2 3 3.79 3 6v12c0 2.21 4.03 4 9 4s9-1.79 9-4V6c0-2.21-4.03-4-9-4zm0 2c3.87 0 7 1.12 7 2s-3.13 2-7 2-7-1.12-7-2 3.13-2 7-2zm7 14c0 .88-3.13 2-7 2s-7-1.12-7-2v-2.23c1.61.78 4.19 1.23 7 1.23s5.39-.45 7-1.23V18zm0-5c0 .88-3.13 2-7 2s-7-1.12-7-2v-2.23c1.61.78 4.19 1.23 7 1.23s5.39-.45 7-1.23V13z"/></svg>
-                </div>
-                <div class="min-w-0 flex-1">
-                  <p class="text-[10px] sm:text-[11px] text-[#B8AFA3] font-medium leading-tight">Total Revenue</p>
-                  <h3 id="stat-today-recharge" class="text-[16px] sm:text-xl font-display font-extrabold text-[#FFC400] xl:text-[#22C55E] tabular-nums leading-tight mt-0.5 truncate">৳0</h3>
-                  <p class="text-[9px] sm:text-[10px] text-[#9E9488] leading-tight mt-0.5"><span class="text-[#22C55E] font-bold">↑ 8.45%</span> from yesterday</p>
-                </div>
+            <!-- Total Agents -->
+            <div class="px-card rounded-2xl p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3">
+              <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#271247] border border-[#C084FC]/40 flex items-center justify-center shrink-0">
+                <svg class="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#C084FC]" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v2h20v-2c0-3.3-6.7-5-10-5z"/></svg>
               </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-[10.5px] sm:text-[11px] text-[#C4B5FD] font-medium leading-tight truncate">Total Agents</p>
+                <h3 id="stat-total-agents" class="text-[18px] sm:text-xl font-display font-extrabold text-white tabular-nums leading-tight mt-0.5">12</h3>
+                <p class="text-[9.5px] sm:text-[10px] text-[#9C8FB8] leading-tight mt-0.5 whitespace-nowrap"><span class="text-[#22C55E] font-bold">↑ 3.12%</span> today</p>
+              </div>
+            </div>
 
-              <!-- Total Balance -->
-              <div class="px-card rounded-xl sm:rounded-2xl p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#2E2308] border border-[#FFC400]/30 flex items-center justify-center shrink-0">
-                  <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#FFC400]" fill="currentColor" viewBox="0 0 24 24"><path d="M21 7H5a2 2 0 010-4h14v2h2V4a2 2 0 00-2-2H5a4 4 0 000 8h16v9a2 2 0 01-2 2H5a2 2 0 01-2-2V6m18 7h-4v4h4v-4z"/></svg>
+            <!-- Total Transactions -->
+            <div class="px-card rounded-2xl p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3">
+              <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#221040] border border-[#A855F7]/40 flex items-center justify-center shrink-0">
+                <svg class="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#C084FC]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-[10.5px] sm:text-[11px] text-[#C4B5FD] font-medium leading-tight truncate">Transactions</p>
+                <h3 id="stat-today-count" class="text-[18px] sm:text-xl font-display font-extrabold text-white tabular-nums leading-tight mt-0.5">0</h3>
+                <p class="text-[9.5px] sm:text-[10px] text-[#9C8FB8] leading-tight mt-0.5 whitespace-nowrap"><span class="text-[#22C55E] font-bold">↑ 6.25%</span> today</p>
+              </div>
+            </div>
+
+            <!-- Total Balance -->
+            <div class="px-card rounded-2xl p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3">
+              <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#29134A] border border-[#A855F7]/45 flex items-center justify-center shrink-0">
+                <svg class="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#D8B4FE]" fill="currentColor" viewBox="0 0 24 24"><path d="M21 7H5a2 2 0 010-4h14v2h2V4a2 2 0 00-2-2H5a4 4 0 000 8h16v9a2 2 0 01-2 2H5a2 2 0 01-2-2V6m18 7h-4v4h4v-4z"/></svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-[10.5px] sm:text-[11px] text-[#C4B5FD] font-medium leading-tight truncate">Total Balance</p>
+                <h3 id="stat-total-balance" class="text-[18px] sm:text-xl font-display font-extrabold text-[#C084FC] tabular-nums leading-tight mt-0.5 truncate">৳0</h3>
+                <p class="text-[9.5px] sm:text-[10px] text-[#9C8FB8] leading-tight mt-0.5 whitespace-nowrap"><span class="text-[#22C55E] font-bold">↑ 5.32%</span> today</p>
+              </div>
+            </div>
+
+            <!-- Total Revenue (Featured full-width card on mobile) -->
+            <div class="px-card rounded-2xl p-3.5 flex items-center gap-3 col-span-2 xl:col-span-1 border-[#A855F7]/45" style="background: radial-gradient(circle at 95% 20%, rgba(168,85,247,0.22) 0%, transparent 55%), linear-gradient(155deg, rgba(35,17,68,0.96) 0%, rgba(15,8,30,0.98) 100%);">
+              <div class="w-10 h-10 rounded-xl bg-[#0F2A1F] border border-[#22C55E]/40 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 text-[#22C55E]" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C7.03 2 3 3.79 3 6v12c0 2.21 4.03 4 9 4s9-1.79 9-4V6c0-2.21-4.03-4-9-4zm0 2c3.87 0 7 1.12 7 2s-3.13 2-7 2-7-1.12-7-2 3.13-2 7-2zm7 14c0 .88-3.13 2-7 2s-7-1.12-7-2v-2.23c1.61.78 4.19 1.23 7 1.23s5.39-.45 7-1.23V18zm0-5c0 .88-3.13 2-7 2s-7-1.12-7-2v-2.23c1.61.78 4.19 1.23 7 1.23s5.39-.45 7-1.23V13z"/></svg>
+              </div>
+              <div class="min-w-0 flex-1 flex items-center justify-between gap-2 xl:block">
+                <div>
+                  <p class="text-[11px] text-[#C4B5FD] font-semibold leading-tight">Total Revenue</p>
+                  <h3 id="stat-today-recharge" class="text-[20px] xl:text-xl font-display font-extrabold text-[#22C55E] tabular-nums leading-tight mt-0.5 truncate">৳0</h3>
                 </div>
-                <div class="min-w-0 flex-1">
-                  <p class="text-[10px] sm:text-[11px] text-[#B8AFA3] font-medium leading-tight">Total Balance</p>
-                  <h3 id="stat-total-balance" class="text-[16px] sm:text-xl font-display font-extrabold text-[#FFC400] tabular-nums leading-tight mt-0.5 truncate">৳0</h3>
-                  <p class="text-[9px] sm:text-[10px] text-[#9E9488] leading-tight mt-0.5"><span class="text-[#22C55E] font-bold">↑ 5.32%</span> from yesterday</p>
-                </div>
+                <p class="text-[10.5px] xl:text-[10px] text-[#9C8FB8] leading-tight mt-0.5 whitespace-nowrap px-2.5 py-1 rounded-full bg-[#0F2A1F]/80 border border-[#22C55E]/25 xl:bg-transparent xl:border-0 xl:p-0"><span class="text-[#22C55E] font-bold">↑ 8.45%</span> from yesterday</p>
               </div>
             </div>
           </div>
@@ -388,94 +487,95 @@
           <!-- Hidden compatibility stat for pending deposits -->
           <span id="stat-pending-deposits" class="hidden">0</span>
 
-          <!-- Row 2: Overview (Side-by-side 2 charts on Mobile + Top 5 Services) -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+          <!-- Row 2: Overview (Stacked cleanly on mobile, side-by-side on tablet/desktop) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4">
 
-            <!-- Combined Overview Container (Mobile: exact side-by-side Transactions & Revenue) -->
-            <div class="px-card rounded-2xl p-3 sm:p-4 lg:col-span-8 space-y-2.5">
+            <!-- Combined Overview Container -->
+            <div class="px-card rounded-2xl p-3.5 sm:p-4 lg:col-span-8 space-y-3">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-[#F5F2EF]">Overview</h3>
-                <button onclick="switchAdminTab('recharges')" class="px-2.5 py-1 rounded-lg bg-[#1A1510] border border-[#2C2318] text-[10px] font-semibold text-[#C8C0B4] hover:text-[#FFC400]">View All</button>
+                <h3 class="text-sm sm:text-[15px] font-bold text-white">Overview</h3>
+                <button onclick="switchAdminTab('recharges')" class="px-3 py-1 rounded-xl bg-[#1E1138] hover:bg-[#2A184E] border border-[#A855F7]/30 text-[11px] font-semibold text-[#DDD6FE] transition">View All</button>
               </div>
 
-              <div class="grid grid-cols-2 gap-2.5 sm:gap-3.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <!-- Transactions Line Chart -->
-                <div class="rounded-xl bg-[#0F0C08] border border-[#241E17] p-2.5 sm:p-3.5 flex flex-col">
-                  <div class="flex items-center justify-between gap-1 mb-0.5">
-                    <span class="text-[10.5px] sm:text-xs font-bold text-[#F5F2EF]">Transactions</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[8.5px] sm:text-[9.5px] font-bold bg-[#0F2A1A] text-[#22C55E] border border-[#22C55E]/25">↑ 8.45%</span>
+                <div class="rounded-2xl bg-[#0B0616]/90 border border-[#A855F7]/24 p-3.5 flex flex-col">
+                  <div class="flex items-center justify-between gap-2 mb-0.5">
+                    <span class="text-xs font-bold text-white">Transactions</span>
+                    <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/30">↑ 8.45%</span>
                   </div>
-                  <span id="chart-tx-total" class="text-sm sm:text-lg font-display font-extrabold text-[#FFC400] tabular-nums leading-tight">৳0</span>
-                  <span class="text-[8.5px] sm:text-[10px] text-[#9E9488] mb-2">Total Transactions</span>
+                  <span id="chart-tx-total" class="text-lg font-display font-extrabold text-[#C084FC] tabular-nums leading-tight">৳0</span>
+                  <span class="text-[10px] text-[#9C8FB8] mb-2">Total Transactions</span>
                   <div id="tx-line-chart" class="flex-1 flex items-end">
-                    <svg viewBox="0 0 220 110" class="w-full h-24 sm:h-32 overflow-visible">
+                    <svg viewBox="0 0 220 110" class="w-full h-32 overflow-visible">
                       <defs>
-                        <linearGradient id="goldLineArea" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stop-color="#FFC400" stop-opacity="0.28"/>
-                          <stop offset="100%" stop-color="#FFC400" stop-opacity="0"/>
+                        <linearGradient id="purpleLineArea" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#A855F7" stop-opacity="0.38"/>
+                          <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
                         </linearGradient>
                       </defs>
-                      <line x1="20" y1="14" x2="215" y2="14" stroke="#241E17" stroke-dasharray="2,2"/>
-                      <line x1="20" y1="52" x2="215" y2="52" stroke="#241E17" stroke-dasharray="2,2"/>
-                      <line x1="20" y1="90" x2="215" y2="90" stroke="#2A2218"/>
-                      <text x="0" y="17" fill="#6E675C" font-size="8">10K</text>
-                      <text x="2" y="55" fill="#6E675C" font-size="8">5K</text>
-                      <text x="9" y="93" fill="#6E675C" font-size="8">0</text>
-                      <path d="M24,80 L48,64 L72,69 L96,46 L120,55 L144,35 L168,43 L192,26 L212,16 L212,90 L24,90 Z" fill="url(#goldLineArea)"/>
-                      <polyline fill="none" stroke="#FFC400" stroke-width="2" stroke-linejoin="round" points="24,80 48,64 72,69 96,46 120,55 144,35 168,43 192,26 212,16"/>
-                      <circle cx="24" cy="80" r="2.5" fill="#FFC400"/>
-                      <circle cx="48" cy="64" r="2.5" fill="#FFC400"/>
-                      <circle cx="72" cy="69" r="2.5" fill="#FFC400"/>
-                      <circle cx="96" cy="46" r="2.5" fill="#FFC400"/>
-                      <circle cx="120" cy="55" r="2.5" fill="#FFC400"/>
-                      <circle cx="144" cy="35" r="2.5" fill="#FFC400"/>
-                      <circle cx="168" cy="43" r="2.5" fill="#FFC400"/>
-                      <circle cx="192" cy="26" r="2.5" fill="#FFC400"/>
-                      <circle cx="212" cy="16" r="3" fill="#FFC400"/>
-                      <text x="20" y="104" fill="#6E675C" font-size="7.5">01</text>
-                      <text x="110" y="104" fill="#6E675C" font-size="7.5">14</text>
-                      <text x="198" y="104" fill="#6E675C" font-size="7.5">28</text>
+                      <line x1="20" y1="14" x2="215" y2="14" stroke="#261742" stroke-dasharray="2,2"/>
+                      <line x1="20" y1="52" x2="215" y2="52" stroke="#261742" stroke-dasharray="2,2"/>
+                      <line x1="20" y1="90" x2="215" y2="90" stroke="#36205C"/>
+                      <text x="0" y="17" fill="#8B7FA3" font-size="8">10K</text>
+                      <text x="2" y="55" fill="#8B7FA3" font-size="8">5K</text>
+                      <text x="9" y="93" fill="#8B7FA3" font-size="8">0</text>
+                      <path d="M24,80 L48,64 L72,69 L96,46 L120,55 L144,35 L168,43 L192,26 L212,16 L212,90 L24,90 Z" fill="url(#purpleLineArea)"/>
+                      <polyline fill="none" stroke="#C084FC" stroke-width="2.2" stroke-linejoin="round" points="24,80 48,64 72,69 96,46 120,55 144,35 168,43 192,26 212,16"/>
+                      <circle cx="24" cy="80" r="2.6" fill="#D8B4FE"/>
+                      <circle cx="48" cy="64" r="2.6" fill="#D8B4FE"/>
+                      <circle cx="72" cy="69" r="2.6" fill="#D8B4FE"/>
+                      <circle cx="96" cy="46" r="2.6" fill="#D8B4FE"/>
+                      <circle cx="120" cy="55" r="2.6" fill="#D8B4FE"/>
+                      <circle cx="144" cy="35" r="2.6" fill="#D8B4FE"/>
+                      <circle cx="168" cy="43" r="2.6" fill="#D8B4FE"/>
+                      <circle cx="192" cy="26" r="2.6" fill="#D8B4FE"/>
+                      <circle cx="212" cy="16" r="3.4" fill="#FFFFFF" stroke="#A855F7" stroke-width="2"/>
+                      <text x="20" y="104" fill="#8B7FA3" font-size="7.5">01</text>
+                      <text x="110" y="104" fill="#8B7FA3" font-size="7.5">14</text>
+                      <text x="198" y="104" fill="#8B7FA3" font-size="7.5">28</text>
                     </svg>
                   </div>
                 </div>
 
                 <!-- Revenue Bar Chart -->
-                <div class="rounded-xl bg-[#0F0C08] border border-[#241E17] p-2.5 sm:p-3.5 flex flex-col">
-                  <div class="flex items-center justify-between gap-1 mb-0.5">
-                    <span class="text-[10.5px] sm:text-xs font-bold text-[#F5F2EF]">Revenue</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[8.5px] sm:text-[9.5px] font-bold bg-[#0F2A1A] text-[#22C55E] border border-[#22C55E]/25">↑ 9.24%</span>
+                <div class="rounded-2xl bg-[#0B0616]/90 border border-[#A855F7]/24 p-3.5 flex flex-col">
+                  <div class="flex items-center justify-between gap-2 mb-0.5">
+                    <span class="text-xs font-bold text-white">Revenue</span>
+                    <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/30">↑ 9.24%</span>
                   </div>
-                  <span id="chart-rev-total" class="text-sm sm:text-lg font-display font-extrabold text-[#FFC400] tabular-nums leading-tight truncate">৳0</span>
-                  <span class="text-[8.5px] sm:text-[10px] text-[#9E9488] mb-2">Total Revenue</span>
+                  <span id="chart-rev-total" class="text-lg font-display font-extrabold text-[#C084FC] tabular-nums leading-tight truncate">৳0</span>
+                  <span class="text-[10px] text-[#9C8FB8] mb-2">Total Revenue</span>
                   <div class="flex-1 flex items-end">
-                    <svg viewBox="0 0 220 110" class="w-full h-24 sm:h-32">
+                    <svg viewBox="0 0 220 110" class="w-full h-32">
                       <defs>
-                        <linearGradient id="goldBar" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stop-color="#FFD43B"/>
-                          <stop offset="100%" stop-color="#9A6D00"/>
+                        <linearGradient id="purpleBar" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#C084FC"/>
+                          <stop offset="55%" stop-color="#7C3AED"/>
+                          <stop offset="100%" stop-color="#3B0764"/>
                         </linearGradient>
                       </defs>
-                      <line x1="20" y1="14" x2="215" y2="14" stroke="#241E17" stroke-dasharray="2,2"/>
-                      <line x1="20" y1="52" x2="215" y2="52" stroke="#241E17" stroke-dasharray="2,2"/>
-                      <line x1="20" y1="90" x2="215" y2="90" stroke="#2A2218"/>
-                      <text x="0" y="17" fill="#6E675C" font-size="8">10L</text>
-                      <text x="2" y="55" fill="#6E675C" font-size="8">5L</text>
-                      <text x="9" y="93" fill="#6E675C" font-size="8">0</text>
-                      <rect x="26" y="64" width="7" height="26" rx="2" fill="url(#goldBar)"/>
-                      <rect x="42" y="48" width="7" height="42" rx="2" fill="url(#goldBar)"/>
-                      <rect x="58" y="56" width="7" height="34" rx="2" fill="url(#goldBar)"/>
-                      <rect x="74" y="34" width="7" height="56" rx="2" fill="url(#goldBar)"/>
-                      <rect x="90" y="46" width="7" height="44" rx="2" fill="url(#goldBar)"/>
-                      <rect x="106" y="30" width="7" height="60" rx="2" fill="url(#goldBar)"/>
-                      <rect x="122" y="52" width="7" height="38" rx="2" fill="url(#goldBar)"/>
-                      <rect x="138" y="38" width="7" height="52" rx="2" fill="url(#goldBar)"/>
-                      <rect x="154" y="26" width="7" height="64" rx="2" fill="url(#goldBar)"/>
-                      <rect x="170" y="42" width="7" height="48" rx="2" fill="url(#goldBar)"/>
-                      <rect x="186" y="18" width="7" height="72" rx="2" fill="url(#goldBar)"/>
-                      <rect x="202" y="32" width="7" height="58" rx="2" fill="url(#goldBar)"/>
-                      <text x="22" y="104" fill="#6E675C" font-size="7.5">01</text>
-                      <text x="110" y="104" fill="#6E675C" font-size="7.5">14</text>
-                      <text x="196" y="104" fill="#6E675C" font-size="7.5">28</text>
+                      <line x1="20" y1="14" x2="215" y2="14" stroke="#261742" stroke-dasharray="2,2"/>
+                      <line x1="20" y1="52" x2="215" y2="52" stroke="#261742" stroke-dasharray="2,2"/>
+                      <line x1="20" y1="90" x2="215" y2="90" stroke="#36205C"/>
+                      <text x="0" y="17" fill="#8B7FA3" font-size="8">10L</text>
+                      <text x="2" y="55" fill="#8B7FA3" font-size="8">5L</text>
+                      <text x="9" y="93" fill="#8B7FA3" font-size="8">0</text>
+                      <rect x="26" y="64" width="7.5" height="26" rx="2.5" fill="url(#purpleBar)"/>
+                      <rect x="42" y="48" width="7.5" height="42" rx="2.5" fill="url(#purpleBar)"/>
+                      <rect x="58" y="56" width="7.5" height="34" rx="2.5" fill="url(#purpleBar)"/>
+                      <rect x="74" y="34" width="7.5" height="56" rx="2.5" fill="url(#purpleBar)"/>
+                      <rect x="90" y="46" width="7.5" height="44" rx="2.5" fill="url(#purpleBar)"/>
+                      <rect x="106" y="30" width="7.5" height="60" rx="2.5" fill="url(#purpleBar)"/>
+                      <rect x="122" y="52" width="7.5" height="38" rx="2.5" fill="url(#purpleBar)"/>
+                      <rect x="138" y="38" width="7.5" height="52" rx="2.5" fill="url(#purpleBar)"/>
+                      <rect x="154" y="26" width="7.5" height="64" rx="2.5" fill="url(#purpleBar)"/>
+                      <rect x="170" y="42" width="7.5" height="48" rx="2.5" fill="url(#purpleBar)"/>
+                      <rect x="186" y="18" width="7.5" height="72" rx="2.5" fill="url(#purpleBar)"/>
+                      <rect x="202" y="32" width="7.5" height="58" rx="2.5" fill="url(#purpleBar)"/>
+                      <text x="22" y="104" fill="#8B7FA3" font-size="7.5">01</text>
+                      <text x="110" y="104" fill="#8B7FA3" font-size="7.5">14</text>
+                      <text x="196" y="104" fill="#8B7FA3" font-size="7.5">28</text>
                     </svg>
                   </div>
                 </div>
@@ -486,58 +586,58 @@
             <div class="px-card rounded-2xl p-3.5 sm:p-4 lg:col-span-4 flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-3">
-                  <h3 class="text-sm font-bold text-[#F5F2EF]">Top 5 Services</h3>
-                  <button onclick="switchAdminTab('bundles')" class="px-2.5 py-1 rounded-lg bg-[#1A1510] border border-[#2C2318] text-[10px] font-semibold text-[#C8C0B4] hover:text-[#FFC400]">View All</button>
+                  <h3 class="text-sm sm:text-[15px] font-bold text-white">Top 5 Services</h3>
+                  <button onclick="switchAdminTab('bundles')" class="px-3 py-1 rounded-xl bg-[#1E1138] hover:bg-[#2A184E] border border-[#A855F7]/30 text-[11px] font-semibold text-[#DDD6FE] transition">View All</button>
                 </div>
-                <div class="space-y-2.5">
+                <div class="space-y-3">
                   <div class="flex items-center gap-2.5">
-                    <span class="w-7 h-7 rounded-lg bg-[#10233F] text-[#3B82F6] flex items-center justify-center text-xs shrink-0">📱</span>
-                    <div class="flex-1 min-w-0 space-y-1">
-                      <div class="flex items-center justify-between text-[11px] gap-2">
-                        <span class="font-semibold text-[#F5F2EF] truncate">Mobile Recharge</span>
-                        <span class="flex items-center gap-2 shrink-0 tabular-nums"><strong class="text-[#F5F2EF]">৳5,45,780</strong><span class="text-[#FFC400] font-bold w-11 text-right">43.75%</span></span>
+                    <span class="w-8 h-8 rounded-xl bg-[#1E143B] border border-[#A855F7]/30 text-[#C084FC] flex items-center justify-center text-xs shrink-0">📱</span>
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                      <div class="flex items-center justify-between text-[11.5px] gap-2">
+                        <span class="font-semibold text-white truncate">Mobile Recharge</span>
+                        <span class="flex items-center gap-2 shrink-0 tabular-nums"><strong class="text-white">৳5,45,780</strong><span class="text-[#C084FC] font-bold w-11 text-right">43.75%</span></span>
                       </div>
-                      <div class="h-1 rounded-full bg-[#241E17] overflow-hidden"><div class="h-full bg-[#FFC400] rounded-full" style="width: 44%"></div></div>
+                      <div class="h-1.5 rounded-full bg-[#1E1238] overflow-hidden"><div class="h-full rounded-full" style="width: 44%; background: linear-gradient(90deg, #7C3AED, #C084FC);"></div></div>
                     </div>
                   </div>
                   <div class="flex items-center gap-2.5">
-                    <span class="w-7 h-7 rounded-lg bg-[#0D2B38] text-[#00A8E8] flex items-center justify-center text-xs shrink-0">🌐</span>
-                    <div class="flex-1 min-w-0 space-y-1">
-                      <div class="flex items-center justify-between text-[11px] gap-2">
-                        <span class="font-semibold text-[#F5F2EF] truncate">GP Internet</span>
-                        <span class="flex items-center gap-2 shrink-0 tabular-nums"><strong class="text-[#F5F2EF]">৳2,45,600</strong><span class="text-[#FFC400] font-bold w-11 text-right">19.70%</span></span>
+                    <span class="w-8 h-8 rounded-xl bg-[#1A1336] border border-[#8B5CF6]/30 text-[#A78BFA] flex items-center justify-center text-xs shrink-0">🌐</span>
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                      <div class="flex items-center justify-between text-[11.5px] gap-2">
+                        <span class="font-semibold text-white truncate">GP Internet</span>
+                        <span class="flex items-center gap-2 shrink-0 tabular-nums"><strong class="text-white">৳2,45,600</strong><span class="text-[#C084FC] font-bold w-11 text-right">19.70%</span></span>
                       </div>
-                      <div class="h-1 rounded-full bg-[#241E17] overflow-hidden"><div class="h-full bg-[#FFC400] rounded-full" style="width: 28%"></div></div>
+                      <div class="h-1.5 rounded-full bg-[#1E1238] overflow-hidden"><div class="h-full rounded-full" style="width: 28%; background: linear-gradient(90deg, #7C3AED, #C084FC);"></div></div>
                     </div>
                   </div>
                   <div class="flex items-center gap-2.5">
-                    <span class="w-7 h-7 rounded-lg bg-[#331313] text-[#EF4444] flex items-center justify-center text-xs shrink-0">⚡</span>
-                    <div class="flex-1 min-w-0 space-y-1">
-                      <div class="flex items-center justify-between text-[11px] gap-2">
-                        <span class="font-semibold text-[#F5F2EF] truncate">Airtel Recharge</span>
-                        <span class="flex items-center gap-2 shrink-0 tabular-nums"><strong class="text-[#F5F2EF]">৳1,95,320</strong><span class="text-[#FFC400] font-bold w-11 text-right">15.67%</span></span>
+                    <span class="w-8 h-8 rounded-xl bg-[#251238] border border-[#A855F7]/30 text-[#D8B4FE] flex items-center justify-center text-xs shrink-0">⚡</span>
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                      <div class="flex items-center justify-between text-[11.5px] gap-2">
+                        <span class="font-semibold text-white truncate">Airtel Recharge</span>
+                        <span class="flex items-center gap-2 shrink-0 tabular-nums"><strong class="text-white">৳1,95,320</strong><span class="text-[#C084FC] font-bold w-11 text-right">15.67%</span></span>
                       </div>
-                      <div class="h-1 rounded-full bg-[#241E17] overflow-hidden"><div class="h-full bg-[#FFC400] rounded-full" style="width: 22%"></div></div>
+                      <div class="h-1.5 rounded-full bg-[#1E1238] overflow-hidden"><div class="h-full rounded-full" style="width: 22%; background: linear-gradient(90deg, #7C3AED, #C084FC);"></div></div>
                     </div>
                   </div>
                   <div class="flex items-center gap-2.5">
-                    <span class="w-7 h-7 rounded-lg bg-[#2E1322] text-[#EC4899] flex items-center justify-center text-xs shrink-0">🎁</span>
-                    <div class="flex-1 min-w-0 space-y-1">
-                      <div class="flex items-center justify-between text-[11px] gap-2">
-                        <span class="font-semibold text-[#F5F2EF] truncate">Robi Recharge</span>
-                        <span class="flex items-center gap-2 shrink-0 tabular-nums"><strong class="text-[#F5F2EF]">৳1,25,450</strong><span class="text-[#FFC400] font-bold w-11 text-right">10.05%</span></span>
+                    <span class="w-8 h-8 rounded-xl bg-[#2B123F] border border-[#C084FC]/30 text-[#E879F9] flex items-center justify-center text-xs shrink-0">🎁</span>
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                      <div class="flex items-center justify-between text-[11.5px] gap-2">
+                        <span class="font-semibold text-white truncate">Robi Recharge</span>
+                        <span class="flex items-center gap-2 shrink-0 tabular-nums"><strong class="text-white">৳1,25,450</strong><span class="text-[#C084FC] font-bold w-11 text-right">10.05%</span></span>
                       </div>
-                      <div class="h-1 rounded-full bg-[#241E17] overflow-hidden"><div class="h-full bg-[#FFC400] rounded-full" style="width: 16%"></div></div>
+                      <div class="h-1.5 rounded-full bg-[#1E1238] overflow-hidden"><div class="h-full rounded-full" style="width: 16%; background: linear-gradient(90deg, #7C3AED, #C084FC);"></div></div>
                     </div>
                   </div>
                   <div class="flex items-center gap-2.5">
-                    <span class="w-7 h-7 rounded-lg bg-[#331F0E] text-[#F97316] flex items-center justify-center text-xs shrink-0">📶</span>
-                    <div class="flex-1 min-w-0 space-y-1">
-                      <div class="flex items-center justify-between text-[11px] gap-2">
-                        <span class="font-semibold text-[#F5F2EF] truncate">Banglalink</span>
-                        <span class="flex items-center gap-2 shrink-0 tabular-nums"><strong class="text-[#F5F2EF]">৳85,630</strong><span class="text-[#FFC400] font-bold w-11 text-right">6.83%</span></span>
+                    <span class="w-8 h-8 rounded-xl bg-[#231036] border border-[#9333EA]/30 text-[#C084FC] flex items-center justify-center text-xs shrink-0">📶</span>
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                      <div class="flex items-center justify-between text-[11.5px] gap-2">
+                        <span class="font-semibold text-white truncate">Banglalink</span>
+                        <span class="flex items-center gap-2 shrink-0 tabular-nums"><strong class="text-white">৳85,630</strong><span class="text-[#C084FC] font-bold w-11 text-right">6.83%</span></span>
                       </div>
-                      <div class="h-1 rounded-full bg-[#241E17] overflow-hidden"><div class="h-full bg-[#FFC400] rounded-full" style="width: 12%"></div></div>
+                      <div class="h-1.5 rounded-full bg-[#1E1238] overflow-hidden"><div class="h-full rounded-full" style="width: 12%; background: linear-gradient(90deg, #7C3AED, #C084FC);"></div></div>
                     </div>
                   </div>
                 </div>
@@ -546,24 +646,24 @@
           </div>
 
           <!-- Row 3: Recent Transactions, Recent Users & System Summary -->
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5 sm:gap-4">
 
             <!-- Recent Transactions -->
-            <div class="px-card rounded-2xl p-3.5 sm:p-4">
-              <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#241E17]">
-                <h4 class="font-bold text-sm text-[#F5F2EF]">Recent Transactions</h4>
-                <button onclick="switchAdminTab('recharges')" class="px-2.5 py-1 rounded-lg bg-[#1A1510] border border-[#2C2318] text-[10px] font-semibold text-[#C8C0B4] hover:text-[#FFC400]">
+            <div class="px-card rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-[#A855F7]/20">
+                <h4 class="font-bold text-sm text-white">Recent Transactions</h4>
+                <button onclick="switchAdminTab('recharges')" class="px-3 py-1 rounded-xl bg-[#1E1138] hover:bg-[#2A184E] border border-[#A855F7]/30 text-[10.5px] font-semibold text-[#C4B5FD] transition">
                   View All
                 </button>
               </div>
-              <div id="overview-recent-tx" class="space-y-2"></div>
+              <div id="overview-recent-tx" class="space-y-2.5"></div>
             </div>
 
             <!-- Recent Users -->
-            <div class="px-card rounded-2xl p-4 sm:p-5">
-              <div class="flex items-center justify-between mb-3.5 pb-2.5 border-b border-[#241E17]">
-                <h4 class="font-bold text-sm text-[#F5F2EF]">Recent Users</h4>
-                <button onclick="switchAdminTab('users')" class="px-2.5 py-1 rounded-lg bg-[#1A1510] border border-[#2C2318] text-[10px] font-bold text-[#FFC400] hover:bg-[#241D14]">
+            <div class="px-card rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-[#A855F7]/20">
+                <h4 class="font-bold text-sm text-white">Recent Users</h4>
+                <button onclick="switchAdminTab('users')" class="px-3 py-1 rounded-xl bg-[#1E1138] hover:bg-[#2A184E] border border-[#A855F7]/30 text-[10.5px] font-bold text-[#C084FC] transition">
                   View All
                 </button>
               </div>
@@ -571,30 +671,30 @@
             </div>
 
             <!-- System Summary -->
-            <div class="px-card rounded-2xl p-4 sm:p-5">
-              <div class="flex items-center justify-between mb-3.5 pb-2.5 border-b border-[#241E17]">
-                <h4 class="font-bold text-sm text-[#F5F2EF]">System Summary</h4>
+            <div class="px-card rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2.5 pb-2.5 border-b border-[#A855F7]/20">
+                <h4 class="font-bold text-sm text-white">System Summary</h4>
               </div>
-              <div class="divide-y divide-[#241E17] text-xs">
+              <div class="divide-y divide-[#A855F7]/15 text-xs">
                 <div class="py-2.5 flex items-center justify-between">
-                  <span class="flex items-center gap-2.5 text-[#C8C0B4]"><span class="w-7 h-7 rounded-lg bg-[#10233F] text-[#3B82F6] flex items-center justify-center">💬</span> Total SMS Sent</span>
-                  <strong class="text-[#F5F2EF] tabular-nums">1,45,780</strong>
+                  <span class="flex items-center gap-2.5 text-[#DDD6FE]"><span class="w-7 h-7 rounded-lg bg-[#1E143B] border border-[#A855F7]/25 text-[#C084FC] flex items-center justify-center">💬</span> Total SMS Sent</span>
+                  <strong class="text-white tabular-nums">1,45,780</strong>
                 </div>
                 <div class="py-2.5 flex items-center justify-between">
-                  <span class="flex items-center gap-2.5 text-[#C8C0B4]"><span class="w-7 h-7 rounded-lg bg-[#2E2308] text-[#FFC400] flex items-center justify-center">✉️</span> Total Email Sent</span>
-                  <strong class="text-[#F5F2EF] tabular-nums">24,850</strong>
+                  <span class="flex items-center gap-2.5 text-[#DDD6FE]"><span class="w-7 h-7 rounded-lg bg-[#241342] border border-[#C084FC]/25 text-[#D8B4FE] flex items-center justify-center">✉️</span> Total Email Sent</span>
+                  <strong class="text-white tabular-nums">24,850</strong>
                 </div>
                 <div class="py-2.5 flex items-center justify-between">
-                  <span class="flex items-center gap-2.5 text-[#C8C0B4]"><span class="w-7 h-7 rounded-lg bg-[#0F2A1A] text-[#22C55E] flex items-center justify-center">✅</span> Success Rate</span>
+                  <span class="flex items-center gap-2.5 text-[#DDD6FE]"><span class="w-7 h-7 rounded-lg bg-[#0F2A1F] border border-[#22C55E]/30 text-[#22C55E] flex items-center justify-center">✅</span> Success Rate</span>
                   <strong class="text-[#22C55E] tabular-nums">98.45%</strong>
                 </div>
                 <div class="py-2.5 flex items-center justify-between">
-                  <span class="flex items-center gap-2.5 text-[#C8C0B4]"><span class="w-7 h-7 rounded-lg bg-[#331313] text-[#EF4444] flex items-center justify-center">✖</span> Failed Transactions</span>
-                  <strong class="text-[#F5F2EF] tabular-nums">0</strong>
+                  <span class="flex items-center gap-2.5 text-[#DDD6FE]"><span class="w-7 h-7 rounded-lg bg-[#2B1020] border border-[#FB7185]/30 text-[#FB7185] flex items-center justify-center">✖</span> Failed Transactions</span>
+                  <strong class="text-white tabular-nums">0</strong>
                 </div>
                 <div class="py-2.5 flex items-center justify-between">
-                  <span class="flex items-center gap-2.5 text-[#C8C0B4]"><span class="w-7 h-7 rounded-lg bg-[#0F2A1A] text-[#22C55E] flex items-center justify-center">🟢</span> Online Users</span>
-                  <strong class="text-[#F5F2EF] tabular-nums">24</strong>
+                  <span class="flex items-center gap-2.5 text-[#DDD6FE]"><span class="w-7 h-7 rounded-lg bg-[#0F2A1F] border border-[#22C55E]/30 text-[#22C55E] flex items-center justify-center">🟢</span> Online Users</span>
+                  <strong class="text-white tabular-nums">24</strong>
                 </div>
               </div>
             </div>
@@ -605,36 +705,37 @@
         </section>
 
       <!-- ==================== TAB 2: USERS & RETAILERS ==================== -->
-      <section id="tab-content-users" class="admin-tab-content hidden space-y-4">
+      <section id="tab-content-users" class="admin-tab-content hidden space-y-3.5">
 
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div>
-            <h3 class="text-base font-bold text-[#F5F2EF]">রিটেইলার ও ইউজার ম্যানেজমেন্ট</h3>
-            <p class="text-xs text-[#AAA4A4]">নিবন্ধিত গ্রাহকদের ব্যালেন্স লোড, রোল পরিবর্তন ও কন্ট্রোল করুন</p>
+            <h3 class="text-base sm:text-lg font-display font-extrabold text-white">রিটেইলার ও ইউজার ম্যানেজমেন্ট</h3>
+            <p class="text-xs text-[#9C8FB8]">নিবন্ধিত গ্রাহকদের ব্যালেন্স লোড, রোল পরিবর্তন ও কন্ট্রোল করুন</p>
           </div>
           <div class="flex items-center gap-2">
-            <input type="text" id="user-search-input" onkeyup="filterUsersTable()" placeholder="নাম বা নম্বর দিয়ে সার্চ..." class="px-input flex-1 sm:w-56 rounded-xl px-3.5 py-2 text-xs placeholder-[#736868]">
-            <button onclick="fetchAdminUsers()" class="px-3.5 py-2 rounded-xl bg-[#211413] hover:bg-[#2C1A19] text-xs font-bold text-[#FFC400] border border-[#452525] transition">
+            <input type="text" id="user-search-input" onkeyup="filterUsersTable()" placeholder="নাম বা নম্বর দিয়ে সার্চ..." class="px-input flex-1 sm:w-56 rounded-xl px-3.5 py-2.5 text-xs placeholder-[#7E6FA3]">
+            <button onclick="fetchAdminUsers()" class="px-4 py-2.5 rounded-xl bg-[#21123D] hover:bg-[#2E1954] text-xs font-bold text-[#C4B5FD] border border-[#A855F7]/35 transition shrink-0">
               রিফ্রেশ
             </button>
           </div>
         </div>
 
-        <div class="px-card rounded-3xl overflow-hidden">
+        <div class="adm-scroll-hint lg:hidden"><span>← ডানে/বামে স্ক্রল করুন →</span></div>
+        <div class="px-card rounded-2xl overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-[#211413] text-[#AAA4A4] uppercase text-[10px] tracking-wider border-b border-[#3D2020]">
+            <table class="adm-table w-full text-left text-xs min-w-[760px]">
+              <thead class="bg-[#1B0F34] text-[#C4B5FD] uppercase text-[10px] tracking-wider border-b border-[#A855F7]/25">
                 <tr>
-                  <th class="px-4 py-3">ইউজার / রিটেইলার</th>
-                  <th class="px-4 py-3">মোবাইল নম্বর</th>
-                  <th class="px-4 py-3">লেভেল (রোল)</th>
-                  <th class="px-4 py-3">রিচার্জ ব্যালেন্স</th>
-                  <th class="px-4 py-3">ড্রাইভ ব্যালেন্স</th>
-                  <th class="px-4 py-3">স্ট্যাটাস</th>
-                  <th class="px-4 py-3 text-right">অ্যাকশন</th>
+                  <th class="px-4 py-3.5">ইউজার / রিটেইলার</th>
+                  <th class="px-4 py-3.5">মোবাইল নম্বর</th>
+                  <th class="px-4 py-3.5">লেভেল (রোল)</th>
+                  <th class="px-4 py-3.5">রিচার্জ ব্যালেন্স</th>
+                  <th class="px-4 py-3.5">ড্রাইভ ব্যালেন্স</th>
+                  <th class="px-4 py-3.5">স্ট্যাটাস</th>
+                  <th class="px-4 py-3.5 text-right">অ্যাকশন</th>
                 </tr>
               </thead>
-              <tbody id="users-table-body" class="divide-y divide-[#2E1818]">
+              <tbody id="users-table-body" class="divide-y divide-[#A855F7]/15">
                 <!-- Dynamically rendered -->
               </tbody>
             </table>
@@ -644,34 +745,35 @@
       </section>
 
       <!-- ==================== TAB 3: RECHARGE TRANSACTIONS ==================== -->
-      <section id="tab-content-recharges" class="admin-tab-content hidden space-y-4">
+      <section id="tab-content-recharges" class="admin-tab-content hidden space-y-3.5">
 
         <div class="flex items-center justify-between gap-3">
           <div>
-            <h3 class="text-base font-bold text-[#F5F2EF]">রিচার্জ ও বিল পেমেন্ট হিস্ট্রি</h3>
-            <p class="text-xs text-[#AAA4A4]">সার্ভারের সকল রিকোয়েস্টের লাইভ লগ ও স্ট্যাটাস কন্ট্রোল</p>
+            <h3 class="text-base sm:text-lg font-display font-extrabold text-white">রিচার্জ ও বিল পেমেন্ট হিস্ট্রি</h3>
+            <p class="text-xs text-[#9C8FB8]">সার্ভারের সকল রিকোয়েস্টের লাইভ লগ ও স্ট্যাটাস কন্ট্রোল</p>
           </div>
-          <button onclick="fetchAdminTransactions()" class="px-3.5 py-2 rounded-xl bg-[#211413] hover:bg-[#2C1A19] text-xs font-bold text-[#FFC400] border border-[#452525] transition shrink-0">
+          <button onclick="fetchAdminTransactions()" class="px-4 py-2.5 rounded-xl bg-[#21123D] hover:bg-[#2E1954] text-xs font-bold text-[#C4B5FD] border border-[#A855F7]/35 transition shrink-0">
             রিফ্রেশ
           </button>
         </div>
 
-        <div class="px-card rounded-3xl overflow-hidden">
+        <div class="adm-scroll-hint lg:hidden"><span>← ডানে/বামে স্ক্রল করুন →</span></div>
+        <div class="px-card rounded-2xl overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-[#211413] text-[#AAA4A4] uppercase text-[10px] tracking-wider border-b border-[#3D2020]">
+            <table class="adm-table w-full text-left text-xs min-w-[760px]">
+              <thead class="bg-[#1B0F34] text-[#C4B5FD] uppercase text-[10px] tracking-wider border-b border-[#A855F7]/25">
                 <tr>
-                  <th class="px-4 py-3">Trx ID</th>
-                  <th class="px-4 py-3">ইউজার</th>
-                  <th class="px-4 py-3">টার্গেট নম্বর</th>
-                  <th class="px-4 py-3">ধরন / অপারেটর</th>
-                  <th class="px-4 py-3">টাকার পরিমাণ</th>
-                  <th class="px-4 py-3">সময়</th>
-                  <th class="px-4 py-3">স্ট্যাটাস</th>
-                  <th class="px-4 py-3 text-right">কন্ট্রোল</th>
+                  <th class="px-4 py-3.5">Trx ID</th>
+                  <th class="px-4 py-3.5">ইউজার</th>
+                  <th class="px-4 py-3.5">টার্গেট নম্বর</th>
+                  <th class="px-4 py-3.5">ধরন / অপারেটর</th>
+                  <th class="px-4 py-3.5">টাকার পরিমাণ</th>
+                  <th class="px-4 py-3.5">সময়</th>
+                  <th class="px-4 py-3.5">স্ট্যাটাস</th>
+                  <th class="px-4 py-3.5 text-right">কন্ট্রোল</th>
                 </tr>
               </thead>
-              <tbody id="transactions-table-body" class="divide-y divide-[#2E1818]">
+              <tbody id="transactions-table-body" class="divide-y divide-[#A855F7]/15">
                 <!-- Dynamically rendered -->
               </tbody>
             </table>
@@ -681,34 +783,35 @@
       </section>
 
       <!-- ==================== TAB 4: DEPOSITS & ADD MONEY APPROVAL ==================== -->
-      <section id="tab-content-deposits" class="admin-tab-content hidden space-y-4">
+      <section id="tab-content-deposits" class="admin-tab-content hidden space-y-3.5">
 
         <div class="flex items-center justify-between gap-3">
           <div>
-            <h3 class="text-base font-bold text-[#F5F2EF]">অ্যাড মানি ও ব্যাংক ডিপোজিট অনুমোদন</h3>
-            <p class="text-xs text-[#AAA4A4]">গ্রাহকদের বিকাশ/নগদ/রকেট TrxID যাচাই করে ব্যালেন্স অনুমোদন দিন</p>
+            <h3 class="text-base sm:text-lg font-display font-extrabold text-white">অ্যাড মানি ও ব্যাংক ডিপোজিট অনুমোদন</h3>
+            <p class="text-xs text-[#9C8FB8]">গ্রাহকদের বিকাশ/নগদ/রকেট TrxID যাচাই করে ব্যালেন্স অনুমোদন দিন</p>
           </div>
-          <button onclick="fetchAdminDeposits()" class="px-3.5 py-2 rounded-xl bg-[#211413] hover:bg-[#2C1A19] text-xs font-bold text-[#FFC400] border border-[#452525] transition shrink-0">
+          <button onclick="fetchAdminDeposits()" class="px-4 py-2.5 rounded-xl bg-[#21123D] hover:bg-[#2E1954] text-xs font-bold text-[#C4B5FD] border border-[#A855F7]/35 transition shrink-0">
             রিফ্রেশ
           </button>
         </div>
 
-        <div class="px-card rounded-3xl overflow-hidden">
+        <div class="adm-scroll-hint lg:hidden"><span>← ডানে/বামে স্ক্রল করুন →</span></div>
+        <div class="px-card rounded-2xl overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-[#211413] text-[#AAA4A4] uppercase text-[10px] tracking-wider border-b border-[#3D2020]">
+            <table class="adm-table w-full text-left text-xs min-w-[780px]">
+              <thead class="bg-[#1B0F34] text-[#C4B5FD] uppercase text-[10px] tracking-wider border-b border-[#A855F7]/25">
                 <tr>
-                  <th class="px-4 py-3">আইডি</th>
-                  <th class="px-4 py-3">রিটেইলার</th>
-                  <th class="px-4 py-3">মেথড</th>
-                  <th class="px-4 py-3">টাকার পরিমাণ</th>
-                  <th class="px-4 py-3">TrxID কোড</th>
-                  <th class="px-4 py-3">ব্যালেন্স টাইপ</th>
-                  <th class="px-4 py-3">স্ট্যাটাস</th>
-                  <th class="px-4 py-3 text-right">অনুমোদন</th>
+                  <th class="px-4 py-3.5">আইডি</th>
+                  <th class="px-4 py-3.5">রিটেইলার</th>
+                  <th class="px-4 py-3.5">মেথড</th>
+                  <th class="px-4 py-3.5">টাকার পরিমাণ</th>
+                  <th class="px-4 py-3.5">TrxID কোড</th>
+                  <th class="px-4 py-3.5">ব্যালেন্স টাইপ</th>
+                  <th class="px-4 py-3.5">স্ট্যাটাস</th>
+                  <th class="px-4 py-3.5 text-right">অনুমোদন</th>
                 </tr>
               </thead>
-              <tbody id="deposits-table-body" class="divide-y divide-[#2E1818]">
+              <tbody id="deposits-table-body" class="divide-y divide-[#A855F7]/15">
                 <!-- Dynamically rendered -->
               </tbody>
             </table>
@@ -721,35 +824,35 @@
       <section id="tab-content-notice" class="admin-tab-content hidden space-y-4">
 
         <div class="px-card rounded-3xl p-5 sm:p-6 max-w-2xl mx-auto space-y-4">
-          <div class="border-b border-[#341B1B] pb-3">
-            <h3 class="text-base font-bold text-[#F5F2EF] flex items-center gap-2">
-              <span class="text-[#FFC400]">📢</span> অ্যাপ পপআপ ও স্ক্রল নোটিশ কন্ট্রোল
+          <div class="border-b border-[#A855F7]/20 pb-3">
+            <h3 class="text-base font-display font-extrabold text-white flex items-center gap-2">
+              <span class="text-[#C084FC]">📢</span> অ্যাপ পপআপ ও স্ক্রল নোটিশ কন্ট্রোল
             </h3>
-            <p class="text-xs text-[#AAA4A4]">PayX.Market-এর হেডার নোটিশ ও পপআপ মেসেজ পরিবর্তন করুন</p>
+            <p class="text-xs text-[#9C8FB8]">PayX.Market-এর হেডার নোটিশ ও পপআপ মেসেজ পরিবর্তন করুন</p>
           </div>
 
           <form onsubmit="handleSaveNotice(event)" class="space-y-4">
             <div>
-              <label class="block text-xs font-bold text-[#E4DCDC] mb-1.5">নোটিশ শিরোনাম (Ticker Title)</label>
+              <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">নোটিশ শিরোনাম (Ticker Title)</label>
               <input type="text" id="adm-notice-title" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-[#E4DCDC] mb-1.5">ব্যানার হেডিং (Banner Text)</label>
+              <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">ব্যানার হেডিং (Banner Text)</label>
               <input type="text" id="adm-notice-banner" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-[#E4DCDC] mb-1.5">বিস্তারিত নোটিশ মেসেজ</label>
+              <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">বিস্তারিত নোটিশ মেসেজ</label>
               <textarea id="adm-notice-details" rows="4" class="px-input w-full rounded-xl px-4 py-2.5 text-xs"></textarea>
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-[#E4DCDC] mb-1.5">হোয়াটসঅ্যাপ সাপোর্ট নম্বর</label>
+              <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">হোয়াটসঅ্যাপ সাপোর্ট নম্বর</label>
               <input type="tel" id="adm-notice-whatsapp" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
             </div>
 
-            <button type="submit" class="px-btn-gold w-full py-3 rounded-xl text-sm transition">
+            <button type="submit" class="px-btn-purple w-full py-3 rounded-xl text-sm transition">
               নোটিশ আপডেট সংরক্ষণ করুন
             </button>
           </form>
@@ -761,37 +864,37 @@
       <section id="tab-content-settings" class="admin-tab-content hidden space-y-4">
 
         <div class="px-card rounded-3xl p-5 sm:p-6 max-w-2xl mx-auto space-y-4">
-          <div class="border-b border-[#341B1B] pb-3">
-            <h3 class="text-base font-bold text-[#F5F2EF] flex items-center gap-2">
-              <span class="text-[#FFC400]">⚙️</span> PayX.Market সার্ভার ও গেটওয়ে সেটিংস
+          <div class="border-b border-[#A855F7]/20 pb-3">
+            <h3 class="text-base font-display font-extrabold text-white flex items-center gap-2">
+              <span class="text-[#C084FC]">⚙️</span> PayX.Market সার্ভার ও গেটওয়ে সেটিংস
             </h3>
-            <p class="text-xs text-[#AAA4A4]">অটো-রিচার্জ লিমিট ও হেল্পলাইন পরিচালনা করুন</p>
+            <p class="text-xs text-[#9C8FB8]">অটো-রিচার্জ লিমিট ও হেল্পলাইন পরিচালনা করুন</p>
           </div>
 
           <form onsubmit="handleSaveSettings(event)" class="space-y-4">
             <div>
-              <label class="block text-xs font-bold text-[#E4DCDC] mb-1.5">সার্ভার প্ল্যাটফর্মের নাম</label>
+              <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">সার্ভার প্ল্যাটফর্মের নাম</label>
               <input type="text" id="adm-set-name" value="PayX.Market" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-bold text-[#E4DCDC] mb-1.5">সর্বনিম্ন রিচার্জ (টাকা)</label>
+                <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">সর্বনিম্ন রিচার্জ (টাকা)</label>
                 <input type="number" id="adm-set-minrec" value="10" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
               </div>
               <div>
-                <label class="block text-xs font-bold text-[#E4DCDC] mb-1.5">সর্বোচ্চ রিচার্জ (টাকা)</label>
+                <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">সর্বোচ্চ রিচার্জ (টাকা)</label>
                 <input type="number" id="adm-set-maxrec" value="5000" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-bold text-[#E4DCDC] mb-1.5">হেল্পলাইন নম্বর</label>
+                <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">হেল্পলাইন নম্বর</label>
                 <input type="tel" id="adm-set-help" value="01934109081" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
               </div>
               <div>
-                <label class="block text-xs font-bold text-[#E4DCDC] mb-1.5">অটো-রিচার্জ মোড</label>
+                <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">অটো-রিচার্জ মোড</label>
                 <select id="adm-set-mode" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
                   <option value="auto" selected>অটোমেটিক (SIM Modem)</option>
                   <option value="manual">ম্যানুয়াল অনুমোদন</option>
@@ -799,7 +902,7 @@
               </div>
             </div>
 
-            <button type="submit" class="px-btn-gold w-full py-3 rounded-xl text-sm transition">
+            <button type="submit" class="px-btn-purple w-full py-3 rounded-xl text-sm transition">
               সার্ভার কনফিগারেশন সংরক্ষণ করুন
             </button>
           </form>
@@ -808,79 +911,79 @@
       </section>
 
       <!-- ==================== TAB 7: BUNDLES ==================== -->
-      <section id="tab-content-bundles" class="admin-tab-content hidden space-y-5">
+      <section id="tab-content-bundles" class="admin-tab-content hidden space-y-4">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
-            <h3 class="text-base font-bold text-[#F5F2EF] flex items-center gap-2">
-              <span class="text-[#FFC400]">📦</span> ড্রাইভ ও ইন্টারনেট বান্ডেল অফার
+            <h3 class="text-base sm:text-lg font-display font-extrabold text-white flex items-center gap-2">
+              <span class="text-[#C084FC]">📦</span> ড্রাইভ ও ইন্টারনেট বান্ডেল অফার
             </h3>
-            <p class="text-xs text-[#AAA4A4]">সকল অপারেটরের ড্রাইভ ও রিচার্জ প্যাক এডিট ও নতুন অফার তৈরি করুন</p>
+            <p class="text-xs text-[#9C8FB8]">সকল অপারেটরের ড্রাইভ ও রিচার্জ প্যাক এডিট ও নতুন অফার তৈরি করুন</p>
           </div>
-          <button onclick="openBundleModal()" class="px-btn-gold px-4 py-2 rounded-xl text-xs transition">
+          <button onclick="openBundleModal()" class="px-btn-purple px-4 py-2.5 rounded-xl text-xs transition shrink-0">
             ➕ নতুন বান্ডেল তৈরি
           </button>
         </div>
 
         <!-- Filter by Operator -->
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-          <button onclick="filterAdminBundles('all')" class="adm-bundle-filter active px-3.5 py-1.5 rounded-xl bg-[#FFC400] text-[#080808] font-bold text-xs" data-op="all">সকল</button>
-          <button onclick="filterAdminBundles('GP')" class="adm-bundle-filter px-3.5 py-1.5 rounded-xl bg-[#211413] border border-[#3B2020] text-[#E4DCDC] font-bold text-xs" data-op="GP">GP</button>
-          <button onclick="filterAdminBundles('Robi')" class="adm-bundle-filter px-3.5 py-1.5 rounded-xl bg-[#211413] border border-[#3B2020] text-[#E4DCDC] font-bold text-xs" data-op="Robi">Robi</button>
-          <button onclick="filterAdminBundles('BL')" class="adm-bundle-filter px-3.5 py-1.5 rounded-xl bg-[#211413] border border-[#3B2020] text-[#E4DCDC] font-bold text-xs" data-op="BL">Banglalink</button>
-          <button onclick="filterAdminBundles('Airtel')" class="adm-bundle-filter px-3.5 py-1.5 rounded-xl bg-[#211413] border border-[#3B2020] text-[#E4DCDC] font-bold text-xs" data-op="Airtel">Airtel</button>
-          <button onclick="filterAdminBundles('TT')" class="adm-bundle-filter px-3.5 py-1.5 rounded-xl bg-[#211413] border border-[#3B2020] text-[#E4DCDC] font-bold text-xs" data-op="TT">Teletalk</button>
+          <button onclick="filterAdminBundles('all')" class="adm-bundle-filter active px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white border border-[#D8B4FE]/35 font-bold text-xs whitespace-nowrap shrink-0 shadow-md shadow-[#7C3AED]/40" data-op="all">সকল</button>
+          <button onclick="filterAdminBundles('GP')" class="adm-bundle-filter px-4 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-xs whitespace-nowrap shrink-0" data-op="GP">GP</button>
+          <button onclick="filterAdminBundles('Robi')" class="adm-bundle-filter px-4 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-xs whitespace-nowrap shrink-0" data-op="Robi">Robi</button>
+          <button onclick="filterAdminBundles('BL')" class="adm-bundle-filter px-4 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-xs whitespace-nowrap shrink-0" data-op="BL">Banglalink</button>
+          <button onclick="filterAdminBundles('Airtel')" class="adm-bundle-filter px-4 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-xs whitespace-nowrap shrink-0" data-op="Airtel">Airtel</button>
+          <button onclick="filterAdminBundles('TT')" class="adm-bundle-filter px-4 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-xs whitespace-nowrap shrink-0" data-op="TT">Teletalk</button>
         </div>
 
-        <div id="admin-bundles-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div id="admin-bundles-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
           <!-- Bundles loaded dynamically -->
         </div>
       </section>
 
       <!-- ==================== TAB 9: SHOP ==================== -->
-      <section id="tab-content-shop" class="admin-tab-content hidden space-y-5">
+      <section id="tab-content-shop" class="admin-tab-content hidden space-y-4">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
-            <h3 class="text-base font-bold text-[#F5F2EF] flex items-center gap-2">
-              <span class="text-[#FFC400]">🛍️</span> ডিজিটাল শপ ও প্রোডাক্ট ম্যানেজমেন্ট
+            <h3 class="text-base sm:text-lg font-display font-extrabold text-white flex items-center gap-2">
+              <span class="text-[#C084FC]">🛍️</span> ডিজিটাল শপ ও প্রোডাক্ট ম্যানেজমেন্ট
             </h3>
-            <p class="text-xs text-[#AAA4A4]">ই-কমার্স শপের প্রোডাক্ট, ক্যাটাগরি, মূল্য ও স্টক এডিট করুন</p>
+            <p class="text-xs text-[#9C8FB8]">ই-কমার্স শপের প্রোডাক্ট, ক্যাটাগরি, মূল্য ও স্টক এডিট করুন</p>
           </div>
-          <button onclick="openProductModal()" class="px-btn-gold px-4 py-2 rounded-xl text-xs transition">
+          <button onclick="openProductModal()" class="px-btn-purple px-4 py-2.5 rounded-xl text-xs transition shrink-0">
             ➕ নতুন প্রোডাক্ট তৈরি
           </button>
         </div>
 
-        <div id="admin-products-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div id="admin-products-container" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
           <!-- Products loaded dynamically -->
         </div>
       </section>
 
       </main>
 
-      <footer class="border-t border-[#241E17] px-4 sm:px-6 py-3 pb-20 lg:pb-3 text-[11px] text-[#6E675C] flex flex-wrap items-center justify-between gap-2 bg-[#0D0B08]">
-        <span>© 2026 PayxMarket Admin Panel. All rights reserved.</span>
-        <span>PayX Telecom Engine v3.0</span>
+      <footer class="border-t border-[#A855F7]/20 px-4 sm:px-6 py-3 pb-24 lg:pb-3 text-[11px] text-[#8E80AB] flex flex-wrap items-center justify-between gap-2 bg-[#0B0516]/90">
+        <span>© 2026 PayX.Market Admin Panel. All rights reserved.</span>
+        <span class="text-[#A78BFA] font-semibold">PayX Telecom Engine v3.0</span>
       </footer>
 
-      <!-- Fixed Mobile Bottom Navigation Bar (5 Tabs matching target Screenshot 2) -->
-      <nav id="admin-mobile-bottom-nav" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0D0B08]/95 backdrop-blur-md border-t border-[#241E17] px-2 py-1.5 grid grid-cols-5 gap-1">
-        <button onclick="switchAdminTab('overview')" id="bnav-overview" class="bnav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-[#FFC400]/50 bg-[#FFC400]/10 text-[#FFC400] transition">
-          <svg class="w-4.5 h-4.5 w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <!-- Floating Mobile Bottom Navigation Dock (Exact match to Purple + Black Reference) -->
+      <nav id="admin-mobile-bottom-nav" class="lg:hidden fixed bottom-2.5 left-2.5 right-2.5 z-40 bnav-dock rounded-[22px] p-1.5 grid grid-cols-5 gap-1">
+        <button onclick="switchAdminTab('overview')" id="bnav-overview" class="bnav-btn bnav-active flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl border border-transparent text-[#B4A7C7] transition">
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
           <span class="text-[9.5px] font-bold leading-none">Dashboard</span>
         </button>
-        <button onclick="switchAdminTab('users')" id="bnav-users" class="bnav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[#9E9488] transition">
+        <button onclick="switchAdminTab('users')" id="bnav-users" class="bnav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl border border-transparent text-[#B4A7C7] transition">
           <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
           <span class="text-[9.5px] font-semibold leading-none">Users</span>
         </button>
-        <button onclick="switchAdminTab('recharges')" id="bnav-recharges" class="bnav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[#9E9488] transition">
+        <button onclick="switchAdminTab('recharges')" id="bnav-recharges" class="bnav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl border border-transparent text-[#B4A7C7] transition">
           <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
           <span class="text-[9.5px] font-semibold leading-none">Transactions</span>
         </button>
-        <button onclick="switchAdminTab('bundles')" id="bnav-bundles" class="bnav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[#9E9488] transition">
+        <button onclick="switchAdminTab('bundles')" id="bnav-bundles" class="bnav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl border border-transparent text-[#B4A7C7] transition">
           <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
           <span class="text-[9.5px] font-semibold leading-none">Services</span>
         </button>
-        <button onclick="toggleAdminSidebar()" class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-[#9E9488] hover:text-[#FFC400] transition">
+        <button onclick="toggleAdminSidebar()" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl border border-transparent text-[#B4A7C7] hover:text-[#C084FC] transition">
           <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
           <span class="text-[9.5px] font-semibold leading-none">More</span>
         </button>
@@ -894,35 +997,35 @@
   <!-- 1. ADJUST BALANCE MODAL -->
   <div id="modal-adjust-balance" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="px-card max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between pb-2.5 border-b border-[#341B1B]">
+      <div class="flex items-center justify-between pb-2.5 border-b border-[#A855F7]/20">
         <div>
-          <h4 class="text-sm font-bold text-[#F5F2EF] flex items-center gap-2">
-            <span class="text-[#FFC400]">💳</span> ব্যালেন্স লোড / কর্তন
+          <h4 class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="text-[#C084FC]">💳</span> ব্যালেন্স লোড / কর্তন
           </h4>
-          <p id="adj-user-label" class="text-xs text-[#FFC400] mt-0.5">ইউজার: Foisal (01934109081)</p>
+          <p id="adj-user-label" class="text-xs text-[#C4B5FD] mt-0.5">ইউজার: Foisal (01934109081)</p>
         </div>
-        <button onclick="closeAdjustBalanceModal()" class="w-7 h-7 rounded-full bg-[#211413] border border-[#402020] text-[#AAA4A4] hover:text-white flex items-center justify-center">✕</button>
+        <button onclick="closeAdjustBalanceModal()" class="w-8 h-8 rounded-full bg-[#1C1034] border border-[#A855F7]/30 text-[#C4B5FD] hover:text-white flex items-center justify-center">✕</button>
       </div>
 
       <form onsubmit="submitAdjustBalance(event)" class="space-y-3.5">
         <input type="hidden" id="adj-phone">
 
         <div>
-          <label class="block text-xs font-bold text-[#E4DCDC] mb-1">অ্যাকশন</label>
+          <label class="block text-xs font-bold text-[#EDE9FE] mb-1">অ্যাকশন</label>
           <div class="grid grid-cols-2 gap-2">
-            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#211413] border border-[#3B2020] cursor-pointer">
-              <input type="radio" name="adj_action" value="add" checked class="accent-[#00D878]">
-              <span class="text-xs font-bold text-[#00D878]">➕ ব্যালেন্স যোগ</span>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#160C2A] border border-[#A855F7]/25 cursor-pointer">
+              <input type="radio" name="adj_action" value="add" checked class="accent-[#22C55E]">
+              <span class="text-xs font-bold text-[#22C55E]">➕ ব্যালেন্স যোগ</span>
             </label>
-            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#211413] border border-[#3B2020] cursor-pointer">
-              <input type="radio" name="adj_action" value="deduct" class="accent-[#FF6B5E]">
-              <span class="text-xs font-bold text-[#FF6B5E]">➖ ব্যালেন্স কর্তন</span>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#160C2A] border border-[#A855F7]/25 cursor-pointer">
+              <input type="radio" name="adj_action" value="deduct" class="accent-[#FB7185]">
+              <span class="text-xs font-bold text-[#FB7185]">➖ ব্যালেন্স কর্তন</span>
             </label>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-[#E4DCDC] mb-1">ব্যালেন্স টাইপ</label>
+          <label class="block text-xs font-bold text-[#EDE9FE] mb-1">ব্যালেন্স টাইপ</label>
           <select id="adj-type" class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
             <option value="recharge">📱 রিচার্জ ব্যালেন্স</option>
             <option value="drive">🏷️ ড্রাইভ ব্যালেন্স</option>
@@ -931,11 +1034,11 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-[#E4DCDC] mb-1">টাকার পরিমাণ (টাকা)</label>
+          <label class="block text-xs font-bold text-[#EDE9FE] mb-1">টাকার পরিমাণ (টাকা)</label>
           <input type="number" id="adj-amount" placeholder="যেমন: ৫০০" min="1" required class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
         </div>
 
-        <button type="submit" class="px-btn-gold w-full py-3 rounded-xl text-xs transition">
+        <button type="submit" class="px-btn-purple w-full py-3 rounded-xl text-xs transition">
           ব্যালেন্স নিশ্চিত করুন
         </button>
       </form>
@@ -945,16 +1048,16 @@
   <!-- 2. BUNDLE MODAL -->
   <div id="modal-bundle" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="px-card max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between pb-2.5 border-b border-[#341B1B]">
-        <h4 id="bundle-modal-title" class="text-sm font-bold text-[#F5F2EF] flex items-center gap-2">
-          <span class="text-[#FFC400]">📦</span> বান্ডেল প্যাকেজ তৈরি / সম্পাদনা
+      <div class="flex items-center justify-between pb-2.5 border-b border-[#A855F7]/20">
+        <h4 id="bundle-modal-title" class="text-sm font-bold text-white flex items-center gap-2">
+          <span class="text-[#C084FC]">📦</span> বান্ডেল প্যাকেজ তৈরি / সম্পাদনা
         </h4>
-        <button onclick="closeBundleModal()" class="w-7 h-7 rounded-full bg-[#211413] border border-[#402020] text-[#AAA4A4] hover:text-white flex items-center justify-center">✕</button>
+        <button onclick="closeBundleModal()" class="w-8 h-8 rounded-full bg-[#1C1034] border border-[#A855F7]/30 text-[#C4B5FD] hover:text-white flex items-center justify-center">✕</button>
       </div>
       <form onsubmit="handleSaveBundle(event)" class="space-y-3.5">
         <input type="hidden" id="bundle-id">
         <div>
-          <label class="block text-xs font-bold text-[#E4DCDC] mb-1">অপারেটর</label>
+          <label class="block text-xs font-bold text-[#EDE9FE] mb-1">অপারেটর</label>
           <select id="bundle-op" class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
             <option value="সকল অপারেটর">সকল অপারেটর</option>
             <option value="GP">Grameenphone (GP)</option>
@@ -965,24 +1068,24 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-[#E4DCDC] mb-1">বান্ডেল টাইটেল</label>
+          <label class="block text-xs font-bold text-[#EDE9FE] mb-1">বান্ডেল টাইটেল</label>
           <input type="text" id="bundle-title" placeholder="যেমন: ৩৫ জিবি + ৫৫০ মিনিট" required class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-[#E4DCDC] mb-1">মূল্য (টাকা)</label>
+            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">মূল্য (টাকা)</label>
             <input type="number" id="bundle-price" placeholder="যেমন: ৪১০" min="1" required class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
           </div>
           <div>
-            <label class="block text-xs font-bold text-[#E4DCDC] mb-1">মেয়াদ</label>
+            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">মেয়াদ</label>
             <input type="text" id="bundle-validity" placeholder="যেমন: ৩০ দিন" value="৩০ দিন" required class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-[#E4DCDC] mb-1">ক্যাশব্যাক / অফার নোট</label>
+          <label class="block text-xs font-bold text-[#EDE9FE] mb-1">ক্যাশব্যাক / অফার নোট</label>
           <input type="text" id="bundle-cashback" placeholder="যেমন: ৳৩০ ক্যাশব্যাক" class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
         </div>
-        <button type="submit" class="px-btn-gold w-full py-3 rounded-xl text-xs transition">
+        <button type="submit" class="px-btn-purple w-full py-3 rounded-xl text-xs transition">
           সংরক্ষণ করুন
         </button>
       </form>
@@ -992,39 +1095,39 @@
   <!-- 4. PRODUCT MODAL -->
   <div id="modal-product" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="px-card max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between pb-2.5 border-b border-[#341B1B]">
-        <h4 id="product-modal-title" class="text-sm font-bold text-[#F5F2EF] flex items-center gap-2">
-          <span class="text-[#FFC400]">🛍️</span> শপ প্রোডাক্ট তৈরি / এডিট
+      <div class="flex items-center justify-between pb-2.5 border-b border-[#A855F7]/20">
+        <h4 id="product-modal-title" class="text-sm font-bold text-white flex items-center gap-2">
+          <span class="text-[#C084FC]">🛍️</span> শপ প্রোডাক্ট তৈরি / এডিট
         </h4>
-        <button onclick="closeProductModal()" class="w-7 h-7 rounded-full bg-[#211413] border border-[#402020] text-[#AAA4A4] hover:text-white flex items-center justify-center">✕</button>
+        <button onclick="closeProductModal()" class="w-8 h-8 rounded-full bg-[#1C1034] border border-[#A855F7]/30 text-[#C4B5FD] hover:text-white flex items-center justify-center">✕</button>
       </div>
       <form onsubmit="handleSaveProduct(event)" class="space-y-3.5">
         <input type="hidden" id="prod-id">
         <div>
-          <label class="block text-xs font-bold text-[#E4DCDC] mb-1">প্রোডাক্ট নাম</label>
+          <label class="block text-xs font-bold text-[#EDE9FE] mb-1">প্রোডাক্ট নাম</label>
           <input type="text" id="prod-name" placeholder="যেমন: Wireless Earbuds" required class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-[#E4DCDC] mb-1">ক্যাটাগরি</label>
+            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">ক্যাটাগরি</label>
             <input type="text" id="prod-cat" placeholder="Gadgets / Books / Clothing" value="Gadgets" required class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
           </div>
           <div>
-            <label class="block text-xs font-bold text-[#E4DCDC] mb-1">ইমোজি / আইকন</label>
+            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">ইমোজি / আইকন</label>
             <input type="text" id="prod-emoji" placeholder="🎧" value="📦" required class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-[#E4DCDC] mb-1">মূল্য (টাকা)</label>
+            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">মূল্য (টাকা)</label>
             <input type="number" id="prod-price" placeholder="যেমন: ১২০০" min="1" required class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
           </div>
           <div>
-            <label class="block text-xs font-bold text-[#E4DCDC] mb-1">স্টক পরিমাণ</label>
+            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">স্টক পরিমাণ</label>
             <input type="number" id="prod-stock" placeholder="যেমন: ২৫" min="0" value="10" required class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
           </div>
         </div>
-        <button type="submit" class="px-btn-gold w-full py-3 rounded-xl text-xs transition">
+        <button type="submit" class="px-btn-purple w-full py-3 rounded-xl text-xs transition">
           প্রোডাক্ট সংরক্ষণ করুন
         </button>
       </form>
@@ -1033,8 +1136,8 @@
 
   <!-- FLOATING TOAST -->
   <div id="adm-toast" class="fixed top-4 right-4 z-50 opacity-0 pointer-events-none transition-all duration-300 max-w-sm">
-    <div class="bg-[#190D0D] text-[#F5F2EF] border border-[#FFC400]/50 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5">
-      <span class="w-2 h-2 rounded-full bg-[#FFC400] animate-ping"></span>
+    <div class="bg-[#140A29]/95 text-[#F5F3FF] border border-[#A855F7]/60 px-4 py-3 rounded-2xl shadow-2xl shadow-[#7C3AED]/30 flex items-center gap-2.5 backdrop-blur-md">
+      <span class="w-2.5 h-2.5 rounded-full bg-[#C084FC] animate-ping"></span>
       <p id="adm-toast-msg" class="text-xs font-semibold">অপারেশন সফল হয়েছে</p>
     </div>
   </div>
@@ -1533,15 +1636,15 @@
       if (target) target.classList.remove('hidden');
       if (btn) btn.classList.add('active');
 
-      // Sync mobile bottom navigation active highlight
+      // Sync mobile bottom navigation active highlight (Purple + Black Dock)
       document.querySelectorAll('.bnav-btn').forEach(b => {
-        b.classList.remove('border-[#FFC400]/50', 'bg-[#FFC400]/10', 'text-[#FFC400]');
-        b.classList.add('border-transparent', 'text-[#9E9488]');
+        b.classList.remove('bnav-active');
+        b.classList.add('text-[#B4A7C7]');
       });
       const bnavBtn = document.getElementById(`bnav-${tabName}`);
       if (bnavBtn) {
-        bnavBtn.classList.add('border-[#FFC400]/50', 'bg-[#FFC400]/10', 'text-[#FFC400]');
-        bnavBtn.classList.remove('border-transparent', 'text-[#9E9488]');
+        bnavBtn.classList.add('bnav-active');
+        bnavBtn.classList.remove('text-[#B4A7C7]');
       }
 
       const titleEl = document.getElementById('admin-page-title');
@@ -1596,15 +1699,15 @@
       const container = document.getElementById('modem-slots-container');
       if (!container) return;
       container.innerHTML = modems.map(m => `
-        <div class="p-3.5 rounded-2xl bg-[#211413] border border-[#3B2020] space-y-1.5">
+        <div class="p-3.5 rounded-2xl bg-[#150C28] border border-[#A855F7]/25 space-y-1.5">
           <div class="flex items-center justify-between text-xs">
             <span class="font-bold text-white">Slot ${m.slot}: ${m.operator}</span>
-            <span class="w-2 h-2 rounded-full bg-[#00D878]"></span>
+            <span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
           </div>
-          <p class="text-[11px] text-[#AAA4A4] font-mono">${m.simNumber}</p>
-          <div class="flex items-center justify-between pt-1 border-t border-[#341B1B] text-[10px]">
-            <span class="text-[#FFC400] font-semibold">সিগন্যাল: ${m.signal}</span>
-            <span class="text-[#00D878] font-bold">৳${m.balance}</span>
+          <p class="text-[11px] text-[#9C8FB8] font-mono">${m.simNumber}</p>
+          <div class="flex items-center justify-between pt-1 border-t border-[#A855F7]/15 text-[10px]">
+            <span class="text-[#C084FC] font-semibold">সিগন্যাল: ${m.signal}</span>
+            <span class="text-[#22C55E] font-bold">৳${m.balance}</span>
           </div>
         </div>
       `).join('');
@@ -1620,15 +1723,15 @@
         const recContainer = document.getElementById('overview-recent-users');
         if (recContainer) {
           if (res.users.length === 0) {
-            recContainer.innerHTML = '<p class="text-xs text-[#AAA4A4] py-3 text-center">এখনও কোনো ইউজার অ্যাকাউন্ট তৈরি করেননি</p>';
+            recContainer.innerHTML = '<p class="text-xs text-[#9C8FB8] py-3 text-center">এখনও কোনো ইউজার অ্যাকাউন্ট তৈরি করেননি</p>';
           } else {
             recContainer.innerHTML = res.users.slice(0, 4).map(u => `
-              <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#211413] border border-[#341B1B]">
-                <div>
-                  <h5 class="text-xs font-bold text-white">${u.name}</h5>
-                  <p class="text-[10px] text-[#AAA4A4]">${u.phone} • <span class="text-[#FFC400] font-semibold">${u.role}</span></p>
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0D071B]/90 border border-[#A855F7]/20">
+                <div class="min-w-0">
+                  <h5 class="text-xs font-bold text-white truncate">${u.name}</h5>
+                  <p class="text-[10px] text-[#9C8FB8] truncate">${u.phone} • <span class="text-[#C084FC] font-semibold">${u.role}</span></p>
                 </div>
-                <span class="text-xs font-bold text-[#00D878]">৳${(u.rechargeBalance || 0).toFixed(2)}</span>
+                <span class="text-xs font-bold text-[#22C55E] whitespace-nowrap shrink-0">৳${(u.rechargeBalance || 0).toFixed(2)}</span>
               </div>
             `).join('');
           }
@@ -1636,51 +1739,68 @@
 
         if (overviewOnly) return;
 
-        // Render full users table
-        const tbody = document.getElementById('users-table-body');
-        if (!tbody) return;
-
-        if (res.users.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-[#AAA4A4]">কোনো ইউজার পাওয়া যায়নি। গ্রাহকরা সাইট থেকে রেজিস্ট্রেশন করলে এখানে দেখা যাবে।</td></tr>`;
-          return;
-        }
-
-        tbody.innerHTML = res.users.map(u => `
-          <tr class="table-row">
-            <td class="px-4 py-3 font-bold text-white flex items-center gap-2">
-              <span class="w-7 h-7 rounded-full bg-[#382900] text-[#FFC400] flex items-center justify-center text-xs font-bold">👤</span>
-              <span>${u.name}</span>
-            </td>
-            <td class="px-4 py-3 font-mono text-[#FFC400] font-semibold">${u.phone}</td>
-            <td class="px-4 py-3">
-              <select onchange="updateUserRole('${u.phone}', this.value)" class="bg-[#211413] border border-[#3B2020] rounded-lg px-2 py-1 text-[11px] text-amber-300 font-semibold">
-                <option value="Retailer" ${u.role === 'Retailer' ? 'selected' : ''}>Retailer</option>
-                <option value="Dealer" ${u.role === 'Dealer' ? 'selected' : ''}>Dealer</option>
-                <option value="DGM" ${u.role === 'DGM' ? 'selected' : ''}>DGM</option>
-                <option value="Sub-Admin" ${u.role === 'Sub-Admin' ? 'selected' : ''}>Sub-Admin</option>
-              </select>
-            </td>
-            <td class="px-4 py-3 font-bold text-[#00D878]">৳${(u.rechargeBalance || 0).toFixed(2)}</td>
-            <td class="px-4 py-3 font-bold text-[#FFC400]">৳${(u.driveBalance || 0).toFixed(2)}</td>
-            <td class="px-4 py-3">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.status === 'blocked' ? 'bg-[#2B1111] text-[#FF6B5E] border border-[#FF6B5E]/35' : 'bg-[#0D261A] text-[#00D878] border border-[#00D878]/35'}">
-                ${u.status === 'blocked' ? 'ব্লকড' : 'সক্রিয়'}
-              </span>
-            </td>
-            <td class="px-4 py-3 text-right space-x-1">
-              <button onclick="openAdjustBalanceModal('${u.phone}', '${u.name}')" class="px-2.5 py-1 rounded-lg bg-[#FFC400] hover:brightness-110 text-[#080808] font-bold text-[11px] transition" title="ব্যালেন্স পরিবর্তন">
-                ± ব্যালেন্স
-              </button>
-              <button onclick="toggleUserStatus('${u.phone}', '${u.status === 'blocked' ? 'active' : 'blocked'}')" class="px-2 py-1 rounded-lg bg-[#211413] hover:bg-[#2C1A19] text-[#E4DCDC] font-bold text-[11px] transition">
-                ${u.status === 'blocked' ? 'আনব্লক' : 'ব্লক'}
-              </button>
-              <button onclick="deleteUser('${u.phone}')" class="px-2 py-1 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-400 font-bold text-[11px] transition" title="ডিলিট">
-                🗑️
-              </button>
-            </td>
-          </tr>
-        `).join('');
+        renderUsersRows(res.users);
       }
+    }
+
+    function filterUsersTable() {
+      const q = (document.getElementById('user-search-input')?.value || '').trim().toLowerCase();
+      const filtered = !q
+        ? adminState.users
+        : adminState.users.filter(u =>
+            String(u.name || '').toLowerCase().includes(q) ||
+            String(u.phone || '').toLowerCase().includes(q) ||
+            String(u.role || '').toLowerCase().includes(q)
+          );
+      renderUsersRows(filtered);
+    }
+
+    function renderUsersRows(users) {
+      const tbody = document.getElementById('users-table-body');
+      if (!tbody) return;
+
+      if (!users || users.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-[#9C8FB8]">কোনো ইউজার পাওয়া যায়নি। গ্রাহকরা সাইট থেকে রেজিস্ট্রেশন করলে এখানে দেখা যাবে।</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = users.map(u => `
+        <tr class="table-row">
+          <td class="px-4 py-3 font-bold text-white">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-[#241342] border border-[#A855F7]/35 text-[#C084FC] flex items-center justify-center text-xs font-bold shrink-0">👤</span>
+              <span class="max-w-[190px] truncate" title="${u.name}">${u.name}</span>
+            </div>
+          </td>
+          <td class="px-4 py-3 font-mono text-[#C4B5FD] font-semibold">${u.phone}</td>
+          <td class="px-4 py-3">
+            <select onchange="updateUserRole('${u.phone}', this.value)" class="bg-[#180E2E] border border-[#A855F7]/30 rounded-lg px-2.5 py-1 text-[11px] text-[#E9D5FF] font-semibold outline-none focus:border-[#A855F7]">
+              <option value="Retailer" ${u.role === 'Retailer' ? 'selected' : ''}>Retailer</option>
+              <option value="Dealer" ${u.role === 'Dealer' ? 'selected' : ''}>Dealer</option>
+              <option value="DGM" ${u.role === 'DGM' ? 'selected' : ''}>DGM</option>
+              <option value="Sub-Admin" ${u.role === 'Sub-Admin' ? 'selected' : ''}>Sub-Admin</option>
+            </select>
+          </td>
+          <td class="px-4 py-3 font-bold text-[#22C55E]">৳${(u.rechargeBalance || 0).toFixed(2)}</td>
+          <td class="px-4 py-3 font-bold text-[#C084FC]">৳${(u.driveBalance || 0).toFixed(2)}</td>
+          <td class="px-4 py-3">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.status === 'blocked' ? 'bg-[#2E0F20] text-[#FB7185] border border-[#FB7185]/35' : 'bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/35'}">
+              ${u.status === 'blocked' ? 'ব্লকড' : 'সক্রিয়'}
+            </span>
+          </td>
+          <td class="px-4 py-3 text-right space-x-1.5">
+            <button onclick="openAdjustBalanceModal('${u.phone}', '${u.name}')" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#7C3AED] hover:brightness-110 text-white font-bold text-[11px] transition shadow-sm shadow-[#7C3AED]/40" title="ব্যালেন্স পরিবর্তন">
+              ± ব্যালেন্স
+            </button>
+            <button onclick="toggleUserStatus('${u.phone}', '${u.status === 'blocked' ? 'active' : 'blocked'}')" class="px-2.5 py-1 rounded-lg bg-[#1D1136] hover:bg-[#2A184E] border border-[#A855F7]/25 text-[#DDD6FE] font-bold text-[11px] transition">
+              ${u.status === 'blocked' ? 'আনব্লক' : 'ব্লক'}
+            </button>
+            <button onclick="deleteUser('${u.phone}')" class="px-2 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] border border-[#FB7185]/25 text-[#FB7185] font-bold text-[11px] transition" title="ডিলিট">
+              🗑️
+            </button>
+          </td>
+        </tr>
+      `).join('');
     }
 
     // Balance Adjust Modal
@@ -1746,17 +1866,17 @@
         const txContainer = document.getElementById('overview-recent-tx');
         if (txContainer) {
           if (res.transactions.length === 0) {
-            txContainer.innerHTML = '<p class="text-xs text-[#AAA4A4] py-3 text-center">এখনও কোনো লেনদেন সম্পন্ন হয়নি</p>';
+            txContainer.innerHTML = '<p class="text-xs text-[#9C8FB8] py-3 text-center">এখনও কোনো লেনদেন সম্পন্ন হয়নি</p>';
           } else {
             txContainer.innerHTML = res.transactions.slice(0, 4).map(t => `
-              <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#211413] border border-[#341B1B]">
-                <div>
-                  <h5 class="text-xs font-bold text-white">${t.number}</h5>
-                  <p class="text-[10px] text-[#AAA4A4]">${t.operator} • <span class="text-[#FFC400] font-semibold">${t.type}</span></p>
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0D071B]/90 border border-[#A855F7]/20">
+                <div class="min-w-0">
+                  <h5 class="text-xs font-bold text-white truncate">${t.number}</h5>
+                  <p class="text-[10px] text-[#9C8FB8] truncate">${t.operator} • <span class="text-[#C084FC] font-semibold">${t.type}</span></p>
                 </div>
-                <div class="text-right">
+                <div class="text-right shrink-0">
                   <span class="text-xs font-bold text-white">৳${t.amount}</span>
-                  <span class="block text-[10px] font-semibold ${t.status === 'সফল' ? 'text-[#00D878]' : 'text-amber-400'}">${t.status}</span>
+                  <span class="block text-[10px] font-semibold ${t.status === 'সফল' ? 'text-[#22C55E]' : 'text-[#C084FC]'}">${t.status}</span>
                 </div>
               </div>
             `).join('');
@@ -1769,26 +1889,26 @@
         if (!tbody) return;
 
         if (res.transactions.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-[#AAA4A4]">কোনো লেনদেন রেকর্ড পাওয়া যায়নি।</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-[#9C8FB8]">কোনো লেনদেন রেকর্ড পাওয়া যায়নি।</td></tr>`;
           return;
         }
 
         tbody.innerHTML = res.transactions.map(t => `
           <tr class="table-row">
-            <td class="px-4 py-3 font-mono font-bold text-[#E4DCDC]">${t.id}</td>
-            <td class="px-4 py-3 text-[#E4DCDC]">${t.userName || t.userPhone || '-'}</td>
+            <td class="px-4 py-3 font-mono font-bold text-[#DDD6FE]">${t.id}</td>
+            <td class="px-4 py-3 text-[#EDE9FE]">${t.userName || t.userPhone || '-'}</td>
             <td class="px-4 py-3 font-mono font-bold text-white">${t.number}</td>
-            <td class="px-4 py-3 font-semibold text-[#FFC400]">${t.operator} (${t.type})</td>
-            <td class="px-4 py-3 font-black text-[#00D878]">৳${t.amount}</td>
-            <td class="px-4 py-3 text-[11px] text-[#AAA4A4]">${t.date || 'এইমাত্র'}</td>
+            <td class="px-4 py-3 font-semibold text-[#C084FC]">${t.operator} (${t.type})</td>
+            <td class="px-4 py-3 font-black text-[#22C55E]">৳${t.amount}</td>
+            <td class="px-4 py-3 text-[11px] text-[#9C8FB8]">${t.date || 'এইমাত্র'}</td>
             <td class="px-4 py-3">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.status === 'সফল' ? 'bg-[#0D261A] text-[#00D878] border border-[#00D878]/35' : t.status === 'পেন্ডিং' ? 'bg-amber-950 text-amber-400 border border-amber-800' : 'bg-[#2B1111] text-[#FF6B5E] border border-[#FF6B5E]/35'}">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${t.status === 'সফল' ? 'bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/35' : t.status === 'পেন্ডিং' ? 'bg-[#261442] text-[#D8B4FE] border border-[#A855F7]/40' : 'bg-[#2E0F20] text-[#FB7185] border border-[#FB7185]/35'}">
                 ${t.status}
               </span>
             </td>
-            <td class="px-4 py-3 text-right space-x-1">
-              <button onclick="updateTxStatus('${t.id}', 'সফল')" class="px-2 py-1 rounded bg-emerald-900 hover:bg-emerald-800 text-emerald-200 text-[10px] font-bold">সফল</button>
-              <button onclick="updateTxStatus('${t.id}', 'বাতিল')" class="px-2 py-1 rounded bg-rose-950 hover:bg-rose-900 text-rose-300 text-[10px] font-bold">বাতিল</button>
+            <td class="px-4 py-3 text-right space-x-1.5">
+              <button onclick="updateTxStatus('${t.id}', 'সফল')" class="px-2.5 py-1 rounded-lg bg-[#0F2A1F] hover:bg-[#163D2D] border border-[#22C55E]/35 text-[#22C55E] text-[10px] font-bold">সফল</button>
+              <button onclick="updateTxStatus('${t.id}', 'বাতিল')" class="px-2.5 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] border border-[#FB7185]/35 text-[#FB7185] text-[10px] font-bold">বাতিল</button>
             </td>
           </tr>
         `).join('');
@@ -1813,28 +1933,28 @@
         if (!tbody) return;
 
         if (res.deposits.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-[#AAA4A4]">কোনো অ্যাড মানি বা ডিপোজিট রিকোয়েস্ট নেই।</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-[#9C8FB8]">কোনো অ্যাড মানি বা ডিপোজিট রিকোয়েস্ট নেই।</td></tr>`;
           return;
         }
 
         tbody.innerHTML = res.deposits.map(d => `
           <tr class="table-row">
-            <td class="px-4 py-3 font-mono font-bold text-[#AAA4A4]">${d.id}</td>
+            <td class="px-4 py-3 font-mono font-bold text-[#9C8FB8]">${d.id}</td>
             <td class="px-4 py-3 text-white font-bold">${d.userName} (${d.userPhone})</td>
-            <td class="px-4 py-3 font-semibold text-[#FFC400]">${d.method}</td>
-            <td class="px-4 py-3 font-black text-[#00D878]">৳${d.amount}</td>
-            <td class="px-4 py-3 font-mono font-bold text-amber-300">${d.trxId}</td>
-            <td class="px-4 py-3 text-[#E4DCDC]">${d.targetBalance}</td>
+            <td class="px-4 py-3 font-semibold text-[#C084FC]">${d.method}</td>
+            <td class="px-4 py-3 font-black text-[#22C55E]">৳${d.amount}</td>
+            <td class="px-4 py-3 font-mono font-bold text-[#D8B4FE]">${d.trxId}</td>
+            <td class="px-4 py-3 text-[#EDE9FE]">${d.targetBalance}</td>
             <td class="px-4 py-3">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${d.status === 'অনুমোদিত' ? 'bg-[#0D261A] text-[#00D878] border border-[#00D878]/35' : d.status === 'পেন্ডিং' ? 'bg-amber-950 text-amber-400 border border-amber-800' : 'bg-[#2B1111] text-[#FF6B5E] border border-[#FF6B5E]/35'}">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${d.status === 'অনুমোদিত' ? 'bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/35' : d.status === 'পেন্ডিং' ? 'bg-[#261442] text-[#D8B4FE] border border-[#A855F7]/40' : 'bg-[#2E0F20] text-[#FB7185] border border-[#FB7185]/35'}">
                 ${d.status}
               </span>
             </td>
-            <td class="px-4 py-3 text-right space-x-1">
+            <td class="px-4 py-3 text-right space-x-1.5">
               ${d.status === 'পেন্ডিং' ? `
-                <button onclick="handleDepositAction('${d.id}', 'approve')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition">অনুমোদন</button>
-                <button onclick="handleDepositAction('${d.id}', 'reject')" class="px-2 py-1 rounded bg-rose-900 hover:bg-rose-800 text-rose-200 font-bold text-[11px] transition">বাতিল</button>
-              ` : `<span class="text-[10px] text-[#AAA4A4] font-semibold">নিষ্পন্ন</span>`}
+                <button onclick="handleDepositAction('${d.id}', 'approve')" class="px-2.5 py-1 rounded-lg bg-[#0F2A1F] hover:bg-[#163D2D] border border-[#22C55E]/35 text-[#22C55E] font-bold text-[11px] transition">অনুমোদন</button>
+                <button onclick="handleDepositAction('${d.id}', 'reject')" class="px-2.5 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] border border-[#FB7185]/35 text-[#FB7185] font-bold text-[11px] transition">বাতিল</button>
+              ` : `<span class="text-[10px] text-[#9C8FB8] font-semibold">নিষ্পন্ন</span>`}
             </td>
           </tr>
         `).join('');
@@ -1916,11 +2036,11 @@
       currentBundleFilter = op;
       document.querySelectorAll('.adm-bundle-filter').forEach(btn => {
         if (btn.getAttribute('data-op') === op) {
-          btn.classList.add('bg-[#FFC400]', 'text-[#080808]');
-          btn.classList.remove('bg-[#211413]', 'text-[#E4DCDC]');
+          btn.classList.add('bg-gradient-to-r', 'from-[#A855F7]', 'to-[#7C3AED]', 'text-white', 'border-[#D8B4FE]/35', 'shadow-md', 'shadow-[#7C3AED]/40');
+          btn.classList.remove('bg-[#180E2E]', 'text-[#DDD6FE]', 'border-[#A855F7]/28');
         } else {
-          btn.classList.remove('bg-[#FFC400]', 'text-[#080808]');
-          btn.classList.add('bg-[#211413]', 'text-[#E4DCDC]');
+          btn.classList.remove('bg-gradient-to-r', 'from-[#A855F7]', 'to-[#7C3AED]', 'text-white', 'border-[#D8B4FE]/35', 'shadow-md', 'shadow-[#7C3AED]/40');
+          btn.classList.add('bg-[#180E2E]', 'text-[#DDD6FE]', 'border-[#A855F7]/28');
         }
       });
       renderAdminBundles();
@@ -1934,24 +2054,24 @@
         : adminBundles.filter(b => (b.op || '').toLowerCase().includes(currentBundleFilter.toLowerCase()));
 
       if (filtered.length === 0) {
-        container.innerHTML = '<p class="col-span-full text-center text-[#AAA4A4] py-8 text-xs font-semibold">কোনো বান্ডেল প্যাকেজ পাওয়া যায়নি।</p>';
+        container.innerHTML = '<p class="col-span-full text-center text-[#9C8FB8] py-8 text-xs font-semibold">কোনো বান্ডেল প্যাকেজ পাওয়া যায়নি।</p>';
         return;
       }
 
       container.innerHTML = filtered.map(b => `
-        <div class="px-card rounded-2xl p-4 border border-[#341B1B] space-y-3 relative group">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#382900] text-[#FFC400] border border-[#FFC400]/30">${b.op || 'All'}</span>
-            <span class="text-base font-black text-[#00D878]">৳${b.price}</span>
+        <div class="px-card rounded-2xl p-4 space-y-3 relative group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[#241342] text-[#D8B4FE] border border-[#A855F7]/40">${b.op || 'All'}</span>
+            <span class="text-base font-black text-[#22C55E] tabular-nums">৳${b.price}</span>
           </div>
-          <h4 class="text-xs font-bold text-white line-clamp-2">${b.title}</h4>
-          <div class="flex items-center justify-between text-[11px] text-[#AAA4A4]">
-            <span class="text-amber-300 font-semibold">${b.cashback || 'ক্যাশব্যাক নেই'}</span>
-            <span>⏱️ ${b.validity || '৩০ দিন'}</span>
+          <h4 class="text-xs font-bold text-white line-clamp-2 leading-relaxed">${b.title}</h4>
+          <div class="flex items-center justify-between text-[11px] text-[#9C8FB8]">
+            <span class="text-[#C084FC] font-semibold">${b.cashback || 'ক্যাশব্যাক নেই'}</span>
+            <span class="whitespace-nowrap">⏱️ ${b.validity || '৩০ দিন'}</span>
           </div>
-          <div class="pt-2 border-t border-[#341B1B] flex items-center justify-end gap-2">
-            <button onclick="editAdminBundle('${b.id}')" class="px-3 py-1 rounded-lg bg-[#382900] hover:bg-[#4d3800] text-[#FFC400] border border-[#FFC400]/30 text-[11px] font-bold transition">সম্পাদনা</button>
-            <button onclick="deleteAdminBundle('${b.id}')" class="px-3 py-1 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-300 text-[11px] font-bold transition">মুছুন</button>
+          <div class="pt-2.5 border-t border-[#A855F7]/18 flex items-center justify-end gap-2">
+            <button onclick="editAdminBundle('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#241342] hover:bg-[#331B5E] text-[#DDD6FE] border border-[#A855F7]/40 text-[11px] font-bold transition">সম্পাদনা</button>
+            <button onclick="deleteAdminBundle('${b.id}')" class="px-3 py-1.5 rounded-xl bg-[#2E0F20] hover:bg-[#42152E] text-[#FB7185] border border-[#FB7185]/35 text-[11px] font-bold transition">মুছুন</button>
           </div>
         </div>
       `).join('');
@@ -2020,26 +2140,28 @@
       const container = document.getElementById('admin-products-container');
       if (!container) return;
       if (adminProducts.length === 0) {
-        container.innerHTML = '<p class="col-span-full text-center text-[#AAA4A4] py-8 text-xs font-semibold">কোনো প্রোডাক্ট পাওয়া যায়নি।</p>';
+        container.innerHTML = '<p class="col-span-full text-center text-[#9C8FB8] py-8 text-xs font-semibold">কোনো প্রোডাক্ট পাওয়া যায়নি।</p>';
         return;
       }
 
       container.innerHTML = adminProducts.map(p => `
-        <div class="px-card rounded-2xl p-4 border border-[#341B1B] space-y-3 relative group">
-          <div class="flex items-center justify-between">
-            <span class="text-2xl">${p.emoji || '📦'}</span>
-            <span class="text-sm font-black text-[#00D878]">৳${p.price}</span>
+        <div class="px-card rounded-2xl p-3.5 space-y-2.5 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-xl bg-[#1D1136] border border-[#A855F7]/30 flex items-center justify-center text-2xl">${p.emoji || '📦'}</span>
+              <span class="text-sm font-black text-[#22C55E] tabular-nums">৳${p.price}</span>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold text-[#C084FC] uppercase tracking-wider">${p.category}</span>
+              <h4 class="text-xs font-bold text-white line-clamp-2 leading-snug mt-0.5">${p.name}</h4>
+            </div>
+            <div class="text-[11px] text-[#9C8FB8]">
+              স্টক: <strong class="text-white">${p.stock}</strong>
+            </div>
           </div>
-          <div>
-            <span class="text-[10px] font-bold text-[#FFC400] uppercase tracking-wider">${p.category}</span>
-            <h4 class="text-xs font-bold text-white line-clamp-1">${p.name}</h4>
-          </div>
-          <div class="flex items-center justify-between text-[11px] text-[#AAA4A4]">
-            <span>স্টক: <strong class="text-white">${p.stock}</strong></span>
-          </div>
-          <div class="pt-2 border-t border-[#341B1B] flex items-center justify-end gap-2">
-            <button onclick="editAdminProduct('${p.id}')" class="px-2.5 py-1 rounded-lg bg-[#382900] hover:bg-[#4d3800] text-[#FFC400] border border-[#FFC400]/30 text-[11px] font-bold transition">এডিট</button>
-            <button onclick="deleteAdminProduct('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-300 text-[11px] font-bold transition">মুছুন</button>
+          <div class="pt-2 border-t border-[#A855F7]/18 flex items-center justify-end gap-1.5">
+            <button onclick="editAdminProduct('${p.id}')" class="px-2.5 py-1 rounded-lg bg-[#241342] hover:bg-[#331B5E] text-[#DDD6FE] border border-[#A855F7]/40 text-[11px] font-bold transition">এডিট</button>
+            <button onclick="deleteAdminProduct('${p.id}')" class="px-2.5 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] text-[#FB7185] border border-[#FB7185]/35 text-[11px] font-bold transition">মুছুন</button>
           </div>
         </div>
       `).join('');
