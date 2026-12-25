@@ -292,8 +292,8 @@
     <!-- Mobile Sidebar Backdrop -->
     <div id="sidebar-backdrop" onclick="toggleAdminSidebar()" class="hidden fixed inset-0 z-40 bg-black/75 lg:hidden"></div>
 
-    <!-- Left Navigation Sidebar -->
-    <aside id="admin-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-[100dvh] w-[252px] max-w-[82vw] bg-[#0B0516] border-r border-[#A855F7]/25 flex flex-col shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-150 ease-out will-change-transform shadow-2xl shadow-black/70">
+    <!-- Left Navigation Sidebar (Fixed on both Mobile Drawer & Desktop) -->
+    <aside id="admin-sidebar" class="fixed top-0 left-0 bottom-0 z-50 h-[100dvh] w-[252px] max-w-[82vw] bg-[#0B0516] border-r border-[#A855F7]/25 flex flex-col shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-150 ease-out will-change-transform shadow-2xl shadow-black/70">
       <!-- Brand Logo -->
       <div class="h-16 px-4 flex items-center justify-between border-b border-[#A855F7]/20 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -342,12 +342,6 @@
           <span class="flex items-center gap-2.5"><span>💳</span> Balance Requests</span>
           <span id="badge-pending-deposits" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#241342] text-[#C084FC]">0</span>
         </button>
-
-        <div class="sidebar-section">System Management</div>
-        <button onclick="switchAdminTab('settings')" id="tab-btn-settings" class="sidebar-item">
-          <span class="flex items-center gap-2.5"><span>⚙️</span> Settings</span>
-          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
-        </button>
       </nav>
 
       <!-- Sidebar Footer Actions -->
@@ -361,8 +355,8 @@
       </div>
     </aside>
 
-    <!-- Right Content Area -->
-    <div class="flex-1 flex flex-col min-w-0">
+    <!-- Right Content Area (offset by fixed 252px sidebar on desktop) -->
+    <div class="flex-1 flex flex-col min-w-0 lg:pl-[252px]">
 
       <!-- Top Header Bar -->
       <header class="h-14 sm:h-16 bg-[#0B0516] border-b border-[#A855F7]/25 sticky top-0 z-30 px-3.5 sm:px-6 flex items-center justify-between gap-2.5 shadow-md shadow-black/40">
@@ -394,11 +388,54 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
             <span class="w-2 h-2 rounded-full bg-[#A855F7] absolute top-1.5 right-1.5 ring-2 ring-[#0B0516]"></span>
           </button>
-          <div class="flex items-center gap-2 lg:pl-2.5 lg:border-l lg:border-[#A855F7]/20">
-            <div class="px-ar-badge w-9 h-9 lg:w-8 lg:h-8 rounded-full font-extrabold text-sm flex items-center justify-center shrink-0">A</div>
-            <div class="hidden lg:block leading-tight">
-              <div id="admin-name-badge" class="text-xs font-bold text-white">Super Admin</div>
-              <div class="text-[10px] text-[#A78BFA]">Administrator</div>
+          <!-- Admin Profile & Settings Dropdown -->
+          <div class="relative lg:pl-2.5 lg:border-l lg:border-[#A855F7]/20">
+            <button type="button" id="admin-profile-btn" onclick="toggleAdminProfileMenu(event)" class="flex items-center gap-2 rounded-xl p-1 pr-1.5 lg:pr-2 hover:bg-[#1A1030] border border-transparent hover:border-[#A855F7]/30 transition cursor-pointer" aria-haspopup="menu" aria-expanded="false">
+              <div class="px-ar-badge w-9 h-9 lg:w-8 lg:h-8 rounded-full font-extrabold text-sm flex items-center justify-center shrink-0">A</div>
+              <div class="hidden lg:block leading-tight text-left">
+                <div id="admin-name-badge" class="text-xs font-bold text-white">Super Admin</div>
+                <div class="text-[10px] text-[#A78BFA]">Administrator</div>
+              </div>
+              <svg class="hidden lg:block w-3.5 h-3.5 text-[#A78BFA] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+            </button>
+
+            <div id="admin-profile-menu" class="hidden absolute right-0 top-[calc(100%+10px)] w-60 rounded-2xl bg-[#110822] border border-[#A855F7]/40 shadow-2xl shadow-black/80 overflow-hidden z-50" role="menu">
+              <div class="px-4 py-3 border-b border-[#A855F7]/20 flex items-center gap-2.5" style="background: linear-gradient(135deg, rgba(124,58,237,0.22), rgba(17,8,34,0.96));">
+                <div class="px-ar-badge w-9 h-9 rounded-full font-extrabold text-sm flex items-center justify-center shrink-0">A</div>
+                <div class="min-w-0 leading-tight">
+                  <div class="text-xs font-bold text-white truncate">Super Admin</div>
+                  <div class="text-[10px] text-[#C4B5FD] flex items-center gap-1.5 mt-0.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#22C55E]"></span>
+                    <span>Administrator</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-1.5 space-y-0.5">
+                <button type="button" onclick="closeAdminProfileMenu(); switchAdminTab('settings');" class="w-full px-3 py-2.5 rounded-xl hover:bg-[#22123F] text-xs font-semibold text-[#EDE9FE] flex items-center justify-between gap-2 transition text-left">
+                  <span class="flex items-center gap-2.5"><span>⚙️</span> Settings &amp; Server</span>
+                  <span class="text-[#8B7FA3]">›</span>
+                </button>
+                <button type="button" onclick="closeAdminProfileMenu(); switchAdminTab('deposits');" class="w-full px-3 py-2.5 rounded-xl hover:bg-[#22123F] text-xs font-semibold text-[#EDE9FE] flex items-center justify-between gap-2 transition text-left">
+                  <span class="flex items-center gap-2.5"><span>💳</span> Balance Requests</span>
+                  <span class="text-[#8B7FA3]">›</span>
+                </button>
+                <button type="button" onclick="closeAdminProfileMenu(); switchAdminTab('notice');" class="w-full px-3 py-2.5 rounded-xl hover:bg-[#22123F] text-xs font-semibold text-[#EDE9FE] flex items-center justify-between gap-2 transition text-left">
+                  <span class="flex items-center gap-2.5"><span>📢</span> Notice Board</span>
+                  <span class="text-[#8B7FA3]">›</span>
+                </button>
+                <a href="./" target="_blank" onclick="closeAdminProfileMenu();" class="w-full px-3 py-2.5 rounded-xl hover:bg-[#22123F] text-xs font-semibold text-[#C4B5FD] flex items-center justify-between gap-2 transition">
+                  <span class="flex items-center gap-2.5"><span>🌐</span> View Main Site</span>
+                  <span class="text-[#8B7FA3]">↗</span>
+                </a>
+              </div>
+
+              <div class="p-1.5 border-t border-[#A855F7]/20">
+                <button type="button" onclick="closeAdminProfileMenu(); handleAdminLogout();" class="w-full px-3 py-2.5 rounded-xl bg-[#240B1A] hover:bg-[#361026] text-xs font-bold text-[#FB7185] flex items-center gap-2.5 transition text-left">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                  <span>Logout</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -1607,6 +1644,35 @@
       bd.classList.toggle('hidden');
     }
 
+    function toggleAdminProfileMenu(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('admin-profile-menu');
+      const btn = document.getElementById('admin-profile-btn');
+      if (!menu) return;
+      const isHidden = menu.classList.toggle('hidden');
+      if (btn) btn.setAttribute('aria-expanded', String(!isHidden));
+    }
+
+    function closeAdminProfileMenu() {
+      const menu = document.getElementById('admin-profile-menu');
+      const btn = document.getElementById('admin-profile-btn');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('admin-profile-menu');
+      const btn = document.getElementById('admin-profile-btn');
+      if (!menu || menu.classList.contains('hidden')) return;
+      if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+        closeAdminProfileMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAdminProfileMenu();
+    });
+
     function updateAdminClock() {
       const now = new Date();
       const formatted = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' +
@@ -1630,6 +1696,7 @@
     }
 
     function switchAdminTab(tabName) {
+      closeAdminProfileMenu();
       adminState.currentTab = tabName;
       document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
       document.querySelectorAll('.sidebar-item').forEach(btn => btn.classList.remove('active'));
