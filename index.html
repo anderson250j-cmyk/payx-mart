@@ -4175,7 +4175,7 @@
             <div class="payx-rc-label">📱 মোবাইল নম্বর দিন</div>
             <div class="dt-input-wrap">
               <svg width="20" height="20" fill="none" stroke="#BFA9A9" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-              <input type="tel" id="dt-recharge-phone" placeholder="017XXXXXXXX" maxlength="14" oninput="dtSyncPhone(this.value)" />
+              <input type="tel" id="dt-recharge-phone" placeholder="018XXXXXXXX" maxlength="14" oninput="dtSyncPhone(this.value)" />
               <svg width="18" height="18" fill="none" stroke="#BFA9A9" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             </div>
 
@@ -4517,7 +4517,7 @@
         <div class="payx-rc-label" style="font-size:11.5px;">📱 মোবাইল নম্বর দিন</div>
         <div class="mh-input">
           <svg width="19" height="19" fill="none" stroke="#BFA9A9" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-          <input type="tel" id="mh-recharge-phone" placeholder="017XXXXXXXX" maxlength="14" oninput="dtSyncPhone(this.value)" />
+          <input type="tel" id="mh-recharge-phone" placeholder="018XXXXXXXX" maxlength="14" oninput="dtSyncPhone(this.value)" />
           <svg width="18" height="18" fill="none" stroke="#BFA9A9" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         </div>
 
@@ -8672,6 +8672,28 @@
       if (badge && !badge.textContent) {
         badge.textContent = 'অটো অপারেটর ডিটেকশন';
       }
+      // Auto-sync mobile number placeholder prefix for the selected operator
+      syncOperatorPhonePlaceholder(opId);
+    }
+
+    function getOperatorPlaceholder(opId) {
+      const k = String(opId || '').trim().toLowerCase();
+      if (k === 'gp' || k === 'grameenphone' || k === 'skitto') return '017XXXXXXXX';
+      if (k === 'robi' || k === 'rb') return '018XXXXXXXX';
+      if (k === 'airtel' || k === 'at') return '016XXXXXXXX';
+      if (k === 'bl' || k === 'banglalink') return '019XXXXXXXX';
+      if (k === 'teletalk' || k === 'tt') return '015XXXXXXXX';
+      if (k === 'brilliant' || k === 'bt') return '09638XXXXXX';
+      if (k === 'alap') return '09696XXXXXX';
+      return '01XXXXXXXXX';
+    }
+
+    function syncOperatorPhonePlaceholder(opId) {
+      const ph = getOperatorPlaceholder(opId);
+      ['recharge-phone', 'dt-recharge-phone', 'mh-recharge-phone'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.placeholder = ph;
+      });
     }
 
     function detectOperatorFromPhone(val) {
@@ -11984,7 +12006,10 @@
       if (mobileInput) mobileInput.value = val;
       const clean = String(val || '').replace(/\D/g, '');
       const prefixMap = { '017': 'GP', '013': 'GP', '018': 'Robi', '016': 'Airtel', '019': 'BL', '014': 'BL', '015': 'Teletalk' };
-      const detected = prefixMap[clean.slice(0, 3)];
+      let detected = '';
+      if (clean.startsWith('0969')) detected = 'Alap';
+      else if (clean.startsWith('0963') || clean.startsWith('096')) detected = 'Brilliant';
+      else detected = prefixMap[clean.slice(0, 3)] || '';
       if (detected) {
         dtSelectOperator(detected);
         mhSelectOp(detected);
