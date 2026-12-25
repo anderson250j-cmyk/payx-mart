@@ -6926,13 +6926,13 @@
         <button onclick="closeModal('modal-language')" class="w-8 h-8 rounded-full bg-[#241513] text-[#A89894] hover:text-white flex items-center justify-center font-bold">✕</button>
       </div>
       <div class="space-y-2">
-        <button type="button" onclick="selectAppLanguage('bn')" class="w-full p-3 rounded-xl bg-[#241513] border border-[#D99B00] text-[#D99B00] font-bold text-sm flex items-center justify-between">
-          <span>বাংলা (Default)</span>
-          <span>✓</span>
+        <button type="button" id="lang-opt-bn" data-no-i18n="1" onclick="selectAppLanguage('bn')" class="w-full p-3 rounded-xl bg-[#241513] border border-[#D99B00] text-[#D99B00] font-bold text-sm flex items-center justify-between transition">
+          <span data-no-i18n="1">বাংলা (Bangla)</span>
+          <span id="lang-check-bn" data-no-i18n="1" class="text-xs font-bold">✓</span>
         </button>
-        <button type="button" onclick="selectAppLanguage('en')" class="w-full p-3 rounded-xl bg-[#241513] border border-[#492B27] text-white font-medium text-sm flex items-center justify-between hover:border-[#D99B00]/50">
-          <span>English</span>
-          <span class="text-[#AAA4A4] text-xs">Available</span>
+        <button type="button" id="lang-opt-en" data-no-i18n="1" onclick="selectAppLanguage('en')" class="w-full p-3 rounded-xl bg-[#241513] border border-[#492B27] text-white font-medium text-sm flex items-center justify-between hover:border-[#D99B00]/50 transition">
+          <span data-no-i18n="1">English</span>
+          <span id="lang-check-en" data-no-i18n="1" class="text-[#AAA4A4] text-xs">Available</span>
         </button>
       </div>
     </div>
@@ -7171,10 +7171,13 @@
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
+      const finalMsg = (window.__pxTranslateText && window.__pxLang === 'en')
+        ? window.__pxTranslateText(String(message ?? ''))
+        : String(message ?? '');
       const toast = document.createElement('div');
       toast.className = 'toast-item';
       const icon = type === 'success' ? '✅' : type === 'error' ? '⚠️' : '⚡';
-      toast.innerHTML = `<span>${icon}</span><span class="flex-1 font-medium">${message}</span>`;
+      toast.innerHTML = `<span>${icon}</span><span class="flex-1 font-medium">${finalMsg}</span>`;
       container.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = '0';
@@ -9470,13 +9473,873 @@
       if (document.getElementById('withdraw-amount')) document.getElementById('withdraw-amount').value = '';
     }
 
+    // =========================================================
+    // FULL-SITE BILINGUAL LANGUAGE ENGINE (Bangla <-> English)
+    // =========================================================
+    const PAYX_LANG_KEY = 'payx_lang';
+    const __pxOrigText = new WeakMap();
+    const __pxOrigAttr = new WeakMap();
+    const __pxSkipTags = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'SVG', 'PATH', 'DEFS', 'LINEARGRADIENT', 'STOP', 'CIRCLE', 'LINE', 'RECT', 'POLYGON', 'G']);
+    let __pxLangObserver = null;
+    let __pxTranslating = false;
+
+    function __pxNormBn(str) {
+      return String(str || '')
+        .replace(/\u09AF\u09BC/g, '\u09DF')
+        .replace(/\u09A1\u09BC/g, '\u09DC')
+        .replace(/\u09A2\u09BC/g, '\u09DD');
+    }
+
+    function __pxBnDigitsToEn(str) {
+      return String(str || '').replace(/[\u09E6-\u09EF]/g, ch => String(ch.charCodeAt(0) - 0x09E6));
+    }
+
+    // Longest-first Bengali -> English dictionary covering all static & dynamic UI text
+    const PAYX_RAW_BN_EN = [
+      ['আজ রবি ও এয়ারটেল রিচার্জে পাচ্ছেন ১৫% পর্যন্ত ইনস্ট্যান্ট ক্যাশব্যাক এবং বিশেষ বোনাস অফার!', 'Today enjoy up to 15% instant cashback and special bonus offers on Robi & Airtel recharge!'],
+      ['৳৩১২ বা তার বেশি যেকোনো মোবাইল রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন একদম ফ্রি, যা জমিয়ে ক্যাশ রিডিম করা যায়।', 'Get +1 free reward coin on any mobile recharge of ৳312 or more, redeemable for wallet cash.'],
+      ['আজকের স্পেশাল অফার', "Today's Special Offers"],
+      ['প্রতি রেফারে ৫ রিওয়ার্ড কয়েন (৳৫)', '5 reward coins (৳5) per referral'],
+      ['প্রতি রেফারে ৫ কয়েন (৳৫)', '5 coins (৳5) per referral'],
+      ['প্রতি রেফারে ৫ রিওয়ার্ড কয়েন (৳৫', '5 reward coins (৳5'],
+      ['প্রতি রেফারে ৫ কয়েন (৳৫', '5 coins (৳5'],
+      ['প্রতি রেফারে', 'per referral:'],
+      ['রিওয়ার্ড কয়েন রিচার্জ লিমিট (৳', 'Reward Coin Recharge Limit (৳'],
+      ['কয়েন রিডিম ট্রানজ্যাকশন থ্রেশহোল্ড (৳', 'Coin Redeem Transaction Threshold (৳'],
+      ['কয়েন রিডিম আনলক হতে আর', 'More transactions needed to unlock coin redeem:'],
+      ['ট্রানজ্যাকশন প্রয়োজন।', 'more transactions needed.'],
+      ['ট্রানজ্যাকশন প্রয়োজন', 'more transactions needed'],
+      ['মডারেটর ও সাপোর্ট টিম (৩ জন)', 'Moderator & Support Team (3 members)'],
+      ['মডারেটর ও সাপোর্ট টিম (৩ জন', 'Moderator & Support Team (3 members'],
+      ['১ কয়েন নিশ্চিত', '1 Coin Guaranteed'],
+      ['ডাবল ক্যাশব্যাক কয়েন', 'Double Cashback Coins'],
+      ['১ ফ্রি কয়েন বোনাস', '1 Free Coin Bonus'],
+      ['বন্ধু রেফার', 'Refer a Friend'],
+      ['১০টি শেয়ার', '10 Shares'],
+      ['ক্যাশব্যাক / বোনাস টেক্সট', 'Cashback / Bonus Text'],
+      ['দিয়ে লগইন করুন', 'Sign in with'],
+      ['কী কপি করুন', 'Copy Key'],
+      ['সফলভাবে সম্পন্ন হয়েছে', 'Completed successfully'],
+      ['রেফারেল কোড', 'Referral Code'],
+      ['কয়েন ব্যালেন্স', 'Coin Balance'],
+      ['এখনো সক্রিয় করা হয়নি।', 'Not enabled yet.'],
+      ['সেটআপ করলেই সরাসরি Google লগইন কাজ করবে।', 'Direct Google sign-in will work right after setup.'],
+      ['আনলক হয়েছে! আপনার কয়েন ওয়ালেটে যোগ করুন।', 'Unlocked! Claim your coins to your wallet.'],
+      ['১ টাকা সমমূল্য।', 'equals ৳1.'],
+      ['যা সরাসরি ওয়ালেটে রিডিম করা যায়।', 'which can be redeemed directly to wallet.'],
+      ['সাথে ফ্রি কয়েন।', 'plus free coins.'],
+      ['আকর্ষণীয় রেট উপভোগ করুন।', 'Enjoy attractive rates.'],
+      ['দিয়ে রিচার্জ প্রসেস হচ্ছে', 'recharge processing'],
+      ['দিয়ে বান্ডেল অর্ডার প্রসেস হচ্ছে', 'bundle order processing'],
+      ['দিয়ে ড্রাইভ অফার প্রসেস হচ্ছে', 'drive offer processing'],
+      ['দিয়ে রেগুলার প্যাক প্রসেস হচ্ছে', 'regular pack processing'],
+      ['দিয়ে বিল পেমেন্ট প্রসেস হচ্ছে', 'bill payment processing'],
+      ['দিয়ে আইপি রিচার্জ প্রসেস হচ্ছে', 'IP recharge processing'],
+      ['ড্রাইভ অফার নেওয়ার জন্য মোবাইল নম্বর দিন', 'Enter mobile number for drive offer'],
+      ['রেগুলার প্যাক রিচার্জের নম্বর দিন', 'Enter mobile number for regular pack'],
+      ['বিল পরিশোধ', 'Bill Payment'],
+      ['উত্তোলন রিকোয়েস্ট', 'Withdraw Request'],
+      ['আপনি ইতিমধ্যেই একজন VIP মেম্বার! বিশেষ সুবিধা সক্রিয় আছে।', 'You are already a VIP member! Special benefits are active.'],
+      ['আপনি ইতিমধ্যেই একজন AR VIP মেম্বার!', 'You are already an AR VIP member!'],
+      ['ভিআইপি মেম্বারশিপে আপগ্রেড করতে চান?', 'Would you like to upgrade to VIP membership?'],
+      ['সুবিধা: গোল্ডেন থিম, এক্সট্রা ক্যাশব্যাক ও অগ্রাধিকার সেবা!', 'Benefits: Golden theme, extra cashback & priority support!'],
+      ['শীঘ্রই আসছে! শপের সকল অর্ডার সেবা খুব শীঘ্রই চালু হবে।', 'Coming soon! All shop order services will launch shortly.'],
+      ['ভিআইপি মেম্বারশিপ সক্রিয় করা যায়নি', 'Could not activate VIP membership'],
+      ['অর্ডার প্লেস করা যায়নি।', 'Could not place order.'],
+      ['ডিপোজিট সাবমিট হয়নি।', 'Deposit could not be submitted.'],
+      ['রিডিম করা যায়নি।', 'Could not redeem coins.'],
+      ['পর্যাপ্ত ব্যালেন্স নেই!', 'Insufficient balance!'],
+      ['অ্যাড মানি করুন।', 'Please add money.'],
+      ['সর্বনিম্ন ৳', 'Minimum ৳'],
+      ['সেটিংস সংরক্ষণ ব্যর্থ', 'Failed to save settings'],
+      ['বান্ডেল এডিট করুন', 'Edit Bundle'],
+      ['প্রোডাক্ট এডিট করুন', 'Edit Product'],
+      ['বান্ডেল নাম ও মূল্য লিখুন', 'Enter bundle name & price'],
+      ['প্রোডাক্ট নাম ও মূল্য লিখুন', 'Enter product name & price'],
+      ['বান্ডেল সেভ হয়নি', 'Bundle not saved'],
+      ['প্রোডাক্ট সেভ হয়নি', 'Product not saved'],
+      ['বান্ডেলটি মুছে ফেলতে চান?', 'Delete this bundle?'],
+      ['প্রোডাক্টটি মুছে ফেলতে চান?', 'Delete this product?'],
+      ['স্ট্যাটাস আপডেট হয়নি', 'Status not updated'],
+      ['স্ট্যাটাস চেঞ্জ', 'Change Status'],
+      ['সঠিক ফোন নম্বর ও ব্যালেন্স পরিমাণ লিখুন', 'Enter valid phone number & balance amount'],
+      ['ব্যালেন্স আপডেট ব্যর্থ', 'Balance update failed'],
+      ['অ্যাডমিন রিপোর্ট CSV ডাউনলোড শুরু হয়েছে!', 'Admin CSV report download started!'],
+      ['অ্যাকাউন্ট কানেক্ট হয়েছে! নিচের তথ্য দিয়ে Complete Profile চাপুন।', 'Account connected! Fill below and tap Complete Profile.'],
+      ['লাইভ লোকেশন এবং GPS কোঅর্ডিনেট সংরক্ষিত হয়েছে!', 'Live location & GPS coordinates saved!'],
+      ['লোকেশন ডিটেক্ট সম্পন্ন হয়েছে!', 'Location detected!'],
+      ['অনুগ্রহ করে সঠিক মোবাইল নম্বর লিখুন।', 'Please enter a valid mobile number.'],
+      ['আপনার পূর্ণ নাম (Full Name) লিখুন।', 'Enter your Full Name.'],
+      ['গেস্ট মোডে প্রবেশ করেছেন।', 'Entered Guest Mode.'],
+      ['অফার ও শপ ব্রাউজ করতে পারবেন।', 'You can browse offers & shop.'],
+      ['অ্যাডমিন পাসওয়ার্ড দিন।', 'Enter admin password.'],
+      ['নির্বাচন করা হয়েছে', 'selected'],
+      ['সর্বনিম্ন', 'Minimum'],
+      ['ব্যালেন্স', 'Balance'],
+      ['ট্রানজ্যাকশন', 'Transaction'],
+      ['ক্যাশ', 'Cash'],
+      ['লিমিট', 'Limit'],
+      ['থ্রেশহোল্ড', 'Threshold'],
+      ['টেক্সট', 'Text'],
+      ['মডারেটর', 'Moderator'],
+      ['প্রয়োজন', 'required'],
+      ['জিবি', 'GB'],
+      ['প্যাক', 'Pack'],
+      ['ফ্রি', 'Free'],
+      ['সময়', 'Time'],
+      ['স্বাগতম', 'Welcome'],
+      ['টিম', 'Team'],
+      ['জন', 'members'],
+      ['রেফারেল', 'Referral'],
+      ['রবি বোনাস প্যাক', 'Robi Bonus Pack'],
+      ['জিপি ইন্টারনেট', 'GP Internet'],
+      ['এয়ারটেল প্যাক', 'Airtel Pack'],
+      ['ড্রাইভ প্যাক', 'Drive Pack'],
+      ['ডাবল', 'Double'],
+      ['নিশ্চিত', 'Guaranteed'],
+      ['শেয়ার', 'Shares'],
+      ['৳০', '৳0'],
+      ['৳২', '৳2'],
+      ['৳৩', '৳3'],
+      ['৳৪', '৳4'],
+      ['৳৬', '৳6'],
+      ['৳৭', '৳7'],
+      ['৳৮', '৳8'],
+      ['৳৯', '৳9'],
+      ['ও Teletalk-এর ৩৪০টিরও বেশি লাইভ ড্রাইভ, রেগুলার ও বান্ডেল প্যাক এখন এক ক্লিকেই অ্যাক্টিভ হচ্ছে।', '& Teletalk: 340+ live Drive, Regular & Bundle packs now activate in one click.'],
+      ['ও Teletalk-এর লাইভ ড্রাইভ, রেগুলার ও বান্ডেল প্যাক এখন এক ক্লিকেই অ্যাক্টিভ হচ্ছে।', '& Teletalk live Drive, Regular & Bundle packs now activate in one click.'],
+      ['বিকাশ, নগদ ও রকেটের নিরাপদ অটো পেমেন্টের মাধ্যমে ২৪/৭ তাৎক্ষণিক অ্যাড মানি, বিদ্যুৎ বিল পে ও শপিং সুবিধা চালু রয়েছে।', '24/7 instant Add Money, Utility Bill Pay & Shopping via secure bKash, Nagad & Rocket auto-payments.'],
+      ['বিকাশ, নগদ ও রকেটের নিরাপদ অটো পেমেন্টের মাধ্যমে ২৪/৭ তাৎক্ষণিক অ্যাড মানি ও রিচার্জ সুবিধা চালু রয়েছে।', '24/7 instant Add Money & Recharge via secure bKash, Nagad & Rocket auto-payments.'],
+      ['যেকোনো সহায়তায় আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন—PayxMarket, বিশ্বস্ত ডিজিটাল সেবা।', 'Contact our support team anytime for assistance — PayxMarket, trusted digital services.'],
+      ['সকল অপারেটরে অটো রিচার্জ ও ড্রাইভ প্যাক চালু আছে। ২৪ ঘন্টা নির্বিঘ্নে সেবা উপভোগ করুন।', 'Auto recharge & drive packs are active on all operators. Enjoy seamless 24/7 service.'],
+      ['অফার কেনা, মোবাইল রিচার্জ, অ্যাড মানি ও অন্যান্য সেবা উপভোগ করতে আপনার', 'To buy offers, mobile recharge, add money and enjoy other services, sign up with your'],
+      ['যেকোনো অফার কেনা, রিচার্জ বা অর্ডার করতে অবশ্যই একটি ভেরিফাইড Google অ্যাকাউন্ট দিয়ে লগইন / সাইন আপ করতে হবে।', 'To buy any offer, recharge or place an order, you must log in / sign up with a verified Google account.'],
+      ['দ্রুত, নিরাপদ ও ইনস্ট্যান্ট ডিরেক্ট UID গেমিং টপ-আপ সুবিধা খুব শীঘ্রই PayxMarket-এ যুক্ত করা হচ্ছে।', 'Fast, secure and instant direct UID gaming top-up service is coming soon to PayxMarket.'],
+      ['ইউজার রিভিউ, লাইভ আপডেট, এক্সক্লুসিভ অফার ও বিশেষ কমিউনিটি রিওয়ার্ডসহ নতুন AR Hub ফিচার খুব শীঘ্রই যুক্ত করা হচ্ছে।', 'The new AR Hub with user reviews, live updates, exclusive offers & community rewards is coming soon.'],
+      ['মাত্র ১৬১ টাকায় মেম্বারশিপ নিয়ে শপের সকল পণ্যে ১০% এক্সক্লুসিভ ডিসকাউন্ট ও ফ্রি ডেলিভারি উপভোগ করুন!', 'Get membership for just ৳161 and enjoy 10% exclusive discount & free delivery on all shop items!'],
+      ['এ প্রদত্ত সকল মোবাইল রিচার্জ ও ইন্টারনেট প্যাক স্বয়ংক্রিয়ভাবে সিম মডেম ও এপিআই গেটওয়ের মাধ্যমে ৫ থেকে ৬০ সেকেন্ডের মধ্যে সম্পন্ন হয়।', 'All mobile recharges & internet packs are processed automatically via SIM modem & API gateway within 5 to 60 seconds.'],
+      ['২৪/৭ যেকোনো প্রয়োজনে আমাদের সাপোর্ট টিমের সাথে সরাসরি যোগাযোগ করুন', 'Contact our support team directly anytime, 24/7'],
+      ['আপনার রেফারেল লিংক বন্ধুদের সাথে শেয়ার করুন এবং তারা প্রথম রিচার্জ করলেই পেয়ে যাবেন ইনস্ট্যান্ট বোনাস।', 'Share your referral link with friends and earn an instant bonus on their first recharge.'],
+      ['আপনার নিজস্ব সার্ভার বা সফটওয়্যারে টপ-আপ অটোমেশন যুক্ত করুন', 'Integrate top-up automation into your own server or software'],
+      ['পুনরায় লগইন করতে আপনার Google অ্যাকাউন্ট ব্যবহার করুন।', 'Use your Google account to log in again.'],
+      ['আপনার অ্যাকাউন্টটি পাওয়া যায়নি বা স্থগিত করা হয়েছে।', 'Your account was not found or has been suspended.'],
+      ['আমাদের অটো-গেটওয়ে সিস্টেম আরও দ্রুত ও আধুনিক করা হয়েছে।', 'Our auto-gateway system has been upgraded to be faster and more modern.'],
+      ['এখন ট্রানজ্যাকশন আইডি সাবমিট করার সাথে সাথে ২ সেকেন্ডে ওয়ালেটে ব্যালেন্স রিফ্লেক্ট হয়।', 'Now balance reflects in your wallet within 2 seconds of submitting your TrxID.'],
+      ['বিকাশ ও নগদ অটো ব্যালেন্স অ্যাড ২ সেকেন্ডে যুক্ত হচ্ছে।', 'bKash & Nagad auto balance add is credited in 2 seconds.'],
+      ['রবি ও এয়ারটেল ড্রাইভ প্যাকে ইনস্ট্যান্ট ১০-২০% ক্যাশব্যাক চালু!', 'Instant 10-20% cashback live on Robi & Airtel drive packs!'],
+      ['চলতি মাসের বিশেষ অফার! রবি ও এয়ারটেলের সকল ড্রাইভ প্যাকে পাচ্ছেন ১০% থেকে ২০% পর্যন্ত ইনস্ট্যান্ট ক্যাশব্যাক।', 'Special offer this month! Get 10% to 20% instant cashback on all Robi & Airtel drive packs.'],
+      ['টেলিটক স্পেশাল ডাটা প্যাকেজ আপডেট সম্পন্ন হয়েছে।', 'Teletalk special data package update completed.'],
+      ['টেলিটকের সকল নতুন মেগা অফার ও স্পেশাল বান্ডেল এখন আমাদের অ্যাপ থেকে সরাসরি রিচার্জ করা যাবে।', 'All new Teletalk mega offers and special bundles can now be recharged directly from our app.'],
+      ['PayxMarket-এ এখন থেকে সকল ৩১২+ টাকা রিচার্জে ১টি করে রিওয়ার্ড কয়েন পাবেন।', 'Earn 1 reward coin on every ৳312+ recharge on PayxMarket.'],
+      ['খুব শীঘ্রই এই ফিচারটি PayxMarket-এ যুক্ত করা হচ্ছে।', 'This feature will be added to PayxMarket very soon.'],
+      ['নতুন আপডেটের জন্য আমাদের সাথেই থাকুন!', 'Stay tuned for new updates!'],
+      ['নতুন অভিজ্ঞতা তৈরি হচ্ছে', 'A new experience is being crafted'],
+      ['ডেভেলপমেন্ট ও টেস্টিং চলছে', 'Development & testing in progress'],
+      ['আপনার PayxMarket অ্যাকাউন্ট প্রস্তুত।', 'Your PayxMarket account is ready.'],
+      ['আপনার PayX.Market প্রোফাইল প্রস্তুত।', 'Your PayX.Market profile is ready.'],
+      ['আপনার Google অ্যাকাউন্ট যাচাই করা হচ্ছে', 'Verifying your Google account'],
+      ['সফল ভাবে লগইন সম্পন্ন হয়েছে', 'Logged in successfully'],
+      ['সফল ভাবে লগআউট সম্পন্ন হয়েছে', 'Logged out successfully'],
+      ['অ্যাকাউন্ট দিয়ে সাইনআপ করুন।', 'account to sign up.'],
+      ['এর ব্যবহার চালিয়ে যান', 'Continue with'],
+      ['অ্যাকাউন্ট ছাড়াই গেস্ট হিসেবে ব্রাউজ করুন', 'Browse as guest without an account'],
+      ['নিরাপদ ওয়ালেট ব্যালেন্স থেকে সহজেই সকল বিল পরিশোধ করুন', 'Easily pay all bills from your secure wallet balance'],
+      ['ওয়ালেট থেকে সহজেই সকল বিল পরিশোধ করুন', 'Pay all bills easily from your wallet'],
+      ['অটো পেমেন্টে পাচ্ছেন ইনস্ট্যান্ট ক্যাশব্যাক ও রিওয়ার্ড কয়েন', 'Get instant cashback & reward coins on auto-payments'],
+      ['অটো পেমেন্টে পেয়েও ইনস্ট্যান্ট রিওয়ার্ড অর্জন করুন', 'Earn instant rewards on auto-payments'],
+      ['অটো পেমেন্টে ইনস্ট্যান্ট ক্যাশব্যাক ও বোনাস', 'Instant cashback & bonuses on auto-payments'],
+      ['সকল সিমে লাইভ স্টক ও ৫ সেকেন্ডে অফার সক্রিয়', 'Live stock on all SIMs & activation in 5 seconds'],
+      ['সকল সিমে লাইভ স্টক ও ইনস্ট্যান্ট বোনাস', 'Live stock on all SIMs & instant bonuses'],
+      ['বন্ধু ও রিটেইলার জয়েন করিয়ে আজীবন কমিশন পান', 'Invite friends & retailers to earn lifetime commission'],
+      ['প্রতি রেফারে জিতে নিন ৫টি রিওয়ার্ড কয়েন!', 'Win 5 reward coins for every referral!'],
+      ['প্রতি রেফারে ৫ রিওয়ার্ড কয়েন (৳৫)', '5 reward coins (৳5) per referral'],
+      ['প্রতি রেফারে ৫ কয়েন (৳৫)', '5 coins (৳5) per referral'],
+      ['প্রতি রেফারে পান ৳২০ রিওয়ার্ড!', 'Earn ৳20 reward per referral!'],
+      ['সাথে থাকুন, পাচ্ছেন ৯.৭% পর্যন্ত ইনস্ট্যান্ট বোনাস', 'Stay with us for up to 9.7% instant bonus'],
+      ['৫০GB+ ড্রাইভ প্যাকে ধামাকা ক্যাশব্যাক!', 'Mega cashback on 50GB+ Drive Packs!'],
+      ['৫০GB+ ড্রাইভ প্যাকে ধামাকা অফার!', 'Mega offer on 50GB+ Drive Packs!'],
+      ['৫০GB+ ড্রাইভ প্যাকে ক্যাশব্যাক', 'Cashback on 50GB+ Drive Packs'],
+      ['৫০GB+ ড্রাইভ ক্যাশব্যাক প্যাক', '50GB+ Drive Cashback Pack'],
+      ['১০০% ক্যাশব্যাক ও দ্বিগুণ কয়েন', '100% cashback & double coins'],
+      ['৳৩১২ রিচার্জে নিশ্চিত +১ কয়েন বোনাস', 'Guaranteed +1 coin bonus on ৳312 recharge'],
+      ['রবি ও এয়ারটেলে স্পেশাল রিচার্জ অফার!', 'Special recharge offer on Robi & Airtel!'],
+      ['রবি ও এয়ারটেলে স্পেশাল রিচার্জ!', 'Special recharge on Robi & Airtel!'],
+      ['রবি ও এয়ারটেল স্পেশাল রিচার্জ অফার!', 'Robi & Airtel special recharge offer!'],
+      ['রবি ও এয়ারটেল স্পেশাল রিচার্জ অফার', 'Robi & Airtel Special Recharge Offer'],
+      ['রবি ও এয়ারটেল রিচার্জ স্পেশাল', 'Robi & Airtel Recharge Special'],
+      ['রবি ও এয়ারটেল ক্যাশব্যাক অফার', 'Robi & Airtel Cashback Offer'],
+      ['রবি ও এয়ারটেল কয়েন অফার', 'Robi & Airtel Coin Offer'],
+      ['সকল সিমে ৩৪০+ রেগুলার ও বান্ডেল প্যাক!', '340+ Regular & Bundle packs on all SIMs!'],
+      ['সকল সিমে ৩৪০+ রেগুলার প্যাক!', '340+ Regular packs on all SIMs!'],
+      ['ও Teletalk-এর লাইভ প্যাক এক ক্লিকে', '& Teletalk live packs in one click'],
+      ['ও TT লাইভ অফার', '& TT Live Offers'],
+      ['বিদ্যুৎ বিল ও ইউটিলিটি পেমেন্ট মুহূর্তেই!', 'Electricity & utility bill payments in seconds!'],
+      ['বিদ্যুৎ বিল পেমেন্ট মুহূর্তেই!', 'Electricity bill payments instantly!'],
+      ['এখন থেকে প্রতিটি রিচার্জে রিওয়ার্ড কয়েন পাবেন!', 'From now on earn reward coins on every recharge!'],
+      ['সকল ড্রাইভ প্যাকে ইনস্ট্যান্ট ক্যাশব্যাক দেওয়া হচ্ছে।', 'Instant cashback is active on all drive packs.'],
+      ['৫ সেকেন্ডে রিচার্জ সম্পন্ন হচ্ছে।', 'Recharges are completing in 5 seconds.'],
+      ['৪টি সিম মডেম সক্রিয়।', '4 SIM modems active.'],
+      ['বিকাশ ও নগদ অটো পেমেন্ট ৫ সেকেন্ডে', 'bKash & Nagad auto payment in 5 seconds'],
+      ['সার্ভার থেকে সরাসরি রিচার্জ চালু করা', 'Enable direct server recharge'],
+      ['ক্যাশব্যাক ও অফার অ্যাক্টিভেশন', 'Cashback & offer activation'],
+      ['সিম মডেম অটো রিচার্জ কনফিগ', 'SIM Modem Auto Recharge Config'],
+      ['অটো ব্যালেন্স অ্যাড মানি নিয়ম', 'Auto Balance Add Money Guide'],
+      ['ড্রাইভ প্যাক কিনার নিয়ম', 'How to Buy Drive Packs'],
+      ['অ্যাপ ব্যবহার টিউটোরিয়াল', 'App Usage Tutorials'],
+      ['ভিডিও টিউটোরিয়াল', 'Video Tutorials'],
+      ['আপনার পিন ও পাসওয়ার্ড কাউকে প্রদান করবেন না।', 'Never share your PIN or password with anyone.'],
+      ['যেকোনো সমস্যায় হেল্পলাইন ও সাপোর্ট অপশনে সরাসরি যোগাযোগ করুন।', 'Contact helpline & support directly for any issue.'],
+      ['প্রতিটি সফল লেনদেনে অর্জিত রিওয়ার্ড কয়েন ১ কয়েন', 'Each reward coin earned from successful transactions: 1 coin'],
+      ['৳১ মূল্যে সরাসরি মূল ওয়ালেটে রিডিম করা যায়।', 'can be redeemed directly to main wallet at ৳1 value.'],
+      ['১. রিচার্জ ও সার্ভিস পলিসি', '1. Recharge & Service Policy'],
+      ['২. রিওয়ার্ড কয়েন ও ক্যাশব্যাক', '2. Reward Coins & Cashback'],
+      ['৩. ব্যালেন্স ও ওয়ালেট নিরাপত্তা', '3. Balance & Wallet Security'],
+      ['৪. কোম্পানি তথ্য', '4. Company Information'],
+      ['কয়েন রিডিম আনলক হতে আর', 'More transactions needed to unlock coin redeem:'],
+      ['রিডিম সক্রিয়! ১ কয়েন', 'Redeem active! 1 coin'],
+      ['৳১ ইনস্ট্যান্ট ওয়ালেট ক্যাশ।', '৳1 instant wallet cash.'],
+      ['লাইফটাইম ট্রানজ্যাকশন পূর্ণ হলে রিডিম আনলক হবে।', 'Redeem unlocks after reaching lifetime transaction target.'],
+      ['আপনার রিডিম করার মতো কোনো কয়েন নেই।', 'You have no coins available to redeem.'],
+      ['কয়েন রিডিম সম্পন্ন হয়েছে!', 'Coin redeem completed!'],
+      ['রিচার্জ, প্যাক ও বিভিন্ন কাজ করে Coins অর্জন করুন', 'Earn Coins through recharges, packs & activities'],
+      ['রিওয়ার্ড কয়েন অর্জনের উপায়', 'How to Earn Reward Coins'],
+      ['রিওয়ার্ড ও ক্যাশব্যাক ড্যাশবোর্ড', 'Rewards & Cashback Dashboard'],
+      ['এক্সক্লুসিভ রিওয়ার্ড অফারসমূহ', 'Exclusive Reward Offers'],
+      ['সাম্প্রতিক রিওয়ার্ড ট্রানজ্যাকশন', 'Recent Reward Transactions'],
+      ['কোনো কয়েন ট্রানজ্যাকশন নেই।', 'No coin transactions yet.'],
+      ['রিচার্জ বা অফার ব্যবহারে কয়েন যুক্ত হবে!', 'Coins will be added when you recharge or buy offers!'],
+      ['কোনো সাম্প্রতিক লেনদেন নেই', 'No recent transactions'],
+      ['কোনো বিশেষ অফার পাওয়া যায়নি।', 'No special offers found.'],
+      ['কোনো ড্রাইভ অফার পাওয়া যায়নি', 'No drive offers found'],
+      ['এই ক্যাটাগরিতে এখনো কোনো প্রোডাক্ট নেই।', 'No products in this category yet.'],
+      ['আপনার প্রয়োজনীয় সেবা এক জায়গায়', 'All your essential services in one place'],
+      ['দ্রুত, নিরাপদ ও সহজে রিচার্জ করুন', 'Fast, secure & easy mobile recharge'],
+      ['প্যাক খুঁজুন (যেমন: 35GB বা 550 মিনিট)', 'Search packs (e.g. 35GB or 550 min)'],
+      ['প্যাক খুঁজুন (যেমন: 35GB বা 550 মিনিট', 'Search packs (e.g. 35GB or 550 min'],
+      ['যেমন: ৩০ জিবি ইন্টারনেট + ৫০০ মিনিট (৩০ দিন)', 'e.g. 30GB Internet + 500 Min (30 days)'],
+      ['যেমন: ৳২৫ ক্যাশব্যাক + ১ কয়েন', 'e.g. ৳25 cashback + 1 coin'],
+      ['যেমন: সকল অপারেটর বা', 'e.g. All Operators or'],
+      ['যেমন: ৩০ দিন', 'e.g. 30 days'],
+      ['যেমন: December 2026', 'e.g. December 2026'],
+      ['যেমন: +60123456789', 'e.g. +60123456789'],
+      ['যেমন: BI72XYZ123', 'e.g. BI72XYZ123'],
+      ['যেমন: 500', 'e.g. 500'],
+      ['যেমন: 399', 'e.g. 399'],
+      ['যেমন:', 'e.g.:'],
+      ['যেমন', 'e.g.'],
+      ['আমাদের সাপোর্ট টিম ২৪/৭ সক্রিয়', 'Our support team is active 24/7'],
+      ['বন্ধুকে রেফার করে পান আকর্ষণীয় বোনাস!', 'Refer friends and earn exciting bonuses!'],
+      ['ডেলিভারির জন্য নাম, ঠিকানা এবং বিকল্প মোবাইল নম্বর পূরণ করুন।', 'Enter name, address and alternate phone number for delivery.'],
+      ['ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! COD বা অ্যাড মানি ব্যবহার করুন।', 'Insufficient wallet balance! Use COD or Add Money.'],
+      ['ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! আগে অ্যাড মানি করুন।', 'Insufficient wallet balance! Please add money first.'],
+      ['ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! অ্যাড মানি করুন।', 'Insufficient wallet balance! Please add money.'],
+      ['বান্ডেল কিনতে ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! আগে অ্যাড মানি করুন।', 'Insufficient wallet balance to buy bundle! Please add money first.'],
+      ['পর্যাপ্ত ব্যালেন্স নেই! bKash/Nagad/Rocket দিয়ে অ্যাড মানি করুন।', 'Insufficient balance! Add money via bKash/Nagad/Rocket.'],
+      ['ভিআইপি মেম্বারশিপ কিনতে ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই।', 'Insufficient wallet balance for VIP membership.'],
+      ['অর্ডার করতে আগে Google দিয়ে লগইন করুন।', 'Please sign in with Google before ordering.'],
+      ['অর্ডার করতে আগে লগইন করুন!', 'Please log in before ordering!'],
+      ['যেকোনো অর্ডার বা কেনাকাটা করতে আগে Google দিয়ে লগইন করুন।', 'Please log in with Google before placing any order.'],
+      ['সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।', 'Enter a valid 11-digit mobile number.'],
+      ['সঠিক ১১ ডিজিটের গ্রাহক নম্বর লিখুন', 'Enter a valid 11-digit customer number'],
+      ['সঠিক ১১ ডিজিটের যোগাযোগ মোবাইল নম্বর দিন', 'Enter a valid 11-digit contact mobile number'],
+      ['সঠিক আন্তর্জাতিক মোবাইল নম্বর লিখুন (যেমন: +60123456789)', 'Enter a valid international number (e.g. +60123456789)'],
+      ['সঠিক আইপি নম্বর (096XXXXXXXX) দিন।', 'Enter a valid IP number (096XXXXXXXX).'],
+      ['বান্ডেল নিতে আগে ১১ ডিজিটের মোবাইল নম্বর দিন।', 'Enter an 11-digit mobile number to buy a bundle.'],
+      ['ড্রাইভ অফার নেওয়ার জন্য মোবাইল নম্বর দিন:', 'Enter mobile number for drive offer:'],
+      ['রেগুলার প্যাক রিচার্জের নম্বর দিন:', 'Enter mobile number for regular pack:'],
+      ['পরিমাণ ৳৫০ থেকে ৳২৫,০০০ এর মধ্যে হতে হবে', 'Amount must be between ৳50 and ৳25,000'],
+      ['সর্বনিম্ন রিচার্জ পরিমাণ ৳১০।', 'Minimum recharge amount is ৳10.'],
+      ['সর্বনিম্ন রিচার্জ পরিমাণ', 'Minimum recharge amount'],
+      ['সর্বনিম্ন উইথড্র পরিমাণ ৳৫০', 'Minimum withdraw amount ৳50'],
+      ['সর্বনিম্ন ৳৫০', 'Minimum ৳50'],
+      ['সঠিক TrxID দিন (কমপক্ষে ৬ অক্ষর)।', 'Enter a valid TrxID (at least 6 characters).'],
+      ['মিটার বা গ্রাহক নম্বর লিখুন', 'Enter meter or customer number'],
+      ['সঠিক বিলের পরিমাণ লিখুন', 'Enter a valid bill amount'],
+      ['সঠিক প্রাপক ফোন নম্বর দিন', 'Enter a valid recipient phone number'],
+      ['সঠিক ট্রান্সফার পরিমাণ দিন', 'Enter a valid transfer amount'],
+      ['সঠিক অ্যাকাউন্ট নম্বর দিন', 'Enter a valid account number'],
+      ['অপর্যাপ্ত ব্যালেন্স! দয়া করে ব্যালেন্স যোগ করুন।', 'Insufficient balance! Please add funds.'],
+      ['অপর্যাপ্ত ব্যালেন্স!', 'Insufficient balance!'],
+      ['অর্ডার সফলভাবে API দিয়ে সম্পন্ন হয়েছে!', 'Order completed successfully via API!'],
+      ['অর্ডার সফলভাবে সম্পন্ন হয়েছে!', 'Order completed successfully!'],
+      ['অর্ডার সম্পন্ন হয়নি (ব্যালেন্স রিফান্ড করা হয়েছে)।', 'Order failed (balance has been refunded).'],
+      ['আপনার অর্ডারটি গ্রহণ করা হয়েছে!', 'Your order has been received!'],
+      ['আমাদের সার্ভার থেকে স্বয়ংক্রিয়ভাবে দ্রুত সম্পন্ন হয়ে যাবে।', 'It will be completed automatically by our server shortly.'],
+      ['সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।', 'Failed to connect to server.'],
+      ['সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে', 'Failed to connect to server'],
+      ['সার্ভার থেকে অবৈধ রেসপন্স এসেছে', 'Invalid response from server'],
+      ['অথেনটিকেশন সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।', 'Failed to connect to authentication server.'],
+      ['লগইন স্ক্রিপ্ট লোড হচ্ছে... ১ সেকেন্ড পর আবার চেষ্টা করুন।', 'Login script loading... please try again in 1 second.'],
+      ['লগইন সম্পন্ন হয়নি।', 'Login was not completed.'],
+      ['লগইন ব্যর্থ হয়েছে।', 'Login failed.'],
+      ['API দিয়ে রিচার্জ প্রসেস হচ্ছে...', 'Processing recharge via API...'],
+      ['API দিয়ে বান্ডেল অর্ডার প্রসেস হচ্ছে...', 'Processing bundle order via API...'],
+      ['API দিয়ে ড্রাইভ অফার প্রসেস হচ্ছে...', 'Processing drive offer via API...'],
+      ['API দিয়ে রেগুলার প্যাক প্রসেস হচ্ছে...', 'Processing regular pack via API...'],
+      ['API দিয়ে বিল পেমেন্ট প্রসেস হচ্ছে...', 'Processing bill payment via API...'],
+      ['API দিয়ে আইপি রিচার্জ প্রসেস হচ্ছে...', 'Processing IP recharge via API...'],
+      ['লাইট থিম সক্রিয় করা হয়েছে', 'Light theme enabled'],
+      ['ডার্ক থিম সক্রিয় করা হয়েছে', 'Dark theme enabled'],
+      ['ভাষা: বাংলা সক্রিয় করা হয়েছে', 'Language switched to Bangla'],
+      ['ভাষা: বাংলা সক্রিয় রয়েছে', 'Language: Bangla active'],
+      ['পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে!', 'Password changed successfully!'],
+      ['অনুগ্রহ করে নতুন পাসওয়ার্ড সঠিকভাবে লিখুন', 'Please enter a valid new password'],
+      ['নতুন পাসওয়ার্ড দুটি মিলছে না', 'The two new passwords do not match'],
+      ['আপনার কার্ট খালি! প্রোডাক্ট নির্বাচন করুন।', 'Your cart is empty! Please select a product.'],
+      ['কার্টে যুক্ত হয়েছে!', 'Added to cart!'],
+      ['নম্বর কপি হয়েছে', 'Number copied'],
+      ['কী কপি হয়েছে', 'Key copied'],
+      ['কপি হয়েছে!', 'copied!'],
+      ['জমা হয়েছে!', 'submitted!'],
+      ['নম্বরে ট্রান্সফার হয়েছে!', 'transferred successfully!'],
+      ['মেয়াদ • সকল সিমে সক্রিয়', 'validity • Active on all SIMs'],
+      ['সকল সিমে সক্রিয়', 'Active on all SIMs'],
+      ['কমিশন পাবেন: ৳০.০০', 'Commission: ৳0.00'],
+      ['কমিশন পাবেন:', 'Commission:'],
+      ['অ্যাক্টিভ ইউজার', 'Active Users'],
+      ['ব্যাকএন্ড ডাটাবেজ সিঙ্ক সক্রিয় — প্রতিটি পয়েন্ট এডিটেবল', 'Backend DB sync active — every point editable'],
+      ['অ্যানালিটিক্স, ব্লু-টিক, নোটিশ ও অর্ডার কন্ট্রোল', 'Analytics, blue-tick, notice & order control'],
+      ['প্রিভিউ করার জন্য যেকোনো ইউজার রোল বেছে নিন', 'Select any user role to preview'],
+      ['শুধুমাত্র ব্রাউজ ও অফার দেখার সুবিধা', 'Browse & view offers only'],
+      ['ওয়ালেট, রিচার্জ, শপ ও রিওয়ার্ড কয়েন', 'Wallet, recharge, shop & reward coins'],
+      ['এই প্যানেলটি শুধুমাত্র প্ল্যাটফর্ম ওনারের জন্য সংরক্ষিত।', 'This panel is reserved exclusively for the platform owner.'],
+      ['প্রবেশ করতে সার্ভার-ভেরিফাইড অ্যাডমিন পাসওয়ার্ড দিন', 'Enter server-verified admin password to access'],
+      ['শুধুমাত্র অ্যাডমিন পিন দিয়ে প্রবেশযোগ্য', 'Accessible with admin PIN only'],
+      ['যেকোনো অর্ডারের স্ট্যাটাস সাথে সাথে পরিবর্তন করুন।', 'Change any order status instantly.'],
+      ['করলে ব্যবহারকারী রিফান্ড পাবেন।', 'will refund the user.'],
+      ['প্রোফাইলে অফিসিয়াল ব্লু-টিক টগল করুন', 'Toggle official blue-tick on profile'],
+      ['গোল্ডেন ভিআইপি মেম্বারশিপ টগল করুন', 'Toggle golden VIP membership'],
+      ['রিওয়ার্ড কয়েন রিচার্জ লিমিট (৳)', 'Reward Coin Recharge Limit (৳)'],
+      ['কয়েন রিডিম ট্রানজ্যাকশন থ্রেশহোল্ড (৳)', 'Coin Redeem Transaction Threshold (৳)'],
+      ['সম্পূর্ণ ঠিকানা (বাড়ি/রোড/মহল্লা)', 'Full Address (House/Road/Area)'],
+      ['সম্পূর্ণ ঠিকানা (বাড়ি/রোড/মহল্লা', 'Full Address (House/Road/Area'],
+      ['মোবাইল নম্বর (১১ ডিজিট)', 'Mobile Number (11 digits)'],
+      ['মোবাইল নম্বর (১১ ডিজিট', 'Mobile Number (11 digits'],
+      ['আইপি নম্বর (১১ ডিজিট)', 'IP Number (11 digits)'],
+      ['আইপি নম্বর (১১ ডিজিট', 'IP Number (11 digits'],
+      ['টাকার পরিমাণ (৳১০০ - ৳২৫,০০০)', 'Amount (৳100 - ৳25,000)'],
+      ['টাকার পরিমাণ (৳১০০ - ৳২৫,০০০', 'Amount (৳100 - ৳25,000'],
+      ['৳ পরিমাণ লিখুন (৳10 - ৳5,000)', 'Enter amount (৳10 - ৳5,000)'],
+      ['৳ পরিমাণ লিখুন (৳10 - ৳5,000', 'Enter amount (৳10 - ৳5,000'],
+      ['পরিমাণ লিখুন (৳10 - ৳5,000)', 'Enter amount (৳10 - ৳5,000)'],
+      ['পরিমাণ লিখুন (৳10 - ৳5,000', 'Enter amount (৳10 - ৳5,000'],
+      ['৳ পরিমাণ (৳২০ - ৳১,০০০)', 'Amount (৳20 - ৳1,000)'],
+      ['৳ পরিমাণ (৳২০ - ৳১,০০০', 'Amount (৳20 - ৳1,000'],
+      ['বিলের পরিমাণ (টাকা)', 'Bill Amount (BDT)'],
+      ['বিলের পরিমাণ (টাকা', 'Bill Amount (BDT'],
+      ['উইথড্র (ব্যালেন্স উত্তোলন)', 'Withdraw (Balance Cashout)'],
+      ['উইথড্র (ব্যালেন্স উত্তোলন', 'Withdraw (Balance Cashout'],
+      ['উত্তোলনের পরিমাণ (৳)', 'Withdraw Amount (৳)'],
+      ['উত্তোলনের পরিমাণ (৳', 'Withdraw Amount (৳'],
+      ['ট্রান্সফার পরিমাণ (৳)', 'Transfer Amount (৳)'],
+      ['ট্রান্সফার পরিমাণ (৳', 'Transfer Amount (৳'],
+      ['মডারেটর ও সাপোর্ট টিম (৩ জন)', 'Moderator & Support Team (3)'],
+      ['বাংলাদেশ ইউজার লোকেশন হিটম্যাপ', 'Bangladesh User Location Heatmap'],
+      ['স্টাফ স্যালারি ও প্রফিট শেয়ার লেজার', 'Staff Salary & Profit Share Ledger'],
+      ['অর্ডার ট্র্যাকিং ও ট্রানজ্যাকশন লেজার', 'Order Tracking & Transaction Ledger'],
+      ['টপ নোটিশ বোর্ড ও ব্র্যান্ডিং সেটিংস', 'Top Notice Board & Branding Settings'],
+      ['রিওয়ার্ড কয়েন ও লয়্যালটি', 'Reward Coins & Loyalty'],
+      ['৳১,০০০ লাইফটাইম ট্রানজ্যাকশন রুল', '৳1,000 Lifetime Transaction Rule'],
+      ['৳১ BDT ওয়ালেট ব্যালেন্স', '৳1 BDT Wallet Balance'],
+      ['সমপরিমাণ ওয়ালেট ক্যাশ: ৳', 'Equivalent Wallet Cash: ৳'],
+      ['প্রতি ১০০০ টাকা রিচার্জে কমিশন', 'Commission per ৳1,000 recharge'],
+      ['৳২৮ / ১০০০ টাকা', '৳28 / 1000 BDT'],
+      ['৳৩২ / ১০০০ টাকা', '৳32 / 1000 BDT'],
+      ['৳৩৫ / ১০০০ টাকা', '৳35 / 1000 BDT'],
+      ['৳৩০ / ১০০০ টাকা', '৳30 / 1000 BDT'],
+      ['৳৩৮ / ১০০০ টাকা', '৳38 / 1000 BDT'],
+      ['আজকের আয়-ব্যয় ও কমিশন সামারি', "Today's Income, Expense & Commission Summary"],
+      ['সকল অর্ডার ও স্ট্যাটাস চেঞ্জার', 'All Orders & Status Changer'],
+      ['ইউজার ব্যালেন্স কন্ট্রোলার', 'User Balance Controller'],
+      ['নতুন শপ প্রোডাক্ট যোগ / এডিট', 'Add / Edit Shop Product'],
+      ['নতুন বান্ডেল যোগ / এডিট', 'Add / Edit Bundle'],
+      ['টালিখাতা ও ট্রানজ্যাকশন হিসাব', 'Ledger & Transaction Summary'],
+      ['দৈনিক টালিখাতা ও লেনদেন', 'Daily Ledger & Transactions'],
+      ['প্রাপকের অ্যাকাউন্ট / ফোন নম্বর', 'Recipient Account / Phone Number'],
+      ['সাপোর্ট হোয়াটসঅ্যাপ নম্বর', 'Support WhatsApp Number'],
+      ['সরাসরি হোয়াটসঅ্যাপ চ্যাট', 'Direct WhatsApp Chat'],
+      ['অফিসিয়াল টেলিগ্রাম চ্যানেল', 'Official Telegram Channel'],
+      ['সাপোর্ট ও হেল্পলাইন', 'Support & Helpline'],
+      ['আন্তর্জাতিক রিচার্জ নিশ্চিত করুন', 'Confirm International Recharge'],
+      ['আন্তর্জাতিক রিচার্জ', 'International Recharge'],
+      ['ব্যাংকিং ট্রানজ্যাকশন সম্পন্ন করুন', 'Complete Banking Transaction'],
+      ['আইপি ব্যালেন্স রিচার্জ করুন', 'Recharge IP Balance'],
+      ['বিল পরিশোধ সম্পন্ন করুন', 'Complete Bill Payment'],
+      ['ইনস্ট্যান্ট রিচার্জ করুন', 'Instant Recharge Now'],
+      ['পেমেন্ট মেথড নির্বাচন করুন', 'Select Payment Method'],
+      ['অটো পেমেন্ট ভেরিফাই করুন', 'Verify Auto Payment'],
+      ['যে নম্বর থেকে পাঠিয়েছেন', 'Sender Mobile Number'],
+      ['দিয়ে Send Money করুন', 'Send Money to'],
+      ['অর্ডার চেকআউট ও ডেলিভারি', 'Order Checkout & Delivery'],
+      ['অ্যাডমিন প্যানেল আনলক করুন', 'Unlock Admin Panel'],
+      ['পূর্ণাঙ্গ অ্যাডমিন পোর্টাল খুলুন', 'Open Full Admin Portal'],
+      ['সুপার অ্যাডমিন ড্যাশবোর্ড মোড', 'Super Admin Dashboard Mode'],
+      ['সেন্ট্রাল কন্ট্রোল প্যানেল', 'Central Control Panel'],
+      ['নতুন পাসওয়ার্ড নিশ্চিত করুন', 'Confirm New Password'],
+      ['উইথড্র রিকোয়েস্ট পাঠান', 'Send Withdraw Request'],
+      ['সর্বশেষ সকল আপডেট ও নোটিশ', 'Latest Updates & Notices'],
+      ['আজকের সকল স্পেশাল অফার', "Today's Special Offers"],
+      ['আমার সাম্প্রতিক কার্যকলাপ', 'My Recent Activity'],
+      ['হট ইন্টারনেট ও কম্বো বান্ডেল', 'Hot Internet & Combo Bundles'],
+      ['ফিজিক্যাল প্রোডাক্ট শপ', 'Physical Product Shop'],
+      ['ফিজিক্যাল শপ', 'Physical Shop'],
+      ['মোবাইল রিচার্জ ও সাবভিউ', 'Mobile Recharge & Subviews'],
+      ['অটো অপারেটর ডিটেকশন', 'Auto Operator Detection'],
+      ['অপারেটর নির্বাচন করুন', 'Select Operator'],
+      ['রিচার্জ টাইপ নির্বাচন করুন', 'Select Recharge Type'],
+      ['রিচার্জ পরিমাণ নির্বাচন', 'Select Recharge Amount'],
+      ['দেশ নির্বাচন করুন', 'Select Country'],
+      ['সংযুক্ত আরব আমিরাত', 'United Arab Emirates'],
+      ['বিদেশের মোবাইল নম্বর', 'Foreign Mobile Number'],
+      ['মোট ওয়ালেট খরচ', 'Total Wallet Cost'],
+      ['০% এক্সট্রা চার্জ', '0% Extra Charge'],
+      ['মিটার / গ্রাহক নম্বর', 'Meter / Customer Number'],
+      ['ইনস্ট্যান্ট ট্রান্সফার', 'Instant Transfer'],
+      ['গ্রাহকের মোবাইল নম্বর', 'Customer Mobile Number'],
+      ['সার্ভিস চার্জ / কমিশন', 'Service Charge / Commission'],
+      ['ডিজিটাল ওয়ালেট ব্যালেন্স', 'Digital Wallet Balance'],
+      ['অটো পেমেন্ট গেটওয়ে', 'Auto Payment Gateway'],
+      ['মেম্বারশিপ কিনুন', 'Buy Membership'],
+      ['ক্যাশব্যাক ও কয়েন প্রযোজ্য', 'Cashback & Coins Applicable'],
+      ['বিস্তারিত লোড হচ্ছে', 'Loading details'],
+      ['নোটিফিকেশন সেন্টার', 'Notification Center'],
+      ['সার্ভার অটোমেশন আপডেট', 'Server Automation Update'],
+      ['লাইফটাইম খরচ অগ্রগতি', 'Lifetime Spend Progress'],
+      ['বর্তমান রিওয়ার্ড কয়েন', 'Current Reward Coins'],
+      ['রেফার ও ইনকাম করুন', 'Refer & Earn'],
+      ['রেফার অ্যান্ড আর্ন বোনাস', 'Refer & Earn Bonus'],
+      ['রেফার অ্যান্ড আর্ন', 'Refer & Earn'],
+      ['রেফারেল আনলিমিটেড বোনাস', 'Unlimited Referral Bonus'],
+      ['রিটেইলার কমিশন রেট', 'Retailer Commission Rate'],
+      ['ড্রাইভ ক্যাশব্যাক অফার', 'Drive Cashback Offer'],
+      ['ডেভেলপার অটোমেশন', 'Developer Automation'],
+      ['কাস্টমার অ্যানালিটিক্স', 'Customer Analytics'],
+      ['ব্লু-টিক ভেরিফিকেশন', 'Blue-Tick Verification'],
+      ['ব্যাজ ও ভিআইপি স্ট্যাটাস', 'Badge & VIP Status'],
+      ['অ্যাকাউন্ট মোড পরিবর্তন', 'Switch Account Mode'],
+      ['অ্যাডমিন প্যানেল লগইন', 'Admin Panel Login'],
+      ['বর্তমান প্রোডাক্ট সমূহ', 'Current Products'],
+      ['বিদ্যমান বান্ডেল সমূহ', 'Existing Bundles'],
+      ['সেটিংস ও নোটিশ সেভ করুন', 'Save Settings & Notice'],
+      ['প্রোডাক্ট সেভ করুন', 'Save Product'],
+      ['বান্ডেল সেভ করুন', 'Save Bundle'],
+      ['পাসওয়ার্ড আপডেট করুন', 'Update Password'],
+      ['ট্রান্সফার সম্পন্ন করুন', 'Complete Transfer'],
+      ['ব্যালেন্স যোগ করুন', 'Add Balance'],
+      ['ব্যালেন্স কর্তন করুন', 'Deduct Balance'],
+      ['অর্ডার কনফার্ম করুন', 'Confirm Order'],
+      ['পাসওয়ার্ড পরিবর্তন', 'Change Password'],
+      ['ভাষা পরিবর্তন', 'Change Language'],
+      ['ভাষা নির্বাচন', 'Select Language'],
+      ['নিয়ম ও শর্তাবলী', 'Terms & Conditions'],
+      ['লগইন / সাইন আপ করুন', 'Login / Sign Up'],
+      ['লগইন বা সাইন আপ করুন', 'Login or Sign Up'],
+      ['অ্যাকাউন্ট আপগ্রেড', 'Upgrade Account'],
+      ['আরও সেবা দেখুন', 'See More Services'],
+      ['কম সেবা দেখুন', 'Show Less Services'],
+      ['সব প্রোডাক্ট', 'All Products'],
+      ['গ্যাজেট ও স্পোর্টস', 'Gadgets & Sports'],
+      ['ক্যাশ অন ডেলিভারি', 'Cash on Delivery'],
+      ['ইনস্ট্যান্ট ওয়েবহুক', 'Instant Webhook'],
+      ['ইনস্ট্যান্ট ডেলিভারি', 'Instant Delivery'],
+      ['লাইভ কমিউনিটি', 'Live Community'],
+      ['এক্সক্লুসিভ আপডেট', 'Exclusive Updates'],
+      ['বিশেষ রিওয়ার্ড', 'Special Rewards'],
+      ['নিরাপদ পেমেন্ট', 'Secure Payment'],
+      ['গেমিং টপ-আপ সেবা', 'Gaming Top-Up Service'],
+      ['নতুন ফিচার আসছে!', 'New Feature Coming Soon!'],
+      ['ঠিক আছে, বুঝেছি', 'OK, Got It'],
+      ['আমাদের সাথেই থাকুন!', 'Stay Tuned!'],
+      ['ব্রিলিয়ান্ট ও আলাপ', 'Brilliant & Alaap'],
+      ['৪৫ পয়সা/মিনিট', '45 paisa/min'],
+      ['রিওয়ার্ড ও ক্যাশব্যাক', 'Rewards & Cashback'],
+      ['মোবাইল ব্যাংকিং', 'Mobile Banking'],
+      ['মোবাইল রিচার্জ', 'Mobile Recharge'],
+      ['মোবাইল নম্বর দিন', 'Enter Mobile Number'],
+      ['মোবাইল নম্বরটি লিখুন', 'Enter the mobile number'],
+      ['রিচার্জ করুন', 'Recharge Now'],
+      ['এখনই রিচার্জ করুন', 'Recharge Now'],
+      ['বিল পে করুন', 'Pay Bill'],
+      ['প্যাক দেখুন', 'View Packs'],
+      ['সব দেখুন', 'View All'],
+      ['সব অফার', 'All Offers'],
+      ['ব্যালেন্স দেখুন', 'Tap for Balance'],
+      ['ওয়ালেট ব্যালেন্স', 'Wallet Balance'],
+      ['ওয়ালেটে অ্যাড মানি', 'Add Money to Wallet'],
+      ['অ্যাড মানি', 'Add Money'],
+      ['দ্রুত অ্যাক্সেস', 'Quick Access'],
+      ['সকল সেবা', 'All Services'],
+      ['আমার পুরস্কার', 'My Rewards'],
+      ['আমার কমিশন', 'My Commission'],
+      ['আমার কয়েন', 'My Coins'],
+      ['দ্রুত রিচার্জ', 'Fast Recharge'],
+      ['নিরাপদ ওয়ালেট', 'Secure Wallet'],
+      ['রিওয়ার্ড কয়েন', 'Reward Coins'],
+      ['রিওয়ার্ড প্যাক', 'Reward Packs'],
+      ['রেগুলার প্যাক', 'Regular Packs'],
+      ['ড্রাইভ অফার', 'Drive Offers'],
+      ['বান্ডেল প্যাক', 'Bundle Packs'],
+      ['ইন্টারনেট প্যাক', 'Internet Pack'],
+      ['শপিং ক্রেডিট', 'Shopping Credit'],
+      ['শপ প্রোডাক্ট', 'Shop Products'],
+      ['ই-কমার্স শপ', 'E-Commerce Shop'],
+      ['অর্ডার ও লেজার', 'Orders & Ledger'],
+      ['ইউজার ব্যালেন্স', 'User Balance'],
+      ['সেটিংস ও নোটিশ', 'Settings & Notice'],
+      ['টপ মারকুই নোটিশ', 'Top Marquee Notice'],
+      ['নোটিশ বিস্তারিত', 'Notice Details'],
+      ['সর্বশেষ আপডেট', 'Latest Update'],
+      ['পূর্ববর্তী আপডেট', 'Previous Update'],
+      ['পরবর্তী আপডেট', 'Next Update'],
+      ['লাইভ স্টক', 'Live Stock'],
+      ['লাইভ রেট', 'Live Rate'],
+      ['লাইভ API অফার', 'Live API Offer'],
+      ['সার্ভার ভেরিফাইড', 'Server Verified'],
+      ['ভেরিফাইড ইউজার', 'Verified User'],
+      ['গেস্ট মোড', 'Guest Mode'],
+      ['ডার্ক মোড', 'Dark Mode'],
+      ['ঢাকা ডিভিশন', 'Dhaka Division'],
+      ['মোট রেভিনিউ', 'Total Revenue'],
+      ['নিট প্রফিট', 'Net Profit'],
+      ['রিজার্ভ ফান্ড', 'Reserve Fund'],
+      ['মোট রিচার্জ', 'Total Recharge'],
+      ['অর্জিত কমিশন', 'Earned Commission'],
+      ['আজকের ট্রিপ', "Today's Trips"],
+      ['ক্যাশ রিডিম', 'Redeem Cash'],
+      ['রিডিম', 'Redeem'],
+      ['বন্ধ করুন', 'Close'],
+      ['ওপেন করুন', 'Open'],
+      ['ঠিক আছে', 'OK'],
+      ['বুঝেছি', 'Got It'],
+      ['শীঘ্রই আসছে', 'Coming Soon'],
+      ['কপি করুন', 'Copy'],
+      ['ক্লিয়ার ফর্ম', 'Clear Form'],
+      ['কল করুন:', 'Call:'],
+      ['বিকল্প মোবাইল নম্বর', 'Alternate Mobile Number'],
+      ['থানা / উপজেলা', 'Thana / Upazila'],
+      ['জেলা / শহর', 'District / City'],
+      ['পূর্ণ নাম', 'Full Name'],
+      ['বর্তমান পাসওয়ার্ড', 'Current Password'],
+      ['নতুন পাসওয়ার্ড', 'New Password'],
+      ['উপলব্ধ ব্যালেন্স', 'Available Balance'],
+      ['ব্যালেন্স ট্রান্সফার', 'Balance Transfer'],
+      ['ভিআইপি ক্লাবের মূল্য', 'VIP Club Price'],
+      ['মিনিমাম রিচার্জ', 'Minimum Recharge'],
+      ['ম্যাক্সিমাম রিচার্জ', 'Maximum Recharge'],
+      ['মিনিমাম অ্যাডমানি', 'Minimum Add Money'],
+      ['প্রোডাক্টের নাম', 'Product Name'],
+      ['বান্ডেল টাইটেল', 'Bundle Title'],
+      ['স্টক সংখ্যা', 'Stock Count'],
+      ['ইমোজি আইকন', 'Emoji Icon'],
+      ['সাইটের নাম', 'Site Name'],
+      ['ট্যাগলাইন', 'Tagline'],
+      ['পরিমাণ লিখুন', 'Enter Amount'],
+      ['বিলের ধরন', 'Bill Type'],
+      ['বিলের মাস', 'Bill Month'],
+      ['প্রতিষ্ঠান / বিলার', 'Organization / Biller'],
+      ['অ্যাকাউন্ট নম্বর', 'Account Number'],
+      ['সেন্ড মানি', 'Send Money'],
+      ['ক্যাশ আউট', 'Cash Out'],
+      ['ক্যাশব্যাক', 'Cashback'],
+      ['রেফার করুন', 'Refer Now'],
+      ['সেরা রেট', 'Best Rate'],
+      ['কমিউনিটি', 'Community'],
+      ['নোটিফিকেশন', 'Notifications'],
+      ['ফোনবুক', 'Phonebook'],
+      ['অফার নিন', 'Get Offer'],
+      ['কিনুন', 'Buy'],
+      ['মুছুন', 'Clear'],
+      ['দেখুন', 'View'],
+      ['এডিট', 'Edit'],
+      ['কপি', 'Copy'],
+      ['টগল', 'Toggle'],
+      ['স্ট্যাটাস', 'Status'],
+      ['সক্রিয়', 'Active'],
+      ['নিষ্ক্রিয়', 'Inactive'],
+      ['অ্যানালিটিক্স', 'Analytics'],
+      ['ইউজার ফোন নম্বর', 'User Phone Number'],
+      ['পল্লী বিদ্যুৎ', 'Palli Bidyut'],
+      ['তিতাস গ্যাস', 'Titas Gas'],
+      ['কর্ণফুলী গ্যাস', 'Karnaphuli Gas'],
+      ['জালালাবাদ গ্যাস', 'Jalalabad Gas'],
+      ['সুন্দরবন গ্যাস', 'Sundarban Gas'],
+      ['বাখরাবাদ গ্যাস', 'Bakhrabad Gas'],
+      ['ঢাকা ওয়াসা', 'Dhaka WASA'],
+      ['মালয়েশিয়া', 'Malaysia'],
+      ['সৌদি আরব', 'Saudi Arabia'],
+      ['সিঙ্গাপুর', 'Singapore'],
+      ['কাতার', 'Qatar'],
+      ['বাংলালিংক', 'Banglalink'],
+      ['এয়ারটেল', 'Airtel'],
+      ['টেলিটক', 'Teletalk'],
+      ['ব্রিলিয়ান্ট', 'Brilliant'],
+      ['জিপি', 'GP'],
+      ['রবি', 'Robi'],
+      ['বিকাশ', 'bKash'],
+      ['নগদ', 'Nagad'],
+      ['রকেট', 'Rocket'],
+      ['উপায়', 'Upay'],
+      ['আন্তর্জাতিক', 'International'],
+      ['রেগুলার ডাটা', 'Regular Data'],
+      ['অলটাইম ডাটা', 'All-Time Data'],
+      ['মেগা ডাটা', 'Mega Data'],
+      ['সুপার কম্বো', 'Super Combo'],
+      ['ধামাকা প্যাক', 'Mega Pack'],
+      ['অল বাংলাদেশ', 'All Bangladesh'],
+      ['টকটাইম', 'Talktime'],
+      ['ইন্টারনেট', 'Internet'],
+      ['মিনিট', 'Min'],
+      ['রিচার্জ', 'Recharge'],
+      ['বিল পে', 'Bill Pay'],
+      ['ব্যাংকিং', 'Banking'],
+      ['সাপোর্ট', 'Support'],
+      ['রেফার', 'Refer'],
+      ['বিদ্যুৎ', 'Electricity'],
+      ['গ্যাস', 'Gas'],
+      ['পানি', 'Water'],
+      ['কার্ট', 'Cart'],
+      ['পোশাক', 'Clothing'],
+      ['বই', 'Books'],
+      ['লগআউট', 'Logout'],
+      ['লগইন', 'Login'],
+      ['মেনু', 'Menu'],
+      ['উইথড্র', 'Withdraw'],
+      ['নতুন', 'New'],
+      ['সকল', 'All'],
+      ['অপারেটর', 'Operator'],
+      ['ক্যাটাগরি', 'Category'],
+      ['মূল্য', 'Price'],
+      ['পরিমাণ', 'Amount'],
+      ['মেয়াদ', 'Validity'],
+      ['কয়েন', 'Coins'],
+      ['পয়েন্ট', 'Points'],
+      ['স্টক', 'Stock'],
+      ['বোনাস', 'Bonus'],
+      ['স্পেশাল অফার', 'Special Offer'],
+      ['অফার', 'Offer'],
+      ['নোটিশ', 'Notice'],
+      ['আপডেট', 'Update'],
+      ['সার্ভিস', 'Service'],
+      ['ড্রাইভ', 'Drive'],
+      ['রিওয়ার্ড', 'Reward'],
+      ['চট্টগ্রাম', 'Chattogram'],
+      ['সিলেট', 'Sylhet'],
+      ['অন্যান্য', 'Others'],
+      ['রেফার্ড', 'Referred'],
+      ['রিপিট', 'Repeat'],
+      ['ব্লু-টিক', 'Blue-Tick'],
+      ['ভিডিও টিউট', 'Tutorials'],
+      ['ক্রেডিট', 'Credit'],
+      ['সফল!', 'Success!'],
+      ['সফলভাবে', 'successfully'],
+      ['সফল', 'Success'],
+      ['পেন্ডিং', 'Pending'],
+      ['বাতিল', 'Cancelled'],
+      ['ঘন্টা আগে', 'hours ago'],
+      ['দিন আগে', 'days ago'],
+      ['মিনিট আগে', 'min ago'],
+      ['এইমাত্র', 'Just now'],
+      ['মাস', 'month'],
+      ['দিন', 'days'],
+      ['ঘন্টা', 'hours'],
+      ['আজ', 'Today'],
+      ['এবং', 'and'],
+      ['বা', 'or'],
+      ['ও', '&'],
+      ['দিয়ে', 'via'],
+      ['থেকে', 'from'],
+      ['৳১', '৳1'],
+      ['৳৫', '৳5']
+    ];
+
+    const PAYX_BN_EN_SORTED = PAYX_RAW_BN_EN
+      .map(([k, v]) => [__pxNormBn(k), v])
+      .sort((a, b) => b[0].length - a[0].length);
+
+    function __pxTranslateText(raw) {
+      if (!raw || !/[\u0980-\u09F2\u09F4-\u09FF]/.test(raw)) return raw;
+      let out = __pxNormBn(raw);
+      for (let i = 0; i < PAYX_BN_EN_SORTED.length; i++) {
+        const [bn, en] = PAYX_BN_EN_SORTED[i];
+        if (!out.includes(bn)) continue;
+        if (bn.length <= 3 && (bn === 'ও' || bn === 'বা' || bn === 'আজ' || bn === 'দিন' || bn === 'মাস' || bn === 'জন' || bn === 'টি')) {
+          const esc = bn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          out = out.replace(new RegExp(`(^|[\\s\\(\\.,:;!])${esc}(?=[\\s\\)\\.,:;!।]|$)`, 'g'), `$1${en}`);
+        } else {
+          out = out.split(bn).join(en);
+        }
+      }
+      out = __pxBnDigitsToEn(out)
+        .replace(/(\d+)\s*টি(?=[\s\.,:;!।]|$)/g, '$1')
+        .replace(/\s{2,}/g, ' ')
+        .replace(/।\s*$/g, '.');
+      const lead = raw.match(/^\s*/)?.[0] || '';
+      const trail = raw.match(/\s*$/)?.[0] || '';
+      return lead + out.trim() + trail;
+    }
+
+    window.__pxTranslateText = __pxTranslateText;
+    window.__pxLang = 'bn';
+
+    function __pxShouldSkipElement(el) {
+      if (!el || el.nodeType !== 1) return false;
+      if (__pxSkipTags.has(el.tagName)) return true;
+      if (el.hasAttribute('data-no-i18n')) return true;
+      return false;
+    }
+
+    function __pxTranslateNode(node, lang) {
+      if (!node) return;
+      if (node.nodeType === 3) {
+        const parent = node.parentElement;
+        if (parent && (parent.closest('[data-no-i18n]') || __pxSkipTags.has(parent.tagName))) return;
+        const val = node.nodeValue || '';
+        if (!val.trim()) return;
+        if (lang === 'en') {
+          if (!__pxOrigText.has(node)) {
+            if (!/[\u0980-\u09FF]/.test(val)) return;
+            __pxOrigText.set(node, val);
+          }
+          const orig = __pxOrigText.get(node);
+          const next = __pxTranslateText(orig);
+          if (node.nodeValue !== next) node.nodeValue = next;
+        } else if (__pxOrigText.has(node)) {
+          const orig = __pxOrigText.get(node);
+          if (node.nodeValue !== orig) node.nodeValue = orig;
+        }
+        return;
+      }
+
+      if (node.nodeType !== 1 || __pxShouldSkipElement(node)) return;
+
+      const attrs = ['placeholder', 'title', 'aria-label'];
+      for (const attr of attrs) {
+        if (!node.hasAttribute(attr)) continue;
+        let map = __pxOrigAttr.get(node);
+        const cur = node.getAttribute(attr) || '';
+        if (lang === 'en') {
+          if (!map) { map = {}; __pxOrigAttr.set(node, map); }
+          if (!(attr in map)) {
+            if (!/[\u0980-\u09FF]/.test(cur)) continue;
+            map[attr] = cur;
+          }
+          const next = __pxTranslateText(map[attr]);
+          if (cur !== next) node.setAttribute(attr, next);
+        } else if (map && (attr in map)) {
+          if (cur !== map[attr]) node.setAttribute(attr, map[attr]);
+        }
+      }
+
+      const kids = node.childNodes;
+      for (let i = 0; i < kids.length; i++) {
+        __pxTranslateNode(kids[i], lang);
+      }
+    }
+
+    function __pxUpdateLangModalUI(lang) {
+      const bnBtn = document.getElementById('lang-opt-bn');
+      const enBtn = document.getElementById('lang-opt-en');
+      const bnChk = document.getElementById('lang-check-bn');
+      const enChk = document.getElementById('lang-check-en');
+      if (bnBtn && enBtn) {
+        const activeCls = 'w-full p-3 rounded-xl bg-[#241513] border border-[#D99B00] text-[#D99B00] font-bold text-sm flex items-center justify-between transition';
+        const idleCls = 'w-full p-3 rounded-xl bg-[#241513] border border-[#492B27] text-white font-medium text-sm flex items-center justify-between hover:border-[#D99B00]/50 transition';
+        bnBtn.className = lang === 'bn' ? activeCls : idleCls;
+        enBtn.className = lang === 'en' ? activeCls : idleCls;
+      }
+      if (bnChk) {
+        bnChk.textContent = lang === 'bn' ? '✓' : 'Available';
+        bnChk.className = lang === 'bn' ? 'text-xs font-bold' : 'text-[#AAA4A4] text-xs';
+      }
+      if (enChk) {
+        enChk.textContent = lang === 'en' ? '✓' : 'Available';
+        enChk.className = lang === 'en' ? 'text-xs font-bold' : 'text-[#AAA4A4] text-xs';
+      }
+    }
+
+    function __pxStopLangObserver() {
+      if (__pxLangObserver) {
+        __pxLangObserver.disconnect();
+        __pxLangObserver = null;
+      }
+    }
+
+    function __pxStartLangObserver() {
+      __pxStopLangObserver();
+      if (!document.body || typeof MutationObserver === 'undefined') return;
+      __pxLangObserver = new MutationObserver((mutations) => {
+        if (__pxTranslating || window.__pxLang !== 'en') return;
+        __pxTranslating = true;
+        try {
+          for (const m of mutations) {
+            if (m.type === 'childList') {
+              m.addedNodes.forEach(n => __pxTranslateNode(n, 'en'));
+            } else if (m.type === 'characterData') {
+              const target = m.target;
+              if (target && target.nodeType === 3) {
+                const parent = target.parentElement;
+                if (parent && (parent.closest('[data-no-i18n]') || __pxSkipTags.has(parent.tagName))) continue;
+                const val = target.nodeValue || '';
+                if (/[\u0980-\u09FF]/.test(val)) {
+                  __pxOrigText.set(target, val);
+                  const next = __pxTranslateText(val);
+                  if (target.nodeValue !== next) target.nodeValue = next;
+                }
+              }
+            }
+          }
+        } finally {
+          __pxTranslating = false;
+        }
+      });
+      __pxLangObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+        characterData: true
+      });
+    }
+
+    function applyAppLanguage(lang, save = true) {
+      const normalized = lang === 'en' ? 'en' : 'bn';
+      window.__pxLang = normalized;
+      document.documentElement.lang = normalized;
+      if (save) {
+        try { localStorage.setItem(PAYX_LANG_KEY, normalized); } catch {}
+      }
+      __pxStopLangObserver();
+      __pxTranslating = true;
+      try {
+        if (document.body) __pxTranslateNode(document.body, normalized);
+      } finally {
+        __pxTranslating = false;
+      }
+      if (normalized === 'en') {
+        __pxStartLangObserver();
+      }
+      __pxUpdateLangModalUI(normalized);
+    }
+
     function openLanguageModal() {
+      __pxUpdateLangModalUI(window.__pxLang || 'bn');
       document.getElementById('modal-language')?.classList.remove('hidden');
     }
+
     function selectAppLanguage(lang) {
+      const target = lang === 'en' ? 'en' : 'bn';
       closeModal('modal-language');
-      showToast(lang === 'bn' ? 'ভাষা: বাংলা সক্রিয় রয়েছে' : 'Language: English selected', 'success');
+      applyAppLanguage(target, true);
+      showToast(target === 'bn' ? 'ভাষা: বাংলা সক্রিয় করা হয়েছে' : 'Language switched to English', 'success');
     }
+
+    // Apply persisted language immediately on boot
+    try {
+      const savedLang = localStorage.getItem(PAYX_LANG_KEY);
+      if (savedLang === 'en') {
+        applyAppLanguage('en', false);
+      } else {
+        __pxUpdateLangModalUI('bn');
+      }
+    } catch {}
 
     function openTermsModal() {
       document.getElementById('modal-terms')?.classList.remove('hidden');
