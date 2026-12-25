@@ -5836,7 +5836,7 @@
         <!-- Top User Card -->
         <section class="px-acc-card">
           <div class="px-acc-top">
-            <button type="button" id="acc-avatar-edit-btn" class="px-acc-avatar px-acc-avatar-upload" onclick="triggerAvatarUpload()" title="প্রোফাইল ছবি পরিবর্তন করুন" aria-label="Upload profile photo">
+            <button type="button" id="acc-avatar-edit-btn" class="px-acc-avatar px-acc-avatar-upload" onclick="openAvatarPreviewModal()" title="প্রোফাইল ছবি দেখুন" aria-label="View profile photo">
               <img id="acc-avatar-img" src="" alt="Profile Photo" class="px-acc-avatar-img hidden" />
               <svg id="acc-avatar-fallback" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.34 0-10 1.67-10 5v2h20v-2c0-3.33-6.66-5-10-5z"/></svg>
               <span class="px-acc-avatar-cam" aria-hidden="true">
@@ -6892,6 +6892,38 @@
     </aside>
   </div>
 
+  <!-- PROFILE PHOTO PREVIEW & EDIT POPUP -->
+  <div id="modal-avatar-preview" class="hidden fixed inset-0 z-[260] bg-black/85 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target===this) closeAvatarPreviewModal();">
+    <div style="width:100%;max-width:340px;border-radius:26px;padding:22px 20px 20px;background:linear-gradient(165deg,#340614 0%,#1C030B 60%,#120207 100%);border:1.5px solid rgba(217,155,0,0.52);box-shadow:0 24px 64px rgba(0,0,0,0.78),0 0 36px rgba(217,155,0,0.16);text-align:center;color:#F7F5F4;position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;">
+      <button type="button" onclick="closeAvatarPreviewModal()" class="cs-close-btn" aria-label="বন্ধ করুন">✕</button>
+      <h3 style="margin:0;font-family:var(--font-display);font-size:16.5px;font-weight:800;color:#F7F5F4;">প্রোফাইল ছবি</h3>
+
+      <!-- Large Circular Avatar Preview -->
+      <div id="avatar-preview-frame" style="width:176px;height:176px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#4A0B1E 0%,#20030C 100%);border:3.5px solid #D99B00;box-shadow:0 0 28px rgba(217,155,0,0.34),inset 0 2px 10px rgba(0,0,0,0.48);display:flex;align-items:center;justify-content:center;overflow:hidden;color:#D9A008;flex-shrink:0;">
+        <img id="avatar-preview-img" src="" alt="Profile Photo" class="hidden" style="width:100%;height:100%;object-fit:cover;display:block;" />
+        <svg id="avatar-preview-fallback" style="width:92px;height:92px;" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.34 0-10 1.67-10 5v2h20v-2c0-3.33-6.66-5-10-5z"/></svg>
+      </div>
+
+      <!-- Primary Edit Toggle Button -->
+      <button type="button" id="avatar-edit-toggle-btn" onclick="toggleAvatarEditOptions()" style="width:100%;height:42px;border-radius:14px;background:linear-gradient(135deg,#FFD84D 0%,#D99B00 60%,#C28A00 100%);color:#160108;border:none;font-size:13.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;box-shadow:0 4px 16px rgba(217,155,0,0.28);">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>এডিট</span>
+      </button>
+
+      <!-- Hidden Edit Action Buttons (Upload / Delete) revealed on clicking Edit -->
+      <div id="avatar-edit-actions" class="hidden" style="width:100%;display:none;flex-direction:column;gap:8px;padding-top:2px;">
+        <button type="button" onclick="triggerAvatarUpload()" style="width:100%;height:42px;border-radius:13px;background:rgba(217,155,0,0.16);border:1.5px solid #D99B00;color:#FFD84D;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>ছবি আপলোড করুন</span>
+        </button>
+        <button type="button" id="avatar-delete-action-btn" onclick="removeUserAvatar()" class="hidden" style="width:100%;height:40px;border-radius:13px;background:rgba(169,27,60,0.22);border:1.5px solid #B52A43;color:#FDA4AF;font-size:13px;font-weight:700;display:none;align-items:center;justify-content:center;gap:8px;cursor:pointer;">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          <span>ছবি ডিলিট করুন</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- PASSWORD CHANGE MODAL -->
   <div id="modal-change-password" class="hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#190D0D] border border-[#402020] rounded-3xl w-full max-w-sm p-5 flex flex-col gap-4 shadow-2xl">
@@ -7532,6 +7564,63 @@
           fallback.classList.remove('hidden');
         }
       }
+      // Keep preview popup synced too!
+      const pImg = document.getElementById('avatar-preview-img');
+      const pFb = document.getElementById('avatar-preview-fallback');
+      const delBtn = document.getElementById('avatar-delete-action-btn');
+      if (pImg && pFb) {
+        if (valid) {
+          pImg.src = url;
+          pImg.classList.remove('hidden');
+          pFb.classList.add('hidden');
+        } else {
+          pImg.removeAttribute('src');
+          pImg.classList.add('hidden');
+          pFb.classList.remove('hidden');
+        }
+      }
+      if (delBtn) {
+        if (valid) {
+          delBtn.classList.remove('hidden');
+          delBtn.style.display = 'flex';
+        } else {
+          delBtn.classList.add('hidden');
+          delBtn.style.display = 'none';
+        }
+      }
+    }
+
+    function openAvatarPreviewModal() {
+      if (!cloudUserAuthed) {
+        if (typeof requireUserAuth === 'function') requireUserAuth();
+        return;
+      }
+      renderUserAvatar(appState.userProfile?.avatarUrl || '');
+      const actions = document.getElementById('avatar-edit-actions');
+      if (actions) {
+        actions.classList.add('hidden');
+        actions.style.display = 'none';
+      }
+      const modal = document.getElementById('modal-avatar-preview');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeAvatarPreviewModal() {
+      const modal = document.getElementById('modal-avatar-preview');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function toggleAvatarEditOptions() {
+      const actions = document.getElementById('avatar-edit-actions');
+      if (!actions) return;
+      const isHidden = actions.classList.contains('hidden');
+      if (isHidden) {
+        actions.classList.remove('hidden');
+        actions.style.display = 'flex';
+      } else {
+        actions.classList.add('hidden');
+        actions.style.display = 'none';
+      }
     }
 
     function triggerAvatarUpload() {
@@ -7601,6 +7690,8 @@
           return;
         }
         if (data.user) applyServerUser(data.user);
+        const actions = document.getElementById('avatar-edit-actions');
+        if (actions) { actions.classList.add('hidden'); actions.style.display = 'none'; }
         const m = document.getElementById('acc-section-modal');
         if (m && !m.classList.contains('hidden')) openAccSectionModal('profile');
         showToast(data.message || 'প্রোফাইল ছবি সফলভাবে আপডেট হয়েছে!', 'success');
@@ -7622,6 +7713,8 @@
         if (res.ok && data.success) {
           if (data.user) applyServerUser(data.user);
           else renderUserAvatar('');
+          const actions = document.getElementById('avatar-edit-actions');
+          if (actions) { actions.classList.add('hidden'); actions.style.display = 'none'; }
           showToast('প্রোফাইল ছবি মুছে ফেলা হয়েছে।', 'success');
           const m = document.getElementById('acc-section-modal');
           if (m && !m.classList.contains('hidden')) openAccSectionModal('profile');
@@ -9716,6 +9809,10 @@
       ['প্রোফাইল ছবি সফলভাবে আপডেট হয়েছে!', 'Profile photo updated successfully!'],
       ['প্রোফাইল ছবি মুছে ফেলা হয়েছে।', 'Profile photo removed.'],
       ['প্রোফাইল ছবি পরিবর্তন করুন', 'Change profile photo'],
+      ['প্রোফাইল ছবি দেখুন', 'View profile photo'],
+      ['প্রোফাইল ছবি', 'Profile Photo'],
+      ['ছবি আপলোড করুন', 'Upload Photo'],
+      ['ছবি ডিলিট করুন', 'Delete Photo'],
       ['ছবি আপলোড হচ্ছে...', 'Uploading photo...'],
       ['ছবি আপলোড করা যায়নি।', 'Could not upload photo.'],
       ['ছবি আপলোড ব্যর্থ হয়েছে।', 'Photo upload failed.'],
@@ -10463,6 +10560,7 @@
       'Change Photo': 'ছবি পরিবর্তন করুন',
       'Remove Photo': 'ছবি মুছুন',
       'Upload profile photo': 'প্রোফাইল ছবি আপলোড করুন',
+      'View profile photo': 'প্রোফাইল ছবি দেখুন',
       'Language': 'ভাষা',
       'Terms & Conditions': 'নিয়ম ও শর্তাবলী',
       // Quick Drawer Section Headings
@@ -12295,7 +12393,7 @@
         titleEl.innerHTML = iconWrap('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>') + 'My Profile';
         bodyEl.innerHTML = `
           <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 0 8px;">
-            <button type="button" class="px-acc-avatar px-acc-avatar-upload" style="width:84px;height:84px;" onclick="triggerAvatarUpload()" aria-label="Upload profile photo">
+            <button type="button" class="px-acc-avatar px-acc-avatar-upload" style="width:84px;height:84px;" onclick="openAvatarPreviewModal()" aria-label="View profile photo">
               ${hasAvatar
                 ? `<img src="${u.avatarUrl}" alt="Profile Photo" class="px-acc-avatar-img" />`
                 : `<svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.34 0-10 1.67-10 5v2h20v-2c0-3.33-6.66-5-10-5z"/></svg>`}
