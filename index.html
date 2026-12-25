@@ -7867,25 +7867,46 @@
       saveState();
     }
 
-    // Marquee & Live Headline Renderer
+    // Marquee & Live Headline Renderer (Constant pixels/sec speed regardless of notice length!)
+    function syncTickerConstantSpeed(el, itemClass, text, pxPerSec = 58) {
+      if (!el) return;
+      const clean = String(text || '').replace(/\s*[•|]\s*$/g, '').trim();
+      if (!clean) return;
+      // Avoid resetting/jumping the live scroll animation when periodic bootstrap returns the same text
+      if (el.dataset.marqueeText === clean && el.dataset.marqueeLang === (window.__pxLang || 'bn')) {
+        return;
+      }
+      el.dataset.marqueeText = clean;
+      el.dataset.marqueeLang = window.__pxLang || 'bn';
+
+      const displayText = (window.__pxLang === 'en' && window.__pxTranslateText)
+        ? window.__pxTranslateText(clean)
+        : clean;
+
+      // Build seamless half-loop that's wide enough for desktop screens so there's never an empty gap
+      const unit = `${displayText} • `;
+      const targetChars = 160;
+      const repeats = Math.max(1, Math.ceil(targetChars / Math.max(1, unit.length)));
+      const halfText = unit.repeat(repeats).trim();
+      const clsAttr = itemClass ? ` class="${itemClass}"` : '';
+      el.innerHTML = `<span${clsAttr}>${halfText}</span><span${clsAttr}>${halfText}</span>`;
+
+      // Measure rendered pixel width on next frame and lock constant reading speed (px/sec)
+      requestAnimationFrame(() => {
+        const halfWidth = el.scrollWidth / 2;
+        if (halfWidth > 0) {
+          const durationSec = Math.max(12, halfWidth / pxPerSec);
+          el.style.animationDuration = `${durationSec.toFixed(1)}s`;
+        }
+      });
+    }
+
     function renderMarquee() {
       const text = appState.marqueeText || "🎉 আজ রবি ও এয়ারটেল রিচার্জে পাচ্ছেন ১৫% পর্যন্ত ইনস্ট্যান্ট ক্যাশব্যাক এবং বিশেষ বোনাস অফার! • ⚡ ৳৩১২ বা তার বেশি যেকোনো মোবাইল রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন একদম ফ্রি, যা জমিয়ে ক্যাশ রিডিম করা যায়। • 📦 GP, Robi, Airtel, Banglalink ও Teletalk-এর ৩৪০টিরও বেশি লাইভ ড্রাইভ, রেগুলার ও বান্ডেল প্যাক এখন এক ক্লিকেই অ্যাক্টিভ হচ্ছে। • 💳 বিকাশ, নগদ ও রকেটের নিরাপদ অটো পেমেন্টের মাধ্যমে ২৪/৭ তাৎক্ষণিক অ্যাড মানি, বিদ্যুৎ বিল পে ও শপিং সুবিধা চালু রয়েছে। • 🚀 যেকোনো সহায়তায় আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন—PayxMarket, বিশ্বস্ত ডিজিটাল সেবা।";
-      const noticeTrack = document.getElementById('notice-ticker-track');
-      if (noticeTrack) {
-        noticeTrack.innerHTML = `<span class="notice-ticker-item">${text}</span><span class="notice-ticker-item">${text}</span>`;
-      }
-      const track = document.getElementById('marquee-track');
-      if (track) {
-        track.innerHTML = `<span>${text}</span><span>${text}</span>`;
-      }
-      const dtNotice = document.getElementById('dt-notice-track');
-      if (dtNotice) {
-        dtNotice.innerHTML = `<span class="dt-ticker-item">${text} •</span><span class="dt-ticker-item">${text} •</span>`;
-      }
-      const mhNotice = document.getElementById('mh-notice-track');
-      if (mhNotice) {
-        mhNotice.innerHTML = `<span class="notice-ticker-item">${text} •</span><span class="notice-ticker-item">${text} •</span>`;
-      }
+      syncTickerConstantSpeed(document.getElementById('notice-ticker-track'), 'notice-ticker-item', text, 56);
+      syncTickerConstantSpeed(document.getElementById('marquee-track'), '', text, 56);
+      syncTickerConstantSpeed(document.getElementById('dt-notice-track'), 'dt-ticker-item', text, 58);
+      syncTickerConstantSpeed(document.getElementById('mh-notice-track'), 'notice-ticker-item', text, 56);
     }
 
     // =========================================================
@@ -10444,6 +10465,7 @@
       }
       __pxStartLangObserver();
       __pxUpdateLangModalUI(normalized);
+      if (typeof renderMarquee === 'function') renderMarquee();
     }
 
     function openLanguageModal() {
