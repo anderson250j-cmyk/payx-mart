@@ -53,42 +53,39 @@
     }
     html, body {
       overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: auto;
+    }
+    button, a, select, input {
+      touch-action: manipulation;
     }
     body {
       font-family: 'Hind Siliguri', system-ui, sans-serif;
       background-color: #07030D;
       background-image:
-        radial-gradient(ellipse 65% 42% at 96% 0%, rgba(124, 58, 237, 0.34) 0%, rgba(91, 33, 182, 0.14) 45%, transparent 72%),
-        radial-gradient(ellipse 60% 42% at 0% 92%, rgba(147, 51, 234, 0.26) 0%, rgba(76, 29, 149, 0.12) 48%, transparent 74%),
-        radial-gradient(circle at 50% 40%, rgba(30, 14, 58, 0.55) 0%, transparent 70%);
-      background-attachment: fixed;
+        radial-gradient(ellipse 70% 420px at 96% 0%, rgba(124, 58, 237, 0.30) 0%, transparent 72%),
+        radial-gradient(ellipse 65% 420px at 0% 100%, rgba(147, 51, 234, 0.22) 0%, transparent 74%);
       color: #F5F3FF;
     }
     .px-card {
-      background:
-        radial-gradient(circle at 92% 0%, rgba(168, 85, 247, 0.12) 0%, transparent 48%),
-        linear-gradient(155deg, rgba(28, 16, 52, 0.94) 0%, rgba(16, 9, 32, 0.96) 58%, rgba(11, 5, 21, 0.98) 100%);
-      border: 1px solid rgba(168, 85, 247, 0.30);
-      box-shadow:
-        0 12px 30px -14px rgba(0, 0, 0, 0.88),
-        0 0 22px -12px rgba(139, 92, 246, 0.34),
-        inset 0 1px 0 rgba(216, 180, 254, 0.12);
+      background: linear-gradient(155deg, #1B1033 0%, #110920 62%, #0C0618 100%);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(216, 180, 254, 0.08);
     }
     .px-subcard {
-      background: rgba(13, 7, 26, 0.82);
+      background: #0D071A;
       border: 1px solid rgba(168, 85, 247, 0.22);
     }
     .px-input {
-      background: rgba(10, 5, 20, 0.92);
+      background: #0A0514;
       border: 1px solid rgba(168, 85, 247, 0.30);
       color: #F5F3FF;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
     }
     .px-input:focus {
       outline: none;
       border-color: #A855F7;
-      background: rgba(15, 8, 30, 0.98);
-      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.22), 0 0 18px -6px rgba(168, 85, 247, 0.5);
+      box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.26);
     }
     .px-btn-purple,
     .px-btn-gold {
@@ -96,18 +93,18 @@
       color: #FFFFFF;
       font-weight: 800;
       border: 1px solid rgba(216, 180, 254, 0.32);
-      box-shadow: 0 8px 22px -6px rgba(124, 58, 237, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      transition: all 0.18s ease;
+      box-shadow: 0 4px 14px -4px rgba(124, 58, 237, 0.55);
+      transition: transform 0.12s ease, opacity 0.12s ease;
     }
     .px-btn-purple:hover,
-    .px-btn-gold:hover { filter: brightness(1.08); }
+    .px-btn-gold:hover { opacity: 0.94; }
     .px-btn-purple:active,
-    .px-btn-gold:active { transform: scale(0.98); }
+    .px-btn-gold:active { transform: scale(0.97); }
     .px-ar-badge {
       background: linear-gradient(135deg, #A855F7 0%, #7C3AED 60%, #5B21B6 100%);
       color: #FFFFFF;
-      border: 1px solid rgba(216, 180, 254, 0.45);
-      box-shadow: 0 0 18px rgba(139, 92, 246, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(216, 180, 254, 0.42);
+      box-shadow: 0 2px 12px rgba(124, 58, 237, 0.42);
     }
     .px-login-orb {
       position: relative;
@@ -184,17 +181,23 @@
       text-transform: uppercase;
     }
     .bnav-dock {
-      background: rgba(13, 7, 26, 0.94);
-      border: 1px solid rgba(168, 85, 247, 0.34);
-      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.72), 0 0 26px -6px rgba(124, 58, 237, 0.4);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: #0F0820;
+      border: 1px solid rgba(168, 85, 247, 0.38);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72);
+      transform: translateZ(0);
     }
     .bnav-btn.bnav-active {
       background: linear-gradient(135deg, #A855F7 0%, #7C3AED 62%, #5B21B6 100%);
       color: #FFFFFF !important;
-      border-color: rgba(216, 180, 254, 0.4) !important;
-      box-shadow: 0 6px 18px -4px rgba(124, 58, 237, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      border-color: rgba(216, 180, 254, 0.38) !important;
+      box-shadow: 0 3px 12px -2px rgba(124, 58, 237, 0.6);
+    }
+    .admin-tab-content {
+      contain: layout style;
+    }
+    #admin-sidebar,
+    header {
+      transform: translateZ(0);
     }
     .table-row:hover { background-color: rgba(168, 85, 247, 0.08); }
     .adm-table th,
@@ -224,8 +227,8 @@
   <!-- ==================== 1. ADMIN LOGIN VIEW ==================== -->
   <div id="admin-login-view" class="flex-1 flex items-center justify-center p-4">
     <div class="px-login-card-glow w-full max-w-md rounded-[32px] p-6 sm:p-8 relative overflow-hidden">
-      <div class="pointer-events-none absolute -right-14 -top-14 w-48 h-48 bg-[#9333EA]/25 rounded-full blur-3xl"></div>
-      <div class="pointer-events-none absolute -left-14 -bottom-14 w-48 h-48 bg-[#7C3AED]/20 rounded-full blur-3xl"></div>
+      <div class="pointer-events-none absolute -right-14 -top-14 w-48 h-48 rounded-full" style="background: radial-gradient(circle, rgba(147,51,234,0.28) 0%, transparent 70%);"></div>
+      <div class="pointer-events-none absolute -left-14 -bottom-14 w-48 h-48 rounded-full" style="background: radial-gradient(circle, rgba(124,58,237,0.24) 0%, transparent 70%);"></div>
 
       <!-- Brand Header (Matches Purple + Black Reference Screenshot) -->
       <div class="text-center mb-6 relative z-10">
@@ -243,7 +246,7 @@
         </div>
         <p class="text-xs text-[#C084FC] font-semibold mt-0.5">সুপার অ্যাডমিন কন্ট্রোল প্যানেল</p>
         <span class="inline-flex items-center gap-1.5 mt-2.5 px-3 py-1 rounded-full text-[11px] bg-[#0B0516]/85 border border-[#A855F7]/35 text-[#C4B5FD]">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-[#22C55E]"></span>
           সিকিউর কমান্ড গেটওয়ে v3.0
         </span>
       </div>
@@ -287,10 +290,10 @@
   <div id="admin-workspace-view" class="hidden flex-1 flex min-h-screen bg-transparent">
 
     <!-- Mobile Sidebar Backdrop -->
-    <div id="sidebar-backdrop" onclick="toggleAdminSidebar()" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm lg:hidden"></div>
+    <div id="sidebar-backdrop" onclick="toggleAdminSidebar()" class="hidden fixed inset-0 z-40 bg-black/75 lg:hidden"></div>
 
     <!-- Left Navigation Sidebar -->
-    <aside id="admin-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-[100dvh] w-[252px] max-w-[82vw] bg-[#0B0516]/98 border-r border-[#A855F7]/25 backdrop-blur-xl flex flex-col shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-2xl shadow-black/70">
+    <aside id="admin-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-[100dvh] w-[252px] max-w-[82vw] bg-[#0B0516] border-r border-[#A855F7]/25 flex flex-col shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-150 ease-out will-change-transform shadow-2xl shadow-black/70">
       <!-- Brand Logo -->
       <div class="h-16 px-4 flex items-center justify-between border-b border-[#A855F7]/20 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -362,7 +365,7 @@
     <div class="flex-1 flex flex-col min-w-0">
 
       <!-- Top Header Bar -->
-      <header class="h-14 sm:h-16 bg-[#0B0516]/94 border-b border-[#A855F7]/25 backdrop-blur-xl sticky top-0 z-30 px-3.5 sm:px-6 flex items-center justify-between gap-2.5 shadow-lg shadow-black/40">
+      <header class="h-14 sm:h-16 bg-[#0B0516] border-b border-[#A855F7]/25 sticky top-0 z-30 px-3.5 sm:px-6 flex items-center justify-between gap-2.5 shadow-md shadow-black/40">
         <div class="flex items-center gap-2.5 min-w-0">
           <button onclick="toggleAdminSidebar()" class="lg:hidden w-9 h-9 rounded-xl bg-[#180E2D] border border-[#A855F7]/28 text-[#EDE9FE] flex items-center justify-center shrink-0 hover:bg-[#241442] transition" aria-label="Menu">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
@@ -995,7 +998,7 @@
   <!-- ==================== MODALS ==================== -->
 
   <!-- 1. ADJUST BALANCE MODAL -->
-  <div id="modal-adjust-balance" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <div id="modal-adjust-balance" class="fixed inset-0 z-50 bg-black/82 hidden flex items-center justify-center p-4">
     <div class="px-card max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4">
       <div class="flex items-center justify-between pb-2.5 border-b border-[#A855F7]/20">
         <div>
@@ -1046,7 +1049,7 @@
   </div>
 
   <!-- 2. BUNDLE MODAL -->
-  <div id="modal-bundle" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <div id="modal-bundle" class="fixed inset-0 z-50 bg-black/82 hidden flex items-center justify-center p-4">
     <div class="px-card max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4">
       <div class="flex items-center justify-between pb-2.5 border-b border-[#A855F7]/20">
         <h4 id="bundle-modal-title" class="text-sm font-bold text-white flex items-center gap-2">
@@ -1093,7 +1096,7 @@
   </div>
 
   <!-- 4. PRODUCT MODAL -->
-  <div id="modal-product" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <div id="modal-product" class="fixed inset-0 z-50 bg-black/82 hidden flex items-center justify-center p-4">
     <div class="px-card max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4">
       <div class="flex items-center justify-between pb-2.5 border-b border-[#A855F7]/20">
         <h4 id="product-modal-title" class="text-sm font-bold text-white flex items-center gap-2">
@@ -1135,9 +1138,9 @@
   </div>
 
   <!-- FLOATING TOAST -->
-  <div id="adm-toast" class="fixed top-4 right-4 z-50 opacity-0 pointer-events-none transition-all duration-300 max-w-sm">
-    <div class="bg-[#140A29]/95 text-[#F5F3FF] border border-[#A855F7]/60 px-4 py-3 rounded-2xl shadow-2xl shadow-[#7C3AED]/30 flex items-center gap-2.5 backdrop-blur-md">
-      <span class="w-2.5 h-2.5 rounded-full bg-[#C084FC] animate-ping"></span>
+  <div id="adm-toast" class="fixed top-4 right-4 z-50 opacity-0 pointer-events-none transition-opacity duration-200 max-w-sm">
+    <div class="bg-[#140A29] text-[#F5F3FF] border border-[#A855F7]/60 px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-[#C084FC]"></span>
       <p id="adm-toast-msg" class="text-xs font-semibold">অপারেশন সফল হয়েছে</p>
     </div>
   </div>
@@ -1658,19 +1661,34 @@
         bd.classList.add('hidden');
       }
 
-      if (tabName === 'users') fetchAdminUsers();
+      // Instant cached render on tab switch + fresh background sync (zero lag feel)
+      if (tabName === 'users') {
+        if (adminState.users.length) renderUsersRows(adminState.users);
+        fetchAdminUsers();
+      }
       if (tabName === 'recharges') fetchAdminTransactions();
       if (tabName === 'deposits') fetchAdminDeposits();
       if (tabName === 'notice') fetchAdminNotice();
       if (tabName === 'settings') fetchAdminSettings();
-      if (tabName === 'bundles') fetchAdminBundles();
-      if (tabName === 'shop') fetchAdminProducts();
+      if (tabName === 'bundles') {
+        if (adminBundles.length) renderAdminBundles();
+        fetchAdminBundles();
+      }
+      if (tabName === 'shop') {
+        if (adminProducts.length) renderAdminProducts();
+        fetchAdminProducts();
+      }
     }
 
-    // Refresh Overview Stats
+    // Refresh Overview Stats in parallel (eliminates sequential waterfall lag)
     async function refreshAdminData() {
-      const statsRes = await admApi('/api/admin/stats');
-      if (statsRes.success && statsRes.stats) {
+      const [statsRes, setRes] = await Promise.all([
+        admApi('/api/admin/stats'),
+        admApi('/api/admin/settings'),
+        fetchAdminUsers(true),
+        fetchAdminTransactions(true)
+      ]);
+      if (statsRes && statsRes.success && statsRes.stats) {
         const s = statsRes.stats;
         document.getElementById('stat-total-users').innerText = s.totalUsers;
         document.getElementById('badge-users-count').innerText = s.totalUsers;
@@ -1684,15 +1702,9 @@
         if (chartTx) chartTx.innerText = `${s.todayRechargeCount} txns`;
         if (chartRev) chartRev.innerText = `৳${s.todayRechargeTotal.toLocaleString('en-IN')}`;
       }
-
-      // Fetch overview modems
-      const setRes = await admApi('/api/admin/settings');
-      if (setRes.success && setRes.settings?.modems) {
+      if (setRes && setRes.success && setRes.settings?.modems) {
         renderModems(setRes.settings.modems);
       }
-
-      fetchAdminUsers(true);
-      fetchAdminTransactions(true);
     }
 
     function renderModems(modems) {
