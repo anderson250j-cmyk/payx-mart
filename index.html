@@ -2715,9 +2715,11 @@
       .dt-header-left { display: flex; align-items: center; gap: 11px; }
       .dt-burger {
         width: 34px; height: 34px; border-radius: 9px; border: none;
-        background: transparent; color: #F7F5F4; cursor: default;
+        background: transparent; color: #F7F5F4; cursor: pointer;
         display: flex; align-items: center; justify-content: center;
+        transition: background 0.18s ease, color 0.18s ease;
       }
+      .dt-burger:hover { background: rgba(255,255,255,0.09); color: #D99B00; }
       .dt-divider { width: 1px; height: 28px; background: rgba(255,255,255,0.14); }
       .dt-logo-box {
         width: 38px; height: 38px; border-radius: 11px;
@@ -3769,7 +3771,7 @@
   <div id="desktop-dashboard">
     <header class="dt-header">
       <div class="dt-header-left">
-        <button type="button" class="dt-burger" aria-label="Menu" title="Menu" tabindex="-1" onclick="return false;">
+        <button type="button" class="dt-burger" aria-label="Menu" title="Menu" onclick="openQuickDrawer()">
           <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         <div class="dt-divider"></div>
@@ -4529,7 +4531,7 @@
 
       <div class="flex items-center gap-2 min-w-0 z-10">
         <!-- Hamburger Menu Button (disabled on desktop, active on mobile) -->
-        <button type="button" onclick="if(window.innerWidth>=1024)return false;openQuickDrawer();" aria-label="মেনু" class="text-[#F5F2EF] hover:text-[#D99B00] hover:bg-white/10 active:scale-95 transition flex items-center justify-center shrink-0 w-9 h-9 rounded-lg relative z-20 cursor-pointer lg:cursor-default lg:hover:bg-transparent lg:hover:text-[#F5F2EF] lg:active:scale-100" title="মেনু">
+        <button type="button" onclick="openQuickDrawer();" aria-label="মেনু" class="text-[#F5F2EF] hover:text-[#D99B00] hover:bg-white/10 active:scale-95 transition flex items-center justify-center shrink-0 w-9 h-9 rounded-lg relative z-20 cursor-pointer" title="মেনু">
           <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
 
@@ -10188,24 +10190,109 @@
       return false;
     }
 
+    // Exact English -> Bangla map for English-authored Profile / Account / Drawer labels
+    const PAYX_EN_BN_MAP = {
+      // Profile / Account Main Page
+      'Account': 'অ্যাকাউন্ট',
+      'Verified': 'ভেরিফাইড',
+      '✓ Verified': '✓ ভেরিফাইড',
+      'Add Money': 'অ্যাড মানি',
+      '+ Add Balance': '+ অ্যাড ব্যালেন্স',
+      'Quickly add money': 'দ্রুত ব্যালেন্স যোগ করুন',
+      'Total Cashback': 'মোট ক্যাশব্যাক',
+      'My Profile': 'আমার প্রোফাইল',
+      'Transaction History': 'লেনদেনের ইতিহাস',
+      'My Orders': 'আমার অর্ডারসমূহ',
+      'My Rewards & Cashback': 'আমার রিওয়ার্ড ও ক্যাশব্যাক',
+      'Support Center': 'সাপোর্ট সেন্টার',
+      'FAQs': 'সাধারণ প্রশ্নোত্তর',
+      'Privacy & Security': 'প্রাইভেসি ও নিরাপত্তা',
+      'Settings': 'সেটিংস',
+      'Logout': 'লগআউট',
+      'Need Help?': 'সাহায্য প্রয়োজন?',
+      'Our support team is always here for you.': 'আমাদের সাপোর্ট টিম সবসময় আপনার পাশে আছে।',
+      'Contact Us ›': 'যোগাযোগ করুন ›',
+      'Contact Us →': 'যোগাযোগ করুন →',
+      'Contact Us': 'যোগাযোগ করুন',
+      // Account Section Modals
+      'Name': 'নাম',
+      'Phone': 'ফোন নম্বর',
+      'Email': 'ইমেইল',
+      'Status': 'স্ট্যাটাস',
+      'Wallet Balance': 'ওয়ালেট ব্যালেন্স',
+      'VIP Member': 'ভিআইপি মেম্বার',
+      'Verified Member': 'ভেরিফাইড মেম্বার',
+      'Guest': 'গেস্ট',
+      'Completed': 'সফল',
+      'Pending': 'পেন্ডিং',
+      'Rejected': 'বাতিল',
+      'Failed (Refunded)': 'ব্যর্থ (রিফান্ড)',
+      'No records found yet.': 'এখনো কোনো রেকর্ড পাওয়া যায়নি।',
+      'How fast is mobile recharge?': 'মোবাইল রিচার্জ কত দ্রুত হয়?',
+      'Most recharges complete instantly within 3–10 seconds.': 'বেশিরভাগ রিচার্জ ৩–১০ সেকেন্ডের মধ্যেই ইনস্ট্যান্ট সম্পন্ন হয়।',
+      'How do I earn reward coins?': 'রিওয়ার্ড কয়েন কীভাবে অর্জন করব?',
+      'Recharge ৳312 or more to earn +1 reward coin (1 coin = ৳1).': '৳৩১২ বা তার বেশি রিচার্জ করলে +১ রিওয়ার্ড কয়েন পাবেন (১ কয়েন = ৳১)।',
+      'What if an order fails?': 'কোনো অর্ডার ব্যর্থ হলে কী হবে?',
+      'Failed orders are automatically refunded back to your wallet balance.': 'ব্যর্থ অর্ডারের টাকা স্বয়ংক্রিয়ভাবে আপনার ওয়ালেটে রিফান্ড হয়ে যায়।',
+      'SSL Encrypted Session': 'SSL এনক্রিপ্টেড সেশন',
+      'Your account and transactions are protected using encrypted HttpOnly session cookies.': 'আপনার অ্যাকাউন্ট ও লেনদেন এনক্রিপ্টেড HttpOnly সেশন কুকি দিয়ে সুরক্ষিত।',
+      'Change Password': 'পাসওয়ার্ড পরিবর্তন',
+      'Language': 'ভাষা',
+      'Terms & Conditions': 'নিয়ম ও শর্তাবলী',
+      // Quick Drawer Section Headings
+      'Main Menu': 'মূল মেনু',
+      'Wallet & Account': 'ওয়ালেট ও অ্যাকাউন্ট',
+      'Help & Settings': 'হেল্প ও সেটিংস',
+      'Refer & Earn': 'রেফার ও ইনকাম',
+      'Refer Now →': 'রেফার করুন →',
+      'Processing...': 'প্রসেসিং...'
+    };
+
+    const __pxOrigEnText = new WeakMap();
+
     function __pxTranslateNode(node, lang) {
       if (!node) return;
       if (node.nodeType === 3) {
         const parent = node.parentElement;
         if (parent && (parent.closest('[data-no-i18n]') || __pxSkipTags.has(parent.tagName))) return;
         const val = node.nodeValue || '';
-        if (!val.trim()) return;
+        const trimmed = val.trim();
+        if (!trimmed) return;
+        const lead = val.match(/^\s*/)?.[0] || '';
+        const trail = val.match(/\s*$/)?.[0] || '';
+
         if (lang === 'en') {
+          if (__pxOrigEnText.has(node)) {
+            const origEn = __pxOrigEnText.get(node);
+            if (node.nodeValue !== origEn) node.nodeValue = origEn;
+            return;
+          }
           if (!__pxOrigText.has(node)) {
-            if (!/[\u0980-\u09FF]/.test(val)) return;
+            if (!/[\u0980-\u09F2\u09F4-\u09FF]/.test(val)) return;
             __pxOrigText.set(node, val);
           }
           const orig = __pxOrigText.get(node);
           const next = __pxTranslateText(orig);
           if (node.nodeValue !== next) node.nodeValue = next;
-        } else if (__pxOrigText.has(node)) {
-          const orig = __pxOrigText.get(node);
-          if (node.nodeValue !== orig) node.nodeValue = orig;
+        } else {
+          // Restore Bengali-authored text first
+          if (__pxOrigText.has(node)) {
+            const orig = __pxOrigText.get(node);
+            if (node.nodeValue !== orig) node.nodeValue = orig;
+            return;
+          }
+          // Translate English-authored Profile / Account / Drawer labels into Bangla
+          if (__pxOrigEnText.has(node)) {
+            const origEn = __pxOrigEnText.get(node).trim();
+            if (Object.prototype.hasOwnProperty.call(PAYX_EN_BN_MAP, origEn)) {
+              const nextBn = lead + PAYX_EN_BN_MAP[origEn] + trail;
+              if (node.nodeValue !== nextBn) node.nodeValue = nextBn;
+            }
+          } else if (Object.prototype.hasOwnProperty.call(PAYX_EN_BN_MAP, trimmed)) {
+            __pxOrigEnText.set(node, val);
+            const nextBn = lead + PAYX_EN_BN_MAP[trimmed] + trail;
+            if (node.nodeValue !== nextBn) node.nodeValue = nextBn;
+          }
         }
         return;
       }
@@ -10217,16 +10304,23 @@
         if (!node.hasAttribute(attr)) continue;
         let map = __pxOrigAttr.get(node);
         const cur = node.getAttribute(attr) || '';
+        const curTrim = cur.trim();
         if (lang === 'en') {
           if (!map) { map = {}; __pxOrigAttr.set(node, map); }
           if (!(attr in map)) {
-            if (!/[\u0980-\u09FF]/.test(cur)) continue;
+            if (!/[\u0980-\u09F2\u09F4-\u09FF]/.test(cur)) continue;
             map[attr] = cur;
           }
-          const next = __pxTranslateText(map[attr]);
+          const next = /[\u0980-\u09F2\u09F4-\u09FF]/.test(map[attr]) ? __pxTranslateText(map[attr]) : map[attr];
           if (cur !== next) node.setAttribute(attr, next);
-        } else if (map && (attr in map)) {
-          if (cur !== map[attr]) node.setAttribute(attr, map[attr]);
+        } else {
+          if (map && (attr in map)) {
+            if (cur !== map[attr]) node.setAttribute(attr, map[attr]);
+          } else if (Object.prototype.hasOwnProperty.call(PAYX_EN_BN_MAP, curTrim)) {
+            if (!map) { map = {}; __pxOrigAttr.set(node, map); }
+            map[attr] = cur;
+            node.setAttribute(attr, PAYX_EN_BN_MAP[curTrim]);
+          }
         }
       }
 
@@ -10268,22 +10362,31 @@
       __pxStopLangObserver();
       if (!document.body || typeof MutationObserver === 'undefined') return;
       __pxLangObserver = new MutationObserver((mutations) => {
-        if (__pxTranslating || window.__pxLang !== 'en') return;
+        if (__pxTranslating) return;
+        const activeLang = window.__pxLang || 'bn';
         __pxTranslating = true;
         try {
           for (const m of mutations) {
             if (m.type === 'childList') {
-              m.addedNodes.forEach(n => __pxTranslateNode(n, 'en'));
+              m.addedNodes.forEach(n => __pxTranslateNode(n, activeLang));
             } else if (m.type === 'characterData') {
               const target = m.target;
               if (target && target.nodeType === 3) {
                 const parent = target.parentElement;
                 if (parent && (parent.closest('[data-no-i18n]') || __pxSkipTags.has(parent.tagName))) continue;
                 const val = target.nodeValue || '';
-                if (/[\u0980-\u09FF]/.test(val)) {
+                const trimmed = val.trim();
+                if (!trimmed) continue;
+                if (activeLang === 'en' && /[\u0980-\u09F2\u09F4-\u09FF]/.test(val)) {
                   __pxOrigText.set(target, val);
                   const next = __pxTranslateText(val);
                   if (target.nodeValue !== next) target.nodeValue = next;
+                } else if (activeLang === 'bn' && Object.prototype.hasOwnProperty.call(PAYX_EN_BN_MAP, trimmed)) {
+                  __pxOrigEnText.set(target, val);
+                  const lead = val.match(/^\s*/)?.[0] || '';
+                  const trail = val.match(/\s*$/)?.[0] || '';
+                  const nextBn = lead + PAYX_EN_BN_MAP[trimmed] + trail;
+                  if (target.nodeValue !== nextBn) target.nodeValue = nextBn;
                 }
               }
             }
@@ -10313,9 +10416,7 @@
       } finally {
         __pxTranslating = false;
       }
-      if (normalized === 'en') {
-        __pxStartLangObserver();
-      }
+      __pxStartLangObserver();
       __pxUpdateLangModalUI(normalized);
     }
 
@@ -10331,14 +10432,10 @@
       showToast(target === 'bn' ? 'ভাষা: বাংলা সক্রিয় করা হয়েছে' : 'Language switched to English', 'success');
     }
 
-    // Apply persisted language immediately on boot
+    // Apply persisted language immediately on boot (default 'bn' so Profile translates to Bangla too!)
     try {
       const savedLang = localStorage.getItem(PAYX_LANG_KEY);
-      if (savedLang === 'en') {
-        applyAppLanguage('en', false);
-      } else {
-        __pxUpdateLangModalUI('bn');
-      }
+      applyAppLanguage(savedLang === 'en' ? 'en' : 'bn', false);
     } catch {}
 
     function openTermsModal() {
