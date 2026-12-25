@@ -1,13 +1,16 @@
-// Server-Side Order Processing (Atomic D1 Wallet Deduction + Direct Live Success TopUp API + Auto-Refund)
+// Server-Side Order Processing (Direct Live SuccessTopUp API + Auto-Queue on Low API Balance + Auto-Refund on Non-Balance Failure)
 import {
   USER_COOKIE,
+  STU_BASE_URL,
   json,
   sha256Hex,
   verifyToken,
-  sanitizeUser
+  sanitizeUser,
+  getStuBucketForCategory,
+  isInsufficientApiBalanceMessage,
+  fetchStuBalances,
+  throttledAutoRetry
 } from '../../../lib/server.js';
-
-const STU_BASE_URL = 'https://api.successtopup.com/api';
 
 function inferOp(raw, phone = '') {
   const code = String(raw || '').trim().toUpperCase();
@@ -44,8 +47,11 @@ export async function onRequest(context) {
     return json({ success: false, authenticated: false, message: 'অর্ডার করতে আগে অ্যাকাউন্টে লগইন করুন!' }, 401);
   }
 
-  // GET /api/orders/my — Real user transaction history from D1
+  // GET /api/orders/my — Real user transaction history from D1 (also opportunistically retries queued orders)
   if (method === 'GET' && action === 'my') {
+    if (context.waitUntil) {
+      context.waitUntil(throttledAutoRetry(env, 30000).catch(() => {}));
+    }
     const { results } = await env.DB.prepare(
       'SELECT trx_id, target_number, operator, category, title, tx_type, amount, status, created_at FROM transactions WHERE user_id = ? ORDER BY id DESC LIMIT 50'
     ).bind(payload.uid).all();
@@ -138,8 +144,64 @@ export async function onRequest(context) {
       apiData = { result: false, message: err.message || 'Upstream network error' };
     }
 
-    // 3. Auto-refund if upstream API rejected/failed
+    // 3. If API failed, check whether it's due to INSUFFICIENT API BALANCE
     if (!apiOk) {
+      const bucket = getStuBucketForCategory(kind);
+      let lowApiBalance = isInsufficientApiBalanceMessage(apiData.message);
+      if (!lowApiBalance) {
+        // Double-check actual live SuccessTopUp bucket balance (catches ambiguous/Bangla error messages!)
+        const balCheck = await fetchStuBalances(env);
+        if (balCheck.ok && Number(balCheck[bucket] || 0) < amount) {
+          lowApiBalance = true;
+        }
+      }
+
+      if (lowApiBalance) {
+        // Keep user's wallet balance deducted & queue order as Pending for auto-retry when Admin tops up API!
+        const dispatchSpec = apiEndpoint === '/bill-pay'
+          ? {
+              apiEndpoint: '/bill-pay',
+              kind,
+              billOperator: apiPayload.billOperator,
+              billNumber: apiPayload.billNumber,
+              billAmount: amount,
+              mobileNumber: apiPayload.mobileNumber,
+              monthName: apiPayload.monthName,
+              note: apiPayload.note
+            }
+          : {
+              apiEndpoint: '/recharge',
+              kind,
+              number: apiPayload.number,
+              type: apiPayload.type,
+              operator: apiPayload.operator,
+              amount
+            };
+
+        const queueMeta = {
+          dispatch: dispatchSpec,
+          waitingForApiBalance: true,
+          lastError: String(apiData.message || 'API ব্যালেন্স পর্যাপ্ত না থাকায় অটো-রিট্রাই কিউতে রাখা হয়েছে।').slice(0, 220),
+          queuedAt: new Date().toISOString()
+        };
+
+        await env.DB.prepare(
+          `INSERT INTO transactions (trx_id, user_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status, api_response)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'debit', ?, 'Pending', ?)`
+        ).bind(trxId, userRow.id, userRow.name, userRow.phone, targetNumber, operatorCode, kind, `${title} (${targetNumber})`, amount, JSON.stringify(queueMeta).slice(0, 950)).run();
+
+        const updatedUser = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userRow.id).first();
+        return json({
+          success: true,
+          pending: true,
+          waitingForApiBalance: true,
+          trxId,
+          user: sanitizeUser(updatedUser),
+          message: `আপনার অর্ডারটি গ্রহণ করা হয়েছে! (ID: ${trxId}) আমাদের সার্ভার থেকে স্বয়ংক্রিয়ভাবে দ্রুত সম্পন্ন হয়ে যাবে।`
+        });
+      }
+
+      // Non-balance API error (invalid number, operator issue, etc.) -> Auto-refund user wallet atomically
       await env.DB.prepare('UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?').bind(amount, userRow.id).run();
       await env.DB.prepare(
         `INSERT INTO transactions (trx_id, user_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status, api_response)

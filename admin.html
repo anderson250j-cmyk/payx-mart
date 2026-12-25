@@ -1655,7 +1655,13 @@
           statusEl.innerText = 'Live';
           statusEl.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/35';
         }
-        if (force) admToast(`API ব্যালেন্স: Main ${fmt(res.balance)} | Drive ${fmt(res.driveBalance)} | Bank ${fmt(res.bankBalance)}`);
+        if (res.autoRetried && res.autoRetried.completed > 0) {
+          admToast(`🎉 স্বয়ংক্রিয়ভাবে ${res.autoRetried.completed}টি পেন্ডিং অর্ডার API দিয়ে সম্পন্ন হয়েছে!`);
+          fetchAdminTransactions();
+          refreshAdminData();
+        } else if (force) {
+          admToast(`API ব্যালেন্স: Main ${fmt(res.balance)} | Drive ${fmt(res.driveBalance)} | Bank ${fmt(res.bankBalance)}`);
+        }
       } else {
         if (statusEl) {
           statusEl.innerText = res?.configured === false ? 'Not Set' : 'Offline';
@@ -1870,9 +1876,10 @@
       }
     }
 
-    // Real-time background refresh every 30s while visible
+    // Real-time background refresh every 30s while visible (also checks API balance to auto-complete queued orders!)
     setInterval(() => {
       if (adminState.serverVerified && !document.hidden) {
+        fetchAdminApiBalance(false);
         if (adminState.currentTab === 'overview') refreshAdminData();
         else if (adminState.currentTab === 'users') fetchAdminUsers();
         else if (adminState.currentTab === 'recharges') fetchAdminTransactions();
@@ -2171,6 +2178,7 @@
             <td class="px-4 py-3 font-mono font-bold text-white">${escHtml(t.number)}</td>
             <td class="px-4 py-3 font-semibold text-[#C084FC]">
               <div>${isShop ? '🛍️ ' : ''}${escHtml(t.operator)} (${escHtml(t.type)})</div>
+              ${t.waitingForApiBalance ? `<div class="text-[9.5px] text-[#E9D5FF] bg-[#2B1650] border border-[#A855F7]/40 rounded-md px-1.5 py-0.5 inline-block mt-0.5">⏳ API ব্যালেন্সের অপেক্ষায় (অটো-রিট্রাই)</div>` : ''}
               ${t.address ? `<div class="text-[10px] text-[#C4B5FD] truncate max-w-[200px] mt-0.5">📍 ${escHtml(t.address)}</div>` : ''}
               ${t.lastError ? `<div class="text-[9.5px] text-[#FB7185] truncate max-w-[180px] mt-0.5">⚠ ${escHtml(t.lastError)}</div>` : ''}
             </td>
@@ -2227,6 +2235,7 @@
                 </div>
               </div>
 
+              ${t.waitingForApiBalance ? `<div class="rounded-xl bg-[#241242] border border-[#A855F7]/40 px-2.5 py-1.5 text-[10.5px] font-semibold text-[#E9D5FF]">⏳ API ব্যালেন্স কম থাকায় পেন্ডিং — ব্যালেন্স যোগ হলেই স্বয়ংক্রিয়ভাবে সম্পন্ন হবে।</div>` : ''}
               ${t.title ? `<div class="text-[11px] text-[#EDE9FE] px-0.5 break-words">${escHtml(t.title)}</div>` : ''}
               ${t.address ? `<div class="rounded-xl bg-[#150C28] border border-[#A855F7]/25 px-2.5 py-1.5 text-[10.5px] text-[#C4B5FD]">📍 ডেলিভারি ঠিকানা: ${escHtml(t.address)}</div>` : ''}
               ${t.lastError ? `<div class="rounded-xl bg-[#2E0F20] border border-[#FB7185]/35 px-2.5 py-1.5 text-[10.5px] text-[#FDA4AF]">⚠ সর্বশেষ API ত্রুটি: ${escHtml(t.lastError)}</div>` : ''}

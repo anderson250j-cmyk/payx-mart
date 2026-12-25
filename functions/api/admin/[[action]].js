@@ -10,18 +10,16 @@ import {
   verifyToken,
   getSettingsMap,
   ensureCatalogSeeded,
-  buildSettingsObject
+  buildSettingsObject,
+  STU_BASE_URL,
+  safeParseJson,
+  fetchStuBalances,
+  autoRetryPendingApiOrders
 } from '../../../lib/server.js';
 
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_MS = 15 * 60 * 1000;
-const STU_BASE_URL = 'https://api.successtopup.com/api';
 const loginAttempts = new Map();
-
-function safeParseJson(str) {
-  if (!str || typeof str !== 'string') return null;
-  try { return JSON.parse(str); } catch { return null; }
-}
 
 export async function onRequest(context) {
   const { request, env, params } = context;
@@ -237,60 +235,58 @@ export async function onRequest(context) {
     return json({ success: true, message: `ইউজার (${body.phone}) মুছে ফেলা হয়েছে!` });
   }
 
-  // GET /api/admin/api-balance — Live SuccessTopUp reseller API balance (server-side credentials)
+  // GET /api/admin/api-balance — Live SuccessTopUp balance + automatic retry of queued Pending orders when topped up!
   if (method === 'GET' && actionPath === 'api-balance') {
-    const key = env.SUCCESSTOPUP_KEY || '';
-    const secret = env.SUCCESSTOPUP_SECRET || '';
-    if (!key || !secret || key.length < 8 || secret.length < 8) {
+    const balRes = await fetchStuBalances(env);
+    if (!balRes.ok) {
       return json({
         success: false,
-        configured: false,
-        balance: 0,
-        driveBalance: 0,
-        bankBalance: 0,
-        message: 'SuccessTopUp API Key / Secret কনফিগার করা হয়নি।'
-      }, 503);
+        configured: balRes.configured,
+        balance: balRes.balance || 0,
+        driveBalance: balRes.driveBalance || 0,
+        bankBalance: balRes.bankBalance || 0,
+        message: balRes.message
+      }, balRes.configured === false ? 503 : (balRes.status || 400));
     }
-    try {
-      const upstream = await fetch(`${STU_BASE_URL}/balance`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          successtopup_key: key,
-          successtopup_secret: secret
-        })
-      });
-      const data = await upstream.json().catch(() => ({ result: false, message: 'Invalid API response' }));
-      if (!upstream.ok || data.result === false) {
-        return json({
-          success: false,
-          configured: true,
-          balance: Number(data.balance || 0),
-          driveBalance: Number(data.driveBalance || 0),
-          bankBalance: Number(data.bankBalance || 0),
-          message: data.message || 'API ব্যালেন্স আনতে সমস্যা হয়েছে।'
-        }, upstream.ok ? 400 : upstream.status);
-      }
-      return json({
-        success: true,
-        result: true,
-        configured: true,
-        balance: Number(data.balance || 0),
-        driveBalance: Number(data.driveBalance || 0),
-        bankBalance: Number(data.bankBalance || 0),
-        fetchedAt: new Date().toISOString()
-      });
-    } catch (err) {
-      return json({
-        success: false,
-        configured: true,
-        message: err.message || 'SuccessTopUp API সার্ভারে সংযোগ করা যায়নি।'
-      }, 502);
-    }
+
+    // Automatically execute any queued orders waiting for API balance!
+    const retryRes = await autoRetryPendingApiOrders(env, balRes);
+    const finalBal = retryRes.completed > 0 ? await fetchStuBalances(env) : balRes;
+
+    return json({
+      success: true,
+      result: true,
+      configured: true,
+      balance: Number(finalBal.balance || 0),
+      driveBalance: Number(finalBal.driveBalance || 0),
+      bankBalance: Number(finalBal.bankBalance || 0),
+      autoRetried: {
+        processed: retryRes.processed,
+        completed: retryRes.completed,
+        failed: retryRes.failed,
+        skipped: retryRes.skipped
+      },
+      fetchedAt: new Date().toISOString()
+    });
+  }
+
+  // POST /api/admin/auto-retry — Explicit trigger to retry all queued low-balance orders
+  if (method === 'POST' && actionPath === 'auto-retry') {
+    const retryRes = await autoRetryPendingApiOrders(env);
+    return json({
+      success: true,
+      ...retryRes,
+      message: retryRes.completed > 0
+        ? `${retryRes.completed}টি পেন্ডিং অর্ডার স্বয়ংক্রিয়ভাবে API দিয়ে সম্পন্ন হয়েছে!`
+        : 'এই মুহূর্তে কোনো অর্ডার অটো-কমপ্লিট হয়নি (API ব্যালেন্স বা পেন্ডিং কিউ চেক করুন)।'
+    });
   }
 
   // GET /api/admin/transactions
   if (method === 'GET' && actionPath === 'transactions') {
+    // Opportunistically retry waiting orders when admin opens/refreshes transactions
+    await autoRetryPendingApiOrders(env).catch(() => {});
+
     const { results } = await env.DB.prepare(
       'SELECT trx_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status, api_response, created_at FROM transactions ORDER BY id DESC LIMIT 100'
     ).all();
@@ -302,6 +298,7 @@ export async function onRequest(context) {
       const isShop = cat === 'shop';
       const isCodShop = isShop && (t.operator === 'Shop-COD' || meta?.payMethod === 'COD');
       const hasDispatch = Boolean(meta && meta.dispatch && meta.dispatch.apiEndpoint);
+      const waitingForApiBalance = Boolean(isPending && isDebit && !isShop && meta?.waitingForApiBalance === true);
       return {
         id: t.trx_id,
         userName: t.user_name || 'গ্রাহক',
@@ -314,6 +311,7 @@ export async function onRequest(context) {
         payMethod: meta?.payMethod ? String(meta.payMethod) : (isCodShop ? 'COD' : isShop ? 'Wallet' : ''),
         isShop,
         isCodShop,
+        waitingForApiBalance,
         txType: t.tx_type || 'debit',
         type: t.tx_type === 'credit' ? 'অ্যাড মানি' : isShop ? (isCodShop ? 'শপ (COD)' : 'শপ (ওয়ালেট)') : (cat || 'অর্ডার'),
         amount: Number(t.amount || 0),
@@ -321,7 +319,7 @@ export async function onRequest(context) {
         rawStatus: t.status,
         dispatchable: isPending && isDebit && !isShop && hasDispatch,
         lastError: meta?.lastError ? String(meta.lastError) : '',
-        status: t.status === 'Completed' ? 'সফল' : t.status === 'Pending' ? 'পেন্ডিং' : t.status === 'Rejected' ? (isCodShop ? 'বাতিল' : 'বাতিল (রিফান্ড)') : t.status
+        status: t.status === 'Completed' ? 'সফল' : t.status === 'Processing' ? 'প্রসেসিং...' : t.status === 'Pending' ? 'পেন্ডিং' : t.status === 'Rejected' ? (isCodShop ? 'বাতিল' : 'বাতিল (রিফান্ড)') : t.status
       };
     });
     return json({ success: true, transactions });

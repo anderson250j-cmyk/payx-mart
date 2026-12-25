@@ -1,5 +1,5 @@
 // Public Live Bootstrap Endpoint backed by Cloudflare D1 (Zero fake users/ledger)
-import { json, ensureCatalogSeeded, buildSettingsObject } from '../../lib/server.js';
+import { json, ensureCatalogSeeded, buildSettingsObject, throttledAutoRetry } from '../../lib/server.js';
 
 export async function onRequest(context) {
   const { env, request } = context;
@@ -8,6 +8,11 @@ export async function onRequest(context) {
   }
   if (!env.DB) {
     return json({ success: false, message: 'Database unavailable' }, 503);
+  }
+
+  // Background check (throttled to 45s & skipped immediately if no Pending telecom orders exist)
+  if (context.waitUntil) {
+    context.waitUntil(throttledAutoRetry(env, 45000).catch(() => {}));
   }
 
   await ensureCatalogSeeded(env.DB);
