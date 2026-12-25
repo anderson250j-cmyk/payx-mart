@@ -9501,7 +9501,7 @@
     // =========================================================
     // TAB 4: E-COMMERCE SHOP & CHECKOUT
     // =========================================================
-    const SHOP_ACTIONS_ENABLED = false;
+    const SHOP_ACTIONS_ENABLED = true;
 
     function notifyShopComingSoon() {
       showToast('শীঘ্রই আসছে! শপের সকল অর্ডার সেবা খুব শীঘ্রই চালু হবে।', 'info');
@@ -9600,34 +9600,52 @@
         return;
       }
 
-      const total = appState.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const total = appState.cart.reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || 1), 0);
       if (payMethod === 'Wallet' && appState.walletBalance < total) {
         showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! COD বা অ্যাড মানি ব্যবহার করুন।', 'error');
+        openAddMoneyModal();
         return;
       }
 
-      const res = await apiRequest('/api/shop/checkout', 'POST', {
-        cart: appState.cart,
-        customer: { name, city, thana, address: addr, altPhone, paymentMethod: payMethod },
-        userPhone: appState.userProfile.phone
-      });
-
-      if (res && res.success) {
-        appState.walletBalance = res.newBalance;
-        appState.rewardCoins = res.rewardCoins;
-        appState.lifetimeSpend = res.lifetimeSpend;
-        if (res.products) appState.products = res.products;
-        if (res.transaction) appState.ledger.unshift(res.transaction);
+      try {
+        const res = await fetch('/api/shop/checkout', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            cart: appState.cart.map(i => ({ id: i.id, qty: i.qty })),
+            customer: { name, city, thana, address: addr, altPhone, paymentMethod: payMethod }
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          authSessionChecked = true;
+          cloudUserAuthed = false;
+          clearAuthHint();
+          syncAccountAuthViews();
+          openCloudAuthModal();
+          showToast(data.message || 'অর্ডার করতে আগে Google দিয়ে লগইন করুন।', 'error');
+          return;
+        }
+        if (res.status === 402 && data.insufficientBalance) {
+          showToast(data.message || 'পর্যাপ্ত ব্যালেন্স নেই!', 'error');
+          openAddMoneyModal();
+          return;
+        }
+        if (!res.ok || !data.success) {
+          showToast(data.message || 'অর্ডার প্লেস করা যায়নি।', 'error');
+          return;
+        }
+        if (data.user) applyServerUser(data.user);
+        if (Array.isArray(data.products)) appState.products = data.products;
         appState.cart = [];
         closeModal('checkout-modal');
         syncUI();
         renderShopProducts();
-        renderAdminProductsList();
-        renderLedger();
-        renderAdminOrdersList();
-        showToast(res.message, 'success');
-      } else {
-        showToast(res ? res.message : 'অর্ডার প্লেস করা যায়নি', 'error');
+        refreshCloudOrders();
+        showToast(data.message || 'অর্ডার সফলভাবে সম্পন্ন হয়েছে!', 'success');
+      } catch (e) {
+        showToast('সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।', 'error');
       }
     }
 
@@ -9712,26 +9730,33 @@
 
     async function redeemRewardCoins() {
       if (!requireUserAuth()) return;
-      if (appState.lifetimeSpend < (appState.settings.lifetimeRedeemThreshold || 1000)) {
-        showToast(`৳${appState.settings.lifetimeRedeemThreshold || 1000} লাইফটাইম ট্রানজ্যাকশন পূর্ণ হলে রিডিম আনলক হবে।`, 'error');
+      const threshold = appState.settings.lifetimeRedeemThreshold || 1000;
+      if (appState.lifetimeSpend < threshold) {
+        showToast(`৳${threshold} লাইফটাইম ট্রানজ্যাকশন পূর্ণ হলে রিডিম আনলক হবে।`, 'error');
         return;
       }
-      if (appState.rewardCoins <= 0) return;
+      if (appState.rewardCoins <= 0) {
+        showToast('আপনার রিডিম করার মতো কোনো কয়েন নেই।', 'info');
+        return;
+      }
 
-      const res = await apiRequest('/api/wallet/redeem-coins', 'POST', {
-        userPhone: appState.userProfile.phone
-      });
-
-      if (res && res.success) {
-        appState.walletBalance = res.newBalance;
-        appState.rewardCoins = res.rewardCoins;
-        if (res.transaction) appState.ledger.unshift(res.transaction);
-        syncUI();
-        renderLedger();
-        renderAdminOrdersList();
-        showToast(res.message, 'success');
-      } else {
-        showToast(res ? res.message : 'রিডিম করা যায়নি', 'error');
+      try {
+        const res = await fetch('/api/wallet/redeem-coins', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          showToast(data.message || 'রিডিম করা যায়নি।', 'error');
+          return;
+        }
+        if (data.user) applyServerUser(data.user);
+        refreshCloudOrders();
+        showToast(data.message || 'কয়েন রিডিম সম্পন্ন হয়েছে!', 'success');
+      } catch (e) {
+        showToast('সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।', 'error');
       }
     }
 
