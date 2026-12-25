@@ -9,7 +9,8 @@ import {
   signToken,
   verifyToken,
   normalizeBdPhone,
-  sanitizeUser
+  sanitizeUser,
+  ensureUserAvatarColumn
 } from '../../../lib/server.js';
 
 export async function onRequest(context) {
@@ -212,8 +213,39 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
     }, 200, { 'Set-Cookie': cookie });
   }
 
+  // POST /api/auth/avatar — Save or remove user's uploaded profile photo (strictly validated base64 image)
+  if (method === 'POST' && action === 'avatar') {
+    const payload = await verifyToken(request, USER_COOKIE, userSecret, false);
+    if (!payload?.uid) {
+      return json({ success: false, authenticated: false, message: 'ছবি আপলোড করতে আগে লগইন করুন!' }, 401);
+    }
+    await ensureUserAvatarColumn(env.DB);
+    let body = {};
+    try { body = await request.json(); } catch { return json({ success: false, message: 'অবৈধ রিকোয়েস্ট।' }, 400); }
+
+    const raw = String(body.avatar || '').trim();
+    if (raw) {
+      if (!/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(raw)) {
+        return json({ success: false, message: 'শুধুমাত্র JPG, PNG অথবা WEBP ছবি আপলোড করা যাবে!' }, 400);
+      }
+      if (raw.length > 220000) {
+        return json({ success: false, message: 'ছবির সাইজ বেশি বড়! অনুগ্রহ করে ছোট ছবি নির্বাচন করুন।' }, 413);
+      }
+    }
+
+    await env.DB.prepare('UPDATE users SET avatar_url = ? WHERE id = ?').bind(raw, payload.uid).run();
+    const userRow = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(payload.uid).first();
+    return json({
+      success: true,
+      avatarUrl: userRow?.avatar_url || '',
+      message: raw ? 'প্রোফাইল ছবি সফলভাবে আপডেট হয়েছে!' : 'প্রোফাইল ছবি মুছে ফেলা হয়েছে।',
+      user: sanitizeUser(userRow)
+    });
+  }
+
   // GET /api/auth/me
   if (method === 'GET' && action === 'me') {
+    await ensureUserAvatarColumn(env.DB);
     const payload = await verifyToken(request, USER_COOKIE, userSecret, false);
     if (!payload?.uid) {
       return json({ success: false, authenticated: false }, 401);

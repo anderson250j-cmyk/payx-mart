@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS users (
   drive_balance REAL NOT NULL DEFAULT 0,
   reward_coins INTEGER NOT NULL DEFAULT 0,
   lifetime_spend REAL NOT NULL DEFAULT 0,
+  avatar_url TEXT DEFAULT '',
   status TEXT NOT NULL DEFAULT 'active',
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );

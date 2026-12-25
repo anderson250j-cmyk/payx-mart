@@ -1420,6 +1420,7 @@
       gap: 16px;
     }
     .px-acc-avatar {
+      position: relative;
       width: 82px;
       height: 82px;
       border-radius: 50%;
@@ -1432,9 +1433,44 @@
       justify-content: center;
       color: #D9A008;
     }
+    .px-acc-avatar-upload {
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+    .px-acc-avatar-upload:hover {
+      box-shadow: 0 0 24px rgba(255, 196, 0, 0.48), inset 0 2px 8px rgba(0, 0, 0, 0.45);
+      transform: scale(1.03);
+    }
+    .px-acc-avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+    .px-acc-avatar-cam {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FFD84D 0%, #D99B00 100%);
+      color: #160108;
+      border: 2px solid #24030D;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
     .px-acc-avatar svg {
       width: 44px;
       height: 44px;
+    }
+    .px-acc-avatar-cam svg {
+      width: 13px;
+      height: 13px;
     }
     .px-acc-info {
       min-width: 0;
@@ -3628,6 +3664,13 @@
         set('acc-user-email', h.email || h.phone || '');
         set('acc-cashback-val', cb);
         set('acc-verified-badge', '✓ Verified');
+        var avImg = document.getElementById('acc-avatar-img');
+        var avFb = document.getElementById('acc-avatar-fallback');
+        if (avImg && avFb && typeof h.avatarUrl === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,/.test(h.avatarUrl)) {
+          avImg.src = h.avatarUrl;
+          avImg.classList.remove('hidden');
+          avFb.classList.add('hidden');
+        }
       };
     })();
   </script>
@@ -5793,9 +5836,14 @@
         <!-- Top User Card -->
         <section class="px-acc-card">
           <div class="px-acc-top">
-            <div class="px-acc-avatar">
-              <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.34 0-10 1.67-10 5v2h20v-2c0-3.33-6.66-5-10-5z"/></svg>
-            </div>
+            <button type="button" id="acc-avatar-edit-btn" class="px-acc-avatar px-acc-avatar-upload" onclick="triggerAvatarUpload()" title="প্রোফাইল ছবি পরিবর্তন করুন" aria-label="Upload profile photo">
+              <img id="acc-avatar-img" src="" alt="Profile Photo" class="px-acc-avatar-img hidden" />
+              <svg id="acc-avatar-fallback" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.34 0-10 1.67-10 5v2h20v-2c0-3.33-6.66-5-10-5z"/></svg>
+              <span class="px-acc-avatar-cam" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </span>
+            </button>
+            <input type="file" id="acc-avatar-input" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleAvatarFileChange(event)" />
             <div class="px-acc-info">
               <div class="px-acc-name-row">
                 <span class="px-acc-name" id="acc-user-name">AR Member</span>
@@ -7402,7 +7450,8 @@
         email: u.email || '',
         phone: u.phone || '',
         walletBalance: Number(u.walletBalance || 0),
-        totalCashback: Number(u.totalCashback ?? appState.totalCashback ?? 0)
+        totalCashback: Number(u.totalCashback ?? appState.totalCashback ?? 0),
+        avatarUrl: u.avatarUrl || ''
       };
       window.__payxAuthHint = hint;
       try { localStorage.setItem(AUTH_HINT_KEY, JSON.stringify(hint)); } catch (e) {}
@@ -7458,12 +7507,130 @@
         ...appState.userProfile,
         name: u.name || appState.userProfile.name,
         phone: u.phone || appState.userProfile.phone,
-        email: u.email || appState.userProfile.email
+        email: u.email || appState.userProfile.email,
+        avatarUrl: u.avatarUrl !== undefined ? u.avatarUrl : (appState.userProfile.avatarUrl || '')
       };
+      renderUserAvatar(appState.userProfile.avatarUrl || '');
       saveAuthHint({ ...u, totalCashback: appState.totalCashback });
       document.documentElement.removeAttribute('data-init-auth');
       if (typeof syncUI === 'function') syncUI();
       syncAccountAuthViews();
+    }
+
+    function renderUserAvatar(url) {
+      const img = document.getElementById('acc-avatar-img');
+      const fallback = document.getElementById('acc-avatar-fallback');
+      const valid = typeof url === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,/.test(url);
+      if (img && fallback) {
+        if (valid) {
+          img.src = url;
+          img.classList.remove('hidden');
+          fallback.classList.add('hidden');
+        } else {
+          img.removeAttribute('src');
+          img.classList.add('hidden');
+          fallback.classList.remove('hidden');
+        }
+      }
+    }
+
+    function triggerAvatarUpload() {
+      if (!cloudUserAuthed) {
+        if (typeof requireUserAuth === 'function') requireUserAuth();
+        return;
+      }
+      const input = document.getElementById('acc-avatar-input');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    function compressAvatarToDataUrl(file, size = 256, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('ফাইল পড়তে সমস্যা হয়েছে।'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('সঠিক ছবি নির্বাচন করুন (JPG/PNG/WEBP)।'));
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            // Center-crop square so portraits & landscapes look crisp
+            const minSide = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+            const sx = ((img.naturalWidth || img.width) - minSide) / 2;
+            const sy = ((img.naturalHeight || img.height) - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            let out = canvas.toDataURL('image/jpeg', quality);
+            if (out.length > 180000) out = canvas.toDataURL('image/jpeg', 0.65);
+            resolve(out);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleAvatarFileChange(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      if (!/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) {
+        showToast('শুধুমাত্র JPG, PNG বা WEBP ছবি আপলোড করুন!', 'error');
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        showToast('ছবিটি ১০ MB-এর কম হতে হবে!', 'error');
+        return;
+      }
+      showToast('ছবি আপলোড হচ্ছে...', 'info');
+      try {
+        const dataUrl = await compressAvatarToDataUrl(file, 256, 0.82);
+        renderUserAvatar(dataUrl);
+        const res = await fetch('/api/auth/avatar', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ avatar: dataUrl })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          renderUserAvatar(appState.userProfile?.avatarUrl || '');
+          showToast(data.message || 'ছবি আপলোড করা যায়নি।', 'error');
+          return;
+        }
+        if (data.user) applyServerUser(data.user);
+        const m = document.getElementById('acc-section-modal');
+        if (m && !m.classList.contains('hidden')) openAccSectionModal('profile');
+        showToast(data.message || 'প্রোফাইল ছবি সফলভাবে আপডেট হয়েছে!', 'success');
+      } catch (err) {
+        renderUserAvatar(appState.userProfile?.avatarUrl || '');
+        showToast(err?.message || 'ছবি আপলোড ব্যর্থ হয়েছে।', 'error');
+      }
+    }
+
+    async function removeUserAvatar() {
+      try {
+        const res = await fetch('/api/auth/avatar', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ avatar: '' })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          if (data.user) applyServerUser(data.user);
+          else renderUserAvatar('');
+          showToast('প্রোফাইল ছবি মুছে ফেলা হয়েছে।', 'success');
+          const m = document.getElementById('acc-section-modal');
+          if (m && !m.classList.contains('hidden')) openAccSectionModal('profile');
+        } else {
+          showToast(data.message || 'ছবি মুছতে সমস্যা হয়েছে।', 'error');
+        }
+      } catch {
+        showToast('সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।', 'error');
+      }
     }
 
     let _pxSuccessTimer = null;
@@ -9546,6 +9713,15 @@
     // Longest-first Bengali -> English dictionary covering all static & dynamic UI text
     const PAYX_RAW_BN_EN = [
       ['আজ রবি ও এয়ারটেল রিচার্জে পাচ্ছেন ১৫% পর্যন্ত ইনস্ট্যান্ট ক্যাশব্যাক এবং বিশেষ বোনাস অফার!', 'Today enjoy up to 15% instant cashback and special bonus offers on Robi & Airtel recharge!'],
+      ['প্রোফাইল ছবি সফলভাবে আপডেট হয়েছে!', 'Profile photo updated successfully!'],
+      ['প্রোফাইল ছবি মুছে ফেলা হয়েছে।', 'Profile photo removed.'],
+      ['প্রোফাইল ছবি পরিবর্তন করুন', 'Change profile photo'],
+      ['ছবি আপলোড হচ্ছে...', 'Uploading photo...'],
+      ['ছবি আপলোড করা যায়নি।', 'Could not upload photo.'],
+      ['ছবি আপলোড ব্যর্থ হয়েছে।', 'Photo upload failed.'],
+      ['ছবি মুছতে সমস্যা হয়েছে।', 'Could not remove photo.'],
+      ['শুধুমাত্র JPG, PNG বা WEBP ছবি আপলোড করুন!', 'Please upload JPG, PNG or WEBP images only!'],
+      ['ছবিটি ১০ MB-এর কম হতে হবে!', 'Image must be under 10 MB!'],
       ['৳৩১২ বা তার বেশি যেকোনো মোবাইল রিচার্জে পাচ্ছেন +১ রিওয়ার্ড কয়েন একদম ফ্রি, যা জমিয়ে ক্যাশ রিডিম করা যায়।', 'Get +1 free reward coin on any mobile recharge of ৳312 or more, redeemable for wallet cash.'],
       ['আজকের স্পেশাল অফার', "Today's Special Offers"],
       ['প্রতি রেফারে ৫ রিওয়ার্ড কয়েন (৳৫)', '5 reward coins (৳5) per referral'],
@@ -10284,6 +10460,9 @@
       'SSL Encrypted Session': 'SSL এনক্রিপ্টেড সেশন',
       'Your account and transactions are protected using encrypted HttpOnly session cookies.': 'আপনার অ্যাকাউন্ট ও লেনদেন এনক্রিপ্টেড HttpOnly সেশন কুকি দিয়ে সুরক্ষিত।',
       'Change Password': 'পাসওয়ার্ড পরিবর্তন',
+      'Change Photo': 'ছবি পরিবর্তন করুন',
+      'Remove Photo': 'ছবি মুছুন',
+      'Upload profile photo': 'প্রোফাইল ছবি আপলোড করুন',
       'Language': 'ভাষা',
       'Terms & Conditions': 'নিয়ম ও শর্তাবলী',
       // Quick Drawer Section Headings
@@ -12112,8 +12291,23 @@
       const iconWrap = (path) => `<svg width="18" height="18" style="display:inline;vertical-align:-3px;margin-right:6px;color:#D9A008;" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${path}</svg>`;
 
       if (type === 'profile') {
+        const hasAvatar = Boolean(u.avatarUrl && /^data:image\/(jpeg|jpg|png|webp);base64,/.test(u.avatarUrl));
         titleEl.innerHTML = iconWrap('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>') + 'My Profile';
         bodyEl.innerHTML = `
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 0 8px;">
+            <button type="button" class="px-acc-avatar px-acc-avatar-upload" style="width:84px;height:84px;" onclick="triggerAvatarUpload()" aria-label="Upload profile photo">
+              ${hasAvatar
+                ? `<img src="${u.avatarUrl}" alt="Profile Photo" class="px-acc-avatar-img" />`
+                : `<svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.34 0-10 1.67-10 5v2h20v-2c0-3.33-6.66-5-10-5z"/></svg>`}
+              <span class="px-acc-avatar-cam" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </span>
+            </button>
+            <div style="display:flex;gap:8px;">
+              <button type="button" onclick="triggerAvatarUpload()" style="padding:6px 12px;border-radius:10px;background:rgba(217,155,0,0.16);border:1px solid #D99B00;color:#FFD84D;font-size:12px;font-weight:700;cursor:pointer;">Change Photo</button>
+              ${hasAvatar ? `<button type="button" onclick="removeUserAvatar()" style="padding:6px 12px;border-radius:10px;background:rgba(169,27,60,0.22);border:1px solid #B52A43;color:#FDA4AF;font-size:12px;font-weight:700;cursor:pointer;">Remove Photo</button>` : ''}
+            </div>
+          </div>
           <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
             <div style="${rowStyle}"><span style="color:#C7B7BC;">Name</span><strong style="color:#FFFFFF;">${u.name || 'AR Member'}</strong></div>
             <div style="${rowStyle}"><span style="color:#C7B7BC;">Phone</span><strong style="color:#FFFFFF;">${u.phone || '—'}</strong></div>
@@ -12222,7 +12416,8 @@
       appState.rewardCoins = 0;
       appState.totalCashback = 0;
       appState.ledger = [];
-      appState.userProfile = { name: '', phone: '', email: '', profession: '', location: '' };
+      appState.userProfile = { name: '', phone: '', email: '', profession: '', location: '', avatarUrl: '' };
+      if (typeof renderUserAvatar === 'function') renderUserAvatar('');
       try { localStorage.removeItem('payx_app_state'); } catch (e) {}
       syncUI();
       syncAccountAuthViews();
