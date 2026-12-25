@@ -14,7 +14,8 @@ import {
   STU_BASE_URL,
   safeParseJson,
   fetchStuBalances,
-  autoRetryPendingApiOrders
+  autoRetryPendingApiOrders,
+  ensureUserAvatarColumn
 } from '../../../lib/server.js';
 
 const MAX_ATTEMPTS = 5;
@@ -172,8 +173,9 @@ export async function onRequest(context) {
 
   // GET /api/admin/users
   if (method === 'GET' && actionPath === 'users') {
+    await ensureUserAvatarColumn(env.DB);
     const { results } = await env.DB.prepare(
-      'SELECT id, user_code, name, phone, email, role, wallet_balance, drive_balance, status, created_at FROM users ORDER BY id DESC'
+      'SELECT id, user_code, name, phone, email, role, wallet_balance, drive_balance, avatar_url, status, created_at FROM users ORDER BY id DESC'
     ).all();
     const users = (results || []).map(u => ({
       id: u.user_code || u.id,
@@ -183,6 +185,7 @@ export async function onRequest(context) {
       role: u.role,
       rechargeBalance: Number(u.wallet_balance || 0),
       driveBalance: Number(u.drive_balance || 0),
+      avatarUrl: u.avatar_url || '',
       status: u.status,
       createdAt: u.created_at
     }));

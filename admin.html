@@ -1918,10 +1918,13 @@
             recContainer.innerHTML = '<p class="text-xs text-[#9C8FB8] py-3 text-center">এখনও কোনো ইউজার অ্যাকাউন্ট তৈরি করেননি</p>';
           } else {
             recContainer.innerHTML = res.users.slice(0, 4).map(u => `
-              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0D071B]/90 border border-[#A855F7]/20">
-                <div class="min-w-0">
-                  <h5 class="text-xs font-bold text-white truncate">${u.name}</h5>
-                  <p class="text-[10px] text-[#9C8FB8] truncate">${u.phone} • <span class="text-[#C084FC] font-semibold">${u.role}</span></p>
+              <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-[#0D071B]/90 border border-[#A855F7]/20">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${renderAdmUserAvatar(u.avatarUrl, 'w-8 h-8 rounded-full', 'text-xs')}
+                  <div class="min-w-0">
+                    <h5 class="text-xs font-bold text-white truncate">${escHtml(u.name)}</h5>
+                    <p class="text-[10px] text-[#9C8FB8] truncate">${escHtml(u.phone)} • <span class="text-[#C084FC] font-semibold">${escHtml(u.role)}</span></p>
+                  </div>
                 </div>
                 <span class="text-xs font-bold text-[#22C55E] whitespace-nowrap shrink-0">৳${(u.rechargeBalance || 0).toFixed(2)}</span>
               </div>
@@ -1955,6 +1958,14 @@
       if (arrow) arrow.classList.toggle('open', !isHidden);
     }
 
+    function renderAdmUserAvatar(url, sizeCls = 'w-8 h-8 rounded-xl', textCls = 'text-xs') {
+      const valid = typeof url === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(url);
+      if (valid) {
+        return `<img src="${url}" alt="Avatar" class="${sizeCls} object-cover border border-[#A855F7]/50 shrink-0 bg-[#1B0F34]" />`;
+      }
+      return `<span class="${sizeCls} bg-[#241342] border border-[#A855F7]/35 text-[#C084FC] flex items-center justify-center ${textCls} font-bold shrink-0">👤</span>`;
+    }
+
     function renderUsersRows(users) {
       const tbody = document.getElementById('users-table-body');
       const mobList = document.getElementById('users-mobile-list');
@@ -1970,8 +1981,8 @@
           <tr class="table-row">
             <td class="px-4 py-3 font-bold text-white">
               <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-xl bg-[#241342] border border-[#A855F7]/35 text-[#C084FC] flex items-center justify-center text-xs font-bold shrink-0">👤</span>
-                <span class="max-w-[190px] truncate" title="${u.name}">${u.name}</span>
+                ${renderAdmUserAvatar(u.avatarUrl, 'w-9 h-9 rounded-full', 'text-xs')}
+                <span class="max-w-[190px] truncate" title="${escHtml(u.name)}">${escHtml(u.name)}</span>
               </div>
             </td>
             <td class="px-4 py-3 font-mono text-[#C4B5FD] font-semibold">${u.phone}</td>
@@ -2009,8 +2020,8 @@
         mobList.innerHTML = users.map((u, idx) => `
           <div class="px-card rounded-2xl overflow-hidden">
             <button type="button" onclick="toggleMobDrawer('usr', ${idx})" class="w-full px-3 py-2.5 flex items-center gap-2 text-left">
-              <span class="w-7 h-7 rounded-lg bg-[#241342] border border-[#A855F7]/35 text-[#C084FC] flex items-center justify-center text-[11px] shrink-0">👤</span>
-              <span class="flex-1 min-w-0 text-[12.5px] font-bold text-white truncate">${u.name}</span>
+              ${renderAdmUserAvatar(u.avatarUrl, 'w-7 h-7 rounded-full', 'text-[11px]')}
+              <span class="flex-1 min-w-0 text-[12.5px] font-bold text-white truncate">${escHtml(u.name)}</span>
               <span class="text-[12px] font-extrabold text-[#22C55E] tabular-nums whitespace-nowrap shrink-0">৳${Number(u.rechargeBalance || 0).toLocaleString('en-IN')}</span>
               <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold whitespace-nowrap shrink-0 ${u.status === 'blocked' ? 'bg-[#2E0F20] text-[#FB7185] border border-[#FB7185]/35' : 'bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/35'}">
                 ${u.status === 'blocked' ? 'ব্লকড' : 'সক্রিয়'}
@@ -2019,6 +2030,13 @@
             </button>
 
             <div id="usr-drawer-${idx}" class="hidden px-3 pb-3 pt-2.5 border-t border-[#A855F7]/18 bg-[#0C0618] space-y-2.5">
+              <div class="flex items-center gap-2.5 pb-1">
+                ${renderAdmUserAvatar(u.avatarUrl, 'w-11 h-11 rounded-full', 'text-base')}
+                <div class="min-w-0">
+                  <div class="text-[12.5px] font-bold text-white truncate">${escHtml(u.name)}</div>
+                  <div class="text-[10.5px] text-[#9C8FB8] truncate">${escHtml(u.email || u.phone)}</div>
+                </div>
+              </div>
               <div class="grid grid-cols-2 gap-2 text-[11px]">
                 <div class="rounded-xl bg-[#150C28] border border-[#A855F7]/20 px-2.5 py-1.5">
                   <span class="text-[#9C8FB8] block text-[9.5px]">মোবাইল / আইডি</span>
