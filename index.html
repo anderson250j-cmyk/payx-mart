@@ -2703,7 +2703,7 @@
         position: fixed;
         top: 0; left: 0; right: 0;
         height: 60px;
-        z-index: 1000;
+        z-index: 40;
         padding: 0 24px;
         display: flex;
         align-items: center;
@@ -2782,16 +2782,23 @@
         background: #F04444; box-shadow: 0 0 6px #F04444;
       }
 
-      /* Fixed Left Sidebar (202px) */
+      /* Fixed Left Sidebar (224px — Houses Real 3-Line Menu on Desktop) */
       .dt-sidebar {
         position: fixed;
         top: 60px; left: 0; bottom: 63px;
-        width: 202px;
-        padding: 18px 16px;
-        background: linear-gradient(180deg, #370413 0%, #25020B 100%);
-        border-right: 1px solid rgba(217,155,0,0.25);
+        width: 224px;
+        padding: 0;
+        background: linear-gradient(180deg, #3B0615 0%, #24030B 55%, #160108 100%);
+        border-right: 1px solid rgba(165, 28, 64, 0.55);
         display: flex; flex-direction: column;
-        overflow-y: auto; z-index: 900;
+        overflow: hidden; z-index: 35;
+        transition: transform 0.22s ease;
+      }
+      body.dt-sidebar-collapsed .dt-sidebar {
+        transform: translateX(-100%);
+      }
+      body.dt-sidebar-collapsed .dt-main {
+        margin-left: 0;
       }
       .dt-side-item {
         width: 100%; height: 46px; padding: 0 16px; margin-bottom: 6px;
@@ -2841,12 +2848,13 @@
         text-align: center;
       }
 
-      /* Main Content Area (Compact Laptop Fit — Header/Sidebar Untouched) */
+      /* Main Content Area (Compact Laptop Fit) */
       .dt-main {
-        margin-left: 202px;
+        margin-left: 224px;
         padding: 68px 18px 72px 16px;
         display: flex; flex-direction: column; gap: 9px;
         min-height: 100vh;
+        transition: margin-left 0.22s ease;
       }
 
       /* Top Row: Hero Banner + Wallet Balance Card */
@@ -3148,7 +3156,7 @@
         background: linear-gradient(90deg, #28050F 0%, #160108 50%, #28050F 100%);
         border-top: 1px solid rgba(217,155,0,0.2);
         display: flex; align-items: center; justify-content: space-between;
-        z-index: 950; font-size: 12.5px; color: #BFA9A9;
+        z-index: 38; font-size: 12.5px; color: #BFA9A9;
       }
       .dt-socials { display: flex; align-items: center; gap: 14px; padding-right: 74px; }
       .dt-socials a { color: #BFA9A9; transition: color 0.2s; text-decoration: none; font-weight: 700; }
@@ -3771,7 +3779,7 @@
   <div id="desktop-dashboard">
     <header class="dt-header">
       <div class="dt-header-left">
-        <button type="button" class="dt-burger" aria-label="Menu" title="Menu" onclick="openQuickDrawer()">
+        <button type="button" class="dt-burger" aria-label="Menu" title="Menu" onclick="document.body.classList.toggle('dt-sidebar-collapsed')">
           <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         <div class="dt-divider"></div>
@@ -3817,46 +3825,59 @@
       </div>
     </header>
 
-    <aside class="dt-sidebar">
-      <button type="button" class="dt-side-item active" onclick="dtGoHome()">
-        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-        Home
-      </button>
-      <button type="button" class="dt-side-item" onclick="document.getElementById('dt-recharge-phone')?.focus()">
-        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-        Recharge
-      </button>
-      <button type="button" class="dt-side-item" onclick="openComingSoonModal('game')">
-        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4m-2-2v4m7-2h.01m3 0h.01"/></svg>
-        Game
-      </button>
-      <button type="button" class="dt-side-item" onclick="openComingSoonModal('hub')" aria-label="AR Hub — Coming Soon">
-        <span style="width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;background:rgba(217,155,0,0.2);border:1px solid rgba(217,155,0,0.65);color:#E6C45A;line-height:1;">AR</span>
-        Hub
-      </button>
-      <button type="button" class="dt-side-item" onclick="dtOpenTab('shop')">
-        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
-        Shop
-      </button>
-      <button type="button" class="dt-side-item" onclick="dtOpenTab('profile')">
-        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        Profile
-      </button>
+    <aside class="dt-sidebar" aria-label="Main Menu">
+      <!-- Real 3-Line Menu (Replaces duplicate sidebar items on Desktop) -->
+      <nav class="flex-1 overflow-y-auto no-scrollbar px-2.5 py-2 space-y-0.5">
+        <div class="drawer-section">Main Menu</div>
+        <button type="button" onclick="dtGoHome()" class="drawer-item active">
+          <span class="flex items-center gap-2.5"><span>📱</span> রিচার্জ</span>
+        </button>
+        <button type="button" onclick="dtOpenTab('shop')" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>🛍️</span> ই-কমার্স শপ</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
 
-      <div class="dt-refer-card">
-        <div class="dt-refer-icon">🎁</div>
-        <div class="dt-refer-title">Refer &amp; Earn</div>
-        <p class="dt-refer-desc">বন্ধুকে রেফার করে পান আকর্ষণীয় বোনাস!</p>
-        <button type="button" class="dt-outline-pill" onclick="openReferModal()">Refer Now →</button>
-      </div>
+        <div class="drawer-section">Wallet &amp; Account</div>
+        <button type="button" onclick="openAddMoneyModal()" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>➕</span> অ্যাড মানি</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
+        <button type="button" onclick="openWithdrawModal()" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>💸</span> উইথড্র</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
+        <button type="button" onclick="openChangePasswordModal()" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>🔑</span> পাসওয়ার্ড পরিবর্তন</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
 
-      <div class="dt-support-card">
-        <div style="display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:4px;">
-          <span style="color:#D69802;font-size:17px;">🎧</span>
-          <strong style="font-size:13.5px;color:#F7F5F4;">Need Help?</strong>
+        <div class="drawer-section">Help &amp; Settings</div>
+        <button type="button" onclick="openSupportModal()" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>🎧</span> সাপোর্ট</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
+        <div onclick="toggleAppTheme(event)" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>🌙</span> ডার্ক মোড</span>
+          <div id="dt-drawer-theme-toggle" class="w-[38px] h-[20px] rounded-full bg-[#D99B00] p-[2px] flex items-center justify-end cursor-pointer transition-colors duration-200 select-none">
+            <div id="dt-drawer-theme-thumb" class="w-[16px] h-[16px] rounded-full bg-[#0A0806] flex items-center justify-center"></div>
+          </div>
         </div>
-        <p style="font-size:11px;color:#BFA9A9;margin:0 0 8px;">আমাদের সাপোর্ট টিম ২৪/৭ সক্রিয়</p>
-        <button type="button" class="dt-outline-pill" style="height:30px;font-size:11.5px;" onclick="openSupportModal()">Contact Us →</button>
+        <button type="button" onclick="openLanguageModal()" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>🌐</span> ভাষা পরিবর্তন</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
+        <button type="button" onclick="openTermsModal()" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>📄</span> নিয়ম ও শর্তাবলী</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
+      </nav>
+
+      <div class="p-2.5 border-t border-[#A51C40]/40 space-y-1.5 shrink-0">
+        <button type="button" onclick="logoutAccount()" class="w-full h-10 px-3 rounded-xl border border-[#B52A43]/75 bg-[#4A091B]/70 hover:bg-[#610D24] hover:border-[#D99B00] text-[#F7F5F4] font-bold text-[13px] flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer">
+          <svg width="16" height="16" fill="none" stroke="#D9A008" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>লগআউট</span>
+        </button>
+        <p class="text-[9.5px] text-center text-[#9E888C] font-medium m-0">PayX Telecom Engine v3.0</p>
       </div>
     </aside>
 
@@ -9385,9 +9406,14 @@
 
     function syncAppThemeUI() {
       const isDark = document.documentElement.classList.contains('dark') || !document.documentElement.classList.contains('light');
-      const toggle = document.getElementById('drawer-theme-toggle');
-      const thumb = document.getElementById('drawer-theme-thumb');
-      if (toggle && thumb) {
+      const pairs = [
+        ['drawer-theme-toggle', 'drawer-theme-thumb'],
+        ['dt-drawer-theme-toggle', 'dt-drawer-theme-thumb']
+      ];
+      for (const [tid, thid] of pairs) {
+        const toggle = document.getElementById(tid);
+        const thumb = document.getElementById(thid);
+        if (!toggle || !thumb) continue;
         if (isDark) {
           toggle.className = 'w-[42px] h-[22px] rounded-[20px] bg-[#D99B00] p-[3px] flex items-center justify-end cursor-pointer transition-colors duration-200 select-none shadow-inner';
           thumb.innerHTML = `<svg class="w-[9px] h-[9px] text-[#D99B00]" viewBox="0 0 24 24" fill="currentColor"><path d="M12.3 2a10 10 0 0 0-.19 14 10 10 0 0 0 11.89 2.49A10 10 0 1 1 12.3 2z"/></svg>`;
