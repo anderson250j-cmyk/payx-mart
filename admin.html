@@ -421,32 +421,41 @@
                 </div>
               </div>
 
-              <!-- Live SuccessTopUp Admin API Balance Card -->
-              <div class="mx-2.5 mt-2.5 rounded-2xl p-3 border border-[#A855F7]/35" style="background: linear-gradient(145deg, #1E0F3A 0%, #120824 100%);">
-                <div class="flex items-center justify-between gap-2 mb-1.5">
+              <!-- Live SuccessTopUp Admin API Balances (Main / Drive / Bank) -->
+              <div class="mx-2.5 mt-2.5 rounded-2xl p-3 border border-[#A855F7]/35 space-y-2" style="background: linear-gradient(145deg, #1E0F3A 0%, #120824 100%);">
+                <div class="flex items-center justify-between gap-2">
                   <span class="text-[10px] font-bold uppercase tracking-wider text-[#C4B5FD] flex items-center gap-1.5">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#A855F7]"></span>
                     API Balance (SuccessTopUp)
                   </span>
-                  <button type="button" id="adm-api-bal-refresh-btn" onclick="fetchAdminApiBalance(true)" class="w-6 h-6 rounded-lg bg-[#2A1550] hover:bg-[#3A1E6D] border border-[#A855F7]/35 text-[#DDD6FE] text-xs flex items-center justify-center transition" title="রিফ্রেশ ব্যালেন্স">↻</button>
-                </div>
-                <div class="flex items-baseline justify-between gap-2">
-                  <div id="adm-api-bal-main" class="text-xl font-black text-white tabular-nums">৳—</div>
-                  <span id="adm-api-bal-status" class="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-[#261442] text-[#C4B5FD] border border-[#A855F7]/30">Loading</span>
-                </div>
-                <div class="grid grid-cols-2 gap-1.5 mt-2 text-[10px]">
-                  <div class="rounded-lg bg-[#0D0619] border border-[#A855F7]/20 px-2 py-1 flex items-center justify-between">
-                    <span class="text-[#9C8FB8]">Drive</span>
-                    <strong id="adm-api-bal-drive" class="text-[#DDD6FE] tabular-nums">৳—</strong>
-                  </div>
-                  <div class="rounded-lg bg-[#0D0619] border border-[#A855F7]/20 px-2 py-1 flex items-center justify-between">
-                    <span class="text-[#9C8FB8]">Bank</span>
-                    <strong id="adm-api-bal-bank" class="text-[#DDD6FE] tabular-nums">৳—</strong>
+                  <div class="flex items-center gap-1.5">
+                    <span id="adm-api-bal-status" class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#261442] text-[#C4B5FD] border border-[#A855F7]/30">Loading</span>
+                    <button type="button" id="adm-api-bal-refresh-btn" onclick="fetchAdminApiBalance(true)" class="w-6 h-6 rounded-lg bg-[#2A1550] hover:bg-[#3A1E6D] border border-[#A855F7]/35 text-[#DDD6FE] text-xs flex items-center justify-center transition" title="রিফ্রেশ ব্যালেন্স">↻</button>
                   </div>
                 </div>
-                <button type="button" onclick="closeAdminProfileMenu(); openApiAddMoneyModal();" class="mt-2.5 w-full py-2 rounded-xl px-btn-purple text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
-                  <span>➕</span> <span>API অ্যাড মানি</span>
-                </button>
+                <div class="space-y-1.5">
+                  <div class="rounded-xl bg-[#0D0619] border border-[#A855F7]/30 px-3 py-2 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-6 h-6 rounded-lg bg-[#261442] text-[#C084FC] flex items-center justify-center text-[11px] shrink-0">💰</span>
+                      <span class="text-[11px] font-semibold text-[#DDD6FE] truncate">Main Balance</span>
+                    </div>
+                    <strong id="adm-api-bal-main" class="text-sm font-black text-white tabular-nums shrink-0">৳—</strong>
+                  </div>
+                  <div class="rounded-xl bg-[#0D0619] border border-[#A855F7]/25 px-3 py-2 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-6 h-6 rounded-lg bg-[#261442] text-[#C084FC] flex items-center justify-center text-[11px] shrink-0">⚡</span>
+                      <span class="text-[11px] font-semibold text-[#DDD6FE] truncate">Drive Balance</span>
+                    </div>
+                    <strong id="adm-api-bal-drive" class="text-sm font-black text-white tabular-nums shrink-0">৳—</strong>
+                  </div>
+                  <div class="rounded-xl bg-[#0D0619] border border-[#A855F7]/25 px-3 py-2 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-6 h-6 rounded-lg bg-[#261442] text-[#C084FC] flex items-center justify-center text-[11px] shrink-0">🏦</span>
+                      <span class="text-[11px] font-semibold text-[#DDD6FE] truncate">Bank Balance</span>
+                    </div>
+                    <strong id="adm-api-bal-bank" class="text-sm font-black text-white tabular-nums shrink-0">৳—</strong>
+                  </div>
+                </div>
               </div>
 
               <div class="p-1.5 mt-1 space-y-0.5">
@@ -1150,55 +1159,6 @@
     </div>
   </div>
 
-  <!-- 5. ADMIN API BALANCE & ADD MONEY MODAL (SuccessTopUp) -->
-  <div id="modal-api-add-money" class="fixed inset-0 z-50 bg-black/82 hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeApiAddMoneyModal();">
-    <div class="px-card max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between pb-2.5 border-b border-[#A855F7]/20">
-        <h4 class="text-sm font-bold text-white flex items-center gap-2">
-          <span class="text-[#C084FC]">💳</span> SuccessTopUp API অ্যাড মানি
-        </h4>
-        <button type="button" onclick="closeApiAddMoneyModal()" class="w-8 h-8 rounded-full bg-[#1C1034] border border-[#A855F7]/30 text-[#C4B5FD] hover:text-white flex items-center justify-center">✕</button>
-      </div>
-
-      <!-- Live 3 API Balances -->
-      <div class="grid grid-cols-3 gap-2">
-        <div class="rounded-2xl bg-[#160B2B] border border-[#A855F7]/35 p-2.5 text-center">
-          <span class="block text-[9.5px] font-semibold text-[#C4B5FD]">Main API</span>
-          <strong id="modal-api-bal-main" class="block text-sm font-black text-white mt-0.5 tabular-nums">৳—</strong>
-        </div>
-        <div class="rounded-2xl bg-[#160B2B] border border-[#A855F7]/25 p-2.5 text-center">
-          <span class="block text-[9.5px] font-semibold text-[#9C8FB8]">Drive</span>
-          <strong id="modal-api-bal-drive" class="block text-sm font-black text-[#DDD6FE] mt-0.5 tabular-nums">৳—</strong>
-        </div>
-        <div class="rounded-2xl bg-[#160B2B] border border-[#A855F7]/25 p-2.5 text-center">
-          <span class="block text-[9.5px] font-semibold text-[#9C8FB8]">Bank</span>
-          <strong id="modal-api-bal-bank" class="block text-sm font-black text-[#DDD6FE] mt-0.5 tabular-nums">৳—</strong>
-        </div>
-      </div>
-
-      <div id="modal-api-bal-note" class="rounded-2xl bg-[#1A0D30] border border-[#A855F7]/30 p-3.5 space-y-2 text-[11.5px] leading-relaxed text-[#DDD6FE]">
-        <div class="font-bold text-[#F5D0FE] flex items-center gap-1.5">
-          <span>ℹ️</span> <span>গুরুত্বপূর্ণ তথ্য</span>
-        </div>
-        <p>
-          <strong>SuccessTopUp API</strong> সরাসরি ডিপোজিট/অ্যাড মানি করার কোনো পাবলিক API এন্ডপয়েন্ট দেয় না। তাই অ্যাডমিন API ব্যালেন্স বাড়াতে নিচের বাটন থেকে <strong>SuccessTopUp ড্যাশবোর্ড / অ্যাপে</strong> ঢুকে bKash / Nagad / Rocket দিয়ে টাকা জমা দিন।
-        </p>
-        <p class="text-[11px] text-[#C4B5FD]">
-          টাকা যোগ হওয়ার সাথে সাথেই <strong>"ব্যালেন্স রিফ্রেশ করুন"</strong> বাটনে ক্লিক করলে এখানে ও সুপার অ্যাডমিন মেনুতে নতুন API ব্যালেন্স সাথে সাথেই দেখাবে।
-        </p>
-      </div>
-
-      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
-        <a href="https://successtopup.com" target="_blank" rel="noopener noreferrer" class="px-btn-purple flex-1 py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
-          <span>↗</span> <span>SuccessTopUp-এ অ্যাড মানি করুন</span>
-        </a>
-        <button type="button" onclick="fetchAdminApiBalance(true)" class="py-3 px-4 rounded-xl bg-[#21123D] hover:bg-[#2E1954] border border-[#A855F7]/35 text-[#DDD6FE] text-xs font-bold flex items-center justify-center gap-1.5 transition">
-          <span>↻</span> <span>ব্যালেন্স রিফ্রেশ</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- FLOATING TOAST -->
   <div id="adm-toast" class="fixed top-4 right-4 z-50 opacity-0 pointer-events-none transition-opacity duration-200 max-w-sm">
     <div class="bg-[#140A29] text-[#F5F3FF] border border-[#A855F7]/60 px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5">
@@ -1668,17 +1628,6 @@
       }
     }
 
-    function openApiAddMoneyModal() {
-      const m = document.getElementById('modal-api-add-money');
-      if (m) m.classList.remove('hidden');
-      fetchAdminApiBalance(false);
-    }
-
-    function closeApiAddMoneyModal() {
-      const m = document.getElementById('modal-api-add-money');
-      if (m) m.classList.add('hidden');
-    }
-
     let lastApiBalFetchAt = 0;
     async function fetchAdminApiBalance(force = false) {
       const now = Date.now();
@@ -1688,8 +1637,8 @@
       const statusEl = document.getElementById('adm-api-bal-status');
       const refreshBtn = document.getElementById('adm-api-bal-refresh-btn');
       if (statusEl) {
-        statusEl.innerText = 'Syncing...';
-        statusEl.className = 'text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-[#261442] text-[#C4B5FD] border border-[#A855F7]/30';
+        statusEl.innerText = 'Syncing';
+        statusEl.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#261442] text-[#C4B5FD] border border-[#A855F7]/30';
       }
       if (refreshBtn) refreshBtn.disabled = true;
 
@@ -1702,18 +1651,15 @@
         setTxt('adm-api-bal-main', fmt(res.balance));
         setTxt('adm-api-bal-drive', fmt(res.driveBalance));
         setTxt('adm-api-bal-bank', fmt(res.bankBalance));
-        setTxt('modal-api-bal-main', fmt(res.balance));
-        setTxt('modal-api-bal-drive', fmt(res.driveBalance));
-        setTxt('modal-api-bal-bank', fmt(res.bankBalance));
         if (statusEl) {
           statusEl.innerText = 'Live';
-          statusEl.className = 'text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/35';
+          statusEl.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/35';
         }
-        if (force) admToast(`API ব্যালেন্স রিফ্রেশ হয়েছে: ${fmt(res.balance)}`);
+        if (force) admToast(`API ব্যালেন্স: Main ${fmt(res.balance)} | Drive ${fmt(res.driveBalance)} | Bank ${fmt(res.bankBalance)}`);
       } else {
         if (statusEl) {
           statusEl.innerText = res?.configured === false ? 'Not Set' : 'Offline';
-          statusEl.className = 'text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-[#2E0F20] text-[#FB7185] border border-[#FB7185]/35';
+          statusEl.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#2E0F20] text-[#FB7185] border border-[#FB7185]/35';
         }
         if (force) admToast(res?.message || 'API ব্যালেন্স আনা যায়নি।');
       }
@@ -1736,10 +1682,7 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeAdminProfileMenu();
-        closeApiAddMoneyModal();
-      }
+      if (e.key === 'Escape') closeAdminProfileMenu();
     });
 
     function updateAdminClock() {
