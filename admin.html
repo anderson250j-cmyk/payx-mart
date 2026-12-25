@@ -195,6 +195,13 @@
     .admin-tab-content {
       contain: layout style;
     }
+    .mob-acc-arrow {
+      transition: transform 0.16s ease;
+    }
+    .mob-acc-arrow.open {
+      transform: rotate(90deg);
+      color: #FFFFFF;
+    }
     header {
       transform: translateZ(0);
     }
@@ -759,8 +766,11 @@
           </div>
         </div>
 
-        <div class="adm-scroll-hint lg:hidden"><span>← ডানে/বামে স্ক্রল করুন →</span></div>
-        <div class="px-card rounded-2xl overflow-hidden">
+        <!-- Mobile 1-Line Expandable Drawer List (Desktop stays full table below) -->
+        <div id="users-mobile-list" class="lg:hidden space-y-2"></div>
+
+        <!-- Desktop Full Table (unchanged) -->
+        <div class="hidden lg:block px-card rounded-2xl overflow-hidden">
           <div class="overflow-x-auto">
             <table class="adm-table w-full text-left text-xs min-w-[760px]">
               <thead class="bg-[#1B0F34] text-[#C4B5FD] uppercase text-[10px] tracking-wider border-b border-[#A855F7]/25">
@@ -796,8 +806,11 @@
           </button>
         </div>
 
-        <div class="adm-scroll-hint lg:hidden"><span>← ডানে/বামে স্ক্রল করুন →</span></div>
-        <div class="px-card rounded-2xl overflow-hidden">
+        <!-- Mobile 1-Line Expandable Drawer List (Desktop stays full table below) -->
+        <div id="transactions-mobile-list" class="lg:hidden space-y-2"></div>
+
+        <!-- Desktop Full Table (unchanged) -->
+        <div class="hidden lg:block px-card rounded-2xl overflow-hidden">
           <div class="overflow-x-auto">
             <table class="adm-table w-full text-left text-xs min-w-[760px]">
               <thead class="bg-[#1B0F34] text-[#C4B5FD] uppercase text-[10px] tracking-wider border-b border-[#A855F7]/25">
@@ -1732,7 +1745,10 @@
         if (adminState.users.length) renderUsersRows(adminState.users);
         fetchAdminUsers();
       }
-      if (tabName === 'recharges') fetchAdminTransactions();
+      if (tabName === 'recharges') {
+        if (adminState.transactions.length) renderTransactionsRows(adminState.transactions);
+        fetchAdminTransactions();
+      }
       if (tabName === 'deposits') fetchAdminDeposits();
       if (tabName === 'notice') fetchAdminNotice();
       if (tabName === 'settings') fetchAdminSettings();
@@ -1833,52 +1849,114 @@
       renderUsersRows(filtered);
     }
 
+    function toggleMobDrawer(prefix, idx) {
+      const panel = document.getElementById(`${prefix}-drawer-${idx}`);
+      const arrow = document.getElementById(`${prefix}-arrow-${idx}`);
+      if (!panel) return;
+      const isHidden = panel.classList.toggle('hidden');
+      if (arrow) arrow.classList.toggle('open', !isHidden);
+    }
+
     function renderUsersRows(users) {
       const tbody = document.getElementById('users-table-body');
-      if (!tbody) return;
+      const mobList = document.getElementById('users-mobile-list');
 
       if (!users || users.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-[#9C8FB8]">কোনো ইউজার পাওয়া যায়নি। গ্রাহকরা সাইট থেকে রেজিস্ট্রেশন করলে এখানে দেখা যাবে।</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-[#9C8FB8]">কোনো ইউজার পাওয়া যায়নি। গ্রাহকরা সাইট থেকে রেজিস্ট্রেশন করলে এখানে দেখা যাবে।</td></tr>`;
+        if (mobList) mobList.innerHTML = `<div class="px-card rounded-2xl p-6 text-center text-xs text-[#9C8FB8]">কোনো ইউজার পাওয়া যায়নি।</div>`;
         return;
       }
 
-      tbody.innerHTML = users.map(u => `
-        <tr class="table-row">
-          <td class="px-4 py-3 font-bold text-white">
-            <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-[#241342] border border-[#A855F7]/35 text-[#C084FC] flex items-center justify-center text-xs font-bold shrink-0">👤</span>
-              <span class="max-w-[190px] truncate" title="${u.name}">${u.name}</span>
+      if (tbody) {
+        tbody.innerHTML = users.map(u => `
+          <tr class="table-row">
+            <td class="px-4 py-3 font-bold text-white">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-[#241342] border border-[#A855F7]/35 text-[#C084FC] flex items-center justify-center text-xs font-bold shrink-0">👤</span>
+                <span class="max-w-[190px] truncate" title="${u.name}">${u.name}</span>
+              </div>
+            </td>
+            <td class="px-4 py-3 font-mono text-[#C4B5FD] font-semibold">${u.phone}</td>
+            <td class="px-4 py-3">
+              <select onchange="updateUserRole('${u.phone}', this.value)" class="bg-[#180E2E] border border-[#A855F7]/30 rounded-lg px-2.5 py-1 text-[11px] text-[#E9D5FF] font-semibold outline-none focus:border-[#A855F7]">
+                <option value="Retailer" ${u.role === 'Retailer' ? 'selected' : ''}>Retailer</option>
+                <option value="Dealer" ${u.role === 'Dealer' ? 'selected' : ''}>Dealer</option>
+                <option value="DGM" ${u.role === 'DGM' ? 'selected' : ''}>DGM</option>
+                <option value="Sub-Admin" ${u.role === 'Sub-Admin' ? 'selected' : ''}>Sub-Admin</option>
+              </select>
+            </td>
+            <td class="px-4 py-3 font-bold text-[#22C55E]">৳${(u.rechargeBalance || 0).toFixed(2)}</td>
+            <td class="px-4 py-3 font-bold text-[#C084FC]">৳${(u.driveBalance || 0).toFixed(2)}</td>
+            <td class="px-4 py-3">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.status === 'blocked' ? 'bg-[#2E0F20] text-[#FB7185] border border-[#FB7185]/35' : 'bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/35'}">
+                ${u.status === 'blocked' ? 'ব্লকড' : 'সক্রিয়'}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-right space-x-1.5">
+              <button onclick="openAdjustBalanceModal('${u.phone}', '${u.name}')" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#7C3AED] hover:brightness-110 text-white font-bold text-[11px] transition shadow-sm shadow-[#7C3AED]/40" title="ব্যালেন্স পরিবর্তন">
+                ± ব্যালেন্স
+              </button>
+              <button onclick="toggleUserStatus('${u.phone}', '${u.status === 'blocked' ? 'active' : 'blocked'}')" class="px-2.5 py-1 rounded-lg bg-[#1D1136] hover:bg-[#2A184E] border border-[#A855F7]/25 text-[#DDD6FE] font-bold text-[11px] transition">
+                ${u.status === 'blocked' ? 'আনব্লক' : 'ব্লক'}
+              </button>
+              <button onclick="deleteUser('${u.phone}')" class="px-2 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] border border-[#FB7185]/25 text-[#FB7185] font-bold text-[11px] transition" title="ডিলিট">
+                🗑️
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      if (mobList) {
+        mobList.innerHTML = users.map((u, idx) => `
+          <div class="px-card rounded-2xl overflow-hidden">
+            <button type="button" onclick="toggleMobDrawer('usr', ${idx})" class="w-full px-3 py-2.5 flex items-center gap-2 text-left">
+              <span class="w-7 h-7 rounded-lg bg-[#241342] border border-[#A855F7]/35 text-[#C084FC] flex items-center justify-center text-[11px] shrink-0">👤</span>
+              <span class="flex-1 min-w-0 text-[12.5px] font-bold text-white truncate">${u.name}</span>
+              <span class="text-[12px] font-extrabold text-[#22C55E] tabular-nums whitespace-nowrap shrink-0">৳${Number(u.rechargeBalance || 0).toLocaleString('en-IN')}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold whitespace-nowrap shrink-0 ${u.status === 'blocked' ? 'bg-[#2E0F20] text-[#FB7185] border border-[#FB7185]/35' : 'bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/35'}">
+                ${u.status === 'blocked' ? 'ব্লকড' : 'সক্রিয়'}
+              </span>
+              <svg id="usr-arrow-${idx}" class="mob-acc-arrow w-4 h-4 text-[#A78BFA] shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+
+            <div id="usr-drawer-${idx}" class="hidden px-3 pb-3 pt-2.5 border-t border-[#A855F7]/18 bg-[#0C0618] space-y-2.5">
+              <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <div class="rounded-xl bg-[#150C28] border border-[#A855F7]/20 px-2.5 py-1.5">
+                  <span class="text-[#9C8FB8] block text-[9.5px]">মোবাইল / আইডি</span>
+                  <strong class="font-mono text-[#DDD6FE] text-[10.5px] break-all">${u.phone}</strong>
+                </div>
+                <div class="rounded-xl bg-[#150C28] border border-[#A855F7]/20 px-2.5 py-1.5">
+                  <span class="text-[#9C8FB8] block text-[9.5px]">ড্রাইভ ব্যালেন্স</span>
+                  <strong class="text-[#C084FC] tabular-nums">৳${(u.driveBalance || 0).toFixed(2)}</strong>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="text-[#C4B5FD] font-semibold">লেভেল (রোল):</span>
+                <select onchange="updateUserRole('${u.phone}', this.value)" class="flex-1 max-w-[160px] bg-[#180E2E] border border-[#A855F7]/30 rounded-xl px-2.5 py-1.5 text-[11px] text-[#E9D5FF] font-semibold outline-none focus:border-[#A855F7]">
+                  <option value="Retailer" ${u.role === 'Retailer' ? 'selected' : ''}>Retailer</option>
+                  <option value="Dealer" ${u.role === 'Dealer' ? 'selected' : ''}>Dealer</option>
+                  <option value="DGM" ${u.role === 'DGM' ? 'selected' : ''}>DGM</option>
+                  <option value="Sub-Admin" ${u.role === 'Sub-Admin' ? 'selected' : ''}>Sub-Admin</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+                <button type="button" onclick="openAdjustBalanceModal('${u.phone}', '${u.name}')" class="py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white font-bold text-[11px]">
+                  ± ব্যালেন্স
+                </button>
+                <button type="button" onclick="toggleUserStatus('${u.phone}', '${u.status === 'blocked' ? 'active' : 'blocked'}')" class="py-2 rounded-xl bg-[#1D1136] border border-[#A855F7]/30 text-[#DDD6FE] font-bold text-[11px]">
+                  ${u.status === 'blocked' ? 'আনব্লক' : 'ব্লক'}
+                </button>
+                <button type="button" onclick="deleteUser('${u.phone}')" class="py-2 rounded-xl bg-[#2E0F20] border border-[#FB7185]/30 text-[#FB7185] font-bold text-[11px]">
+                  ডিলিট
+                </button>
+              </div>
             </div>
-          </td>
-          <td class="px-4 py-3 font-mono text-[#C4B5FD] font-semibold">${u.phone}</td>
-          <td class="px-4 py-3">
-            <select onchange="updateUserRole('${u.phone}', this.value)" class="bg-[#180E2E] border border-[#A855F7]/30 rounded-lg px-2.5 py-1 text-[11px] text-[#E9D5FF] font-semibold outline-none focus:border-[#A855F7]">
-              <option value="Retailer" ${u.role === 'Retailer' ? 'selected' : ''}>Retailer</option>
-              <option value="Dealer" ${u.role === 'Dealer' ? 'selected' : ''}>Dealer</option>
-              <option value="DGM" ${u.role === 'DGM' ? 'selected' : ''}>DGM</option>
-              <option value="Sub-Admin" ${u.role === 'Sub-Admin' ? 'selected' : ''}>Sub-Admin</option>
-            </select>
-          </td>
-          <td class="px-4 py-3 font-bold text-[#22C55E]">৳${(u.rechargeBalance || 0).toFixed(2)}</td>
-          <td class="px-4 py-3 font-bold text-[#C084FC]">৳${(u.driveBalance || 0).toFixed(2)}</td>
-          <td class="px-4 py-3">
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.status === 'blocked' ? 'bg-[#2E0F20] text-[#FB7185] border border-[#FB7185]/35' : 'bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/35'}">
-              ${u.status === 'blocked' ? 'ব্লকড' : 'সক্রিয়'}
-            </span>
-          </td>
-          <td class="px-4 py-3 text-right space-x-1.5">
-            <button onclick="openAdjustBalanceModal('${u.phone}', '${u.name}')" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#7C3AED] hover:brightness-110 text-white font-bold text-[11px] transition shadow-sm shadow-[#7C3AED]/40" title="ব্যালেন্স পরিবর্তন">
-              ± ব্যালেন্স
-            </button>
-            <button onclick="toggleUserStatus('${u.phone}', '${u.status === 'blocked' ? 'active' : 'blocked'}')" class="px-2.5 py-1 rounded-lg bg-[#1D1136] hover:bg-[#2A184E] border border-[#A855F7]/25 text-[#DDD6FE] font-bold text-[11px] transition">
-              ${u.status === 'blocked' ? 'আনব্লক' : 'ব্লক'}
-            </button>
-            <button onclick="deleteUser('${u.phone}')" class="px-2 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] border border-[#FB7185]/25 text-[#FB7185] font-bold text-[11px] transition" title="ডিলিট">
-              🗑️
-            </button>
-          </td>
-        </tr>
-      `).join('');
+          </div>
+        `).join('');
+      }
     }
 
     // Balance Adjust Modal
@@ -1963,15 +2041,22 @@
 
         if (overviewOnly) return;
 
-        const tbody = document.getElementById('transactions-table-body');
-        if (!tbody) return;
+        renderTransactionsRows(res.transactions);
+      }
+    }
 
-        if (res.transactions.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-[#9C8FB8]">কোনো লেনদেন রেকর্ড পাওয়া যায়নি।</td></tr>`;
-          return;
-        }
+    function renderTransactionsRows(transactions) {
+      const tbody = document.getElementById('transactions-table-body');
+      const mobList = document.getElementById('transactions-mobile-list');
 
-        tbody.innerHTML = res.transactions.map(t => `
+      if (!transactions || transactions.length === 0) {
+        if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-[#9C8FB8]">কোনো লেনদেন রেকর্ড পাওয়া যায়নি।</td></tr>`;
+        if (mobList) mobList.innerHTML = `<div class="px-card rounded-2xl p-6 text-center text-xs text-[#9C8FB8]">কোনো লেনদেন রেকর্ড পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      if (tbody) {
+        tbody.innerHTML = transactions.map(t => `
           <tr class="table-row">
             <td class="px-4 py-3 font-mono font-bold text-[#DDD6FE]">${t.id}</td>
             <td class="px-4 py-3 text-[#EDE9FE]">${t.userName || t.userPhone || '-'}</td>
@@ -1989,6 +2074,52 @@
               <button onclick="updateTxStatus('${t.id}', 'বাতিল')" class="px-2.5 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] border border-[#FB7185]/35 text-[#FB7185] text-[10px] font-bold">বাতিল</button>
             </td>
           </tr>
+        `).join('');
+      }
+
+      if (mobList) {
+        mobList.innerHTML = transactions.map((t, idx) => `
+          <div class="px-card rounded-2xl overflow-hidden">
+            <button type="button" onclick="toggleMobDrawer('tx', ${idx})" class="w-full px-3 py-2.5 flex items-center gap-2 text-left">
+              <span class="w-7 h-7 rounded-lg bg-[#241342] border border-[#A855F7]/35 text-[#C084FC] flex items-center justify-center text-[11px] shrink-0">⇄</span>
+              <span class="flex-1 min-w-0 text-[12px] font-bold text-white truncate">${t.userName || t.number || '-'}</span>
+              <span class="text-[12px] font-extrabold text-[#22C55E] tabular-nums whitespace-nowrap shrink-0">৳${t.amount}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold whitespace-nowrap shrink-0 ${t.status === 'সফল' ? 'bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/35' : t.status === 'পেন্ডিং' ? 'bg-[#261442] text-[#D8B4FE] border border-[#A855F7]/40' : 'bg-[#2E0F20] text-[#FB7185] border border-[#FB7185]/35'}">
+                ${t.status}
+              </span>
+              <svg id="tx-arrow-${idx}" class="mob-acc-arrow w-4 h-4 text-[#A78BFA] shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+
+            <div id="tx-drawer-${idx}" class="hidden px-3 pb-3 pt-2.5 border-t border-[#A855F7]/18 bg-[#0C0618] space-y-2.5">
+              <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <div class="rounded-xl bg-[#150C28] border border-[#A855F7]/20 px-2.5 py-1.5 col-span-2 flex items-center justify-between gap-2">
+                  <span class="text-[#9C8FB8] text-[10px]">Trx ID</span>
+                  <strong class="font-mono text-[#DDD6FE] text-[11px] truncate">${t.id}</strong>
+                </div>
+                <div class="rounded-xl bg-[#150C28] border border-[#A855F7]/20 px-2.5 py-1.5">
+                  <span class="text-[#9C8FB8] block text-[9.5px]">টার্গেট নম্বর</span>
+                  <strong class="font-mono text-white text-[11px]">${t.number}</strong>
+                </div>
+                <div class="rounded-xl bg-[#150C28] border border-[#A855F7]/20 px-2.5 py-1.5">
+                  <span class="text-[#9C8FB8] block text-[9.5px]">অপারেটর / ধরন</span>
+                  <strong class="text-[#C084FC] text-[11px]">${t.operator} (${t.type})</strong>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between text-[11px] px-0.5">
+                <span class="text-[#9C8FB8]">সময়: <strong class="text-[#DDD6FE]">${t.date || 'এইমাত্র'}</strong></span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-0.5">
+                <button type="button" onclick="updateTxStatus('${t.id}', 'সফল')" class="py-2 rounded-xl bg-[#0F2A1F] border border-[#22C55E]/35 text-[#22C55E] font-bold text-[11.5px]">
+                  ✓ সফল করুন
+                </button>
+                <button type="button" onclick="updateTxStatus('${t.id}', 'বাতিল')" class="py-2 rounded-xl bg-[#2E0F20] border border-[#FB7185]/35 text-[#FB7185] font-bold text-[11.5px]">
+                  ✕ বাতিল করুন
+                </button>
+              </div>
+            </div>
+          </div>
         `).join('');
       }
     }
