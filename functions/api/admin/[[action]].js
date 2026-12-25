@@ -15,7 +15,13 @@ import {
 
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_MS = 15 * 60 * 1000;
+const STU_BASE_URL = 'https://api.successtopup.com/api';
 const loginAttempts = new Map();
+
+function safeParseJson(str) {
+  if (!str || typeof str !== 'string') return null;
+  try { return JSON.parse(str); } catch { return null; }
+}
 
 export async function onRequest(context) {
   const { request, env, params } = context;
@@ -231,31 +237,241 @@ export async function onRequest(context) {
     return json({ success: true, message: `ইউজার (${body.phone}) মুছে ফেলা হয়েছে!` });
   }
 
+  // GET /api/admin/api-balance — Live SuccessTopUp reseller API balance (server-side credentials)
+  if (method === 'GET' && actionPath === 'api-balance') {
+    const key = env.SUCCESSTOPUP_KEY || '';
+    const secret = env.SUCCESSTOPUP_SECRET || '';
+    if (!key || !secret || key.length < 8 || secret.length < 8) {
+      return json({
+        success: false,
+        configured: false,
+        balance: 0,
+        driveBalance: 0,
+        bankBalance: 0,
+        message: 'SuccessTopUp API Key / Secret কনফিগার করা হয়নি।'
+      }, 503);
+    }
+    try {
+      const upstream = await fetch(`${STU_BASE_URL}/balance`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          successtopup_key: key,
+          successtopup_secret: secret
+        })
+      });
+      const data = await upstream.json().catch(() => ({ result: false, message: 'Invalid API response' }));
+      if (!upstream.ok || data.result === false) {
+        return json({
+          success: false,
+          configured: true,
+          balance: Number(data.balance || 0),
+          driveBalance: Number(data.driveBalance || 0),
+          bankBalance: Number(data.bankBalance || 0),
+          message: data.message || 'API ব্যালেন্স আনতে সমস্যা হয়েছে।'
+        }, upstream.ok ? 400 : upstream.status);
+      }
+      return json({
+        success: true,
+        result: true,
+        configured: true,
+        balance: Number(data.balance || 0),
+        driveBalance: Number(data.driveBalance || 0),
+        bankBalance: Number(data.bankBalance || 0),
+        fetchedAt: new Date().toISOString()
+      });
+    } catch (err) {
+      return json({
+        success: false,
+        configured: true,
+        message: err.message || 'SuccessTopUp API সার্ভারে সংযোগ করা যায়নি।'
+      }, 502);
+    }
+  }
+
   // GET /api/admin/transactions
   if (method === 'GET' && actionPath === 'transactions') {
     const { results } = await env.DB.prepare(
-      'SELECT trx_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status, created_at FROM transactions ORDER BY id DESC LIMIT 100'
+      'SELECT trx_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status, api_response, created_at FROM transactions ORDER BY id DESC LIMIT 100'
     ).all();
-    const transactions = (results || []).map(t => ({
-      id: t.trx_id,
-      userName: t.user_name || 'গ্রাহক',
-      userPhone: t.user_phone || '',
-      number: t.target_number || t.user_phone || '-',
-      operator: t.operator || 'All',
-      type: t.tx_type === 'credit' ? 'অ্যাড মানি' : (t.category || 'অর্ডার'),
-      amount: Number(t.amount || 0),
-      date: t.created_at,
-      status: t.status === 'Completed' ? 'সফল' : t.status === 'Pending' ? 'পেন্ডিং' : t.status
-    }));
+    const transactions = (results || []).map(t => {
+      const meta = safeParseJson(t.api_response);
+      const isPending = t.status === 'Pending';
+      const isDebit = t.tx_type === 'debit';
+      const cat = String(t.category || '');
+      const hasDispatch = Boolean(meta && meta.dispatch && meta.dispatch.apiEndpoint);
+      return {
+        id: t.trx_id,
+        userName: t.user_name || 'গ্রাহক',
+        userPhone: t.user_phone || '',
+        number: t.target_number || t.user_phone || '-',
+        operator: t.operator || 'All',
+        category: cat,
+        title: t.title || '',
+        txType: t.tx_type || 'debit',
+        type: t.tx_type === 'credit' ? 'অ্যাড মানি' : (cat || 'অর্ডার'),
+        amount: Number(t.amount || 0),
+        date: t.created_at,
+        rawStatus: t.status,
+        dispatchable: isPending && isDebit && cat !== 'shop' && hasDispatch,
+        lastError: meta?.lastError ? String(meta.lastError) : '',
+        status: t.status === 'Completed' ? 'সফল' : t.status === 'Pending' ? 'পেন্ডিং' : t.status === 'Rejected' ? 'বাতিল (রিফান্ড)' : t.status
+      };
+    });
     return json({ success: true, transactions });
   }
 
-  // POST /api/admin/transaction/status
+  // POST /api/admin/transaction/dispatch — Manually dispatch a Pending order to SuccessTopUp API
+  if (method === 'POST' && actionPath === 'transaction/dispatch') {
+    const key = env.SUCCESSTOPUP_KEY || '';
+    const secret = env.SUCCESSTOPUP_SECRET || '';
+    if (!key || !secret || key.length < 8 || secret.length < 8) {
+      return json({ success: false, message: 'SuccessTopUp API Key / Secret কনফিগার করা হয়নি।' }, 503);
+    }
+
+    const body = await request.json().catch(() => ({}));
+    const trxId = String(body.id || '').trim();
+    if (!trxId) return json({ success: false, message: 'Trx ID পাওয়া যায়নি।' }, 400);
+
+    const row = await env.DB.prepare('SELECT * FROM transactions WHERE trx_id = ?').bind(trxId).first();
+    if (!row) return json({ success: false, message: 'অর্ডার পাওয়া যায়নি।' }, 404);
+    if (row.status !== 'Pending') {
+      return json({ success: false, message: `এই অর্ডারটি ইতিমধ্যেই "${row.status}" অবস্থায় আছে।` }, 409);
+    }
+    if (row.tx_type !== 'debit' || row.category === 'shop') {
+      return json({ success: false, message: 'এই অর্ডারটি API দিয়ে পাঠানো যাবে না।' }, 400);
+    }
+
+    const meta = safeParseJson(row.api_response) || {};
+    const d = meta.dispatch;
+    if (!d || !d.apiEndpoint) {
+      return json({ success: false, message: 'এই অর্ডারের API পেলোড পাওয়া যায়নি।' }, 400);
+    }
+
+    const apiEndpoint = d.apiEndpoint === '/bill-pay' ? '/bill-pay' : '/recharge';
+    let apiPayload = {
+      successtopup_key: key,
+      successtopup_secret: secret,
+      trxid: row.trx_id
+    };
+
+    if (apiEndpoint === '/bill-pay') {
+      apiPayload = {
+        ...apiPayload,
+        billOperator: d.billOperator,
+        billNumber: d.billNumber,
+        billAmount: Number(d.billAmount || row.amount),
+        mobileNumber: d.mobileNumber,
+        monthName: d.monthName,
+        note: d.note || 'PayxMarket Bill Pay'
+      };
+    } else {
+      apiPayload = {
+        ...apiPayload,
+        number: d.number,
+        type: d.type || 'prepaid',
+        operator: d.operator,
+        amount: Number(d.amount || row.amount)
+      };
+    }
+
+    let apiOk = false;
+    let apiData = {};
+    try {
+      const upstream = await fetch(`${STU_BASE_URL}${apiEndpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(apiPayload)
+      });
+      apiData = await upstream.json().catch(() => ({ result: false, message: 'Invalid upstream response' }));
+      apiOk = upstream.ok && apiData && apiData.result === true;
+    } catch (err) {
+      apiData = { result: false, message: err.message || 'Upstream network error' };
+    }
+
+    if (!apiOk) {
+      const updatedMeta = {
+        ...meta,
+        lastError: String(apiData.message || 'API অর্ডার ব্যর্থ হয়েছে।').slice(0, 220),
+        lastAttemptAt: new Date().toISOString()
+      };
+      await env.DB.prepare('UPDATE transactions SET api_response = ? WHERE trx_id = ? AND status = \'Pending\'')
+        .bind(JSON.stringify(updatedMeta).slice(0, 950), trxId).run();
+      return json({
+        success: false,
+        message: apiData.message || 'SuccessTopUp API অর্ডারটি গ্রহণ করেনি। ব্যালেন্স চেক করে আবার চেষ্টা করুন অথবা রিফান্ড করুন।'
+      }, 400);
+    }
+
+    // Atomically mark Completed & award spend/reward coins once
+    const claim = await env.DB.prepare(
+      "UPDATE transactions SET status = 'Completed', api_response = ? WHERE trx_id = ? AND status = 'Pending'"
+    ).bind(JSON.stringify({ ...meta, dispatchedAt: new Date().toISOString(), upstream: apiData }).slice(0, 950), trxId).run();
+
+    if (claim.meta?.changes && claim.meta.changes > 0 && row.user_id) {
+      const amount = Number(row.amount || 0);
+      const coinAdd = amount >= 312 ? 1 : 0;
+      await env.DB.prepare(
+        'UPDATE users SET lifetime_spend = lifetime_spend + ?, reward_coins = reward_coins + ? WHERE id = ?'
+      ).bind(amount, coinAdd, row.user_id).run();
+    }
+
+    return json({
+      success: true,
+      message: `API দিয়ে অর্ডার সফলভাবে সম্পন্ন হয়েছে! (${trxId})`
+    });
+  }
+
+  // POST /api/admin/transaction/status — Manual Complete / Reject (with atomic refund protection!)
   if (method === 'POST' && actionPath === 'transaction/status') {
     const body = await request.json().catch(() => ({}));
-    const newStatus = body.status === 'সফল' ? 'Completed' : body.status === 'বাতিল' ? 'Rejected' : body.status;
-    await env.DB.prepare('UPDATE transactions SET status = ? WHERE trx_id = ?').bind(newStatus, body.id).run();
-    return json({ success: true, message: `লেনদেন স্ট্যাটাস "${body.status}" করা হয়েছে!` });
+    const trxId = String(body.id || '').trim();
+    const rawTarget = String(body.status || '').trim();
+    const newStatus = rawTarget === 'সফল' ? 'Completed' : rawTarget === 'বাতিল' ? 'Rejected' : rawTarget;
+    if (!trxId || !['Completed', 'Rejected', 'Pending'].includes(newStatus)) {
+      return json({ success: false, message: 'অবৈধ অর্ডার স্ট্যাটাস।' }, 400);
+    }
+
+    const row = await env.DB.prepare('SELECT * FROM transactions WHERE trx_id = ?').bind(trxId).first();
+    if (!row) return json({ success: false, message: 'লেনদেন পাওয়া যায়নি।' }, 404);
+    if (row.status === newStatus) {
+      return json({ success: true, message: `অর্ডারটি আগে থেকেই "${rawTarget}" অবস্থায় আছে।` });
+    }
+
+    // Atomic state transition prevents double-refund / double-coin race conditions!
+    if (row.status === 'Pending' && row.tx_type === 'debit' && newStatus === 'Rejected') {
+      const claim = await env.DB.prepare(
+        "UPDATE transactions SET status = 'Rejected' WHERE trx_id = ? AND status = 'Pending'"
+      ).bind(trxId).run();
+      if (!claim.meta?.changes) {
+        return json({ success: false, message: 'অর্ডারটি ইতিমধ্যেই অন্য অ্যাকশনে আপডেট হয়েছে।' }, 409);
+      }
+      if (row.user_id) {
+        await env.DB.prepare('UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?')
+          .bind(Number(row.amount || 0), row.user_id).run();
+      }
+      return json({ success: true, refunded: true, message: `অর্ডার বাতিল করা হয়েছে এবং ৳${Number(row.amount || 0)} ইউজারের ওয়ালেটে রিফান্ড করা হয়েছে!` });
+    }
+
+    if (row.status === 'Pending' && row.tx_type === 'debit' && newStatus === 'Completed') {
+      const claim = await env.DB.prepare(
+        "UPDATE transactions SET status = 'Completed' WHERE trx_id = ? AND status = 'Pending'"
+      ).bind(trxId).run();
+      if (!claim.meta?.changes) {
+        return json({ success: false, message: 'অর্ডারটি ইতিমধ্যেই অন্য অ্যাকশনে আপডেট হয়েছে।' }, 409);
+      }
+      if (row.user_id) {
+        const amount = Number(row.amount || 0);
+        const coinAdd = amount >= 312 ? 1 : 0;
+        await env.DB.prepare(
+          'UPDATE users SET lifetime_spend = lifetime_spend + ?, reward_coins = reward_coins + ? WHERE id = ?'
+        ).bind(amount, coinAdd, row.user_id).run();
+      }
+      return json({ success: true, message: `অর্ডার ম্যানুয়ালি "সফল" হিসেবে সম্পন্ন করা হয়েছে!` });
+    }
+
+    await env.DB.prepare('UPDATE transactions SET status = ? WHERE trx_id = ?').bind(newStatus, trxId).run();
+    return json({ success: true, message: `লেনদেন স্ট্যাটাস "${rawTarget}" করা হয়েছে!` });
   }
 
   // GET /api/admin/deposits

@@ -409,7 +409,7 @@
               <svg class="hidden lg:block w-3.5 h-3.5 text-[#A78BFA] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
             </button>
 
-            <div id="admin-profile-menu" class="hidden absolute right-0 top-[calc(100%+10px)] w-60 rounded-2xl bg-[#110822] border border-[#A855F7]/40 shadow-2xl shadow-black/80 overflow-hidden z-50" role="menu">
+            <div id="admin-profile-menu" class="hidden absolute right-0 top-[calc(100%+10px)] w-72 rounded-2xl bg-[#110822] border border-[#A855F7]/40 shadow-2xl shadow-black/80 overflow-hidden z-50" role="menu">
               <div class="px-4 py-3 border-b border-[#A855F7]/20 flex items-center gap-2.5" style="background: linear-gradient(135deg, rgba(124,58,237,0.22), rgba(17,8,34,0.96));">
                 <div class="px-ar-badge w-9 h-9 rounded-full font-extrabold text-sm flex items-center justify-center shrink-0">A</div>
                 <div class="min-w-0 leading-tight">
@@ -421,7 +421,35 @@
                 </div>
               </div>
 
-              <div class="p-1.5 space-y-0.5">
+              <!-- Live SuccessTopUp Admin API Balance Card -->
+              <div class="mx-2.5 mt-2.5 rounded-2xl p-3 border border-[#A855F7]/35" style="background: linear-gradient(145deg, #1E0F3A 0%, #120824 100%);">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#C4B5FD] flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#A855F7]"></span>
+                    API Balance (SuccessTopUp)
+                  </span>
+                  <button type="button" id="adm-api-bal-refresh-btn" onclick="fetchAdminApiBalance(true)" class="w-6 h-6 rounded-lg bg-[#2A1550] hover:bg-[#3A1E6D] border border-[#A855F7]/35 text-[#DDD6FE] text-xs flex items-center justify-center transition" title="রিফ্রেশ ব্যালেন্স">↻</button>
+                </div>
+                <div class="flex items-baseline justify-between gap-2">
+                  <div id="adm-api-bal-main" class="text-xl font-black text-white tabular-nums">৳—</div>
+                  <span id="adm-api-bal-status" class="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-[#261442] text-[#C4B5FD] border border-[#A855F7]/30">Loading</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 mt-2 text-[10px]">
+                  <div class="rounded-lg bg-[#0D0619] border border-[#A855F7]/20 px-2 py-1 flex items-center justify-between">
+                    <span class="text-[#9C8FB8]">Drive</span>
+                    <strong id="adm-api-bal-drive" class="text-[#DDD6FE] tabular-nums">৳—</strong>
+                  </div>
+                  <div class="rounded-lg bg-[#0D0619] border border-[#A855F7]/20 px-2 py-1 flex items-center justify-between">
+                    <span class="text-[#9C8FB8]">Bank</span>
+                    <strong id="adm-api-bal-bank" class="text-[#DDD6FE] tabular-nums">৳—</strong>
+                  </div>
+                </div>
+                <button type="button" onclick="closeAdminProfileMenu(); openApiAddMoneyModal();" class="mt-2.5 w-full py-2 rounded-xl px-btn-purple text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+                  <span>➕</span> <span>API অ্যাড মানি</span>
+                </button>
+              </div>
+
+              <div class="p-1.5 mt-1 space-y-0.5">
                 <button type="button" onclick="closeAdminProfileMenu(); switchAdminTab('settings');" class="w-full px-3 py-2.5 rounded-xl hover:bg-[#22123F] text-xs font-semibold text-[#EDE9FE] flex items-center justify-between gap-2 transition text-left">
                   <span class="flex items-center gap-2.5"><span>⚙️</span> Settings &amp; Server</span>
                   <span class="text-[#8B7FA3]">›</span>
@@ -1134,6 +1162,55 @@
     </div>
   </div>
 
+  <!-- 5. ADMIN API BALANCE & ADD MONEY MODAL (SuccessTopUp) -->
+  <div id="modal-api-add-money" class="fixed inset-0 z-50 bg-black/82 hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeApiAddMoneyModal();">
+    <div class="px-card max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between pb-2.5 border-b border-[#A855F7]/20">
+        <h4 class="text-sm font-bold text-white flex items-center gap-2">
+          <span class="text-[#C084FC]">💳</span> SuccessTopUp API অ্যাড মানি
+        </h4>
+        <button type="button" onclick="closeApiAddMoneyModal()" class="w-8 h-8 rounded-full bg-[#1C1034] border border-[#A855F7]/30 text-[#C4B5FD] hover:text-white flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Live 3 API Balances -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="rounded-2xl bg-[#160B2B] border border-[#A855F7]/35 p-2.5 text-center">
+          <span class="block text-[9.5px] font-semibold text-[#C4B5FD]">Main API</span>
+          <strong id="modal-api-bal-main" class="block text-sm font-black text-white mt-0.5 tabular-nums">৳—</strong>
+        </div>
+        <div class="rounded-2xl bg-[#160B2B] border border-[#A855F7]/25 p-2.5 text-center">
+          <span class="block text-[9.5px] font-semibold text-[#9C8FB8]">Drive</span>
+          <strong id="modal-api-bal-drive" class="block text-sm font-black text-[#DDD6FE] mt-0.5 tabular-nums">৳—</strong>
+        </div>
+        <div class="rounded-2xl bg-[#160B2B] border border-[#A855F7]/25 p-2.5 text-center">
+          <span class="block text-[9.5px] font-semibold text-[#9C8FB8]">Bank</span>
+          <strong id="modal-api-bal-bank" class="block text-sm font-black text-[#DDD6FE] mt-0.5 tabular-nums">৳—</strong>
+        </div>
+      </div>
+
+      <div id="modal-api-bal-note" class="rounded-2xl bg-[#1A0D30] border border-[#A855F7]/30 p-3.5 space-y-2 text-[11.5px] leading-relaxed text-[#DDD6FE]">
+        <div class="font-bold text-[#F5D0FE] flex items-center gap-1.5">
+          <span>ℹ️</span> <span>গুরুত্বপূর্ণ তথ্য</span>
+        </div>
+        <p>
+          <strong>SuccessTopUp API</strong> সরাসরি ডিপোজিট/অ্যাড মানি করার কোনো পাবলিক API এন্ডপয়েন্ট দেয় না। তাই অ্যাডমিন API ব্যালেন্স বাড়াতে নিচের বাটন থেকে <strong>SuccessTopUp ড্যাশবোর্ড / অ্যাপে</strong> ঢুকে bKash / Nagad / Rocket দিয়ে টাকা জমা দিন।
+        </p>
+        <p class="text-[11px] text-[#C4B5FD]">
+          টাকা যোগ হওয়ার সাথে সাথেই <strong>"ব্যালেন্স রিফ্রেশ করুন"</strong> বাটনে ক্লিক করলে এখানে ও সুপার অ্যাডমিন মেনুতে নতুন API ব্যালেন্স সাথে সাথেই দেখাবে।
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <a href="https://successtopup.com" target="_blank" rel="noopener noreferrer" class="px-btn-purple flex-1 py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <span>↗</span> <span>SuccessTopUp-এ অ্যাড মানি করুন</span>
+        </a>
+        <button type="button" onclick="fetchAdminApiBalance(true)" class="py-3 px-4 rounded-xl bg-[#21123D] hover:bg-[#2E1954] border border-[#A855F7]/35 text-[#DDD6FE] text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <span>↻</span> <span>ব্যালেন্স রিফ্রেশ</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- FLOATING TOAST -->
   <div id="adm-toast" class="fixed top-4 right-4 z-50 opacity-0 pointer-events-none transition-opacity duration-200 max-w-sm">
     <div class="bg-[#140A29] text-[#F5F3FF] border border-[#A855F7]/60 px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5">
@@ -1516,10 +1593,12 @@
           return { success: false, authenticated: false, status: res.status, message: errData.message || 'অননুমোদিত প্রবেশ!' };
         }
 
-        if (res.ok && contentType.includes('application/json')) {
-          return await res.json();
+        if (contentType.includes('application/json')) {
+          const data = await res.json().catch(() => ({}));
+          if (res.ok) return data;
+          return { ...data, success: false, status: res.status, message: data.message || 'সার্ভার থেকে সঠিক তথ্য পাওয়া যায়নি।' };
         }
-        return { success: false, message: 'সার্ভার থেকে সঠিক তথ্য পাওয়া যায়নি।' };
+        return { success: false, status: res.status, message: 'সার্ভার থেকে সঠিক তথ্য পাওয়া যায়নি।' };
       } catch (e) {
         return { success: false, authenticated: false, message: 'সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।' };
       }
@@ -1596,6 +1675,60 @@
       if (!menu) return;
       const isHidden = menu.classList.toggle('hidden');
       if (btn) btn.setAttribute('aria-expanded', String(!isHidden));
+      if (!isHidden) {
+        fetchAdminApiBalance(false);
+      }
+    }
+
+    function openApiAddMoneyModal() {
+      const m = document.getElementById('modal-api-add-money');
+      if (m) m.classList.remove('hidden');
+      fetchAdminApiBalance(false);
+    }
+
+    function closeApiAddMoneyModal() {
+      const m = document.getElementById('modal-api-add-money');
+      if (m) m.classList.add('hidden');
+    }
+
+    let lastApiBalFetchAt = 0;
+    async function fetchAdminApiBalance(force = false) {
+      const now = Date.now();
+      if (!force && lastApiBalFetchAt > 0 && now - lastApiBalFetchAt < 15000) return;
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+      const statusEl = document.getElementById('adm-api-bal-status');
+      const refreshBtn = document.getElementById('adm-api-bal-refresh-btn');
+      if (statusEl) {
+        statusEl.innerText = 'Syncing...';
+        statusEl.className = 'text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-[#261442] text-[#C4B5FD] border border-[#A855F7]/30';
+      }
+      if (refreshBtn) refreshBtn.disabled = true;
+
+      const res = await admApi('/api/admin/api-balance');
+      if (refreshBtn) refreshBtn.disabled = false;
+
+      if (res && res.success) {
+        lastApiBalFetchAt = Date.now();
+        const fmt = (n) => `৳${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+        setTxt('adm-api-bal-main', fmt(res.balance));
+        setTxt('adm-api-bal-drive', fmt(res.driveBalance));
+        setTxt('adm-api-bal-bank', fmt(res.bankBalance));
+        setTxt('modal-api-bal-main', fmt(res.balance));
+        setTxt('modal-api-bal-drive', fmt(res.driveBalance));
+        setTxt('modal-api-bal-bank', fmt(res.bankBalance));
+        if (statusEl) {
+          statusEl.innerText = 'Live';
+          statusEl.className = 'text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/35';
+        }
+        if (force) admToast(`API ব্যালেন্স রিফ্রেশ হয়েছে: ${fmt(res.balance)}`);
+      } else {
+        if (statusEl) {
+          statusEl.innerText = res?.configured === false ? 'Not Set' : 'Offline';
+          statusEl.className = 'text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-[#2E0F20] text-[#FB7185] border border-[#FB7185]/35';
+        }
+        if (force) admToast(res?.message || 'API ব্যালেন্স আনা যায়নি।');
+      }
     }
 
     function closeAdminProfileMenu() {
@@ -1615,7 +1748,10 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeAdminProfileMenu();
+      if (e.key === 'Escape') {
+        closeAdminProfileMenu();
+        closeApiAddMoneyModal();
+      }
     });
 
     function updateAdminClock() {
@@ -1638,6 +1774,7 @@
       }
       updateAdminClock();
       refreshAdminData();
+      fetchAdminApiBalance(true);
     }
 
     function switchAdminTab(tabName) {
@@ -2068,6 +2205,10 @@
       }
     }
 
+    function escHtml(v) {
+      return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
     function renderTransactionsRows(transactions) {
       const tbody = document.getElementById('transactions-table-body');
       const mobList = document.getElementById('transactions-mobile-list');
@@ -2078,37 +2219,58 @@
         return;
       }
 
+      const statusBadgeCls = (s) => s === 'সফল'
+        ? 'bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/35'
+        : s === 'পেন্ডিং'
+          ? 'bg-[#261442] text-[#D8B4FE] border border-[#A855F7]/40'
+          : 'bg-[#2E0F20] text-[#FB7185] border border-[#FB7185]/35';
+
       if (tbody) {
-        tbody.innerHTML = transactions.map(t => `
-          <tr class="table-row">
-            <td class="px-4 py-3 font-mono font-bold text-[#DDD6FE]">${t.id}</td>
-            <td class="px-4 py-3 text-[#EDE9FE]">${t.userName || t.userPhone || '-'}</td>
-            <td class="px-4 py-3 font-mono font-bold text-white">${t.number}</td>
-            <td class="px-4 py-3 font-semibold text-[#C084FC]">${t.operator} (${t.type})</td>
+        tbody.innerHTML = transactions.map(t => {
+          const isPending = t.rawStatus === 'Pending' || t.status === 'পেন্ডিং';
+          const canDispatch = Boolean(t.dispatchable);
+          const safeId = escHtml(t.id);
+          const errTitle = t.lastError ? ` title="সর্বশেষ API ত্রুটি: ${escHtml(t.lastError)}"` : '';
+          return `
+          <tr class="table-row"${errTitle}>
+            <td class="px-4 py-3 font-mono font-bold text-[#DDD6FE]">${safeId}</td>
+            <td class="px-4 py-3 text-[#EDE9FE]">${escHtml(t.userName || t.userPhone || '-')}</td>
+            <td class="px-4 py-3 font-mono font-bold text-white">${escHtml(t.number)}</td>
+            <td class="px-4 py-3 font-semibold text-[#C084FC]">
+              <div>${escHtml(t.operator)} (${escHtml(t.type)})</div>
+              ${t.lastError ? `<div class="text-[9.5px] text-[#FB7185] truncate max-w-[180px] mt-0.5">⚠ ${escHtml(t.lastError)}</div>` : ''}
+            </td>
             <td class="px-4 py-3 font-black text-[#22C55E]">৳${t.amount}</td>
-            <td class="px-4 py-3 text-[11px] text-[#9C8FB8]">${t.date || 'এইমাত্র'}</td>
+            <td class="px-4 py-3 text-[11px] text-[#9C8FB8]">${escHtml(t.date || 'এইমাত্র')}</td>
             <td class="px-4 py-3">
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${t.status === 'সফল' ? 'bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/35' : t.status === 'পেন্ডিং' ? 'bg-[#261442] text-[#D8B4FE] border border-[#A855F7]/40' : 'bg-[#2E0F20] text-[#FB7185] border border-[#FB7185]/35'}">
-                ${t.status}
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${statusBadgeCls(t.status)}">
+                ${escHtml(t.status)}
               </span>
             </td>
-            <td class="px-4 py-3 text-right space-x-1.5">
-              <button onclick="updateTxStatus('${t.id}', 'সফল')" class="px-2.5 py-1 rounded-lg bg-[#0F2A1F] hover:bg-[#163D2D] border border-[#22C55E]/35 text-[#22C55E] text-[10px] font-bold">সফল</button>
-              <button onclick="updateTxStatus('${t.id}', 'বাতিল')" class="px-2.5 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] border border-[#FB7185]/35 text-[#FB7185] text-[10px] font-bold">বাতিল</button>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              ${isPending ? `
+                ${canDispatch ? `<button type="button" onclick="dispatchTransaction('${safeId}', this)" class="px-2.5 py-1 rounded-lg px-btn-purple text-[10px] font-bold">API পাঠান</button>` : ''}
+                <button type="button" onclick="updateTxStatus('${safeId}', 'সফল')" class="px-2.5 py-1 rounded-lg bg-[#0F2A1F] hover:bg-[#163D2D] border border-[#22C55E]/35 text-[#22C55E] text-[10px] font-bold">সফল</button>
+                <button type="button" onclick="updateTxStatus('${safeId}', 'বাতিল')" class="px-2.5 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] border border-[#FB7185]/35 text-[#FB7185] text-[10px] font-bold">রিফান্ড</button>
+              ` : `<span class="text-[10px] text-[#8B7FA3]">নিষ্পন্ন</span>`}
             </td>
-          </tr>
-        `).join('');
+          </tr>`;
+        }).join('');
       }
 
       if (mobList) {
-        mobList.innerHTML = transactions.map((t, idx) => `
+        mobList.innerHTML = transactions.map((t, idx) => {
+          const isPending = t.rawStatus === 'Pending' || t.status === 'পেন্ডিং';
+          const canDispatch = Boolean(t.dispatchable);
+          const safeId = escHtml(t.id);
+          return `
           <div class="px-card rounded-2xl overflow-hidden">
             <button type="button" onclick="toggleMobDrawer('tx', ${idx})" class="w-full px-3 py-2.5 flex items-center gap-2 text-left">
               <span class="w-7 h-7 rounded-lg bg-[#241342] border border-[#A855F7]/35 text-[#C084FC] flex items-center justify-center text-[11px] shrink-0">⇄</span>
-              <span class="flex-1 min-w-0 text-[12px] font-bold text-white truncate">${t.userName || t.number || '-'}</span>
+              <span class="flex-1 min-w-0 text-[12px] font-bold text-white truncate">${escHtml(t.userName || t.number || '-')}</span>
               <span class="text-[12px] font-extrabold text-[#22C55E] tabular-nums whitespace-nowrap shrink-0">৳${t.amount}</span>
-              <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold whitespace-nowrap shrink-0 ${t.status === 'সফল' ? 'bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/35' : t.status === 'পেন্ডিং' ? 'bg-[#261442] text-[#D8B4FE] border border-[#A855F7]/40' : 'bg-[#2E0F20] text-[#FB7185] border border-[#FB7185]/35'}">
-                ${t.status}
+              <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold whitespace-nowrap shrink-0 ${statusBadgeCls(t.status)}">
+                ${escHtml(t.status)}
               </span>
               <svg id="tx-arrow-${idx}" class="mob-acc-arrow w-4 h-4 text-[#A78BFA] shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </button>
@@ -2117,40 +2279,77 @@
               <div class="grid grid-cols-2 gap-2 text-[11px]">
                 <div class="rounded-xl bg-[#150C28] border border-[#A855F7]/20 px-2.5 py-1.5 col-span-2 flex items-center justify-between gap-2">
                   <span class="text-[#9C8FB8] text-[10px]">Trx ID</span>
-                  <strong class="font-mono text-[#DDD6FE] text-[11px] truncate">${t.id}</strong>
+                  <strong class="font-mono text-[#DDD6FE] text-[11px] truncate">${safeId}</strong>
                 </div>
                 <div class="rounded-xl bg-[#150C28] border border-[#A855F7]/20 px-2.5 py-1.5">
                   <span class="text-[#9C8FB8] block text-[9.5px]">টার্গেট নম্বর</span>
-                  <strong class="font-mono text-white text-[11px]">${t.number}</strong>
+                  <strong class="font-mono text-white text-[11px]">${escHtml(t.number)}</strong>
                 </div>
                 <div class="rounded-xl bg-[#150C28] border border-[#A855F7]/20 px-2.5 py-1.5">
                   <span class="text-[#9C8FB8] block text-[9.5px]">অপারেটর / ধরন</span>
-                  <strong class="text-[#C084FC] text-[11px]">${t.operator} (${t.type})</strong>
+                  <strong class="text-[#C084FC] text-[11px]">${escHtml(t.operator)} (${escHtml(t.type)})</strong>
                 </div>
               </div>
 
+              ${t.title ? `<div class="text-[11px] text-[#EDE9FE] px-0.5 truncate">${escHtml(t.title)}</div>` : ''}
+              ${t.lastError ? `<div class="rounded-xl bg-[#2E0F20] border border-[#FB7185]/35 px-2.5 py-1.5 text-[10.5px] text-[#FDA4AF]">⚠ সর্বশেষ API ত্রুটি: ${escHtml(t.lastError)}</div>` : ''}
+
               <div class="flex items-center justify-between text-[11px] px-0.5">
-                <span class="text-[#9C8FB8]">সময়: <strong class="text-[#DDD6FE]">${t.date || 'এইমাত্র'}</strong></span>
+                <span class="text-[#9C8FB8]">সময়: <strong class="text-[#DDD6FE]">${escHtml(t.date || 'এইমাত্র')}</strong></span>
               </div>
 
-              <div class="grid grid-cols-2 gap-2 pt-0.5">
-                <button type="button" onclick="updateTxStatus('${t.id}', 'সফল')" class="py-2 rounded-xl bg-[#0F2A1F] border border-[#22C55E]/35 text-[#22C55E] font-bold text-[11.5px]">
-                  ✓ সফল করুন
-                </button>
-                <button type="button" onclick="updateTxStatus('${t.id}', 'বাতিল')" class="py-2 rounded-xl bg-[#2E0F20] border border-[#FB7185]/35 text-[#FB7185] font-bold text-[11.5px]">
-                  ✕ বাতিল করুন
-                </button>
-              </div>
+              ${isPending ? `
+                <div class="space-y-2 pt-0.5">
+                  ${canDispatch ? `
+                    <button type="button" onclick="dispatchTransaction('${safeId}', this)" class="w-full py-2.5 rounded-xl px-btn-purple font-bold text-[12px]">
+                      🚀 API দিয়ে পাঠান (SuccessTopUp)
+                    </button>
+                  ` : ''}
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="updateTxStatus('${safeId}', 'সফল')" class="py-2 rounded-xl bg-[#0F2A1F] border border-[#22C55E]/35 text-[#22C55E] font-bold text-[11.5px]">
+                      ✓ সফল করুন
+                    </button>
+                    <button type="button" onclick="updateTxStatus('${safeId}', 'বাতিল')" class="py-2 rounded-xl bg-[#2E0F20] border border-[#FB7185]/35 text-[#FB7185] font-bold text-[11.5px]">
+                      ↺ বাতিল / রিফান্ড
+                    </button>
+                  </div>
+                </div>
+              ` : `
+                <div class="rounded-xl bg-[#150C28] border border-[#A855F7]/20 py-2 text-center text-[11px] text-[#9C8FB8]">
+                  এই অর্ডারটি ইতিমধ্যেই নিষ্পন্ন (${escHtml(t.status)})
+                </div>
+              `}
             </div>
-          </div>
-        `).join('');
+          </div>`;
+        }).join('');
       }
     }
 
+    async function dispatchTransaction(id, btnEl) {
+      if (!confirm(`আপনি কি নিশ্চিতভাবে "${id}" অর্ডারটি SuccessTopUp API দিয়ে পাঠাতে চান?`)) return;
+      const origText = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerText = 'পাঠানো হচ্ছে...';
+      }
+      const res = await admApi('/api/admin/transaction/dispatch', 'POST', { id });
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.innerHTML = origText;
+      }
+      admToast(res.message || (res.success ? 'API দিয়ে সম্পন্ন হয়েছে!' : 'API ডিসপ্যাচ ব্যর্থ হয়েছে।'));
+      fetchAdminTransactions();
+      refreshAdminData();
+      if (res.success) fetchAdminApiBalance(true);
+    }
+
     async function updateTxStatus(id, status) {
+      if (status === 'বাতিল') {
+        if (!confirm(`আপনি কি "${id}" অর্ডারটি বাতিল করে ইউজারের ওয়ালেটে ব্যালেন্স রিফান্ড করতে চান?`)) return;
+      }
       const res = await admApi('/api/admin/transaction/status', 'POST', { id, status });
+      admToast(res.message || (res.success ? 'আপডেট সম্পন্ন হয়েছে!' : 'আপডেট ব্যর্থ হয়েছে।'));
       if (res.success) {
-        admToast(res.message);
         fetchAdminTransactions();
         refreshAdminData();
       }

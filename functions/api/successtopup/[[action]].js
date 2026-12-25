@@ -1,5 +1,7 @@
 // Cloudflare Pages Function proxy for Success TopUp API
 // Keeps SUCCESSTOPUP_KEY and SUCCESSTOPUP_SECRET secure on the server edge.
+// Only 'drives' catalog lookup is public; balance/recharge/bill-pay/status require a verified Admin session!
+import { ADMIN_COOKIE, verifyToken } from '../../../lib/server.js';
 
 const BASE_URL = 'https://api.successtopup.com/api';
 
@@ -41,6 +43,20 @@ export async function onRequest(context) {
 
   const actionPath = Array.isArray(params.action) ? params.action.join('/') : (params.action || '');
   const url = new URL(request.url);
+
+  // Protect sensitive reseller API actions behind authenticated Admin session
+  if (actionPath !== 'drives') {
+    const adminSession = env.ADMIN_SESSION_SECRET
+      ? await verifyToken(request, ADMIN_COOKIE, env.ADMIN_SESSION_SECRET, true)
+      : null;
+    if (!adminSession) {
+      return json({
+        result: false,
+        authenticated: false,
+        message: 'এই API অ্যাকশন শুধুমাত্র অ্যাডমিনের জন্য সংরক্ষিত!'
+      }, 401);
+    }
+  }
 
   try {
     let endpoint = '';
