@@ -8,7 +8,9 @@ import {
   sha256Hex,
   signToken,
   verifyToken,
-  getSettingsMap
+  getSettingsMap,
+  ensureCatalogSeeded,
+  buildSettingsObject
 } from '../../../lib/server.js';
 
 const MAX_ATTEMPTS = 5;
@@ -107,19 +109,59 @@ export async function onRequest(context) {
     return json({ success: false, authorized: true, staticMode: true, message: 'D1 not bound' }, 200);
   }
 
-  // GET /api/admin/stats
+  // GET /api/admin/stats — 100% real Cloudflare D1 metrics & charts
   if (method === 'GET' && actionPath === 'stats') {
-    const uRow = await env.DB.prepare('SELECT COUNT(*) AS cnt, COALESCE(SUM(wallet_balance), 0) AS bal FROM users').first();
-    const txRow = await env.DB.prepare("SELECT COUNT(*) AS cnt, COALESCE(SUM(amount), 0) AS total FROM transactions WHERE tx_type = 'debit' AND status = 'Completed'").first();
-    const depRow = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM deposits WHERE status = 'Pending'").first();
+    await ensureCatalogSeeded(env.DB);
+    const [uRow, aRow, txAgg, txFail, txDone, depRow, bRow, pRow, topOps, dailyTx] = await Promise.all([
+      env.DB.prepare('SELECT COUNT(*) AS cnt, COALESCE(SUM(wallet_balance), 0) AS bal, COALESCE(SUM(drive_balance), 0) AS dbal FROM users').first(),
+      env.DB.prepare("SELECT COUNT(*) AS cnt FROM users WHERE role IN ('Dealer', 'DGM', 'Sub-Admin')").first(),
+      env.DB.prepare("SELECT COUNT(*) AS cnt, COALESCE(SUM(CASE WHEN tx_type = 'debit' AND status = 'Completed' THEN amount ELSE 0 END), 0) AS rev FROM transactions").first(),
+      env.DB.prepare("SELECT COUNT(*) AS cnt FROM transactions WHERE status IN ('Failed', 'Rejected')").first(),
+      env.DB.prepare("SELECT COUNT(*) AS cnt FROM transactions WHERE status = 'Completed'").first(),
+      env.DB.prepare("SELECT COUNT(*) AS cnt FROM deposits WHERE status = 'Pending'").first(),
+      env.DB.prepare('SELECT COUNT(*) AS cnt FROM bundles').first(),
+      env.DB.prepare('SELECT COUNT(*) AS cnt FROM products').first(),
+      env.DB.prepare("SELECT COALESCE(NULLIF(operator, ''), 'Other') AS op, COUNT(*) AS cnt, COALESCE(SUM(amount), 0) AS total FROM transactions WHERE status = 'Completed' GROUP BY op ORDER BY total DESC LIMIT 5").all(),
+      env.DB.prepare("SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS cnt, COALESCE(SUM(CASE WHEN tx_type = 'debit' AND status = 'Completed' THEN amount ELSE 0 END), 0) AS rev FROM transactions GROUP BY day ORDER BY day DESC LIMIT 7").all()
+    ]);
+
+    const completedCount = Number(txDone?.cnt || 0);
+    const failedCount = Number(txFail?.cnt || 0);
+    const denom = completedCount + failedCount;
+    const successRate = denom > 0 ? Number(((completedCount / denom) * 100).toFixed(1)) : 100;
+
+    const topRaw = topOps?.results || [];
+    const topSum = topRaw.reduce((s, r) => s + Number(r.total || 0), 0);
+    const topServices = topRaw.map(r => ({
+      name: r.op,
+      count: Number(r.cnt || 0),
+      total: Number(r.total || 0),
+      pct: topSum > 0 ? Number(((Number(r.total || 0) / topSum) * 100).toFixed(1)) : 0
+    }));
+
+    const dailySeries = (dailyTx?.results || []).slice().reverse().map(r => ({
+      day: String(r.day || '').slice(5),
+      count: Number(r.cnt || 0),
+      rev: Number(r.rev || 0)
+    }));
+
     return json({
       success: true,
       stats: {
         totalUsers: Number(uRow?.cnt || 0),
+        totalAgents: Number(aRow?.cnt || 0),
         totalUserBalance: Number(uRow?.bal || 0),
-        todayRechargeTotal: Number(txRow?.total || 0),
-        todayRechargeCount: Number(txRow?.cnt || 0),
-        pendingDeposits: Number(depRow?.cnt || 0)
+        totalDriveBalance: Number(uRow?.dbal || 0),
+        todayRechargeTotal: Number(txAgg?.rev || 0),
+        todayRechargeCount: Number(txAgg?.cnt || 0),
+        completedCount,
+        failedCount,
+        successRate,
+        pendingDeposits: Number(depRow?.cnt || 0),
+        totalBundles: Number(bRow?.cnt || 0),
+        totalProducts: Number(pRow?.cnt || 0),
+        topServices,
+        dailySeries
       }
     });
   }
@@ -260,20 +302,13 @@ export async function onRequest(context) {
 
   // GET /api/admin/settings
   if (method === 'GET' && actionPath === 'settings') {
-    const s = await getSettingsMap(env.DB);
+    const s = await buildSettingsObject(env.DB);
     return json({
       success: true,
       settings: {
         ...s,
-        serverName: s.siteName || 'PayxMarket',
-        helpline: s.whatsapp || '01934109081',
-        minRecharge: Number(s.minRecharge || 10),
-        maxRecharge: Number(s.maxRecharge || 5000),
-        minDeposit: Number(s.minDeposit || 20),
-        rechargeMode: s.rechargeMode || 'auto',
-        bkashNumber: s.bkashNumber || '01934109081',
-        nagadNumber: s.nagadNumber || '01934109081',
-        rocketNumber: s.rocketNumber || '01934109081'
+        serverName: s.siteName,
+        helpline: s.whatsapp
       }
     });
   }
@@ -288,7 +323,123 @@ export async function onRequest(context) {
         "INSERT INTO settings (key, value, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')"
       ).bind(dbKey, String(v)).run();
     }
-    return json({ success: true, message: 'সার্ভার সেটিংস D1 ডাটাবেসে সংরক্ষিত হয়েছে!' });
+    const updated = await buildSettingsObject(env.DB);
+    return json({ success: true, message: 'সার্ভার সেটিংস D1 ডাটাবেসে সংরক্ষিত হয়েছে!', settings: updated });
+  }
+
+  // POST /api/admin/notice — Real D1 Notice & Marquee Control
+  if (method === 'POST' && actionPath === 'notice') {
+    const body = await request.json().catch(() => ({}));
+    const pairs = [
+      ['marqueeText', String(body.title ?? '').trim()],
+      ['noticeBannerTitle', String(body.bannerTitle ?? '').trim()],
+      ['noticeDetails', String(body.details ?? '').trim()],
+      ['whatsapp', String(body.whatsapp ?? '').trim()]
+    ];
+    for (const [k, v] of pairs) {
+      if (!v && k !== 'noticeDetails') continue;
+      await env.DB.prepare(
+        "INSERT INTO settings (key, value, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')"
+      ).bind(k, v).run();
+    }
+    return json({ success: true, message: 'নোটিশ সফলভাবে লাইভ ডাটাবেসে আপডেট হয়েছে!' });
+  }
+
+  // GET /api/admin/bundles
+  if (method === 'GET' && actionPath === 'bundles') {
+    await ensureCatalogSeeded(env.DB);
+    const { results } = await env.DB.prepare(
+      'SELECT id, op, title, price, validity, cashback, created_at FROM bundles ORDER BY created_at DESC'
+    ).all();
+    return json({
+      success: true,
+      bundles: (results || []).map(b => ({
+        id: b.id,
+        op: b.op,
+        title: b.title,
+        price: Number(b.price || 0),
+        validity: b.validity || '৩০ দিন',
+        cashback: b.cashback || ''
+      }))
+    });
+  }
+
+  // POST /api/admin/bundle/save
+  if (method === 'POST' && actionPath === 'bundle/save') {
+    const body = await request.json().catch(() => ({}));
+    const title = String(body.title || '').trim();
+    const price = parseFloat(body.price);
+    if (!title || isNaN(price) || price <= 0) {
+      return json({ success: false, message: 'সঠিক বান্ডেল টাইটেল ও মূল্য দিন।' }, 400);
+    }
+    const id = String(body.id || '').trim() || `b_${Date.now().toString(36)}`;
+    const op = String(body.op || 'সকল অপারেটর').trim();
+    const validity = String(body.validity || '৩০ দিন').trim();
+    const cashback = String(body.cashback || '').trim();
+
+    await env.DB.prepare(
+      `INSERT INTO bundles (id, op, title, price, validity, cashback)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET op = excluded.op, title = excluded.title, price = excluded.price, validity = excluded.validity, cashback = excluded.cashback`
+    ).bind(id, op, title, price, validity, cashback).run();
+    return json({ success: true, message: 'বান্ডেল সফলভাবে লাইভ ডাটাবেসে সংরক্ষিত হয়েছে!', id });
+  }
+
+  // POST /api/admin/bundle/delete
+  if (method === 'POST' && actionPath === 'bundle/delete') {
+    const body = await request.json().catch(() => ({}));
+    const id = String(body.id || '').trim();
+    if (!id) return json({ success: false, message: 'বান্ডেল আইডি পাওয়া যায়নি।' }, 400);
+    await env.DB.prepare('DELETE FROM bundles WHERE id = ?').bind(id).run();
+    return json({ success: true, message: 'বান্ডেল লাইভ ডাটাবেস থেকে মুছে ফেলা হয়েছে!' });
+  }
+
+  // GET /api/admin/products
+  if (method === 'GET' && actionPath === 'products') {
+    await ensureCatalogSeeded(env.DB);
+    const { results } = await env.DB.prepare(
+      'SELECT id, name, category, emoji, price, stock, created_at FROM products ORDER BY created_at DESC'
+    ).all();
+    const products = (results || []).map(p => ({
+      id: p.id,
+      name: p.name,
+      category: p.category || 'Gadgets',
+      emoji: p.emoji || '📦',
+      price: Number(p.price || 0),
+      stock: Number(p.stock || 0)
+    }));
+    const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
+    return json({ success: true, products, categories });
+  }
+
+  // POST /api/admin/product/save
+  if (method === 'POST' && actionPath === 'product/save') {
+    const body = await request.json().catch(() => ({}));
+    const name = String(body.name || '').trim();
+    const price = parseFloat(body.price);
+    if (!name || isNaN(price) || price <= 0) {
+      return json({ success: false, message: 'সঠিক প্রোডাক্ট নাম ও মূল্য দিন।' }, 400);
+    }
+    const id = String(body.id || '').trim() || `p_${Date.now().toString(36)}`;
+    const category = String(body.category || 'Gadgets').trim();
+    const emoji = String(body.emoji || '📦').trim();
+    const stock = Math.max(0, parseInt(body.stock ?? 0, 10) || 0);
+
+    await env.DB.prepare(
+      `INSERT INTO products (id, name, category, emoji, price, stock)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET name = excluded.name, category = excluded.category, emoji = excluded.emoji, price = excluded.price, stock = excluded.stock`
+    ).bind(id, name, category, emoji, price, stock).run();
+    return json({ success: true, message: 'প্রোডাক্ট সফলভাবে লাইভ ডাটাবেসে সংরক্ষিত হয়েছে!', id });
+  }
+
+  // POST /api/admin/product/delete
+  if (method === 'POST' && actionPath === 'product/delete') {
+    const body = await request.json().catch(() => ({}));
+    const id = String(body.id || '').trim();
+    if (!id) return json({ success: false, message: 'প্রোডাক্ট আইডি পাওয়া যায়নি।' }, 400);
+    await env.DB.prepare('DELETE FROM products WHERE id = ?').bind(id).run();
+    return json({ success: true, message: 'প্রোডাক্ট লাইভ ডাটাবেস থেকে মুছে ফেলা হয়েছে!' });
   }
 
   // GET /api/admin/webhook-info
@@ -300,6 +451,5 @@ export async function onRequest(context) {
     });
   }
 
-  // Remaining catalog tabs fall back gracefully
-  return json({ success: false, authorized: true, staticMode: true, message: 'Static cloud mode' }, 200);
+  return json({ success: false, message: 'Admin API route not found' }, 404);
 }

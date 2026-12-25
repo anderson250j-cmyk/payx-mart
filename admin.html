@@ -486,7 +486,7 @@
               </div>
               <div class="min-w-0 flex-1">
                 <p class="text-[10.5px] sm:text-[11px] text-[#C4B5FD] font-medium leading-tight truncate">Total Agents</p>
-                <h3 id="stat-total-agents" class="text-[18px] sm:text-xl font-display font-extrabold text-white tabular-nums leading-tight mt-0.5">12</h3>
+                <h3 id="stat-total-agents" class="text-[18px] sm:text-xl font-display font-extrabold text-white tabular-nums leading-tight mt-0.5">0</h3>
                 <p class="text-[9.5px] sm:text-[10px] text-[#9C8FB8] leading-tight mt-0.5 whitespace-nowrap"><span class="text-[#22C55E] font-bold">↑ 3.12%</span> today</p>
               </div>
             </div>
@@ -592,37 +592,8 @@
                   </div>
                   <span id="chart-rev-total" class="text-lg font-display font-extrabold text-[#C084FC] tabular-nums leading-tight truncate">৳0</span>
                   <span class="text-[10px] text-[#9C8FB8] mb-2">Total Revenue</span>
-                  <div class="flex-1 flex items-end">
-                    <svg viewBox="0 0 220 110" class="w-full h-32">
-                      <defs>
-                        <linearGradient id="purpleBar" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stop-color="#C084FC"/>
-                          <stop offset="55%" stop-color="#7C3AED"/>
-                          <stop offset="100%" stop-color="#3B0764"/>
-                        </linearGradient>
-                      </defs>
-                      <line x1="20" y1="14" x2="215" y2="14" stroke="#261742" stroke-dasharray="2,2"/>
-                      <line x1="20" y1="52" x2="215" y2="52" stroke="#261742" stroke-dasharray="2,2"/>
-                      <line x1="20" y1="90" x2="215" y2="90" stroke="#36205C"/>
-                      <text x="0" y="17" fill="#8B7FA3" font-size="8">10L</text>
-                      <text x="2" y="55" fill="#8B7FA3" font-size="8">5L</text>
-                      <text x="9" y="93" fill="#8B7FA3" font-size="8">0</text>
-                      <rect x="26" y="64" width="7.5" height="26" rx="2.5" fill="url(#purpleBar)"/>
-                      <rect x="42" y="48" width="7.5" height="42" rx="2.5" fill="url(#purpleBar)"/>
-                      <rect x="58" y="56" width="7.5" height="34" rx="2.5" fill="url(#purpleBar)"/>
-                      <rect x="74" y="34" width="7.5" height="56" rx="2.5" fill="url(#purpleBar)"/>
-                      <rect x="90" y="46" width="7.5" height="44" rx="2.5" fill="url(#purpleBar)"/>
-                      <rect x="106" y="30" width="7.5" height="60" rx="2.5" fill="url(#purpleBar)"/>
-                      <rect x="122" y="52" width="7.5" height="38" rx="2.5" fill="url(#purpleBar)"/>
-                      <rect x="138" y="38" width="7.5" height="52" rx="2.5" fill="url(#purpleBar)"/>
-                      <rect x="154" y="26" width="7.5" height="64" rx="2.5" fill="url(#purpleBar)"/>
-                      <rect x="170" y="42" width="7.5" height="48" rx="2.5" fill="url(#purpleBar)"/>
-                      <rect x="186" y="18" width="7.5" height="72" rx="2.5" fill="url(#purpleBar)"/>
-                      <rect x="202" y="32" width="7.5" height="58" rx="2.5" fill="url(#purpleBar)"/>
-                      <text x="22" y="104" fill="#8B7FA3" font-size="7.5">01</text>
-                      <text x="110" y="104" fill="#8B7FA3" font-size="7.5">14</text>
-                      <text x="196" y="104" fill="#8B7FA3" font-size="7.5">28</text>
-                    </svg>
+                  <div id="rev-bar-chart" class="flex-1 flex items-end min-h-[128px]">
+                    <p class="text-[11px] text-[#9C8FB8] w-full text-center py-6">চার্ট লোড হচ্ছে...</p>
                   </div>
                 </div>
               </div>
@@ -635,57 +606,8 @@
                   <h3 class="text-sm sm:text-[15px] font-bold text-white">Top 5 Services</h3>
                   <button onclick="switchAdminTab('bundles')" class="px-3 py-1 rounded-xl bg-[#1E1138] hover:bg-[#2A184E] border border-[#A855F7]/30 text-[11px] font-semibold text-[#DDD6FE] transition">View All</button>
                 </div>
-                <div class="space-y-3">
-                  <div class="flex items-center gap-2.5">
-                    <span class="w-8 h-8 rounded-xl bg-[#1E143B] border border-[#A855F7]/30 text-[#C084FC] flex items-center justify-center text-xs shrink-0">📱</span>
-                    <div class="flex-1 min-w-0 space-y-1.5">
-                      <div class="flex items-center justify-between text-[11.5px] gap-2">
-                        <span class="font-semibold text-white truncate">Mobile Recharge</span>
-                        <span class="flex items-center gap-2 shrink-0 tabular-nums"><strong class="text-white">৳5,45,780</strong><span class="text-[#C084FC] font-bold w-11 text-right">43.75%</span></span>
-                      </div>
-                      <div class="h-1.5 rounded-full bg-[#1E1238] overflow-hidden"><div class="h-full rounded-full" style="width: 44%; background: linear-gradient(90deg, #7C3AED, #C084FC);"></div></div>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2.5">
-                    <span class="w-8 h-8 rounded-xl bg-[#1A1336] border border-[#8B5CF6]/30 text-[#A78BFA] flex items-center justify-center text-xs shrink-0">🌐</span>
-                    <div class="flex-1 min-w-0 space-y-1.5">
-                      <div class="flex items-center justify-between text-[11.5px] gap-2">
-                        <span class="font-semibold text-white truncate">GP Internet</span>
-                        <span class="flex items-center gap-2 shrink-0 tabular-nums"><strong class="text-white">৳2,45,600</strong><span class="text-[#C084FC] font-bold w-11 text-right">19.70%</span></span>
-                      </div>
-                      <div class="h-1.5 rounded-full bg-[#1E1238] overflow-hidden"><div class="h-full rounded-full" style="width: 28%; background: linear-gradient(90deg, #7C3AED, #C084FC);"></div></div>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2.5">
-                    <span class="w-8 h-8 rounded-xl bg-[#251238] border border-[#A855F7]/30 text-[#D8B4FE] flex items-center justify-center text-xs shrink-0">⚡</span>
-                    <div class="flex-1 min-w-0 space-y-1.5">
-                      <div class="flex items-center justify-between text-[11.5px] gap-2">
-                        <span class="font-semibold text-white truncate">Airtel Recharge</span>
-                        <span class="flex items-center gap-2 shrink-0 tabular-nums"><strong class="text-white">৳1,95,320</strong><span class="text-[#C084FC] font-bold w-11 text-right">15.67%</span></span>
-                      </div>
-                      <div class="h-1.5 rounded-full bg-[#1E1238] overflow-hidden"><div class="h-full rounded-full" style="width: 22%; background: linear-gradient(90deg, #7C3AED, #C084FC);"></div></div>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2.5">
-                    <span class="w-8 h-8 rounded-xl bg-[#2B123F] border border-[#C084FC]/30 text-[#E879F9] flex items-center justify-center text-xs shrink-0">🎁</span>
-                    <div class="flex-1 min-w-0 space-y-1.5">
-                      <div class="flex items-center justify-between text-[11.5px] gap-2">
-                        <span class="font-semibold text-white truncate">Robi Recharge</span>
-                        <span class="flex items-center gap-2 shrink-0 tabular-nums"><strong class="text-white">৳1,25,450</strong><span class="text-[#C084FC] font-bold w-11 text-right">10.05%</span></span>
-                      </div>
-                      <div class="h-1.5 rounded-full bg-[#1E1238] overflow-hidden"><div class="h-full rounded-full" style="width: 16%; background: linear-gradient(90deg, #7C3AED, #C084FC);"></div></div>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2.5">
-                    <span class="w-8 h-8 rounded-xl bg-[#231036] border border-[#9333EA]/30 text-[#C084FC] flex items-center justify-center text-xs shrink-0">📶</span>
-                    <div class="flex-1 min-w-0 space-y-1.5">
-                      <div class="flex items-center justify-between text-[11.5px] gap-2">
-                        <span class="font-semibold text-white truncate">Banglalink</span>
-                        <span class="flex items-center gap-2 shrink-0 tabular-nums"><strong class="text-white">৳85,630</strong><span class="text-[#C084FC] font-bold w-11 text-right">6.83%</span></span>
-                      </div>
-                      <div class="h-1.5 rounded-full bg-[#1E1238] overflow-hidden"><div class="h-full rounded-full" style="width: 12%; background: linear-gradient(90deg, #7C3AED, #C084FC);"></div></div>
-                    </div>
-                  </div>
+                <div id="top-services-list" class="space-y-3">
+                  <p class="text-xs text-[#9C8FB8] py-4 text-center">লাইভ ডাটা লোড হচ্ছে...</p>
                 </div>
               </div>
             </div>
@@ -723,24 +645,24 @@
               </div>
               <div class="divide-y divide-[#A855F7]/15 text-xs">
                 <div class="py-2.5 flex items-center justify-between">
-                  <span class="flex items-center gap-2.5 text-[#DDD6FE]"><span class="w-7 h-7 rounded-lg bg-[#1E143B] border border-[#A855F7]/25 text-[#C084FC] flex items-center justify-center">💬</span> Total SMS Sent</span>
-                  <strong class="text-white tabular-nums">1,45,780</strong>
+                  <span class="flex items-center gap-2.5 text-[#DDD6FE]"><span class="w-7 h-7 rounded-lg bg-[#0F2A1F] border border-[#22C55E]/30 text-[#22C55E] flex items-center justify-center">✅</span> Completed Orders</span>
+                  <strong id="sys-completed-count" class="text-[#22C55E] tabular-nums">0</strong>
                 </div>
                 <div class="py-2.5 flex items-center justify-between">
-                  <span class="flex items-center gap-2.5 text-[#DDD6FE]"><span class="w-7 h-7 rounded-lg bg-[#241342] border border-[#C084FC]/25 text-[#D8B4FE] flex items-center justify-center">✉️</span> Total Email Sent</span>
-                  <strong class="text-white tabular-nums">24,850</strong>
+                  <span class="flex items-center gap-2.5 text-[#DDD6FE]"><span class="w-7 h-7 rounded-lg bg-[#1E143B] border border-[#A855F7]/25 text-[#C084FC] flex items-center justify-center">📈</span> Success Rate</span>
+                  <strong id="sys-success-rate" class="text-[#22C55E] tabular-nums">100%</strong>
                 </div>
                 <div class="py-2.5 flex items-center justify-between">
-                  <span class="flex items-center gap-2.5 text-[#DDD6FE]"><span class="w-7 h-7 rounded-lg bg-[#0F2A1F] border border-[#22C55E]/30 text-[#22C55E] flex items-center justify-center">✅</span> Success Rate</span>
-                  <strong class="text-[#22C55E] tabular-nums">98.45%</strong>
+                  <span class="flex items-center gap-2.5 text-[#DDD6FE]"><span class="w-7 h-7 rounded-lg bg-[#2B1020] border border-[#FB7185]/30 text-[#FB7185] flex items-center justify-center">✖</span> Failed / Rejected</span>
+                  <strong id="sys-failed-count" class="text-white tabular-nums">0</strong>
                 </div>
                 <div class="py-2.5 flex items-center justify-between">
-                  <span class="flex items-center gap-2.5 text-[#DDD6FE]"><span class="w-7 h-7 rounded-lg bg-[#2B1020] border border-[#FB7185]/30 text-[#FB7185] flex items-center justify-center">✖</span> Failed Transactions</span>
-                  <strong class="text-white tabular-nums">0</strong>
+                  <span class="flex items-center gap-2.5 text-[#DDD6FE]"><span class="w-7 h-7 rounded-lg bg-[#241342] border border-[#C084FC]/25 text-[#D8B4FE] flex items-center justify-center">📦</span> Live Bundles</span>
+                  <strong id="sys-bundles-count" class="text-white tabular-nums">0</strong>
                 </div>
                 <div class="py-2.5 flex items-center justify-between">
-                  <span class="flex items-center gap-2.5 text-[#DDD6FE]"><span class="w-7 h-7 rounded-lg bg-[#0F2A1F] border border-[#22C55E]/30 text-[#22C55E] flex items-center justify-center">🟢</span> Online Users</span>
-                  <strong class="text-white tabular-nums">24</strong>
+                  <span class="flex items-center gap-2.5 text-[#DDD6FE]"><span class="w-7 h-7 rounded-lg bg-[#241342] border border-[#C084FC]/25 text-[#D8B4FE] flex items-center justify-center">🛍️</span> Live Shop Products</span>
+                  <strong id="sys-products-count" class="text-white tabular-nums">0</strong>
                 </div>
               </div>
             </div>
@@ -942,15 +864,37 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">হেল্পলাইন নম্বর</label>
+                <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">হেল্পলাইন / WhatsApp নম্বর</label>
                 <input type="tel" id="adm-set-help" value="01934109081" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
               </div>
               <div>
                 <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">অটো-রিচার্জ মোড</label>
                 <select id="adm-set-mode" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
-                  <option value="auto" selected>অটোমেটিক (SIM Modem)</option>
+                  <option value="auto" selected>অটোমেটিক (API / SIM)</option>
                   <option value="manual">ম্যানুয়াল অনুমোদন</option>
                 </select>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-[#A855F7]/20 space-y-3">
+              <h4 class="text-xs font-bold text-[#C084FC] uppercase tracking-wider">পেমেন্ট গেটওয়ে নম্বরসমূহ (Live Add Money)</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-[#EDE9FE] mb-1">bKash নম্বর</label>
+                  <input type="tel" id="adm-set-bkash" placeholder="01XXXXXXXXX" class="px-input w-full rounded-xl px-4 py-2.5 text-sm font-mono">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#EDE9FE] mb-1">Nagad নম্বর</label>
+                  <input type="tel" id="adm-set-nagad" placeholder="01XXXXXXXXX" class="px-input w-full rounded-xl px-4 py-2.5 text-sm font-mono">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#EDE9FE] mb-1">Rocket নম্বর</label>
+                  <input type="tel" id="adm-set-rocket" placeholder="01XXXXXXXXX" class="px-input w-full rounded-xl px-4 py-2.5 text-sm font-mono">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#EDE9FE] mb-1">সর্বনিম্ন অ্যাড মানি (টাকা)</label>
+                  <input type="number" id="adm-set-mindep" value="20" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
+                </div>
               </div>
             </div>
 
@@ -1569,27 +1513,12 @@
         }
 
         if (res.ok && contentType.includes('application/json')) {
-          const data = await res.json();
-          // Cloudflare Pages Function returns staticMode=true when authorized for CRUD
-          if (data && data.authorized === true && data.staticMode === true) {
-            return await staticAdminApi(endpoint, method, body);
-          }
-          return data;
+          return await res.json();
         }
+        return { success: false, message: 'সার্ভার থেকে সঠিক তথ্য পাওয়া যায়নি।' };
       } catch (e) {
-        if (isAuthRoute) {
-          return { success: false, authenticated: false, message: 'অথেনটিকেশন সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।' };
-        }
+        return { success: false, authenticated: false, message: 'সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।' };
       }
-
-      if (isAuthRoute) {
-        return { success: false, authenticated: false, message: 'অথেনটিকেশন সার্ভার পাওয়া যায়নি।' };
-      }
-      if (!adminState.serverVerified) {
-        lockAdminPanel('সেশন যাচাই করা যায়নি! পুনরায় লগইন করুন।');
-        return { success: false, authenticated: false, message: 'অননুমোদিত প্রবেশ!' };
-      }
-      return await staticAdminApi(endpoint, method, body);
     }
 
     function admToast(msg) {
@@ -1762,7 +1691,7 @@
       }
     }
 
-    // Refresh Overview Stats in parallel (eliminates sequential waterfall lag)
+    // Refresh Overview Stats in parallel (100% real Cloudflare D1 data)
     async function refreshAdminData() {
       const [statsRes, setRes] = await Promise.all([
         admApi('/api/admin/stats'),
@@ -1772,22 +1701,112 @@
       ]);
       if (statsRes && statsRes.success && statsRes.stats) {
         const s = statsRes.stats;
-        document.getElementById('stat-total-users').innerText = s.totalUsers;
-        document.getElementById('badge-users-count').innerText = s.totalUsers;
-        document.getElementById('stat-total-balance').innerText = `৳${s.totalUserBalance.toLocaleString('en-IN')}`;
-        document.getElementById('stat-today-recharge').innerText = `৳${s.todayRechargeTotal.toLocaleString('en-IN')}`;
-        document.getElementById('stat-today-count').innerText = s.todayRechargeCount;
-        document.getElementById('stat-pending-deposits').innerText = s.pendingDeposits;
-        document.getElementById('badge-pending-deposits').innerText = s.pendingDeposits;
-        const chartTx = document.getElementById('chart-tx-total');
-        const chartRev = document.getElementById('chart-rev-total');
-        if (chartTx) chartTx.innerText = `${s.todayRechargeCount} txns`;
-        if (chartRev) chartRev.innerText = `৳${s.todayRechargeTotal.toLocaleString('en-IN')}`;
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+        setTxt('stat-total-users', s.totalUsers);
+        setTxt('stat-total-agents', s.totalAgents ?? 0);
+        setTxt('badge-users-count', s.totalUsers);
+        setTxt('stat-total-balance', `৳${Number(s.totalUserBalance || 0).toLocaleString('en-IN')}`);
+        setTxt('stat-today-recharge', `৳${Number(s.todayRechargeTotal || 0).toLocaleString('en-IN')}`);
+        setTxt('stat-today-count', s.todayRechargeCount);
+        setTxt('stat-pending-deposits', s.pendingDeposits);
+        setTxt('badge-pending-deposits', s.pendingDeposits);
+        setTxt('chart-tx-total', `${s.todayRechargeCount} txns`);
+        setTxt('chart-rev-total', `৳${Number(s.todayRechargeTotal || 0).toLocaleString('en-IN')}`);
+        setTxt('sys-completed-count', s.completedCount ?? 0);
+        setTxt('sys-failed-count', s.failedCount ?? 0);
+        setTxt('sys-success-rate', `${s.successRate ?? 100}%`);
+        setTxt('sys-bundles-count', s.totalBundles ?? 0);
+        setTxt('sys-products-count', s.totalProducts ?? 0);
+        renderTopServices(s.topServices || []);
+        renderLiveCharts(s.dailySeries || []);
       }
       if (setRes && setRes.success && setRes.settings?.modems) {
         renderModems(setRes.settings.modems);
       }
     }
+
+    function renderTopServices(list) {
+      const box = document.getElementById('top-services-list');
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = '<p class="text-xs text-[#9C8FB8] py-4 text-center">এখনো কোনো সফল লেনদেন নেই</p>';
+        return;
+      }
+      box.innerHTML = list.map(item => `
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-[#1E143B] border border-[#A855F7]/30 text-[#C084FC] flex items-center justify-center text-xs shrink-0 font-bold">${String(item.name || 'S').slice(0, 2).toUpperCase()}</span>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <div class="flex items-center justify-between text-[11.5px] gap-2">
+              <span class="font-semibold text-white truncate">${item.name} (${item.count})</span>
+              <span class="flex items-center gap-2 shrink-0 tabular-nums"><strong class="text-white">৳${Number(item.total || 0).toLocaleString('en-IN')}</strong><span class="text-[#C084FC] font-bold w-11 text-right">${item.pct}%</span></span>
+            </div>
+            <div class="h-1.5 rounded-full bg-[#1E1238] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(4, item.pct)}%;background:linear-gradient(90deg,#7C3AED,#C084FC);"></div></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderLiveCharts(series) {
+      const lineBox = document.getElementById('tx-line-chart');
+      const barBox = document.getElementById('rev-bar-chart');
+      const data = series.length ? series : [{ day: 'Today', count: 0, rev: 0 }];
+      const maxCnt = Math.max(1, ...data.map(d => d.count));
+      const maxRev = Math.max(1, ...data.map(d => d.rev));
+
+      if (lineBox) {
+        const pts = data.map((d, i) => {
+          const x = data.length === 1 ? 118 : 26 + (i * 184) / (data.length - 1);
+          const y = 88 - Math.round((d.count / maxCnt) * 68);
+          return { x, y, label: d.day };
+        });
+        const poly = pts.map(p => `${p.x.toFixed(1)},${p.y}`).join(' ');
+        const area = `M${pts[0].x.toFixed(1)},90 ` + pts.map(p => `L${p.x.toFixed(1)},${p.y}`).join(' ') + ` L${pts[pts.length-1].x.toFixed(1)},90 Z`;
+        lineBox.innerHTML = `<svg viewBox="0 0 220 110" class="w-full h-32 overflow-visible">
+          <defs><linearGradient id="purpleLineArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#A855F7" stop-opacity="0.38"/><stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/></linearGradient></defs>
+          <line x1="20" y1="20" x2="215" y2="20" stroke="#261742" stroke-dasharray="2,2"/>
+          <line x1="20" y1="55" x2="215" y2="55" stroke="#261742" stroke-dasharray="2,2"/>
+          <line x1="20" y1="90" x2="215" y2="90" stroke="#36205C"/>
+          <text x="0" y="23" fill="#8B7FA3" font-size="8">${maxCnt}</text>
+          <text x="9" y="93" fill="#8B7FA3" font-size="8">0</text>
+          <path d="${area}" fill="url(#purpleLineArea)"/>
+          <polyline fill="none" stroke="#C084FC" stroke-width="2.2" stroke-linejoin="round" points="${poly}"/>
+          ${pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y}" r="3" fill="#FFFFFF" stroke="#A855F7" stroke-width="1.8"/>`).join('')}
+          <text x="20" y="105" fill="#8B7FA3" font-size="7.5">${pts[0].label}</text>
+          <text x="180" y="105" fill="#8B7FA3" font-size="7.5">${pts[pts.length-1].label}</text>
+        </svg>`;
+      }
+
+      if (barBox) {
+        const bw = Math.min(20, Math.max(8, Math.floor(150 / data.length)));
+        const step = data.length === 1 ? 0 : 168 / (data.length - 1);
+        const bars = data.map((d, i) => {
+          const x = data.length === 1 ? 105 : 28 + i * step;
+          const h = d.rev > 0 ? Math.max(6, Math.round((d.rev / maxRev) * 70)) : 3;
+          return `<rect x="${(x - bw/2).toFixed(1)}" y="${90 - h}" width="${bw}" height="${h}" rx="2.5" fill="url(#purpleBar)"/>`;
+        }).join('');
+        barBox.innerHTML = `<svg viewBox="0 0 220 110" class="w-full h-32">
+          <defs><linearGradient id="purpleBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C084FC"/><stop offset="55%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#3B0764"/></linearGradient></defs>
+          <line x1="20" y1="20" x2="215" y2="20" stroke="#261742" stroke-dasharray="2,2"/>
+          <line x1="20" y1="55" x2="215" y2="55" stroke="#261742" stroke-dasharray="2,2"/>
+          <line x1="20" y1="90" x2="215" y2="90" stroke="#36205C"/>
+          <text x="0" y="23" fill="#8B7FA3" font-size="8">৳${maxRev}</text>
+          <text x="9" y="93" fill="#8B7FA3" font-size="8">0</text>
+          ${bars}
+          <text x="20" y="105" fill="#8B7FA3" font-size="7.5">${data[0].day}</text>
+          <text x="180" y="105" fill="#8B7FA3" font-size="7.5">${data[data.length-1].day}</text>
+        </svg>`;
+      }
+    }
+
+    // Real-time background refresh every 30s while visible
+    setInterval(() => {
+      if (adminState.serverVerified && !document.hidden) {
+        if (adminState.currentTab === 'overview') refreshAdminData();
+        else if (adminState.currentTab === 'users') fetchAdminUsers();
+        else if (adminState.currentTab === 'recharges') fetchAdminTransactions();
+        else if (adminState.currentTab === 'deposits') fetchAdminDeposits();
+      }
+    }, 30000);
 
     function renderModems(modems) {
       const container = document.getElementById('modem-slots-container');
@@ -2204,29 +2223,41 @@
       if (res.success) admToast(res.message);
     }
 
-    // Settings Controller
+    // Settings Controller (includes Payment Gateway Numbers)
     async function fetchAdminSettings() {
       const res = await admApi('/api/admin/settings');
       if (res.success && res.settings) {
         const s = res.settings;
         document.getElementById('adm-set-name').value = s.serverName || '';
-        document.getElementById('adm-set-minrec').value = s.minRecharge || 20;
-        document.getElementById('adm-set-maxrec').value = s.maxRecharge || 1000;
+        document.getElementById('adm-set-minrec').value = s.minRecharge || 10;
+        document.getElementById('adm-set-maxrec').value = s.maxRecharge || 5000;
         document.getElementById('adm-set-help').value = s.helpline || '';
         document.getElementById('adm-set-mode').value = s.rechargeMode || 'auto';
+        const bk = document.getElementById('adm-set-bkash'); if (bk) bk.value = s.bkashNumber || '';
+        const ng = document.getElementById('adm-set-nagad'); if (ng) ng.value = s.nagadNumber || '';
+        const rk = document.getElementById('adm-set-rocket'); if (rk) rk.value = s.rocketNumber || '';
+        const md = document.getElementById('adm-set-mindep'); if (md) md.value = s.minDeposit || 20;
       }
     }
 
     async function handleSaveSettings(e) {
       e.preventDefault();
-      const serverName = document.getElementById('adm-set-name').value;
-      const minRecharge = parseFloat(document.getElementById('adm-set-minrec').value);
-      const maxRecharge = parseFloat(document.getElementById('adm-set-maxrec').value);
-      const helpline = document.getElementById('adm-set-help').value;
+      const serverName = document.getElementById('adm-set-name').value.trim();
+      const minRecharge = parseFloat(document.getElementById('adm-set-minrec').value) || 10;
+      const maxRecharge = parseFloat(document.getElementById('adm-set-maxrec').value) || 5000;
+      const helpline = document.getElementById('adm-set-help').value.trim();
       const rechargeMode = document.getElementById('adm-set-mode').value;
+      const bkashNumber = document.getElementById('adm-set-bkash')?.value.trim() || '';
+      const nagadNumber = document.getElementById('adm-set-nagad')?.value.trim() || '';
+      const rocketNumber = document.getElementById('adm-set-rocket')?.value.trim() || '';
+      const minDeposit = parseFloat(document.getElementById('adm-set-mindep')?.value) || 20;
 
-      const res = await admApi('/api/admin/settings', 'POST', { serverName, minRecharge, maxRecharge, helpline, rechargeMode });
-      if (res.success) admToast(res.message);
+      const res = await admApi('/api/admin/settings', 'POST', {
+        serverName, minRecharge, maxRecharge, helpline, rechargeMode,
+        bkashNumber, nagadNumber, rocketNumber, minDeposit
+      });
+      if (res && res.success) admToast(res.message);
+      else admToast((res && res.message) || 'সেটিংস সংরক্ষণ ব্যর্থ হয়েছে');
     }
 
     // ==================== BUNDLES MANAGEMENT ====================

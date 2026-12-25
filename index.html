@@ -7235,44 +7235,58 @@
       return { success: false, message: 'সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে' };
     }
 
-    // Bootstrap Server Data (Loads everything from database.json)
+    // Bootstrap Server Data — REAL Cloudflare D1 (/api/bootstrap) with ZERO fake users or fake ledger
     async function bootstrapServerData() {
       const data = await apiRequest('/api/bootstrap');
       if (data && data.success) {
-        if (data.settings) appState.settings = data.settings;
-        if (data.operators) appState.operators = data.operators;
-        if (data.bundles) appState.bundles = data.bundles;
-        if (data.products) appState.products = data.products;
-        if (data.shopCategories) appState.shopCategories = data.shopCategories;
-        if (data.ledger) appState.ledger = data.ledger;
-        if (data.users) appState.users = data.users;
-        if (data.metrics) appState.metrics = data.metrics;
-        if (data.specialOffers) appState.specialOffers = data.specialOffers;
-        if (data.announcements) appState.announcements = data.announcements;
+        if (data.settings) {
+          appState.settings = { ...appState.settings, ...data.settings };
+          // Sync live payment numbers edited from Admin Panel
+          paymentGatewayInfo = {
+            bkashNumber: data.settings.bkashNumber || paymentGatewayInfo.bkashNumber,
+            nagadNumber: data.settings.nagadNumber || paymentGatewayInfo.nagadNumber,
+            rocketNumber: data.settings.rocketNumber || paymentGatewayInfo.rocketNumber,
+            minDeposit: Number(data.settings.minDeposit || paymentGatewayInfo.minDeposit || 20)
+          };
+          if (typeof updateGatewayNumberUI === 'function') updateGatewayNumberUI();
+        }
+        if (data.notice) {
+          appState.notice = data.notice;
+          if (data.notice.title) appState.marqueeText = data.notice.title;
+        }
+        if (Array.isArray(data.bundles)) appState.bundles = data.bundles;
+        if (Array.isArray(data.products)) appState.products = data.products;
+        if (Array.isArray(data.shopCategories)) appState.shopCategories = data.shopCategories;
+        if (Array.isArray(data.operators)) appState.operators = data.operators;
 
         if (appState.settings.marqueeText) {
           appState.marqueeText = appState.settings.marqueeText;
         }
 
         if (appState.settings.whatsapp) {
+          const cleanWa = String(appState.settings.whatsapp).replace(/\D/g, '');
+          const waHref = cleanWa.startsWith('88') ? cleanWa : ('88' + cleanWa.replace(/^0/, '0'));
           const waBtn = document.querySelector('.whatsapp-fab');
-          if (waBtn) waBtn.href = `https://wa.me/${appState.settings.whatsapp}?text=Hello%20PayX.Market%20Support!`;
+          if (waBtn && cleanWa) waBtn.href = `https://wa.me/${waHref}?text=Hello%20PayX.Market%20Support!`;
         }
 
-        if (appState.metrics) {
-          const revEl = document.getElementById('admin-total-rev');
-          const profEl = document.getElementById('admin-net-profit');
-          const usersEl = document.getElementById('admin-active-users');
-          if (revEl && appState.metrics.totalRevenue) revEl.textContent = `৳${appState.metrics.totalRevenue.toLocaleString()}`;
-          if (profEl && appState.metrics.netProfit) profEl.textContent = `৳${appState.metrics.netProfit.toLocaleString()}`;
-          if (usersEl && appState.metrics.activeUsers) usersEl.textContent = appState.metrics.activeUsers.toLocaleString();
+        // Update Notice Modal content live if elements exist
+        if (data.notice) {
+          const nt = document.getElementById('modal-notification');
+          if (nt) {
+            const h = nt.querySelector('h4, .notice-modal-title');
+            const p = nt.querySelector('p, .notice-modal-body');
+            if (h && data.notice.bannerTitle) h.textContent = data.notice.bannerTitle;
+            if (p && data.notice.details) p.textContent = data.notice.details;
+          }
         }
 
-        // Do NOT overwrite profile with demo database.json user — real user data comes from /api/auth/me or Google Sign-In
+        // NEVER inject fake demo users or fake demo ledger! Real user & orders come from /api/auth/me & /api/orders/my.
         if (!cloudUserAuthed && !hasPendingAuthHint()) {
           appState.walletBalance = 0;
           appState.rewardCoins = 0;
           appState.totalCashback = 0;
+          appState.ledger = [];
           appState.role = 'guest';
           syncAccountAuthViews();
         }
@@ -7296,6 +7310,22 @@
         renderAdminOrdersList();
       }
     }
+
+    // Real-time background sync: whenever admin edits Notice, Settings, Payment Numbers, Bundles, or Products
+    let _lastLiveSyncTs = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && Date.now() - _lastLiveSyncTs > 15000) {
+        _lastLiveSyncTs = Date.now();
+        bootstrapServerData();
+        if (cloudUserAuthed && typeof refreshCloudOrders === 'function') refreshCloudOrders();
+      }
+    });
+    setInterval(() => {
+      if (!document.hidden) {
+        _lastLiveSyncTs = Date.now();
+        bootstrapServerData();
+      }
+    }, 45000);
 
     // LocalStorage Persistence Helpers
     function saveState() {
