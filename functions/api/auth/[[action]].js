@@ -224,27 +224,46 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
     let body = {};
     try { body = await request.json(); } catch { return json({ success: false, message: 'অবৈধ রিকোয়েস্ট।' }, 400); }
 
-    const lat = Number(body.lat);
-    const lng = Number(body.lng);
-    if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-      return json({ success: false, message: 'অবৈধ লোকেশন কো-অর্ডিনেট।' }, 400);
-    }
+    const isFallback = body.fallback === true;
+    let lat = Number(body.lat);
+    let lng = Number(body.lng);
+    let address = '';
 
-    // Server-side reverse geocoding via OpenStreetMap Nominatim (graceful fallback to coordinates)
-    let address = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-    try {
-      const geoRes = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=18&addressdetails=1`,
-        { headers: { 'User-Agent': 'PayXMarket/1.0 (https://payxmarket.cyou)', 'Accept-Language': 'en' } }
-      );
-      if (geoRes.ok) {
-        const geo = await geoRes.json().catch(() => null);
-        if (geo && geo.display_name) {
-          address = String(geo.display_name).slice(0, 260);
-        }
+    if (isFallback || !isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      if (!isFallback) {
+        return json({ success: false, message: 'অবৈধ লোকেশন কো-অর্ডিনেট।' }, 400);
       }
-    } catch {
-      // Fallback stays coordinates
+      // Smart server-side Cloudflare Edge IP location fallback (zero permission block!)
+      const cf = request.cf || {};
+      const cfLat = Number(cf.latitude);
+      const cfLng = Number(cf.longitude);
+      if (isFinite(cfLat) && isFinite(cfLng) && (cfLat !== 0 || cfLng !== 0)) {
+        lat = cfLat;
+        lng = cfLng;
+      } else {
+        lat = 23.8103;
+        lng = 90.4125;
+      }
+      const parts = [cf.city, cf.region, cf.postalCode, cf.country].filter(Boolean);
+      const label = parts.length ? parts.join(', ') : `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+      address = `${label} (Approx IP)`.slice(0, 260);
+    } else {
+      // Exact GPS — server-side reverse geocoding via OpenStreetMap Nominatim
+      address = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+      try {
+        const geoRes = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=18&addressdetails=1`,
+          { headers: { 'User-Agent': 'PayXMarket/1.0 (https://payxmarket.cyou)', 'Accept-Language': 'en' } }
+        );
+        if (geoRes.ok) {
+          const geo = await geoRes.json().catch(() => null);
+          if (geo && geo.display_name) {
+            address = String(geo.display_name).slice(0, 260);
+          }
+        }
+      } catch {
+        // Fallback stays exact GPS coordinates
+      }
     }
 
     await env.DB.prepare(
@@ -254,6 +273,7 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
     const userRow = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(payload.uid).first();
     return json({
       success: true,
+      approximate: isFallback,
       locationAddress: address,
       locationLat: lat,
       locationLng: lng,

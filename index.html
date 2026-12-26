@@ -7005,6 +7005,12 @@
       <button type="button" id="px-loc-gate-btn" onclick="captureAndSaveUserLocation(true, true)" style="width:100%;height:48px;border-radius:14px;background:linear-gradient(135deg,#FFD84D 0%,#D99B00 60%,#C28A00 100%);color:#160108;border:none;font-size:14.5px;font-weight:900;cursor:pointer;box-shadow:0 6px 22px rgba(217,155,0,0.35);display:flex;align-items:center;justify-content:center;gap:8px;">
         <span>📍</span> <span>লোকেশন অনুমতি দিন</span>
       </button>
+      <button type="button" id="px-loc-fallback-btn" onclick="saveApproxIpLocation()" class="hidden" style="width:100%;height:42px;border-radius:12px;background:rgba(217,155,0,0.14);border:1.5px solid #D99B00;color:#FFD84D;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
+        <span>⚡</span> <span>অটো লোকেশন দিয়ে এগিয়ে যান</span>
+      </button>
+      <button type="button" id="px-loc-chrome-btn" onclick="openInExternalChrome()" class="hidden" style="width:100%;height:40px;border-radius:12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#F7F5F4;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
+        <span>🌐</span> <span>Chrome ব্রাউজারে খুলুন</span>
+      </button>
       <button type="button" onclick="logoutAccount()" style="background:transparent;border:none;color:#C7B7BC;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;padding:4px 8px;">
         লগআউট করুন
       </button>
@@ -7704,20 +7710,41 @@
       if (typeof syncUI === 'function') syncUI();
       if (typeof renderShopProducts === 'function') renderShopProducts();
       syncAccountAuthViews();
-      // Strictly enforce mandatory location permission for logged-in users before site use!
+      // Show location gate cleanly (NEVER auto-fire permission popup without a user click — avoids instant browser block!)
       if (appState.userProfile.locationLat === null || appState.userProfile.locationLng === null) {
-        showLocationGate();
-        captureAndSaveUserLocation(false, false);
+        if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+          navigator.permissions.query({ name: 'geolocation' }).then((st) => {
+            if (st.state === 'granted') {
+              captureAndSaveUserLocation(true, false);
+            } else {
+              showLocationGate();
+              if (st.state === 'denied') {
+                showLocationFallbackOptions('ব্রাউজারে লোকেশন বন্ধ আছে। Allow করুন অথবা নিচের অটো লোকেশন বাটন দিয়ে এগিয়ে যান।');
+              }
+            }
+          }).catch(() => showLocationGate());
+        } else {
+          showLocationGate();
+        }
       } else {
         hideLocationGate();
       }
     }
 
+    function isInAppWebView() {
+      const ua = String(navigator.userAgent || '');
+      return /FBAN|FBAV|Instagram|WhatsApp|Telegram|Line\/|Twitter|; wv\)|WebView|MiuiBrowser/i.test(ua);
+    }
+
     function showLocationGate(errMsg = '') {
       const gate = document.getElementById('px-location-gate');
       const errEl = document.getElementById('px-loc-gate-error');
+      const chromeBtn = document.getElementById('px-loc-chrome-btn');
       if (gate) gate.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
+      if (chromeBtn) {
+        chromeBtn.classList.toggle('hidden', !isInAppWebView());
+      }
       if (errEl) {
         if (errMsg) {
           errEl.textContent = errMsg;
@@ -7728,17 +7755,100 @@
       }
     }
 
+    function showLocationFallbackOptions(errMsg = '') {
+      showLocationGate(errMsg);
+      const fbBtn = document.getElementById('px-loc-fallback-btn');
+      const chromeBtn = document.getElementById('px-loc-chrome-btn');
+      if (fbBtn) fbBtn.classList.remove('hidden');
+      if (chromeBtn && /Android/i.test(navigator.userAgent || '')) {
+        chromeBtn.classList.remove('hidden');
+      }
+    }
+
     function hideLocationGate() {
       const gate = document.getElementById('px-location-gate');
       if (gate) gate.classList.add('hidden');
       document.body.style.overflow = '';
     }
 
+    function openInExternalChrome() {
+      try {
+        const cleanUrl = location.href.replace(/^https?:\/\//i, '');
+        if (/Android/i.test(navigator.userAgent || '')) {
+          location.href = `intent://${cleanUrl}#Intent;scheme=https;package=com.android.chrome;end`;
+          return;
+        }
+      } catch {}
+      showToast('অ্যাড্রেস বার থেকে লিংক কপি করে Chrome-এ খুলুন।', 'info');
+    }
+
+    async function saveExactLocationCoords(lat, lng, fromButton = false, btn = null) {
+      try {
+        const res = await fetch('/api/auth/location', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lat, lng })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success && data.user) {
+          appState.userProfile.locationLat = data.user.locationLat;
+          appState.userProfile.locationLng = data.user.locationLng;
+          appState.userProfile.locationAddress = data.user.locationAddress || '';
+          hideLocationGate();
+          if (fromButton) showToast('📍 লোকেশন সফলভাবে ভেরিফাই হয়েছে!', 'success');
+          return true;
+        }
+        showLocationFallbackOptions(data.message || 'লোকেশন সেভ করতে সমস্যা হয়েছে। অটো লোকেশন ব্যবহার করুন।');
+      } catch {
+        showLocationFallbackOptions('সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে। আবার চেষ্টা করুন।');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>📍</span> <span>লোকেশন অনুমতি দিন</span>';
+        }
+      }
+      return false;
+    }
+
+    async function saveApproxIpLocation() {
+      const fbBtn = document.getElementById('px-loc-fallback-btn');
+      if (fbBtn) {
+        fbBtn.disabled = true;
+        fbBtn.innerHTML = '<span>⏳</span> <span>অটো লোকেশন যাচাই হচ্ছে...</span>';
+      }
+      try {
+        const res = await fetch('/api/auth/location', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fallback: true })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success && data.user) {
+          appState.userProfile.locationLat = data.user.locationLat;
+          appState.userProfile.locationLng = data.user.locationLng;
+          appState.userProfile.locationAddress = data.user.locationAddress || '';
+          hideLocationGate();
+          showToast('📍 অটো লোকেশন সফলভাবে যুক্ত হয়েছে!', 'success');
+        } else {
+          showLocationFallbackOptions(data.message || 'অটো লোকেশন সেভ করা যায়নি। আবার চেষ্টা করুন।');
+        }
+      } catch {
+        showLocationFallbackOptions('সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে। আবার চেষ্টা করুন।');
+      } finally {
+        if (fbBtn) {
+          fbBtn.disabled = false;
+          fbBtn.innerHTML = '<span>⚡</span> <span>অটো লোকেশন দিয়ে এগিয়ে যান</span>';
+        }
+      }
+    }
+
     window.__pxLocationAttempted = false;
     function captureAndSaveUserLocation(force = false, fromButton = false) {
       if (!cloudUserAuthed) return;
       if (!navigator.geolocation) {
-        showLocationGate('আপনার ব্রাউজার বা ডিভাইসে লোকেশন (GPS) সাপোর্ট পাওয়া যায়নি। অন্য ব্রাউজার দিয়ে চেষ্টা করুন।');
+        showLocationFallbackOptions('আপনার ব্রাউজার GPS সাপোর্ট করে না। নিচের "অটো লোকেশন দিয়ে এগিয়ে যান" বাটনে ক্লিক করুন।');
         return;
       }
       if (!force && window.__pxLocationAttempted) return;
@@ -7750,47 +7860,34 @@
         btn.innerHTML = '<span>⏳</span> <span>লোকেশন যাচাই হচ্ছে...</span>';
       }
 
+      const handleFail = (err) => {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>📍</span> <span>লোকেশন অনুমতি দিন</span>';
+        }
+        const msg = err && err.code === 1
+          ? (isInAppWebView()
+              ? 'এই ব্রাউজারে লোকেশন পপআপ বন্ধ আছে। Chrome-এ খুলুন অথবা নিচের "অটো লোকেশন দিয়ে এগিয়ে যান" বাটনে ক্লিক করুন।'
+              : 'লোকেশন অনুমতি বাতিল হয়েছে! অ্যাড্রেস বারে Allow করুন অথবা নিচের "অটো লোকেশন দিয়ে এগিয়ে যান" বাটনে ক্লিক করুন।')
+          : 'GPS সিগন্যাল পাওয়া যায়নি। ফোনের Location চালু করুন অথবা নিচের "অটো লোকেশন দিয়ে এগিয়ে যান" বাটনে ক্লিক করুন।';
+        showLocationFallbackOptions(msg);
+      };
+
+      // Step 1: Try exact GPS (fast 8s timeout) -> Step 2: Automatic Wi-Fi/Network fallback (10s)
       navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-          try {
-            const lat = pos.coords.latitude;
-            const lng = pos.coords.longitude;
-            const res = await fetch('/api/auth/location', {
-              method: 'POST',
-              credentials: 'same-origin',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ lat, lng })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (res.ok && data.success && data.user) {
-              appState.userProfile.locationLat = data.user.locationLat;
-              appState.userProfile.locationLng = data.user.locationLng;
-              appState.userProfile.locationAddress = data.user.locationAddress || '';
-              hideLocationGate();
-              if (fromButton) showToast('📍 লোকেশন সফলভাবে ভেরিফাই হয়েছে!', 'success');
-            } else {
-              showLocationGate(data.message || 'লোকেশন সেভ করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
-            }
-          } catch {
-            showLocationGate('সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে। আবার চেষ্টা করুন।');
-          } finally {
-            if (btn) {
-              btn.disabled = false;
-              btn.innerHTML = '<span>📍</span> <span>লোকেশন অনুমতি দিন</span>';
-            }
-          }
-        },
+        (pos) => saveExactLocationCoords(pos.coords.latitude, pos.coords.longitude, fromButton, btn),
         (err) => {
-          if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = '<span>📍</span> <span>লোকেশন অনুমতি দিন</span>';
+          if (err && err.code === 1) {
+            handleFail(err);
+            return;
           }
-          const msg = err && err.code === 1
-            ? 'লোকেশন অনুমতি বাতিল করা হয়েছে! ব্রাউজারের অ্যাড্রেস বারের Lock/Settings আইকন থেকে Location "Allow" করে আবার চেষ্টা করুন।'
-            : 'লোকেশন পাওয়া যায়নি। ফোনের GPS/Location চালু করে আবার চেষ্টা করুন।';
-          showLocationGate(msg);
+          navigator.geolocation.getCurrentPosition(
+            (pos) => saveExactLocationCoords(pos.coords.latitude, pos.coords.longitude, fromButton, btn),
+            (err2) => handleFail(err2),
+            { enableHighAccuracy: false, timeout: 10000, maximumAge: 120000 }
+          );
         },
-        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
       );
     }
 
