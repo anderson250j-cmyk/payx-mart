@@ -4238,51 +4238,72 @@
         `;
       };
 
-      const buildReceiverHtml = (o, isMobile = false) => {
+      const splitOrderAddress = (o) => {
         const parts = o.address ? String(o.address).split(',').map(s => s.trim()).filter(Boolean) : [];
-        const street = o.street || (parts.length >= 3 ? parts.slice(0, -2).join(', ') : (parts[0] || ''));
-        const thana = o.thana || (parts.length >= 3 ? parts[parts.length - 2] : (parts[1] || ''));
-        const city = o.city || (parts.length >= 2 ? parts[parts.length - 1] : '');
-        const lineCls = isMobile ? 'text-[10px] leading-tight' : 'text-[10.5px] leading-tight';
+        return {
+          street: o.street || (parts.length >= 3 ? parts.slice(0, -2).join(', ') : (parts[0] || '—')),
+          thana: o.thana || (parts.length >= 3 ? parts[parts.length - 2] : (parts[1] || '—')),
+          city: o.city || (parts.length >= 2 ? parts[parts.length - 1] : '—')
+        };
+      };
+
+      const buildReceiverHtml = (o) => {
+        const a = splitOrderAddress(o);
         const lblCls = 'text-[#A78BFA] font-bold';
         return `
-          <div class="space-y-0.5 ${lineCls}">
+          <div class="space-y-0.5 text-[10px] leading-tight">
             <div><span class="${lblCls}">Name:</span> <strong class="text-white">${escAdmAttr(o.customerName)}</strong></div>
             <div><span class="${lblCls}">Phone:</span> <span class="font-mono text-[#DDD6FE]">${escAdmAttr(o.deliveryPhone)}</span></div>
-            ${street ? `<div class="break-words"><span class="${lblCls}">Address:</span> <span class="text-[#E2D9F3]">${escAdmAttr(street)}</span></div>` : ''}
-            ${(thana || city) ? `<div class="flex flex-wrap gap-x-2.5 gap-y-0.5">${thana ? `<span><span class="${lblCls}">Thana:</span> <span class="text-[#E2D9F3]">${escAdmAttr(thana)}</span></span>` : ''}${city ? `<span><span class="${lblCls}">City:</span> <span class="text-[#E2D9F3]">${escAdmAttr(city)}</span></span>` : ''}</div>` : ''}
+            <div class="break-words"><span class="${lblCls}">Address:</span> <span class="text-[#E2D9F3]">${escAdmAttr(a.street)}</span></div>
+            <div class="flex flex-wrap gap-x-2.5 gap-y-0.5">
+              <span><span class="${lblCls}">Thana:</span> <span class="text-[#E2D9F3]">${escAdmAttr(a.thana)}</span></span>
+              <span><span class="${lblCls}">City:</span> <span class="text-[#E2D9F3]">${escAdmAttr(a.city)}</span></span>
+            </div>
           </div>
         `;
       };
 
-      // DESKTOP: Slim, compact structured courier-style table
+      // DESKTOP: Slim, structured table with separate Name, Phone, Address, Thana, City columns
       const desktopRows = list.map(o => {
         const safeId = escAdmAttr(o.id);
+        const a = splitOrderAddress(o);
         const itemsText = o.items && o.items.length
           ? o.items.map(it => `<div class="text-[10.5px] text-[#EDE9FE] font-semibold leading-tight">• ${escAdmAttr(it.name)} <span class="text-[#C084FC]">×${Number(it.qty || 1)}</span></div>`).join('')
           : `<div class="text-[10.5px] text-[#EDE9FE]">${escAdmAttr(o.title)}</div>`;
         return `
           <tr class="table-row align-middle">
-            <td class="px-3.5 py-2 whitespace-nowrap">
+            <td class="px-3 py-2 whitespace-nowrap">
               <div class="flex items-center gap-1.5">
-                <span class="font-mono text-[11.5px] font-extrabold text-[#C084FC]">${safeId}</span>
+                <span class="font-mono text-[11px] font-extrabold text-[#C084FC]">${safeId}</span>
                 <button type="button" onclick="copyOrderTrxId('${safeId}')" title="কপি করুন" class="text-[#9C8FB8] hover:text-white text-[10.5px]">⧉</button>
                 <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${o.isCod ? 'bg-[#2F2108] text-[#FCD34D] border border-[#F59E0B]/30' : 'bg-[#0F2A1F] text-[#86EFAC] border border-[#22C55E]/30'}">${o.isCod ? 'COD' : 'Wallet'}</span>
               </div>
-              <div class="text-[10px] text-[#9C8FB8] mt-0.5">${escAdmAttr(fmtMapDateTime(o.createdAt))}</div>
+              <div class="text-[9.5px] text-[#9C8FB8] mt-0.5">${escAdmAttr(fmtMapDateTime(o.createdAt))}</div>
             </td>
-            <td class="px-3.5 py-2 max-w-[260px]">
-              ${buildReceiverHtml(o, false)}
+            <td class="px-3 py-2 max-w-[160px]">
+              <strong class="text-[11px] text-white leading-tight block truncate" title="${escAdmAttr(o.customerName)}">${escAdmAttr(o.customerName)}</strong>
             </td>
-            <td class="px-3.5 py-2 max-w-[220px] space-y-0.5">
+            <td class="px-3 py-2 whitespace-nowrap">
+              <span class="font-mono text-[10.5px] text-[#DDD6FE]">${escAdmAttr(o.deliveryPhone)}</span>
+            </td>
+            <td class="px-3 py-2 max-w-[160px]">
+              <span class="text-[10.5px] text-[#E2D9F3] break-words leading-tight">${escAdmAttr(a.street)}</span>
+            </td>
+            <td class="px-3 py-2 whitespace-nowrap">
+              <span class="text-[10.5px] text-[#E2D9F3]">${escAdmAttr(a.thana)}</span>
+            </td>
+            <td class="px-3 py-2 whitespace-nowrap">
+              <span class="text-[10.5px] text-[#E2D9F3]">${escAdmAttr(a.city)}</span>
+            </td>
+            <td class="px-3 py-2 max-w-[180px] space-y-0.5">
               ${itemsText}
               ${o.lastNote ? `<div class="text-[9.5px] text-[#9C8FB8] truncate">Note: ${escAdmAttr(o.lastNote)}</div>` : ''}
             </td>
-            <td class="px-3.5 py-2 whitespace-nowrap">
+            <td class="px-3 py-2 whitespace-nowrap">
               <div class="text-[13px] font-black text-[#22C55E] tabular-nums">৳${o.amount.toLocaleString('en-IN')}</div>
               ${o.discountAmount > 0 ? `<div class="text-[9px] text-[#FCD34D] font-bold">VIP -৳${o.discountAmount}</div>` : ''}
             </td>
-            <td class="px-3.5 py-2 min-w-[250px] space-y-1">
+            <td class="px-3 py-2 min-w-[235px] space-y-1">
               <div>${shopStatusBadgeHtml(o.status)}</div>
               ${buildSelectCtrl(o, 'd')}
             </td>
@@ -4295,12 +4316,16 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-[#160B2B] border-b border-[#A855F7]/22 text-[10.5px] font-bold text-[#C4B5FD] uppercase tracking-wide">
-                  <th class="px-3.5 py-2">Order Info</th>
-                  <th class="px-3.5 py-2">Receiver Info</th>
-                  <th class="px-3.5 py-2">Product Info</th>
-                  <th class="px-3.5 py-2">Amount</th>
-                  <th class="px-3.5 py-2">Status &amp; Action</th>
+                <tr class="bg-[#160B2B] border-b border-[#A855F7]/22 text-[10.5px] font-bold text-[#C4B5FD] uppercase tracking-wide whitespace-nowrap">
+                  <th class="px-3 py-2.5">Order Info</th>
+                  <th class="px-3 py-2.5">Name</th>
+                  <th class="px-3 py-2.5">Phone</th>
+                  <th class="px-3 py-2.5">Address</th>
+                  <th class="px-3 py-2.5">Thana</th>
+                  <th class="px-3 py-2.5">City</th>
+                  <th class="px-3 py-2.5">Product Info</th>
+                  <th class="px-3 py-2.5">Amount</th>
+                  <th class="px-3 py-2.5">Status &amp; Action</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-[#A855F7]/12">
