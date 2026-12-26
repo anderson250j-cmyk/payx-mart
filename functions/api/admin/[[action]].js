@@ -910,8 +910,14 @@ export async function onRequest(context) {
 
   // GET /api/admin/shop-orders — Dedicated Customer's Orders view for Shop
   if (method === 'GET' && actionPath === 'shop-orders') {
+    await ensureUserAvatarColumn(env.DB);
     const { results } = await env.DB.prepare(
-      "SELECT trx_id, user_id, user_name, user_phone, target_number, operator, title, amount, status, api_response, created_at FROM transactions WHERE category = 'shop' ORDER BY id DESC LIMIT 200"
+      `SELECT t.trx_id, t.user_id, t.user_name, t.user_phone, t.target_number, t.operator, t.title, t.amount, t.status, t.api_response, t.created_at,
+              u.avatar_url AS user_avatar, u.is_vip AS user_is_vip, u.vip_expires_at AS user_vip_expires_at
+       FROM transactions t
+       LEFT JOIN users u ON u.id = t.user_id
+       WHERE t.category = 'shop'
+       ORDER BY t.id DESC LIMIT 200`
     ).all();
 
     const orders = (results || []).map(t => {
@@ -944,6 +950,8 @@ export async function onRequest(context) {
       return {
         id: t.trx_id,
         userId: t.user_id,
+        userAvatar: t.user_avatar || '',
+        isVipUser: isUserVipActive({ is_vip: t.user_is_vip, vip_expires_at: t.user_vip_expires_at }) || discAmt > 0,
         customerName: t.user_name || 'Customer',
         userPhone: t.user_phone || '',
         deliveryPhone: t.target_number || t.user_phone || '',

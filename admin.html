@@ -4359,10 +4359,18 @@
           </tr>
           <tr id="so-drawer-d-${idx}" class="hidden bg-[#08040E] text-[10.5px] leading-snug align-top border-t border-[#A855F7]/12">
             <td class="px-4 py-2.5">
-              <div class="pl-6 space-y-1">
-                <div><span class="text-[#7C6F95]">Date:</span> <span class="text-[#D8D1E8] font-medium">${escAdmAttr(fmtMapDateTime(o.createdAt))}</span></div>
-                <div><span class="text-[#7C6F95]">Payment:</span> <span class="text-[#D8D1E8] font-medium">${o.isCod ? 'Cash on Delivery (COD)' : 'Wallet Paid'}</span></div>
-                ${o.discountAmount > 0 ? `<div><span class="text-[#7C6F95]">VIP Discount:</span> <span class="text-[#E9C46A] font-medium">-৳${o.discountAmount}</span></div>` : ''}
+              <div class="pl-6 flex items-start gap-2.5">
+                <div class="flex flex-col items-center gap-1 shrink-0">
+                  ${renderAdmUserAvatar(o.userAvatar || '', 'w-9 h-9 rounded-full', 'text-xs')}
+                  ${o.isVipUser
+                    ? '<span class="px-1.5 py-0.5 rounded-full text-[8.5px] font-bold bg-[#2B200B] text-[#E9C46A] border border-[#E9C46A]/35 whitespace-nowrap leading-none">👑 VIP</span>'
+                    : '<span class="px-1.5 py-0.5 rounded-full text-[8.5px] font-semibold bg-[#18102A] text-[#9A8FB2] border border-[#A855F7]/20 whitespace-nowrap leading-none">Free</span>'}
+                </div>
+                <div class="space-y-1 min-w-0">
+                  <div><span class="text-[#7C6F95]">Date:</span> <span class="text-[#D8D1E8] font-medium">${escAdmAttr(fmtMapDateTime(o.createdAt))}</span></div>
+                  <div><span class="text-[#7C6F95]">Payment:</span> <span class="text-[#D8D1E8] font-medium">${o.isCod ? 'Cash on Delivery (COD)' : 'Wallet Paid'}</span></div>
+                  ${o.discountAmount > 0 ? `<div><span class="text-[#7C6F95]">VIP Discount:</span> <span class="text-[#E9C46A] font-medium">-৳${o.discountAmount}</span></div>` : ''}
+                </div>
               </div>
             </td>
             <td class="px-3 py-2.5">
@@ -4440,8 +4448,18 @@
                 </div>
                 <div id="so-drawer-m-${idx}" class="hidden px-3 pb-3 pt-2.5 border-t border-[#A855F7]/14 bg-[#08040E] space-y-2">
                   <div class="flex items-center justify-between gap-2 text-[11px]">
-                    <button type="button" onclick="copyOrderTrxId('${safeId}', 'Order ID')" class="font-mono text-[#B9A4DF] font-semibold inline-flex items-center gap-1">${safeId} ${icoCopy}</button>
-                    <button type="button" onclick="copyOrderTrxId('${safePhone}', 'Phone')" class="font-mono text-[#CFC6E0] font-medium">${safePhone}</button>
+                    <div class="flex items-center gap-2 min-w-0">
+                      ${renderAdmUserAvatar(o.userAvatar || '', 'w-8 h-8 rounded-full', 'text-xs')}
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                          <button type="button" onclick="copyOrderTrxId('${safeId}', 'Order ID')" class="font-mono text-[#B9A4DF] font-semibold inline-flex items-center gap-1">${safeId} ${icoCopy}</button>
+                          ${o.isVipUser
+                            ? '<span class="px-1.5 py-0.5 rounded-full text-[8.5px] font-bold bg-[#2B200B] text-[#E9C46A] border border-[#E9C46A]/35 leading-none">👑 VIP</span>'
+                            : '<span class="px-1.5 py-0.5 rounded-full text-[8.5px] font-semibold bg-[#18102A] text-[#9A8FB2] border border-[#A855F7]/20 leading-none">Free</span>'}
+                        </div>
+                        <button type="button" onclick="copyOrderTrxId('${safePhone}', 'Phone')" class="font-mono text-[#CFC6E0] font-medium text-[10.5px]">${safePhone}</button>
+                      </div>
+                    </div>
                   </div>
                   ${buildDrawerDetails(o)}
                 </div>
