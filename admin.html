@@ -4208,6 +4208,18 @@
       if (ar) ar.style.transform = isHidden ? 'rotate(90deg)' : 'rotate(0deg)';
     }
 
+    function toggleShopStatusEditor(scope, trxId, idx) {
+      // Ensure details drawer stays closed if only changing status, or toggle sleek status-picker drawer
+      const ed = document.getElementById(`so-status-drawer-${scope}-${idx}`);
+      if (!ed) return;
+      const opening = ed.classList.contains('hidden');
+      // Close any other open status drawers in same scope for clean UI
+      document.querySelectorAll(`[data-status-drawer="${scope}"]`).forEach(el => {
+        if (el !== ed) el.classList.add('hidden');
+      });
+      ed.classList.toggle('hidden', !opening);
+    }
+
     function renderAdminShopOrders() {
       const container = document.getElementById('admin-shop-orders-container');
       if (!container) return;
@@ -4223,7 +4235,7 @@
       const buildSelectCtrl = (o, scope) => {
         const safeId = escAdmAttr(o.id);
         if (o.status === 'Rejected') {
-          return '<span class="text-[11px] font-semibold text-[#FDA4AF]">Cancelled</span>';
+          return '<span class="text-[11px] font-semibold text-[#E89AAA]">Cancelled</span>';
         }
         const curOpt = o.status === 'Order Pending'
           ? `<option value="Order Pending" selected>Order Pending</option>`
@@ -4232,31 +4244,32 @@
           ? `<option value="Rejected">${o.isCod ? 'Cancel Order' : 'Cancel & Refund'}</option>`
           : '';
         return `
-          <div class="inline-flex items-center gap-1.5">
-            <select id="so-select-${scope}-${safeId}" onchange="onShopOrderSelectChange('${safeId}', '${escAdmAttr(o.status)}', '${scope}')" class="bg-[#140B24] border border-[#A855F7]/28 text-[#D8D1E8] rounded-lg px-2 py-1 text-[11px] font-medium outline-none focus:border-[#A855F7]">
+          <div class="inline-flex flex-wrap items-center gap-2">
+            <select id="so-select-${scope}-${safeId}" onchange="onShopOrderSelectChange('${safeId}', '${escAdmAttr(o.status)}', '${scope}')" class="bg-[#140B24] border border-[#A855F7]/30 text-[#D8D1E8] rounded-lg px-3 py-1.5 text-[11px] font-medium outline-none focus:border-[#A855F7]">
               ${curOpt}
-              <option value="Order In Process" ${o.status === 'Order In Process' ? 'selected' : ''}>1. In Process</option>
-              <option value="Order In Transit" ${o.status === 'Order In Transit' ? 'selected' : ''}>2. In Transit</option>
-              <option value="Assign For Delivery" ${o.status === 'Assign For Delivery' ? 'selected' : ''}>3. Assign Delivery</option>
+              <option value="Order In Process" ${o.status === 'Order In Process' ? 'selected' : ''}>1. Order In Process</option>
+              <option value="Order In Transit" ${o.status === 'Order In Transit' ? 'selected' : ''}>2. Order In Transit</option>
+              <option value="Assign For Delivery" ${o.status === 'Assign For Delivery' ? 'selected' : ''}>3. Assign For Delivery</option>
               <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>4. Delivered</option>
               ${cancelOpt}
             </select>
-            <button type="button" id="so-save-btn-${scope}-${safeId}" disabled onclick="openShopStatusConfirmModal('${safeId}', '${scope}')" class="px-3 py-1 rounded-lg text-[11px] font-bold transition shrink-0 bg-[#1B102E] text-[#6E6089] border border-[#A855F7]/18 cursor-not-allowed">
+            <button type="button" id="so-save-btn-${scope}-${safeId}" onclick="openShopStatusConfirmModal('${safeId}', '${scope}')" class="hidden px-3.5 py-1.5 rounded-lg text-[11px] font-bold transition shrink-0 px-btn-purple cursor-pointer">
               Save
             </button>
           </div>
         `;
       };
 
-      const softBadge = (status) => {
+      const softBadge = (status, showChevron = false) => {
         const s = String(status || 'Order Pending');
-        if (s === 'Order Pending') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#2B200B] text-[#E9C46A] border border-[#E9C46A]/28 whitespace-nowrap">Pending</span>';
-        if (s === 'Order In Process') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#0E2233] text-[#8AC4E8] border border-[#8AC4E8]/28 whitespace-nowrap">In Process</span>';
-        if (s === 'Order In Transit') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#221238] text-[#C8B2EB] border border-[#C8B2EB]/28 whitespace-nowrap">In Transit</span>';
-        if (s === 'Assign For Delivery') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#2E1A0E] text-[#EBB080] border border-[#EBB080]/28 whitespace-nowrap">Delivery</span>';
-        if (s === 'Delivered') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#0E241C] text-[#7DD3A8] border border-[#7DD3A8]/28 whitespace-nowrap">Delivered</span>';
-        if (s === 'Rejected') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#2B121D] text-[#E89AAA] border border-[#E89AAA]/28 whitespace-nowrap">Cancelled</span>';
-        return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1E1330] text-[#CFC6E0] whitespace-nowrap">${escAdmAttr(s)}</span>`;
+        const chev = showChevron ? '<svg class="w-3 h-3 opacity-75 ml-1 inline-block" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>' : '';
+        if (s === 'Order Pending') return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-[#2B200B] text-[#E9C46A] border border-[#E9C46A]/30 whitespace-nowrap">Pending${chev}</span>`;
+        if (s === 'Order In Process') return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-[#0E2233] text-[#8AC4E8] border border-[#8AC4E8]/30 whitespace-nowrap">In Process${chev}</span>`;
+        if (s === 'Order In Transit') return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-[#221238] text-[#C8B2EB] border border-[#C8B2EB]/30 whitespace-nowrap">In Transit${chev}</span>`;
+        if (s === 'Assign For Delivery') return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-[#2E1A0E] text-[#EBB080] border border-[#EBB080]/30 whitespace-nowrap">Delivery${chev}</span>`;
+        if (s === 'Delivered') return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-[#0E241C] text-[#7DD3A8] border border-[#7DD3A8]/30 whitespace-nowrap">Delivered${chev}</span>`;
+        if (s === 'Rejected') return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-[#2B121D] text-[#E89AAA] border border-[#E89AAA]/30 whitespace-nowrap">Cancelled</span>`;
+        return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-[#1E1330] text-[#CFC6E0] whitespace-nowrap">${escAdmAttr(s)}${chev}</span>`;
       };
 
       const splitOrderAddress = (o) => {
@@ -4297,11 +4310,12 @@
         `;
       };
 
-      // DESKTOP: Clean single-line row + Status & Action flush right + expandable drawer for secondary details
+      // DESKTOP: Clean single-line row; click Status Pill -> drawer opens with options -> Save appears on change -> Confirm popup!
       const desktopRows = list.map((o, idx) => {
         const safeId = escAdmAttr(o.id);
         const safeName = escAdmAttr(o.customerName);
         const safePhone = escAdmAttr(o.deliveryPhone);
+        const isClosed = o.status === 'Rejected';
         return `
           <tr class="bg-[#0C0615] hover:bg-[#130924] transition-colors">
             <td class="px-4 py-2.5 whitespace-nowrap">
@@ -4311,7 +4325,7 @@
                 <button type="button" onclick="copyOrderTrxId('${safeId}', 'Order ID')" title="Copy ID" class="text-[#7C6F95] hover:text-[#D8D1E8] transition">${icoCopy}</button>
               </div>
             </td>
-            <td class="px-3 py-2.5 max-w-[180px]">
+            <td class="px-3 py-2.5 max-w-[200px]">
               <button type="button" onclick="copyOrderTrxId('${safeName}', 'Name')" title="ক্লিক করে নাম কপি করুন" class="text-[11.5px] font-semibold text-[#DDD6EC] hover:text-white truncate block max-w-full text-left cursor-pointer">${safeName}</button>
             </td>
             <td class="px-3 py-2.5 whitespace-nowrap">
@@ -4320,10 +4334,21 @@
             <td class="px-3 py-2.5 whitespace-nowrap">
               <span class="text-[12.5px] font-bold text-[#7AD6A8] tabular-nums">৳${o.amount.toLocaleString('en-IN')}</span>
             </td>
-            <td class="px-4 py-2.5 whitespace-nowrap text-right">
-              <div class="inline-flex items-center justify-end gap-2">
-                ${softBadge(o.status)}
-                ${buildSelectCtrl(o, 'd')}
+            <td class="px-4 py-2.5 whitespace-nowrap text-left w-[200px]">
+              ${isClosed
+                ? softBadge(o.status, false)
+                : `<button type="button" onclick="toggleShopStatusEditor('d', '${safeId}', ${idx})" title="স্ট্যাটাস পরিবর্তন করতে ক্লিক করুন" class="cursor-pointer hover:opacity-90 transition">${softBadge(o.status, true)}</button>`
+              }
+            </td>
+          </tr>
+          <tr id="so-status-drawer-d-${idx}" data-status-drawer="d" class="hidden bg-[#110820]">
+            <td colspan="5" class="px-5 py-2.5 border-t border-[#A855F7]/20">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <span class="text-[#9A8FB2] font-medium">স্ট্যাটাস পরিবর্তন করুন (<span class="font-mono text-[#B9A4DF]">${safeId}</span>):</span>
+                <div class="flex items-center gap-2">
+                  ${buildSelectCtrl(o, 'd')}
+                  <button type="button" onclick="toggleShopStatusEditor('d', '${safeId}', ${idx})" class="px-2.5 py-1.5 rounded-lg bg-[#1A0F30] border border-[#A855F7]/25 text-[#9A8FB2] hover:text-white text-[11px] font-medium">বন্ধ করুন</button>
+                </div>
               </div>
             </td>
           </tr>
@@ -4345,7 +4370,7 @@
                   <th class="px-3 py-2.5">Name</th>
                   <th class="px-3 py-2.5">Phone</th>
                   <th class="px-3 py-2.5">Amount</th>
-                  <th class="px-4 py-2.5 text-right">Status &amp; Action</th>
+                  <th class="px-4 py-2.5 text-left w-[200px]">Status &amp; Action</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-[#A855F7]/12">
@@ -4356,30 +4381,37 @@
         </div>
       `;
 
-      // MOBILE: Single-line row + clean expandable drawer
+      // MOBILE: Single-line row + expandable details & status drawer
       const mobileCards = `
         <div class="md:hidden space-y-2">
           ${list.map((o, idx) => {
             const safeId = escAdmAttr(o.id);
             const safeName = escAdmAttr(o.customerName);
             const safePhone = escAdmAttr(o.deliveryPhone);
+            const isClosed = o.status === 'Rejected';
             return `
               <div class="rounded-2xl overflow-hidden border border-[#A855F7]/20 bg-[#0C0615]">
-                <button type="button" onclick="toggleShopOrderDrawer('m', ${idx})" class="w-full px-3 py-2.5 flex items-center gap-2 text-left">
-                  <span class="flex-1 min-w-0 text-[12px] font-semibold text-[#DDD6EC] truncate">${safeName}</span>
-                  <span class="text-[12px] font-bold text-[#7AD6A8] tabular-nums whitespace-nowrap shrink-0">৳${o.amount.toLocaleString('en-IN')}</span>
-                  ${softBadge(o.status)}
-                  ${icoChevron(`so-arrow-m-${idx}`)}
-                </button>
-                <div id="so-drawer-m-${idx}" class="hidden px-3 pb-3 pt-2.5 border-t border-[#A855F7]/14 bg-[#08040E] space-y-2.5">
+                <div class="w-full px-3 py-2.5 flex items-center gap-2">
+                  <button type="button" onclick="toggleShopOrderDrawer('m', ${idx})" class="flex-1 min-w-0 flex items-center gap-2 text-left">
+                    <span class="flex-1 min-w-0 text-[12px] font-semibold text-[#DDD6EC] truncate">${safeName}</span>
+                    <span class="text-[12px] font-bold text-[#7AD6A8] tabular-nums whitespace-nowrap shrink-0">৳${o.amount.toLocaleString('en-IN')}</span>
+                  </button>
+                  ${isClosed
+                    ? softBadge(o.status, false)
+                    : `<button type="button" onclick="toggleShopStatusEditor('m', '${safeId}', ${idx})" class="shrink-0">${softBadge(o.status, true)}</button>`
+                  }
+                  <button type="button" onclick="toggleShopOrderDrawer('m', ${idx})" class="shrink-0">${icoChevron(`so-arrow-m-${idx}`)}</button>
+                </div>
+                <div id="so-status-drawer-m-${idx}" data-status-drawer="m" class="hidden px-3 py-2.5 border-t border-[#A855F7]/20 bg-[#110820] flex flex-wrap items-center justify-between gap-2">
+                  ${buildSelectCtrl(o, 'm')}
+                  <button type="button" onclick="toggleShopStatusEditor('m', '${safeId}', ${idx})" class="px-2.5 py-1.5 rounded-lg bg-[#1A0F30] border border-[#A855F7]/25 text-[#9A8FB2] text-[10.5px] font-medium">বন্ধ করুন</button>
+                </div>
+                <div id="so-drawer-m-${idx}" class="hidden px-3 pb-3 pt-2.5 border-t border-[#A855F7]/14 bg-[#08040E] space-y-2">
                   <div class="flex items-center justify-between gap-2 text-[11px]">
                     <button type="button" onclick="copyOrderTrxId('${safeId}', 'Order ID')" class="font-mono text-[#B9A4DF] font-semibold inline-flex items-center gap-1">${safeId} ${icoCopy}</button>
                     <button type="button" onclick="copyOrderTrxId('${safePhone}', 'Phone')" class="font-mono text-[#CFC6E0] font-medium">${safePhone}</button>
                   </div>
                   ${buildDrawerDetails(o)}
-                  <div class="pt-2 border-t border-[#A855F7]/12 flex items-center justify-end">
-                    ${buildSelectCtrl(o, 'm')}
-                  </div>
                 </div>
               </div>
             `;
@@ -4395,13 +4427,13 @@
       const btn = document.getElementById(`so-save-btn-${scope}-${trxId}`);
       if (!sel || !btn) return;
       const changed = sel.value !== currentStatus;
-      btn.disabled = !changed;
       if (changed) {
+        btn.classList.remove('hidden');
         btn.className = sel.value === 'Rejected'
-          ? 'px-3 py-1 rounded-lg text-[11px] font-bold transition shrink-0 bg-[#7F1D1D] hover:bg-[#991B1B] text-white border border-[#FB7185]/45 cursor-pointer'
-          : 'px-3 py-1 rounded-lg text-[11px] font-bold transition shrink-0 px-btn-purple cursor-pointer';
+          ? 'px-3.5 py-1.5 rounded-lg text-[11px] font-bold transition shrink-0 bg-[#7F1D1D] hover:bg-[#991B1B] text-white border border-[#FB7185]/45 cursor-pointer'
+          : 'px-3.5 py-1.5 rounded-lg text-[11px] font-bold transition shrink-0 px-btn-purple cursor-pointer';
       } else {
-        btn.className = 'px-3 py-1 rounded-lg text-[11px] font-bold transition shrink-0 bg-[#1B102E] text-[#6E6089] border border-[#A855F7]/18 cursor-not-allowed';
+        btn.classList.add('hidden');
       }
     }
 
