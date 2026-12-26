@@ -4361,6 +4361,8 @@
             <td class="px-4 py-2.5">
               <div class="pl-6 space-y-1">
                 <div><span class="text-[#7C6F95]">Date:</span> <span class="text-[#D8D1E8] font-medium">${escAdmAttr(fmtMapDateTime(o.createdAt))}</span></div>
+                <div><span class="text-[#7C6F95]">Payment:</span> <span class="text-[#D8D1E8] font-medium">${o.isCod ? 'Cash on Delivery (COD)' : 'Wallet Paid'}</span></div>
+                ${o.discountAmount > 0 ? `<div><span class="text-[#7C6F95]">VIP Discount:</span> <span class="text-[#E9C46A] font-medium">-৳${o.discountAmount}</span></div>` : ''}
               </div>
             </td>
             <td class="px-3 py-2.5">
@@ -4371,14 +4373,13 @@
             </td>
             <td class="px-3 py-2.5">
               <div class="space-y-1">
-                <div><span class="text-[#7C6F95]">Payment:</span> <span class="text-[#D8D1E8] font-medium">${o.isCod ? 'COD' : 'Wallet Paid'}</span></div>
-                ${o.lastNote ? `<div class="break-words"><span class="text-[#7C6F95]">Note:</span> <span class="text-[#CFC6E0]">${escAdmAttr(o.lastNote)}</span></div>` : ''}
+                ${o.lastNote ? `<div class="break-words"><span class="text-[#7C6F95]">Note:</span> <span class="text-[#CFC6E0]">${escAdmAttr(o.lastNote)}</span></div>` : `<div><span class="text-[#7C6F95]">Note:</span> <span class="text-[#9A8FB2]">—</span></div>`}
               </div>
             </td>
             <td class="px-3 py-2.5 whitespace-nowrap">
               <div class="space-y-1">
-                ${o.discountAmount > 0 ? `<div><span class="text-[#7C6F95]">VIP:</span> <span class="text-[#E9C46A] font-medium">-৳${o.discountAmount}</span></div>` : `<div><span class="text-[#7C6F95]">Disc:</span> <span class="text-[#9A8FB2]">—</span></div>`}
                 <div><span class="text-[#7C6F95]">Qty:</span> <span class="text-[#D8D1E8] font-medium">${totalQty}</span></div>
+                ${o.discountAmount > 0 ? `<div><span class="text-[#7C6F95]">Original:</span> <span class="text-[#9A8FB2] line-through">৳${Number(o.originalTotal || o.amount).toLocaleString('en-IN')}</span></div>` : ''}
               </div>
             </td>
             <td class="px-4 py-2.5 text-left w-[220px]">
