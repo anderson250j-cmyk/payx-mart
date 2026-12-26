@@ -409,8 +409,8 @@
           <span class="sidebar-chevron text-[#7E6FA3]">›</span>
         </button>
         <button onclick="switchAdminTab('shop')" id="tab-btn-shop" class="sidebar-item">
-          <span class="flex items-center gap-2.5"><span>🛍️</span> Shop Products</span>
-          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
+          <span class="flex items-center gap-2.5"><span>🛍️</span> Shop</span>
+          <span id="badge-shop-orders" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#241342] text-[#C084FC]">0</span>
         </button>
         <button onclick="switchAdminTab('notice')" id="tab-btn-notice" class="sidebar-item">
           <span class="flex items-center gap-2.5"><span>📢</span> Notice Board</span>
@@ -1261,22 +1261,94 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 9: SHOP ==================== -->
+      <!-- ==================== TAB 9: SHOP (CUSTOMER'S ORDERS + PRODUCTS) ==================== -->
       <section id="tab-content-shop" class="admin-tab-content hidden space-y-4">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <!-- Sub-page switcher: defaults straight to Customer's Orders when clicking Shop! -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="inline-flex p-1 rounded-2xl bg-[#130824] border border-[#A855F7]/35 w-full sm:w-auto">
+            <button type="button" id="shop-subtab-btn-orders" onclick="switchShopSubTab('orders')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+              <span>📦</span> Customer's Orders
+              <span id="shop-orders-tab-badge" class="px-1.5 py-0.5 rounded-full bg-white/20 text-[9.5px] font-black">0</span>
+            </button>
+            <button type="button" id="shop-subtab-btn-products" onclick="switchShopSubTab('products')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-[#C4B5FD] text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <span>🛍️</span> Shop Products
+            </button>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="shop-orders-refresh-btn" onclick="fetchAdminShopOrders(true)" class="px-3.5 py-2.5 rounded-xl bg-[#241342] hover:bg-[#331B5E] border border-[#A855F7]/40 text-[#EDE9FE] text-xs font-bold transition">
+              ↻ রিফ্রেশ
+            </button>
+            <button type="button" id="shop-add-product-btn" onclick="openProductModal()" class="hidden px-btn-purple px-4 py-2.5 rounded-xl text-xs transition">
+              ➕ নতুন প্রোডাক্ট তৈরি
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB-PAGE 1: CUSTOMER'S ORDERS -->
+        <div id="shop-subpage-orders" class="space-y-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-display font-extrabold text-white flex items-center gap-2">
+              <span class="text-[#C084FC]">📦</span> Customer's Orders
+            </h3>
+            <p class="text-xs text-[#9C8FB8]">ইউজারদের শপ অর্ডার দেখুন এবং স্ট্যাটাস পরিবর্তন করে সরাসরি ইউজারের নোটিফিকেশনে পাঠান</p>
+          </div>
+
+          <!-- Order Status KPI Summary -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <div class="px-card rounded-2xl p-3">
+              <p class="text-[10px] text-[#9C8FB8] font-semibold">মোট অর্ডার</p>
+              <p id="so-stat-total" class="text-lg font-black text-white tabular-nums mt-0.5">0</p>
+            </div>
+            <div class="px-card rounded-2xl p-3 border border-[#F59E0B]/30">
+              <p class="text-[10px] text-[#FCD34D] font-semibold">Order Pending</p>
+              <p id="so-stat-pending" class="text-lg font-black text-[#FBBF24] tabular-nums mt-0.5">0</p>
+            </div>
+            <div class="px-card rounded-2xl p-3 border border-[#38BDF8]/30">
+              <p class="text-[10px] text-[#7DD3FC] font-semibold">Order In Process</p>
+              <p id="so-stat-process" class="text-lg font-black text-[#38BDF8] tabular-nums mt-0.5">0</p>
+            </div>
+            <div class="px-card rounded-2xl p-3 border border-[#A855F7]/35">
+              <p class="text-[10px] text-[#D8B4FE] font-semibold">Order In Transit</p>
+              <p id="so-stat-transit" class="text-lg font-black text-[#C084FC] tabular-nums mt-0.5">0</p>
+            </div>
+            <div class="px-card rounded-2xl p-3 border border-[#FB923C]/35">
+              <p class="text-[10px] text-[#FDBA74] font-semibold">Assign For Delivery</p>
+              <p id="so-stat-assign" class="text-lg font-black text-[#FB923C] tabular-nums mt-0.5">0</p>
+            </div>
+            <div class="px-card rounded-2xl p-3 border border-[#22C55E]/35">
+              <p class="text-[10px] text-[#86EFAC] font-semibold">Delivered</p>
+              <p id="so-stat-delivered" class="text-lg font-black text-[#22C55E] tabular-nums mt-0.5">0</p>
+            </div>
+          </div>
+
+          <!-- Status Filter Pills -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            <button type="button" onclick="setShopOrderFilter('all')" data-sof="all" class="adm-sof-btn px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white border border-[#D8B4FE]/35 font-bold text-xs whitespace-nowrap shrink-0">সকল</button>
+            <button type="button" onclick="setShopOrderFilter('Order Pending')" data-sof="Order Pending" class="adm-sof-btn px-3.5 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-xs whitespace-nowrap shrink-0">Order Pending</button>
+            <button type="button" onclick="setShopOrderFilter('Order In Process')" data-sof="Order In Process" class="adm-sof-btn px-3.5 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-xs whitespace-nowrap shrink-0">Order In Process</button>
+            <button type="button" onclick="setShopOrderFilter('Order In Transit')" data-sof="Order In Transit" class="adm-sof-btn px-3.5 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-xs whitespace-nowrap shrink-0">Order In Transit</button>
+            <button type="button" onclick="setShopOrderFilter('Assign For Delivery')" data-sof="Assign For Delivery" class="adm-sof-btn px-3.5 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-xs whitespace-nowrap shrink-0">Assign For Delivery</button>
+            <button type="button" onclick="setShopOrderFilter('Delivered')" data-sof="Delivered" class="adm-sof-btn px-3.5 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-xs whitespace-nowrap shrink-0">Delivered</button>
+            <button type="button" onclick="setShopOrderFilter('Rejected')" data-sof="Rejected" class="adm-sof-btn px-3.5 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-xs whitespace-nowrap shrink-0">Cancelled</button>
+          </div>
+
+          <div id="admin-shop-orders-container" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+            <p class="col-span-full text-center text-[#9C8FB8] py-10 text-xs font-semibold">কাস্টমার অর্ডার লোড হচ্ছে...</p>
+          </div>
+        </div>
+
+        <!-- SUB-PAGE 2: SHOP PRODUCTS -->
+        <div id="shop-subpage-products" class="hidden space-y-4">
           <div>
             <h3 class="text-base sm:text-lg font-display font-extrabold text-white flex items-center gap-2">
               <span class="text-[#C084FC]">🛍️</span> ডিজিটাল শপ ও প্রোডাক্ট ম্যানেজমেন্ট
             </h3>
             <p class="text-xs text-[#9C8FB8]">ই-কমার্স শপের প্রোডাক্ট, ক্যাটাগরি, মূল্য ও স্টক এডিট করুন</p>
           </div>
-          <button onclick="openProductModal()" class="px-btn-purple px-4 py-2.5 rounded-xl text-xs transition shrink-0">
-            ➕ নতুন প্রোডাক্ট তৈরি
-          </button>
-        </div>
 
-        <div id="admin-products-container" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
-          <!-- Products loaded dynamically -->
+          <div id="admin-products-container" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
+            <!-- Products loaded dynamically -->
+          </div>
         </div>
       </section>
 
@@ -2083,7 +2155,7 @@
       settings: 'Settings',
       offers: 'Live Offers & Discounts',
       bundles: 'Mobile & Bundles',
-      shop: 'Shop Products'
+      shop: "Shop — Customer's Orders"
     };
 
     function toggleAdminSidebar() {
@@ -2248,7 +2320,8 @@
         fetchAdminBundles();
       }
       if (tabName === 'shop') {
-        if (adminProducts.length) renderAdminProducts();
+        switchShopSubTab('orders');
+        fetchAdminShopOrders(false);
         fetchAdminProducts();
       }
     }
@@ -2259,7 +2332,8 @@
         admApi('/api/admin/stats'),
         admApi('/api/admin/settings'),
         fetchAdminUsers(true),
-        fetchAdminTransactions(true)
+        fetchAdminTransactions(true),
+        fetchAdminShopOrders(true)
       ]);
       if (statsRes && statsRes.success && statsRes.stats) {
         const s = statsRes.stats;
@@ -3995,6 +4069,176 @@
     function closeUserMapModal() {
       const modal = document.getElementById('modal-user-map');
       if (modal) modal.classList.add('hidden');
+    }
+
+    // ==================== SHOP CUSTOMER'S ORDERS & 4-STAGE NOTIFICATIONS ====================
+    let adminShopOrders = [];
+    let currentShopOrderFilter = 'all';
+    let currentShopSubTab = 'orders';
+
+    function switchShopSubTab(sub) {
+      currentShopSubTab = sub === 'products' ? 'products' : 'orders';
+      const ordPage = document.getElementById('shop-subpage-orders');
+      const prodPage = document.getElementById('shop-subpage-products');
+      const ordBtn = document.getElementById('shop-subtab-btn-orders');
+      const prodBtn = document.getElementById('shop-subtab-btn-products');
+      const addBtn = document.getElementById('shop-add-product-btn');
+      const refBtn = document.getElementById('shop-orders-refresh-btn');
+      const titleEl = document.getElementById('admin-page-title');
+
+      if (currentShopSubTab === 'orders') {
+        ordPage?.classList.remove('hidden');
+        prodPage?.classList.add('hidden');
+        addBtn?.classList.add('hidden');
+        refBtn?.classList.remove('hidden');
+        if (ordBtn) ordBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5';
+        if (prodBtn) prodBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-[#C4B5FD] text-xs font-bold transition flex items-center justify-center gap-1.5';
+        if (titleEl && adminState.currentTab === 'shop') titleEl.innerText = "Shop — Customer's Orders";
+        if (adminShopOrders.length) renderAdminShopOrders();
+      } else {
+        ordPage?.classList.add('hidden');
+        prodPage?.classList.remove('hidden');
+        addBtn?.classList.remove('hidden');
+        refBtn?.classList.add('hidden');
+        if (prodBtn) prodBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5';
+        if (ordBtn) ordBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-[#C4B5FD] text-xs font-bold transition flex items-center justify-center gap-1.5';
+        if (titleEl && adminState.currentTab === 'shop') titleEl.innerText = 'Shop Products';
+        if (adminProducts.length) renderAdminProducts();
+      }
+    }
+
+    async function fetchAdminShopOrders(silent = false) {
+      const btn = document.getElementById('shop-orders-refresh-btn');
+      if (btn && !silent) { btn.disabled = true; btn.innerText = '⏳...'; }
+      const res = await admApi('/api/admin/shop-orders');
+      if (btn && !silent) { btn.disabled = false; btn.innerText = '↻ রিফ্রেশ'; }
+
+      if (res && res.success) {
+        adminShopOrders = Array.isArray(res.orders) ? res.orders : [];
+        const s = res.summary || {};
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v ?? 0; };
+        setTxt('so-stat-total', s.total);
+        setTxt('so-stat-pending', s.pending);
+        setTxt('so-stat-process', s.inProcess);
+        setTxt('so-stat-transit', s.inTransit);
+        setTxt('so-stat-assign', s.assignDelivery);
+        setTxt('so-stat-delivered', s.delivered);
+        setTxt('badge-shop-orders', s.pending || 0);
+        setTxt('shop-orders-tab-badge', s.pending || 0);
+        renderAdminShopOrders();
+      }
+    }
+
+    function setShopOrderFilter(status) {
+      currentShopOrderFilter = status;
+      document.querySelectorAll('.adm-sof-btn').forEach(btn => {
+        if (btn.getAttribute('data-sof') === status) {
+          btn.className = 'adm-sof-btn px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white border border-[#D8B4FE]/35 font-bold text-xs whitespace-nowrap shrink-0';
+        } else {
+          btn.className = 'adm-sof-btn px-3.5 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-xs whitespace-nowrap shrink-0';
+        }
+      });
+      renderAdminShopOrders();
+    }
+
+    function shopStatusBadgeHtml(status) {
+      const s = String(status || 'Order Pending');
+      if (s === 'Order Pending') return '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#2F2108] text-[#FCD34D] border border-[#F59E0B]/40">🕒 Order Pending</span>';
+      if (s === 'Order In Process') return '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#0D253A] text-[#7DD3FC] border border-[#38BDF8]/40">⚙️ Order In Process</span>';
+      if (s === 'Order In Transit') return '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#2B144A] text-[#D8B4FE] border border-[#A855F7]/45">🚚 Order In Transit</span>';
+      if (s === 'Assign For Delivery') return '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#331A09] text-[#FDBA74] border border-[#FB923C]/45">🛵 Assign For Delivery</span>';
+      if (s === 'Delivered') return '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#0F2A1F] text-[#86EFAC] border border-[#22C55E]/40">✅ Delivered</span>';
+      if (s === 'Rejected') return '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#2E0F20] text-[#FB7185] border border-[#FB7185]/40">❌ Cancelled</span>';
+      return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#241342] text-[#DDD6FE]">${escAdmAttr(s)}</span>`;
+    }
+
+    function renderAdminShopOrders() {
+      const container = document.getElementById('admin-shop-orders-container');
+      if (!container) return;
+      const list = currentShopOrderFilter === 'all'
+        ? adminShopOrders
+        : adminShopOrders.filter(o => o.status === currentShopOrderFilter);
+
+      if (list.length === 0) {
+        container.innerHTML = '<p class="col-span-full text-center text-[#9C8FB8] py-10 text-xs font-semibold">এই ক্যাটাগরিতে কোনো কাস্টমার অর্ডার পাওয়া যায়নি।</p>';
+        return;
+      }
+
+      const stageButtons = [
+        { key: 'Order In Process', label: '1. Order In Process', cls: 'border-[#38BDF8]/40 text-[#7DD3FC] bg-[#0D253A] hover:bg-[#143755]' },
+        { key: 'Order In Transit', label: '2. Order In Transit', cls: 'border-[#A855F7]/45 text-[#E9D5FF] bg-[#2B144A] hover:bg-[#3A1C63]' },
+        { key: 'Assign For Delivery', label: '3. Assign For Delivery', cls: 'border-[#FB923C]/45 text-[#FDBA74] bg-[#331A09] hover:bg-[#4A250C]' },
+        { key: 'Delivered', label: '4. Delivered', cls: 'border-[#22C55E]/45 text-[#86EFAC] bg-[#0F2A1F] hover:bg-[#143B2B]' }
+      ];
+
+      container.innerHTML = list.map(o => {
+        const itemsHtml = o.items && o.items.length
+          ? o.items.map(it => `<span class="px-2 py-0.5 rounded-lg bg-[#1A0E33] border border-[#A855F7]/25 text-[10.5px] text-[#EDE9FE] font-semibold">${escAdmAttr(it.name)} ×${Number(it.qty || 1)}</span>`).join('')
+          : `<span class="text-[11px] text-[#DDD6FE]">${escAdmAttr(o.title)}</span>`;
+        const isClosed = o.status === 'Rejected';
+        const safeId = escAdmAttr(o.id);
+        return `
+          <div class="px-card rounded-2xl p-4 space-y-3 border ${o.status === 'Order Pending' ? 'border-[#F59E0B]/40' : o.status === 'Delivered' ? 'border-[#22C55E]/35' : 'border-[#A855F7]/25'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="font-mono text-xs font-extrabold text-[#C084FC]">${safeId}</span>
+                  <span class="px-1.5 py-0.5 rounded-md text-[9.5px] font-bold ${o.isCod ? 'bg-[#2F2108] text-[#FCD34D] border border-[#F59E0B]/30' : 'bg-[#0F2A1F] text-[#86EFAC] border border-[#22C55E]/30'}">${o.isCod ? 'COD' : 'Wallet Paid'}</span>
+                </div>
+                <p class="text-[10.5px] text-[#9C8FB8] mt-0.5">${escAdmAttr(fmtMapDateTime(o.createdAt))}</p>
+              </div>
+              <div class="text-right shrink-0 space-y-1">
+                ${shopStatusBadgeHtml(o.status)}
+                <div class="text-base font-black text-[#22C55E] tabular-nums">৳${o.amount.toLocaleString('en-IN')}</div>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-[#120822] border border-[#A855F7]/20 p-2.5 text-[11px] space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <strong class="text-white truncate">👤 ${escAdmAttr(o.customerName)}</strong>
+                <span class="font-mono text-[#DDD6FE] shrink-0">📞 ${escAdmAttr(o.deliveryPhone)}</span>
+              </div>
+              ${o.address ? `<p class="text-[#C4B5FD] text-[10.5px] leading-snug break-words">📍 ${escAdmAttr(o.address)}</p>` : ''}
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">${itemsHtml}</div>
+
+            ${!isClosed ? `
+              <div class="space-y-2 pt-2 border-t border-[#A855F7]/18">
+                <input type="text" id="so-note-${safeId}" placeholder="ঐচ্ছিক নোট (যেমন: কুরিয়ার নাম / রাইডার নম্বর)..." value="${escAdmAttr(o.lastNote || '')}" class="px-input w-full rounded-xl px-3 py-1.5 text-[11px]">
+                <div class="grid grid-cols-2 gap-1.5">
+                  ${stageButtons.map(sb => {
+                    const isActive = o.status === sb.key;
+                    return `<button type="button" onclick="updateAdminShopOrderStatus('${safeId}', '${sb.key}')" class="px-2.5 py-2 rounded-xl border text-[10.5px] font-extrabold transition ${isActive ? 'ring-2 ring-white/50 ' + sb.cls : sb.cls}">${isActive ? '✓ ' : ''}${sb.label}</button>`;
+                  }).join('')}
+                </div>
+                ${o.status !== 'Delivered' ? `
+                  <div class="flex justify-end">
+                    <button type="button" onclick="updateAdminShopOrderStatus('${safeId}', 'Rejected')" class="px-3 py-1 rounded-xl bg-[#2E0F20] hover:bg-[#42152E] text-[#FB7185] border border-[#FB7185]/35 text-[10.5px] font-bold transition">
+                      ${o.isCod ? 'অর্ডার বাতিল করুন' : 'বাতিল ও রিফান্ড করুন'}
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            ` : `<div class="text-[10.5px] text-[#FB7185] font-semibold pt-2 border-t border-[#FB7185]/20">এই অর্ডারটি বাতিল করা হয়েছে।</div>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function updateAdminShopOrderStatus(trxId, status) {
+      if (status === 'Rejected' && !confirm(`আপনি কি নিশ্চিত যে অর্ডার (${trxId}) বাতিল করতে চান? ইউজারের নোটিফিকেশনে মেসেজ যাবে।`)) {
+        return;
+      }
+      const noteEl = document.getElementById(`so-note-${trxId}`);
+      const note = noteEl ? noteEl.value.trim() : '';
+      const res = await admApi('/api/admin/shop-order/status', 'POST', { id: trxId, status, note });
+      if (res && res.success) {
+        admToast(`🔔 ${res.message}`);
+        fetchAdminShopOrders(true);
+      } else {
+        admToast(res?.message || 'স্ট্যাটাস আপডেট ব্যর্থ হয়েছে');
+      }
     }
 
     // Startup check: always verify real HttpOnly session cookie with Cloudflare server

@@ -3957,6 +3957,7 @@
         <button type="button" class="dt-notif-btn" onclick="openNotificationModal()" title="Notifications">
           <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           <span class="dt-notif-dot"></span>
+          <span data-notif-badge class="hidden" style="position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#EF4444;color:#FFFFFF;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #1E030C;line-height:1;">0</span>
         </button>
       </div>
     </header>
@@ -4329,6 +4330,7 @@
         <button type="button" class="mh-notif" onclick="openNotificationModal()" aria-label="Notifications">
           <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           <span class="mh-notif-dot"></span>
+          <span data-notif-badge class="hidden" style="position:absolute;top:-2px;right:-2px;min-width:16px;height:16px;padding:0 3px;border-radius:999px;background:#EF4444;color:#FFFFFF;font-size:9.5px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #1E030C;line-height:1;">0</span>
         </button>
       </div>
     </header>
@@ -4717,6 +4719,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
           </svg>
           <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#D99B00]"></span>
+          <span data-notif-badge class="hidden" style="position:absolute;top:-2px;right:-2px;min-width:16px;height:16px;padding:0 3px;border-radius:999px;background:#EF4444;color:#FFFFFF;font-size:9.5px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #190D0D;line-height:1;">0</span>
         </button>
       </div>
     </header>
@@ -7200,25 +7203,40 @@
   </div>
 
   <!-- 12. NOTIFICATION MODAL -->
-  <div id="modal-notification" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#151517] border border-[#2B2B30] rounded-3xl w-full max-w-sm p-5 flex flex-col gap-3.5 shadow-2xl">
-      <div class="flex items-center justify-between pb-2 border-b border-[#2B2B30]">
+  <div id="modal-notification" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-notification');">
+    <div class="bg-[#1B050B] border border-[#D99B00]/45 rounded-3xl w-full max-w-sm p-5 flex flex-col gap-3 shadow-2xl max-h-[82dvh]">
+      <div class="flex items-center justify-between pb-2 border-b border-[#A91B3C]/45">
         <div class="flex items-center gap-2">
           <span class="text-xl">🔔</span>
           <h3 class="font-extrabold text-base text-white">নোটিফিকেশন সেন্টার</h3>
         </div>
-        <button onclick="closeModal('modal-notification')" class="w-8 h-8 rounded-full bg-[#1A0D0E] text-[#A89894] hover:text-white flex items-center justify-center font-bold">✕</button>
-      </div>
-      <div class="space-y-2 text-xs">
-        <div class="card-2 p-3 space-y-1 border-l-2 border-[#D4980E]">
-          <h5 class="font-bold text-white">রবি ও এয়ারটেল ক্যাশব্যাক অফার</h5>
-          <p class="text-[11px] text-[#A89894]">সকল ড্রাইভ প্যাকে ইনস্ট্যান্ট ক্যাশব্যাক দেওয়া হচ্ছে।</p>
-          <span class="text-[10px] text-[#D4980E] font-medium block">১০ মিনিট আগে</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="notif-mark-read-btn" onclick="markAllUserNotifsRead()" class="hidden px-2.5 py-1 rounded-lg bg-[#D99B00]/20 border border-[#D99B00]/45 text-[#FFD84D] text-[10px] font-bold">সব পড়া হয়েছে</button>
+          <button onclick="closeModal('modal-notification')" class="w-8 h-8 rounded-full bg-[#300711] text-[#C7B7BC] hover:text-white flex items-center justify-center font-bold">✕</button>
         </div>
-        <div class="card-2 p-3 space-y-1 border-l-2 border-[#2ECC71]">
-          <h5 class="font-bold text-white">সার্ভার অটোমেশন আপডেট</h5>
-          <p class="text-[11px] text-[#A89894]">৪টি সিম মডেম সক্রিয়। ৫ সেকেন্ডে রিচার্জ সম্পন্ন হচ্ছে।</p>
-          <span class="text-[10px] text-[#2ECC71] font-medium block">১ ঘন্টা আগে</span>
+      </div>
+
+      <div class="overflow-y-auto space-y-2.5 pr-0.5 text-xs">
+        <div id="user-order-notifications-section" class="hidden space-y-2">
+          <div class="flex items-center justify-between text-[10.5px] font-bold text-[#FFD84D]">
+            <span>📦 আপনার অর্ডার আপডেট</span>
+            <button type="button" onclick="closeModal('modal-notification'); openAccSectionModal('orders');" class="underline text-[#E5D5D8]">My Orders</button>
+          </div>
+          <div id="user-order-notifications-list" class="space-y-2"></div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <div class="text-[10.5px] font-bold text-[#C7B7BC]">📢 সাইট নোটিশ</div>
+          <div class="card-2 p-3 space-y-1 border-l-2 border-[#D4980E]">
+            <h5 class="notice-modal-title font-bold text-white">রবি ও এয়ারটেল ক্যাশব্যাক অফার</h5>
+            <p class="notice-modal-body text-[11px] text-[#A89894]">সকল ড্রাইভ প্যাকে ইনস্ট্যান্ট ক্যাশব্যাক দেওয়া হচ্ছে।</p>
+            <span class="text-[10px] text-[#D4980E] font-medium block">লাইভ নোটিশ</span>
+          </div>
+          <div class="card-2 p-3 space-y-1 border-l-2 border-[#2ECC71]">
+            <h5 class="font-bold text-white">সার্ভার অটোমেশন আপডেট</h5>
+            <p class="text-[11px] text-[#A89894]">অটো রিচার্জ ও শপ অর্ডার নোটিফিকেশন সিস্টেম সক্রিয়।</p>
+            <span class="text-[10px] text-[#2ECC71] font-medium block">লাইভ</span>
+          </div>
         </div>
       </div>
     </div>
@@ -8112,9 +8130,18 @@
             title: t.title || t.category || t.trx_id,
             amount: Number(t.amount || 0),
             type: t.tx_type || 'debit',
+            category: t.category || '',
+            isShop: Boolean(t.isShop || t.category === 'shop'),
+            address: t.address || '',
+            payMethod: t.payMethod || '',
+            items: Array.isArray(t.items) ? t.items : [],
+            statusHistory: Array.isArray(t.statusHistory) ? t.statusHistory : [],
             status: t.status || 'Completed',
             time: t.created_at || ''
           }));
+          if (typeof j.unreadNotifications === 'number' && typeof updateNotifBadgeUI === 'function') {
+            updateNotifBadgeUI(j.unreadNotifications);
+          }
           if (typeof renderLedger === 'function') renderLedger();
           if (typeof syncUI === 'function') syncUI();
         }
@@ -11239,7 +11266,83 @@
       document.getElementById('modal-terms')?.classList.remove('hidden');
     }
 
-    function openNotificationModal() { document.getElementById('modal-notification')?.classList.remove('hidden'); }
+    function updateNotifBadgeUI(count) {
+      const n = Math.max(0, Number(count || 0));
+      document.querySelectorAll('[data-notif-badge]').forEach(el => {
+        if (n > 0) {
+          el.textContent = n > 9 ? '9+' : String(n);
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+      const markBtn = document.getElementById('notif-mark-read-btn');
+      if (markBtn) markBtn.classList.toggle('hidden', n === 0);
+    }
+
+    async function fetchUserNotifications(renderList = false) {
+      if (!cloudUserAuthed) {
+        updateNotifBadgeUI(0);
+        return;
+      }
+      try {
+        const res = await fetch('/api/orders/notifications', { credentials: 'same-origin' });
+        if (!res.ok) return;
+        const data = await res.json().catch(() => null);
+        if (!data || !data.success) return;
+        const list = Array.isArray(data.notifications) ? data.notifications : [];
+        updateNotifBadgeUI(data.unreadCount || 0);
+        if (!renderList) return;
+        const sec = document.getElementById('user-order-notifications-section');
+        const box = document.getElementById('user-order-notifications-list');
+        if (!sec || !box) return;
+        if (!list.length) {
+          sec.classList.add('hidden');
+          return;
+        }
+        sec.classList.remove('hidden');
+        box.innerHTML = list.map(n => {
+          const unread = Number(n.is_read || 0) === 0;
+          const border = n.status_label === 'Delivered' ? '#2ECC71' : (n.status_label === 'Rejected' ? '#FB7185' : '#FFD84D');
+          return `
+            <div style="padding:10px 12px;border-radius:14px;background:${unread ? 'rgba(217,155,0,0.12)' : 'rgba(20,0,8,0.62)'};border:1px solid ${unread ? 'rgba(255,216,77,0.5)' : 'rgba(169,27,60,0.45)'};border-left:3px solid ${border};">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <strong style="font-size:12px;color:#FFFFFF;">${n.title || 'Order Update'}</strong>
+                ${unread ? '<span style="width:7px;height:7px;border-radius:50%;background:#FFD84D;flex-shrink:0;"></span>' : ''}
+              </div>
+              <p style="font-size:11px;color:#E5D5D8;margin:4px 0 3px;line-height:1.45;">${n.message || ''}</p>
+              <span style="font-size:9.5px;color:#C7B7BC;">${n.created_at || ''}</span>
+            </div>
+          `;
+        }).join('');
+      } catch {}
+    }
+
+    async function markAllUserNotifsRead() {
+      try {
+        await fetch('/api/orders/notifications/read', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}'
+        });
+        updateNotifBadgeUI(0);
+        fetchUserNotifications(true);
+      } catch {}
+    }
+
+    function openNotificationModal() {
+      document.getElementById('modal-notification')?.classList.remove('hidden');
+      if (cloudUserAuthed) {
+        fetchUserNotifications(true);
+      }
+    }
+
+    setInterval(() => {
+      if (cloudUserAuthed && document.visibilityState === 'visible') {
+        fetchUserNotifications(false);
+      }
+    }, 45000);
 
     function copyReferCode() {
       const code = 'PAYX' + (appState.userProfile?.phone?.slice(-4) || '2026');
@@ -13042,6 +13145,10 @@
                 title: t.title || t.category || t.trx_id,
                 amount: Number(t.amount || 0),
                 type: t.tx_type || 'debit',
+                category: t.category || '',
+                isShop: Boolean(t.isShop || t.category === 'shop'),
+                address: t.address || '',
+                payMethod: t.payMethod || '',
                 status: t.status || 'Completed',
                 time: t.created_at || ''
               }));
@@ -13049,19 +13156,37 @@
           }
         } catch (e) {}
         const list = type === 'orders' ? ledger.filter(t => t.type !== 'credit') : ledger;
+        const shopSteps = ['Order Pending', 'Order In Process', 'Order In Transit', 'Assign For Delivery', 'Delivered'];
         if (!list.length) {
           bodyEl.innerHTML = `<div style="text-align:center;padding:24px 8px;color:#C7B7BC;font-size:13px;">No records found yet.</div>`;
         } else {
           bodyEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;max-height:52dvh;overflow-y:auto;">` +
-            list.slice(0, 25).map(t => `
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:13px;background:rgba(20,0,8,0.62);border:1px solid rgba(169,27,60,0.52);">
-                <div style="min-width:0;">
-                  <div style="font-size:12.5px;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.title || t.id}</div>
-                  <div style="font-size:10.5px;color:#C7B7BC;margin-top:2px;">${t.time || ''} • <span style="color:#D9A008;">${t.status || 'Completed'}</span></div>
+            list.slice(0, 25).map(t => {
+              const isShopOrd = t.isShop || t.category === 'shop';
+              const stepIdx = shopSteps.indexOf(t.status === 'Pending' ? 'Order Pending' : (t.status === 'Completed' ? 'Delivered' : t.status));
+              const trackerHtml = isShopOrd && t.status !== 'Rejected' ? `
+                <div style="margin-top:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;">
+                  ${shopSteps.map((st, idx) => {
+                    const done = stepIdx >= idx;
+                    return `<div style="text-align:center;">
+                      <div style="height:4px;border-radius:999px;background:${done ? '#FFD84D' : 'rgba(255,255,255,0.16)'};margin-bottom:3px;"></div>
+                      <span style="font-size:8.2px;line-height:1.15;display:block;color:${done ? '#FFD84D' : '#9B858C'};font-weight:${done ? '800' : '600'};">${st.replace('Order ', '').replace('Assign For ', 'Assign ')}</span>
+                    </div>`;
+                  }).join('')}
                 </div>
-                <strong style="font-size:13.5px;color:#D99B00;white-space:nowrap;">${t.type === 'credit' ? '+' : '-'}৳${Number(t.amount || 0).toLocaleString('en-IN')}</strong>
-              </div>
-            `).join('') + `</div>`;
+              ` : '';
+              return `
+              <div style="padding:10px 12px;border-radius:13px;background:rgba(20,0,8,0.62);border:1px solid ${isShopOrd ? 'rgba(217,155,0,0.52)' : 'rgba(169,27,60,0.52)'};">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                  <div style="min-width:0;">
+                    <div style="font-size:12.5px;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.title || t.id}</div>
+                    <div style="font-size:10.5px;color:#C7B7BC;margin-top:2px;">${t.time || ''} • <span style="color:${t.status === 'Delivered' ? '#2ECC71' : (t.status === 'Rejected' ? '#FB7185' : '#FFD84D')};font-weight:700;">${t.status || 'Completed'}</span></div>
+                  </div>
+                  <strong style="font-size:13.5px;color:#D99B00;white-space:nowrap;">${t.type === 'credit' ? '+' : '-'}৳${Number(t.amount || 0).toLocaleString('en-IN')}</strong>
+                </div>
+                ${trackerHtml}
+              </div>`;
+            }).join('') + `</div>`;
         }
       } else if (type === 'faqs') {
         titleEl.innerHTML = iconWrap('<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><line x1="12" y1="17.5" x2="12.01" y2="17.5"/>') + 'FAQs';

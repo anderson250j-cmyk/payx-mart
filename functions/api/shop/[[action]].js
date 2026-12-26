@@ -8,7 +8,9 @@ import {
   getSettingsMap,
   isUserVipActive,
   calcVipDiscount,
-  ensureUserExtendedColumns
+  ensureUserExtendedColumns,
+  ensureNotificationsTable,
+  buildShopNotificationContent
 } from '../../../lib/server.js';
 
 export async function onRequest(context) {
@@ -103,9 +105,10 @@ export async function onRequest(context) {
     const trxId = `SHP-${Date.now().toString(36).toUpperCase()}`;
     const itemSummary = verifiedItems.map(i => `${i.name} ×${i.qty}`).join(', ').slice(0, 140);
     const title = `Shop Order (${payMethod}): ${itemSummary}${discNote}`;
-    // All shop orders (both Wallet and COD) go straight to Admin Panel as Pending!
-    const txStatus = 'Pending';
+    // All shop orders (both Wallet and COD) start as "Order Pending" and go straight to Admin Panel!
+    const txStatus = 'Order Pending';
     const operator = payMethod === 'Wallet' ? 'Shop-Wallet' : 'Shop-COD';
+    const nowIso = new Date().toISOString();
 
     await env.DB.prepare(
       `INSERT INTO transactions (trx_id, user_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status, api_response)
@@ -120,8 +123,22 @@ export async function onRequest(context) {
       title,
       payableTotal,
       txStatus,
-      JSON.stringify({ address: `${addr}, ${thana}, ${city}`, items: verifiedItems, payMethod, originalTotal: total, discountAmount: vipDisc.discountAmount }).slice(0, 500)
+      JSON.stringify({
+        address: `${addr}, ${thana}, ${city}`,
+        items: verifiedItems,
+        payMethod,
+        originalTotal: total,
+        discountAmount: vipDisc.discountAmount,
+        statusHistory: [{ status: 'Order Pending', at: nowIso, note: 'অর্ডার গ্রহণ করা হয়েছে' }]
+      }).slice(0, 950)
     ).run();
+
+    // Send instant "Order Pending" notification to user's notification bell
+    await ensureNotificationsTable(env.DB);
+    const initNotif = buildShopNotificationContent(trxId, 'Order Pending');
+    await env.DB.prepare(
+      'INSERT INTO user_notifications (user_id, trx_id, status_label, title, message, is_read) VALUES (?, ?, ?, ?, ?, 0)'
+    ).bind(userRow.id, trxId, 'Order Pending', initNotif.title, initNotif.message).run().catch(() => {});
 
     const [updatedUser, productsRes] = await Promise.all([
       env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userRow.id).first(),
@@ -140,13 +157,14 @@ export async function onRequest(context) {
     return json({
       success: true,
       pending: true,
+      status: 'Order Pending',
       trxId,
       total: payableTotal,
       originalTotal: total,
       discountAmount: vipDisc.discountAmount,
       message: payMethod === 'Wallet'
-        ? `✅ শপ অর্ডার অ্যাডমিন প্যানেলে জমা হয়েছে! (ID: ${trxId}, ৳${payableTotal}${discNote} — ওয়ালেট পেইড)`
-        : `✅ Cash on Delivery অর্ডার অ্যাডমিন প্যানেলে জমা হয়েছে! (ID: ${trxId}, ৳${payableTotal}${discNote})`,
+        ? `✅ অর্ডার পেন্ডিং (Order Pending)! ID: ${trxId} (৳${payableTotal}${discNote} — ওয়ালেট পেইড)`
+        : `✅ অর্ডার পেন্ডিং (Order Pending)! ID: ${trxId} (৳${payableTotal}${discNote} — Cash on Delivery)`,
       user: sanitizeUser(updatedUser),
       products
     });

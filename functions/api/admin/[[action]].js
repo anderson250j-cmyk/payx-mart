@@ -17,6 +17,8 @@ import {
   autoRetryPendingApiOrders,
   ensureUserAvatarColumn,
   ensureProductImageColumn,
+  ensureNotificationsTable,
+  buildShopNotificationContent,
   getHeroSlides,
   getOfferDiscounts,
   isUserVipActive
@@ -904,6 +906,125 @@ export async function onRequest(context) {
     ).bind(JSON.stringify(cleaned)).run();
 
     return json({ success: true, slides: cleaned, message: 'অটো স্লাইডার সফলভাবে লাইভ ডাটাবেসে সংরক্ষিত হয়েছে!' });
+  }
+
+  // GET /api/admin/shop-orders — Dedicated Customer's Orders view for Shop
+  if (method === 'GET' && actionPath === 'shop-orders') {
+    const { results } = await env.DB.prepare(
+      "SELECT trx_id, user_id, user_name, user_phone, target_number, operator, title, amount, status, api_response, created_at FROM transactions WHERE category = 'shop' ORDER BY id DESC LIMIT 200"
+    ).all();
+
+    const orders = (results || []).map(t => {
+      const meta = safeParseJson(t.api_response) || {};
+      const isCod = t.operator === 'Shop-COD' || meta.payMethod === 'COD';
+      const normStatus = t.status === 'Pending' ? 'Order Pending' : (t.status === 'Completed' ? 'Delivered' : t.status);
+      return {
+        id: t.trx_id,
+        userId: t.user_id,
+        customerName: t.user_name || 'Customer',
+        userPhone: t.user_phone || '',
+        deliveryPhone: t.target_number || t.user_phone || '',
+        address: meta.address ? String(meta.address) : '',
+        payMethod: meta.payMethod ? String(meta.payMethod) : (isCod ? 'COD' : 'Wallet'),
+        isCod,
+        items: Array.isArray(meta.items) ? meta.items : [],
+        title: t.title || '',
+        amount: Number(t.amount || 0),
+        originalTotal: Number(meta.originalTotal || t.amount || 0),
+        discountAmount: Number(meta.discountAmount || 0),
+        status: normStatus,
+        lastNote: meta.lastNote ? String(meta.lastNote) : '',
+        statusHistory: Array.isArray(meta.statusHistory) ? meta.statusHistory : [],
+        createdAt: t.created_at
+      };
+    });
+
+    const summary = {
+      total: orders.length,
+      pending: orders.filter(o => o.status === 'Order Pending').length,
+      inProcess: orders.filter(o => o.status === 'Order In Process').length,
+      inTransit: orders.filter(o => o.status === 'Order In Transit').length,
+      assignDelivery: orders.filter(o => o.status === 'Assign For Delivery').length,
+      delivered: orders.filter(o => o.status === 'Delivered').length,
+      rejected: orders.filter(o => o.status === 'Rejected').length
+    };
+    return json({ success: true, orders, summary });
+  }
+
+  // POST /api/admin/shop-order/status — Update shop order status (4 stages + cancel) & push real user notification!
+  if (method === 'POST' && actionPath === 'shop-order/status') {
+    const body = await request.json().catch(() => ({}));
+    const trxId = String(body.id || '').trim();
+    const newStatus = String(body.status || '').trim();
+    const note = String(body.note || '').trim().slice(0, 180);
+    const allowed = ['Order In Process', 'Order In Transit', 'Assign For Delivery', 'Delivered', 'Rejected'];
+    if (!trxId || !allowed.includes(newStatus)) {
+      return json({ success: false, message: 'সঠিক অর্ডার আইডি ও স্ট্যাটাস নির্বাচন করুন।' }, 400);
+    }
+
+    const row = await env.DB.prepare("SELECT * FROM transactions WHERE trx_id = ? AND category = 'shop'").bind(trxId).first();
+    if (!row) return json({ success: false, message: 'শপ অর্ডার পাওয়া যায়নি।' }, 404);
+    if (row.status === 'Rejected' && newStatus !== 'Rejected') {
+      return json({ success: false, message: 'বাতিল হওয়া অর্ডারের স্ট্যাটাস পরিবর্তন করা যাবে না।' }, 409);
+    }
+
+    const meta = safeParseJson(row.api_response) || {};
+    const isCod = row.operator === 'Shop-COD' || meta.payMethod === 'COD';
+    const history = Array.isArray(meta.statusHistory) ? [...meta.statusHistory] : [];
+    const nowIso = new Date().toISOString();
+    history.push({ status: newStatus, at: nowIso, note });
+
+    let refunded = false;
+    if (newStatus === 'Rejected' && row.status !== 'Rejected' && row.status !== 'Delivered' && row.status !== 'Completed') {
+      const claim = await env.DB.prepare(
+        "UPDATE transactions SET status = 'Rejected', api_response = ? WHERE trx_id = ? AND category = 'shop' AND status NOT IN ('Rejected', 'Delivered', 'Completed')"
+      ).bind(JSON.stringify({ ...meta, lastNote: note, statusHistory: history }).slice(0, 950), trxId).run();
+      if (!claim.meta?.changes) {
+        return json({ success: false, message: 'অর্ডারটি ইতিমধ্যেই আপডেট হয়েছে।' }, 409);
+      }
+      if (!isCod && row.user_id) {
+        await env.DB.prepare('UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?')
+          .bind(Number(row.amount || 0), row.user_id).run();
+        refunded = true;
+      }
+    } else {
+      const deliveredCounted = Boolean(meta.deliveredCounted);
+      const nextMeta = {
+        ...meta,
+        lastNote: note,
+        statusHistory: history.slice(-12),
+        deliveredCounted: deliveredCounted || newStatus === 'Delivered'
+      };
+      await env.DB.prepare(
+        "UPDATE transactions SET status = ?, api_response = ? WHERE trx_id = ? AND category = 'shop'"
+      ).bind(newStatus, JSON.stringify(nextMeta).slice(0, 950), trxId).run();
+
+      if (newStatus === 'Delivered' && !deliveredCounted && row.user_id) {
+        await env.DB.prepare('UPDATE users SET lifetime_spend = lifetime_spend + ? WHERE id = ?')
+          .bind(Number(row.amount || 0), row.user_id).run();
+      }
+    }
+
+    // Push real-time notification into user_notifications D1 table!
+    let notified = false;
+    if (row.user_id) {
+      await ensureNotificationsTable(env.DB);
+      const notif = buildShopNotificationContent(trxId, newStatus, note + (refunded ? ` (৳${Number(row.amount || 0)} ওয়ালেটে রিফান্ড করা হয়েছে)` : ''));
+      await env.DB.prepare(
+        'INSERT INTO user_notifications (user_id, trx_id, status_label, title, message, is_read) VALUES (?, ?, ?, ?, ?, 0)'
+      ).bind(row.user_id, trxId, newStatus, notif.title, notif.message).run();
+      notified = true;
+    }
+
+    return json({
+      success: true,
+      status: newStatus,
+      notified,
+      refunded,
+      message: refunded
+        ? `অর্ডার বাতিল, ৳${Number(row.amount || 0)} রিফান্ড ও ইউজারকে নোটিফিকেশন পাঠানো হয়েছে!`
+        : `স্ট্যাটাস "${newStatus}" আপডেট হয়েছে এবং ইউজারের নোটিফিকেশনে পাঠানো হয়েছে!`
+    });
   }
 
   // GET /api/admin/products

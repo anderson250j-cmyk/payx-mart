@@ -14,6 +14,8 @@ import {
   isUserVipActive,
   calcOfferDiscount,
   getOfferDiscounts,
+  safeParseJson,
+  ensureNotificationsTable,
   ensureUserExtendedColumns
 } from '../../../lib/server.js';
 
@@ -57,10 +59,75 @@ export async function onRequest(context) {
     if (context.waitUntil) {
       context.waitUntil(throttledAutoRetry(env, 30000).catch(() => {}));
     }
-    const { results } = await env.DB.prepare(
-      'SELECT trx_id, target_number, operator, category, title, tx_type, amount, status, created_at FROM transactions WHERE user_id = ? ORDER BY id DESC LIMIT 50'
-    ).bind(payload.uid).all();
-    return json({ success: true, transactions: results || [] });
+    await ensureNotificationsTable(env.DB);
+    const [txRes, unreadRow] = await Promise.all([
+      env.DB.prepare(
+        'SELECT trx_id, target_number, operator, category, title, tx_type, amount, status, api_response, created_at FROM transactions WHERE user_id = ? ORDER BY id DESC LIMIT 50'
+      ).bind(payload.uid).all(),
+      env.DB.prepare(
+        'SELECT COUNT(*) AS cnt FROM user_notifications WHERE user_id = ? AND is_read = 0'
+      ).bind(payload.uid).first()
+    ]);
+    const transactions = (txRes.results || []).map(t => {
+      const meta = t.category === 'shop' ? safeParseJson(t.api_response) : null;
+      const normStatus = t.category === 'shop' && t.status === 'Pending' ? 'Order Pending' : t.status;
+      return {
+        trx_id: t.trx_id,
+        target_number: t.target_number,
+        operator: t.operator,
+        category: t.category,
+        title: t.title,
+        tx_type: t.tx_type,
+        amount: t.amount,
+        status: normStatus,
+        created_at: t.created_at,
+        ...(t.category === 'shop' ? {
+          isShop: true,
+          address: meta?.address || '',
+          payMethod: meta?.payMethod || '',
+          items: Array.isArray(meta?.items) ? meta.items : [],
+          statusHistory: Array.isArray(meta?.statusHistory) ? meta.statusHistory : []
+        } : {})
+      };
+    });
+    return json({
+      success: true,
+      transactions,
+      unreadNotifications: Number(unreadRow?.cnt || 0)
+    });
+  }
+
+  // GET /api/orders/notifications — Real user order-status notifications from D1
+  if (method === 'GET' && action === 'notifications') {
+    await ensureNotificationsTable(env.DB);
+    const [listRes, unreadRow] = await Promise.all([
+      env.DB.prepare(
+        'SELECT id, trx_id, status_label, title, message, is_read, created_at FROM user_notifications WHERE user_id = ? ORDER BY id DESC LIMIT 40'
+      ).bind(payload.uid).all(),
+      env.DB.prepare(
+        'SELECT COUNT(*) AS cnt FROM user_notifications WHERE user_id = ? AND is_read = 0'
+      ).bind(payload.uid).first()
+    ]);
+    return json({
+      success: true,
+      notifications: listRes.results || [],
+      unreadCount: Number(unreadRow?.cnt || 0)
+    });
+  }
+
+  // POST /api/orders/notifications/read — Mark user notifications as read
+  if (method === 'POST' && action === 'notifications/read') {
+    await ensureNotificationsTable(env.DB);
+    let body = {};
+    try { body = await request.json(); } catch {}
+    if (body.id) {
+      await env.DB.prepare('UPDATE user_notifications SET is_read = 1 WHERE id = ? AND user_id = ?')
+        .bind(Number(body.id), payload.uid).run();
+    } else {
+      await env.DB.prepare('UPDATE user_notifications SET is_read = 1 WHERE user_id = ? AND is_read = 0')
+        .bind(payload.uid).run();
+    }
+    return json({ success: true, unreadCount: 0 });
   }
 
   // POST /api/orders/create — Atomic balance deduction + DIRECT live Success TopUp API call + auto-refund on failure
