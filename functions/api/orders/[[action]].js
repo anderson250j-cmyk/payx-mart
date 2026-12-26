@@ -12,7 +12,8 @@ import {
   throttledAutoRetry,
   getSettingsMap,
   isUserVipActive,
-  calcVipDiscount,
+  calcOfferDiscount,
+  getOfferDiscounts,
   ensureUserExtendedColumns
 } from '../../../lib/server.js';
 
@@ -69,9 +70,10 @@ export async function onRequest(context) {
     }
 
     await ensureUserExtendedColumns(env.DB);
-    const [userRow, sMap] = await Promise.all([
+    const [userRow, sMap, offerDiscounts] = await Promise.all([
       env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(payload.uid).first(),
-      getSettingsMap(env.DB)
+      getSettingsMap(env.DB),
+      getOfferDiscounts(env.DB)
     ]);
     if (!userRow || userRow.status === 'blocked') {
       return json({ success: false, message: 'অ্যাকাউন্ট স্থগিত করা হয়েছে।' }, 403);
@@ -88,11 +90,15 @@ export async function onRequest(context) {
       return json({ success: false, message: 'সর্বনিম্ন অর্ডার পরিমাণ ৳10।' }, 400);
     }
 
-    // Apply Premium VIP percentage discount server-side (user pays payableAmount; API receives full original amount!)
+    // Apply live Admin Offer Discount + Premium VIP percentage discount server-side (API receives full original amount!)
+    const offerKey = String(body.offerKey || (kind === 'bundle' && body.bundleId ? `bundle:${body.bundleId}` : '')).trim();
     const isVip = isUserVipActive(userRow);
-    const vipDiscount = calcVipDiscount(amount, isVip, sMap.vipDiscountPercent ?? 5);
-    const payableAmount = vipDiscount.payableAmount;
-    const discountNote = vipDiscount.discountAmount > 0 ? ` [VIP -${vipDiscount.discountPercent}%: -৳${vipDiscount.discountAmount}]` : '';
+    const pricing = calcOfferDiscount(amount, offerKey, offerDiscounts, isVip, sMap.vipDiscountPercent ?? 5);
+    const payableAmount = pricing.payableAmount;
+    const discountTags = [];
+    if (pricing.offerDiscountAmount > 0) discountTags.push(`Offer ${pricing.offerDiscountLabel}: -৳${pricing.offerDiscountAmount}`);
+    if (pricing.vipDiscountAmount > 0) discountTags.push(`VIP -${pricing.vipDiscountPercent}%: -৳${pricing.vipDiscountAmount}`);
+    const discountNote = discountTags.length ? ` [${discountTags.join(', ')}]` : '';
 
     // 1. Atomic conditional balance deduction in D1 (prevents race conditions & double-spend!)
     const deduct = await env.DB.prepare(
@@ -211,7 +217,9 @@ export async function onRequest(context) {
           waitingForApiBalance: true,
           trxId,
           originalAmount: amount,
-          discountAmount: vipDiscount.discountAmount,
+          offerDiscountAmount: pricing.offerDiscountAmount,
+          vipDiscountAmount: pricing.vipDiscountAmount,
+          discountAmount: pricing.totalDiscountAmount,
           payableAmount,
           user: sanitizeUser(updatedUser),
           message: `আপনার অর্ডারটি গ্রহণ করা হয়েছে! (ID: ${trxId}${discountNote}) আমাদের সার্ভার থেকে স্বয়ংক্রিয়ভাবে দ্রুত সম্পন্ন হয়ে যাবে।`
@@ -251,9 +259,11 @@ export async function onRequest(context) {
       success: true,
       trxId,
       originalAmount: amount,
-      discountAmount: vipDiscount.discountAmount,
+      offerDiscountAmount: pricing.offerDiscountAmount,
+      vipDiscountAmount: pricing.vipDiscountAmount,
+      discountAmount: pricing.totalDiscountAmount,
       payableAmount,
-      message: (apiData.message || 'অর্ডার সফলভাবে API দিয়ে সম্পন্ন হয়েছে!') + (vipDiscount.discountAmount > 0 ? ` (👑 VIP ছাড়: ৳${vipDiscount.discountAmount})` : ''),
+      message: (apiData.message || 'অর্ডার সফলভাবে API দিয়ে সম্পন্ন হয়েছে!') + (pricing.offerDiscountAmount > 0 ? ` (🏷️ অফার ছাড়: ৳${pricing.offerDiscountAmount})` : '') + (pricing.vipDiscountAmount > 0 ? ` (👑 VIP ছাড়: ৳${pricing.vipDiscountAmount})` : ''),
       user: sanitizeUser(updatedUser)
     });
   }

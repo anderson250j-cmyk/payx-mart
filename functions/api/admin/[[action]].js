@@ -18,6 +18,7 @@ import {
   ensureUserAvatarColumn,
   ensureProductImageColumn,
   getHeroSlides,
+  getOfferDiscounts,
   isUserVipActive
 } from '../../../lib/server.js';
 
@@ -648,6 +649,226 @@ export async function onRequest(context) {
     if (!id) return json({ success: false, message: 'বান্ডেল আইডি পাওয়া যায়নি।' }, 400);
     await env.DB.prepare('DELETE FROM bundles WHERE id = ?').bind(id).run();
     return json({ success: true, message: 'বান্ডেল লাইভ ডাটাবেস থেকে মুছে ফেলা হয়েছে!' });
+  }
+
+  // GET /api/admin/live-offers — Live Recharge Offers across Drive, Regular & D1 Bundles with Discounts
+  if (method === 'GET' && actionPath === 'live-offers') {
+    await ensureCatalogSeeded(env.DB);
+    const normOp = (op) => {
+      const c = String(op || '').trim().toUpperCase();
+      if (c === 'RB' || c === 'ROBI') return 'Robi';
+      if (c === 'AT' || c === 'AIRTEL') return 'Airtel';
+      if (c === 'TT' || c === 'TELETALK') return 'TT';
+      if (c === 'BL' || c === 'BANGLALINK') return 'BL';
+      if (c === 'SK' || c === 'SKITTO') return 'Skitto';
+      if (c === 'GP' || c === 'GRAMEENPHONE') return 'GP';
+      return op ? String(op).trim() : 'All';
+    };
+    const extractDur = (item) => {
+      if (item.duration) return String(item.duration);
+      const m = String(item.title || '').match(/(\d+)\s*(Days?|Hours?|Months?|দিন|ঘন্টা)/i);
+      if (m) {
+        const unit = /hour|ঘন্টা/i.test(m[2]) ? 'ঘণ্টা' : /month/i.test(m[2]) ? 'মাস' : 'দিন';
+        return `${m[1]} ${unit}`;
+      }
+      return '৩০ দিন';
+    };
+    const fetchStuOffers = async (type) => {
+      if (!env.SUCCESSTOPUP_KEY || !env.SUCCESSTOPUP_SECRET) return { ok: false, items: [], error: 'SuccessTopUp API সেট করা হয়নি' };
+      const upstream = await fetch(`${STU_BASE_URL}/drives`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          successtopup_key: env.SUCCESSTOPUP_KEY,
+          successtopup_secret: env.SUCCESSTOPUP_SECRET,
+          operator: 'ALL',
+          type
+        })
+      });
+      const data = await upstream.json().catch(() => ({ result: false }));
+      if (!upstream.ok || !data || !Array.isArray(data.drives)) {
+        return { ok: false, items: [], error: data?.message || `${type} অফার লোড করা যায়নি` };
+      }
+      return { ok: true, items: data.drives, error: '' };
+    };
+
+    const [driveRes, regRes, bundlesRes, discounts] = await Promise.all([
+      fetchStuOffers('drive').catch(e => ({ ok: false, items: [], error: e.message || 'Drive fetch error' })),
+      fetchStuOffers('regular').catch(e => ({ ok: false, items: [], error: e.message || 'Regular fetch error' })),
+      env.DB.prepare('SELECT id, op, title, price, validity, cashback FROM bundles ORDER BY created_at DESC').all(),
+      getOfferDiscounts(env.DB)
+    ]);
+
+    const warnings = [];
+    if (!driveRes.ok && driveRes.error) warnings.push(`Drive: ${driveRes.error}`);
+    if (!regRes.ok && regRes.error) warnings.push(`Regular: ${regRes.error}`);
+
+    const computeFinal = (basePrice, rule) => {
+      if (!rule || !basePrice) return { finalPrice: basePrice, discountAmount: 0, discountLabel: '' };
+      const val = Math.max(0, Number(rule.value || 0));
+      let dAmt = 0;
+      let label = '';
+      if (rule.type === 'percent' && val > 0) {
+        const pct = Math.min(90, Math.round(val * 100) / 100);
+        dAmt = Math.round(basePrice * (pct / 100) * 100) / 100;
+        label = `-${pct}%`;
+      } else if (rule.type === 'flat' && val > 0) {
+        const flat = Math.round(val * 100) / 100;
+        dAmt = flat;
+        label = `-৳${flat}`;
+      }
+      const finalPrice = Math.max(1, Math.round((basePrice - dAmt) * 100) / 100);
+      return {
+        finalPrice,
+        discountAmount: Math.max(0, Math.round((basePrice - finalPrice) * 100) / 100),
+        discountLabel: label
+      };
+    };
+
+    const offers = [];
+    driveRes.items.forEach((d, i) => {
+      const id = String(d.driveId || d.id || `d_${i}`).trim();
+      const offerKey = `drive:${id}`;
+      const regularPrice = Number(d.regularPrice || d.regular_price || d.price || d.amount || 0);
+      const commission = Number(d.commission || d.cashback || 0);
+      const basePrice = Number(d.offerPrice || d.offer_price || (commission > 0 && regularPrice > commission ? regularPrice - commission : regularPrice));
+      const rule = discounts[offerKey] || null;
+      const calc = computeFinal(basePrice, rule);
+      offers.push({
+        offerKey,
+        id,
+        category: 'drive',
+        productType: 'drive',
+        operator: normOp(d.operator || d.op),
+        title: String(d.title || d.name || 'Drive Offer'),
+        validity: extractDur(d),
+        regularPrice,
+        basePrice,
+        cashback: Math.max(0, commission || (regularPrice - basePrice)),
+        discount: rule,
+        finalPrice: calc.finalPrice,
+        discountAmount: calc.discountAmount,
+        discountLabel: calc.discountLabel
+      });
+    });
+
+    regRes.items.forEach((p, i) => {
+      const id = String(p.driveId || p.id || `r_${i}`).trim();
+      const offerKey = `regular:${id}`;
+      const basePrice = Number(p.price || p.offerPrice || p.amount || 0);
+      const rule = discounts[offerKey] || null;
+      const calc = computeFinal(basePrice, rule);
+      offers.push({
+        offerKey,
+        id,
+        category: 'regular',
+        productType: String(p.product_type || 'regular').toLowerCase(),
+        operator: normOp(p.operator || p.op),
+        title: String(p.title || p.name || 'Regular Pack'),
+        validity: extractDur(p),
+        regularPrice: basePrice,
+        basePrice,
+        cashback: Math.max(0, Number(p.commission || 0)),
+        discount: rule,
+        finalPrice: calc.finalPrice,
+        discountAmount: calc.discountAmount,
+        discountLabel: calc.discountLabel
+      });
+    });
+
+    (bundlesRes.results || []).forEach(b => {
+      const id = String(b.id).trim();
+      const offerKey = `bundle:${id}`;
+      const basePrice = Number(b.price || 0);
+      const rule = discounts[offerKey] || null;
+      const calc = computeFinal(basePrice, rule);
+      offers.push({
+        offerKey,
+        id,
+        category: 'bundle',
+        productType: 'bundle',
+        operator: normOp(b.op),
+        title: String(b.title || 'Bundle Offer'),
+        validity: String(b.validity || '৩০ দিন'),
+        regularPrice: basePrice,
+        basePrice,
+        cashbackText: String(b.cashback || ''),
+        cashback: 0,
+        discount: rule,
+        finalPrice: calc.finalPrice,
+        discountAmount: calc.discountAmount,
+        discountLabel: calc.discountLabel
+      });
+    });
+
+    const summary = {
+      total: offers.length,
+      driveCount: driveRes.items.length,
+      regularCount: regRes.items.length,
+      bundleCount: (bundlesRes.results || []).length,
+      discountedCount: offers.filter(o => o.discountAmount > 0).length
+    };
+
+    return json({ success: true, offers, discounts, summary, warnings });
+  }
+
+  // POST /api/admin/offer-discounts/save — Single / Multiple / All offer discounts in D1 settings
+  if (method === 'POST' && actionPath === 'offer-discounts/save') {
+    const body = await request.json().catch(() => ({}));
+    const rawKeys = Array.isArray(body.keys) ? body.keys : (body.key ? [body.key] : []);
+    const keys = [...new Set(rawKeys.map(k => String(k || '').trim()).filter(k => /^(drive|regular|bundle):[A-Za-z0-9_.:-]{1,80}$/.test(k)))].slice(0, 2000);
+    const mode = String(body.mode || 'set').toLowerCase();
+
+    if (keys.length === 0) {
+      return json({ success: false, message: 'কমপক্ষে ১টি সঠিক অফার সিলেক্ট করুন!' }, 400);
+    }
+
+    const current = { ...(await getOfferDiscounts(env.DB)) };
+
+    if (mode === 'clear') {
+      let removed = 0;
+      for (const k of keys) {
+        if (Object.prototype.hasOwnProperty.call(current, k)) {
+          delete current[k];
+          removed++;
+        }
+      }
+      await env.DB.prepare(
+        "INSERT INTO settings (key, value, updated_at) VALUES ('offer_discounts', ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')"
+      ).bind(JSON.stringify(current)).run();
+      return json({
+        success: true,
+        discounts: current,
+        count: removed,
+        message: `${removed}টি অফারের ডিসকাউন্ট সফলভাবে সরানো হয়েছে!`
+      });
+    }
+
+    const type = body.type === 'flat' ? 'flat' : 'percent';
+    const rawVal = parseFloat(body.value);
+    if (isNaN(rawVal) || rawVal <= 0) {
+      return json({ success: false, message: 'ডিসকাউন্টের সঠিক মান (০ এর বেশি) দিন!' }, 400);
+    }
+    const value = type === 'percent'
+      ? Math.min(90, Math.round(rawVal * 100) / 100)
+      : Math.min(50000, Math.round(rawVal * 100) / 100);
+    const updatedAt = new Date().toISOString();
+
+    for (const k of keys) {
+      current[k] = { type, value, updatedAt };
+    }
+
+    await env.DB.prepare(
+      "INSERT INTO settings (key, value, updated_at) VALUES ('offer_discounts', ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')"
+    ).bind(JSON.stringify(current)).run();
+
+    const lbl = type === 'percent' ? `${value}%` : `৳${value}`;
+    return json({
+      success: true,
+      discounts: current,
+      count: keys.length,
+      message: `${keys.length}টি অফারে ${lbl} ডিসকাউন্ট সফলভাবে চালু হয়েছে!`
+    });
   }
 
   // GET /api/admin/slides — Live Hero Auto-Slider slides

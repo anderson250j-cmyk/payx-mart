@@ -330,6 +330,10 @@
         </button>
 
         <div class="sidebar-section">Recharge &amp; Services</div>
+        <button onclick="switchAdminTab('offers')" id="tab-btn-offers" class="sidebar-item">
+          <span class="flex items-center gap-2.5"><span>🏷️</span> Live Offers &amp; Discount</span>
+          <span id="badge-offers-disc" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#241342] text-[#C084FC]">0</span>
+        </button>
         <button onclick="switchAdminTab('bundles')" id="tab-btn-bundles" class="sidebar-item">
           <span class="flex items-center gap-2.5"><span>📱</span> Mobile &amp; Bundles</span>
           <span class="sidebar-chevron text-[#7E6FA3]">›</span>
@@ -1050,9 +1054,14 @@
             </h3>
             <p class="text-xs text-[#9C8FB8]">সকল অপারেটরের ড্রাইভ ও রিচার্জ প্যাক এডিট ও নতুন অফার তৈরি করুন</p>
           </div>
-          <button onclick="openBundleModal()" class="px-btn-purple px-4 py-2.5 rounded-xl text-xs transition shrink-0">
-            ➕ নতুন বান্ডেল তৈরি
-          </button>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="switchAdminTab('offers')" class="px-3.5 py-2.5 rounded-xl bg-[#241342] hover:bg-[#331B5E] border border-[#A855F7]/40 text-[#EDE9FE] text-xs font-bold transition">
+              🏷️ লাইভ অফার ও ডিসকাউন্ট
+            </button>
+            <button onclick="openBundleModal()" class="px-btn-purple px-4 py-2.5 rounded-xl text-xs transition">
+              ➕ নতুন বান্ডেল তৈরি
+            </button>
+          </div>
         </div>
 
         <!-- Filter by Operator -->
@@ -1067,6 +1076,118 @@
 
         <div id="admin-bundles-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
           <!-- Bundles loaded dynamically -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB: LIVE OFFERS & DISCOUNTS ==================== -->
+      <section id="tab-content-offers" class="admin-tab-content hidden space-y-4">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-display font-extrabold text-white flex items-center gap-2">
+              <span class="text-[#C084FC]">🏷️</span> লাইভ রিচার্জ অফার ও ডিসকাউন্ট ম্যানেজার
+            </h3>
+            <p class="text-xs text-[#9C8FB8]">ড্রাইভ, রেগুলার ও বান্ডেল—সব লাইভ অফার দেখুন এবং সিঙ্গেল, মাল্টিপল বা সব সিলেক্ট করে ডিসকাউন্ট দিন</p>
+          </div>
+          <button type="button" id="offers-refresh-btn" onclick="fetchAdminLiveOffers(true)" class="px-btn-purple px-4 py-2.5 rounded-xl text-xs transition shrink-0 flex items-center gap-1.5">
+            <span>↻</span> লাইভ রিফ্রেশ
+          </button>
+        </div>
+
+        <!-- Warning banner if upstream API partially fails -->
+        <div id="offers-warning-banner" class="hidden px-3.5 py-2.5 rounded-2xl bg-[#2E140B] border border-[#F59E0B]/40 text-[#FDE68A] text-xs font-semibold"></div>
+
+        <!-- Live Summary KPIs -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div class="px-card rounded-2xl p-3">
+            <p class="text-[10.5px] text-[#9C8FB8] font-semibold">মোট লাইভ অফার</p>
+            <p id="offers-stat-total" class="text-lg font-black text-white tabular-nums mt-0.5">0</p>
+          </div>
+          <div class="px-card rounded-2xl p-3">
+            <p class="text-[10.5px] text-[#9C8FB8] font-semibold">⚡ ড্রাইভ অফার</p>
+            <p id="offers-stat-drive" class="text-lg font-black text-[#C084FC] tabular-nums mt-0.5">0</p>
+          </div>
+          <div class="px-card rounded-2xl p-3">
+            <p class="text-[10.5px] text-[#9C8FB8] font-semibold">📶 রেগুলার প্যাক</p>
+            <p id="offers-stat-regular" class="text-lg font-black text-[#38BDF8] tabular-nums mt-0.5">0</p>
+          </div>
+          <div class="px-card rounded-2xl p-3">
+            <p class="text-[10.5px] text-[#9C8FB8] font-semibold">📦 বান্ডেল অফার</p>
+            <p id="offers-stat-bundle" class="text-lg font-black text-[#FBBF24] tabular-nums mt-0.5">0</p>
+          </div>
+          <div class="px-card rounded-2xl p-3 col-span-2 sm:col-span-1 border border-[#22C55E]/35">
+            <p class="text-[10.5px] text-[#86EFAC] font-semibold">🏷️ ডিসকাউন্ট চালু</p>
+            <p id="offers-stat-disc" class="text-lg font-black text-[#22C55E] tabular-nums mt-0.5">0</p>
+          </div>
+        </div>
+
+        <!-- Filters: Category + Operator + Search -->
+        <div class="px-card rounded-2xl p-3.5 space-y-3">
+          <div class="flex flex-col md:flex-row md:items-center gap-2.5">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <button type="button" onclick="setOfferCatFilter('all')" data-ocat="all" class="adm-ocat-btn px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white border border-[#D8B4FE]/35 font-bold text-xs whitespace-nowrap shrink-0">সকল ক্যাটাগরি</button>
+              <button type="button" onclick="setOfferCatFilter('drive')" data-ocat="drive" class="adm-ocat-btn px-3.5 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-xs whitespace-nowrap shrink-0">⚡ Drive</button>
+              <button type="button" onclick="setOfferCatFilter('regular')" data-ocat="regular" class="adm-ocat-btn px-3.5 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-xs whitespace-nowrap shrink-0">📶 Regular</button>
+              <button type="button" onclick="setOfferCatFilter('bundle')" data-ocat="bundle" class="adm-ocat-btn px-3.5 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-xs whitespace-nowrap shrink-0">📦 Bundle</button>
+            </div>
+            <div class="flex-1 flex items-center gap-2">
+              <input type="text" id="offers-search-input" oninput="renderAdminLiveOffers()" placeholder="অফারের নাম, মূল্য বা ID দিয়ে খুঁজুন..." class="px-input flex-1 rounded-xl px-3.5 py-2 text-xs">
+              <button type="button" id="offers-disc-only-btn" onclick="toggleOfferDiscountedOnly()" class="px-3 py-2 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] text-[11px] font-bold whitespace-nowrap shrink-0">
+                শুধু ছাড়যুক্ত
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-[#A855F7]/15">
+            <span class="text-[10.5px] text-[#9C8FB8] font-bold pr-1 shrink-0">অপারেটর:</span>
+            <button type="button" onclick="setOfferOpFilter('all')" data-oop="all" class="adm-oop-btn px-3 py-1 rounded-lg bg-[#A855F7]/25 border border-[#C084FC]/50 text-white font-bold text-[11px] whitespace-nowrap shrink-0">সকল</button>
+            <button type="button" onclick="setOfferOpFilter('GP')" data-oop="GP" class="adm-oop-btn px-3 py-1 rounded-lg bg-[#180E2E] border border-[#A855F7]/22 text-[#DDD6FE] font-bold text-[11px] whitespace-nowrap shrink-0">GP</button>
+            <button type="button" onclick="setOfferOpFilter('Robi')" data-oop="Robi" class="adm-oop-btn px-3 py-1 rounded-lg bg-[#180E2E] border border-[#A855F7]/22 text-[#DDD6FE] font-bold text-[11px] whitespace-nowrap shrink-0">Robi</button>
+            <button type="button" onclick="setOfferOpFilter('Airtel')" data-oop="Airtel" class="adm-oop-btn px-3 py-1 rounded-lg bg-[#180E2E] border border-[#A855F7]/22 text-[#DDD6FE] font-bold text-[11px] whitespace-nowrap shrink-0">Airtel</button>
+            <button type="button" onclick="setOfferOpFilter('BL')" data-oop="BL" class="adm-oop-btn px-3 py-1 rounded-lg bg-[#180E2E] border border-[#A855F7]/22 text-[#DDD6FE] font-bold text-[11px] whitespace-nowrap shrink-0">Banglalink</button>
+            <button type="button" onclick="setOfferOpFilter('TT')" data-oop="TT" class="adm-oop-btn px-3 py-1 rounded-lg bg-[#180E2E] border border-[#A855F7]/22 text-[#DDD6FE] font-bold text-[11px] whitespace-nowrap shrink-0">Teletalk</button>
+            <button type="button" onclick="setOfferOpFilter('Skitto')" data-oop="Skitto" class="adm-oop-btn px-3 py-1 rounded-lg bg-[#180E2E] border border-[#A855F7]/22 text-[#DDD6FE] font-bold text-[11px] whitespace-nowrap shrink-0">Skitto</button>
+          </div>
+        </div>
+
+        <!-- Bulk / Multi / All Discount Control Bar -->
+        <div class="px-card rounded-2xl p-3.5 border border-[#A855F7]/40 bg-[#160B2B] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-2 rounded-xl bg-[#241342] border border-[#A855F7]/40 text-xs font-bold text-white">
+              <input type="checkbox" id="offers-select-all-chk" onchange="toggleSelectAllOffers(this.checked)" class="w-4 h-4 accent-[#A855F7] rounded">
+              <span id="offers-select-all-label">সব সিলেক্ট (0)</span>
+            </label>
+            <span id="offers-selected-badge" class="px-2.5 py-1.5 rounded-xl bg-[#0F2A1F] border border-[#22C55E]/35 text-[#86EFAC] text-[11px] font-extrabold tabular-nums">
+              নির্বাচিত: 0 টি
+            </span>
+            <button type="button" onclick="clearOfferSelection()" id="offers-clear-sel-btn" class="hidden px-2.5 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#C4B5FD] text-[11px] font-bold">
+              সিলেকশন বাতিল
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl overflow-hidden border border-[#A855F7]/35 bg-[#0E061C]">
+              <button type="button" id="bulk-type-percent" onclick="setBulkDiscountType('percent')" class="px-3 py-2 text-xs font-extrabold bg-[#A855F7] text-white">% শতাংশ</button>
+              <button type="button" id="bulk-type-flat" onclick="setBulkDiscountType('flat')" class="px-3 py-2 text-xs font-extrabold text-[#C4B5FD]">৳ ফ্ল্যাট</button>
+            </div>
+            <input type="number" id="offers-bulk-value" min="0.5" step="0.5" placeholder="যেমন: 5" class="px-input w-28 rounded-xl px-3 py-2 text-xs font-bold tabular-nums">
+            <button type="button" id="offers-bulk-apply-btn" onclick="applyBulkOfferDiscount()" class="px-btn-purple px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">
+              ✓ ডিসকাউন্ট প্রয়োগ
+            </button>
+            <button type="button" id="offers-bulk-clear-btn" onclick="clearBulkOfferDiscount()" class="px-3.5 py-2 rounded-xl bg-[#2E0F20] hover:bg-[#42152E] text-[#FB7185] border border-[#FB7185]/35 text-xs font-bold whitespace-nowrap transition">
+              ✕ ছাড় সরান
+            </button>
+          </div>
+        </div>
+
+        <!-- Offers Grid -->
+        <div id="admin-live-offers-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          <p class="col-span-full text-center text-[#9C8FB8] py-10 text-xs font-semibold">অফার লোড করতে "লাইভ রিফ্রেশ" চাপুন অথবা অপেক্ষা করুন...</p>
+        </div>
+
+        <div id="offers-load-more-wrap" class="hidden flex justify-center pt-1">
+          <button type="button" onclick="loadMoreAdminOffers()" class="px-5 py-2.5 rounded-xl bg-[#241342] hover:bg-[#331B5E] border border-[#A855F7]/40 text-[#EDE9FE] text-xs font-bold transition">
+            আরও অফার দেখুন
+          </button>
         </div>
       </section>
 
@@ -1334,6 +1455,60 @@
           </div>
         </div>
         <button type="submit" class="px-btn-purple w-full py-3 rounded-xl text-xs font-bold">স্লাইড সংরক্ষণ করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. SINGLE OFFER DISCOUNT MODAL -->
+  <div id="modal-offer-discount" class="fixed inset-0 z-50 bg-black/82 hidden flex items-center justify-center p-4">
+    <div class="px-card max-w-md w-full rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between pb-2.5 border-b border-[#A855F7]/20">
+        <h4 class="text-sm font-bold text-white flex items-center gap-2">
+          <span class="text-[#C084FC]">🏷️</span> সিঙ্গেল অফার ডিসকাউন্ট
+        </h4>
+        <button type="button" onclick="closeOfferDiscountModal()" class="w-8 h-8 rounded-full bg-[#1C1034] border border-[#A855F7]/30 text-[#C4B5FD] hover:text-white flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="handleSaveSingleOfferDiscount(event)" class="space-y-3.5">
+        <input type="hidden" id="odm-offer-key" value="">
+        <input type="hidden" id="odm-base-price" value="0">
+        <div class="rounded-2xl bg-[#140A26] border border-[#A855F7]/25 p-3 space-y-1">
+          <div class="flex items-center justify-between gap-2 text-[10.5px]">
+            <span id="odm-meta" class="text-[#C084FC] font-bold">GP • Drive</span>
+            <span id="odm-orig-badge" class="text-[#EDE9FE] font-extrabold tabular-nums">মূল্য: ৳0</span>
+          </div>
+          <p id="odm-title" class="text-xs font-bold text-white leading-snug">-</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">ডিসকাউন্ট ধরন</label>
+            <select id="odm-type" onchange="updateOfferModalPreview()" class="px-input w-full rounded-xl px-3.5 py-2.5 text-xs">
+              <option value="percent">% শতাংশ (Percent)</option>
+              <option value="flat">৳ ফ্ল্যাট টাকা (Flat)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">ডিসকাউন্ট মান</label>
+            <input type="number" id="odm-value" min="0.5" step="0.5" required oninput="updateOfferModalPreview()" placeholder="যেমন: 10" class="px-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold tabular-nums">
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[#0E241C] border border-[#22C55E]/35 p-3 flex items-center justify-between text-xs">
+          <span class="text-[#86EFAC] font-semibold">গ্রাহক পরিশোধ করবে:</span>
+          <div class="flex items-center gap-2">
+            <span id="odm-preview-disc" class="text-[10.5px] font-bold text-rose-300">-</span>
+            <span id="odm-preview-final" class="text-base font-black text-[#22C55E] tabular-nums">৳0</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="submit" class="px-btn-purple flex-1 py-2.5 rounded-xl text-xs transition">
+            ✓ ডিসকাউন্ট সংরক্ষণ করুন
+          </button>
+          <button type="button" id="odm-remove-btn" onclick="removeSingleOfferDiscount()" class="hidden px-3.5 py-2.5 rounded-xl bg-[#2E0F20] hover:bg-[#42152E] text-[#FB7185] border border-[#FB7185]/35 text-xs font-bold transition">
+            ছাড় সরান
+          </button>
+        </div>
       </form>
     </div>
   </div>
@@ -1782,7 +1957,10 @@
       recharges: 'Transactions',
       deposits: 'Balance Requests',
       notice: 'Notice Board',
+      slider: 'Auto Slider',
+      membership: 'Membership (VIP)',
       settings: 'Settings',
+      offers: 'Live Offers & Discounts',
       bundles: 'Mobile & Bundles',
       shop: 'Shop Products'
     };
@@ -1940,6 +2118,10 @@
       if (tabName === 'slider') fetchAdminSlides();
       if (tabName === 'membership') fetchAdminMembershipTab();
       if (tabName === 'settings') fetchAdminSettings();
+      if (tabName === 'offers') {
+        if (adminLiveOffers.length) renderAdminLiveOffers();
+        fetchAdminLiveOffers(false);
+      }
       if (tabName === 'bundles') {
         if (adminBundles.length) renderAdminBundles();
         fetchAdminBundles();
@@ -3110,6 +3292,422 @@
       if (res.success) {
         admToast(res.message);
         fetchAdminProducts();
+      }
+    }
+
+    // ==================== LIVE OFFERS & DISCOUNT MANAGER ====================
+    let adminLiveOffers = [];
+    let offerDiscountsMap = {};
+    let selectedOfferKeys = new Set();
+    let offerCatFilter = 'all';
+    let offerOpFilter = 'all';
+    let offerDiscOnly = false;
+    let bulkDiscountType = 'percent';
+    let offerRenderLimit = 60;
+    let offersLoading = false;
+
+    function escAdmAttr(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function calcLocalOfferFinal(basePrice, rule) {
+      const base = Math.max(0, Number(basePrice || 0));
+      if (!rule || !base) return { finalPrice: base, discountAmount: 0, discountLabel: '' };
+      const val = Math.max(0, Number(rule.value || 0));
+      let dAmt = 0;
+      let label = '';
+      if (rule.type === 'percent' && val > 0) {
+        const pct = Math.min(90, Math.round(val * 100) / 100);
+        dAmt = Math.round(base * (pct / 100) * 100) / 100;
+        label = `-${pct}%`;
+      } else if (rule.type === 'flat' && val > 0) {
+        const flat = Math.round(val * 100) / 100;
+        dAmt = flat;
+        label = `-৳${flat}`;
+      }
+      const finalPrice = Math.max(1, Math.round((base - dAmt) * 100) / 100);
+      return {
+        finalPrice,
+        discountAmount: Math.max(0, Math.round((base - finalPrice) * 100) / 100),
+        discountLabel: label
+      };
+    }
+
+    function syncOfferSummaryStats() {
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+      const driveCnt = adminLiveOffers.filter(o => o.category === 'drive').length;
+      const regCnt = adminLiveOffers.filter(o => o.category === 'regular').length;
+      const bndCnt = adminLiveOffers.filter(o => o.category === 'bundle').length;
+      const discCnt = adminLiveOffers.filter(o => o.discountAmount > 0).length;
+      setTxt('offers-stat-total', adminLiveOffers.length);
+      setTxt('offers-stat-drive', driveCnt);
+      setTxt('offers-stat-regular', regCnt);
+      setTxt('offers-stat-bundle', bndCnt);
+      setTxt('offers-stat-disc', discCnt);
+      setTxt('badge-offers-disc', discCnt);
+    }
+
+    function applyDiscountsMapToLocalOffers(map) {
+      offerDiscountsMap = map && typeof map === 'object' ? map : {};
+      adminLiveOffers = adminLiveOffers.map(o => {
+        const rule = offerDiscountsMap[o.offerKey] || null;
+        const c = calcLocalOfferFinal(o.basePrice, rule);
+        return { ...o, discount: rule, finalPrice: c.finalPrice, discountAmount: c.discountAmount, discountLabel: c.discountLabel };
+      });
+      syncOfferSummaryStats();
+    }
+
+    async function fetchAdminLiveOffers(force = false) {
+      if (offersLoading) return;
+      if (!force && adminLiveOffers.length > 0) return;
+      offersLoading = true;
+      const btn = document.getElementById('offers-refresh-btn');
+      const container = document.getElementById('admin-live-offers-container');
+      const warnEl = document.getElementById('offers-warning-banner');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳</span> লোড হচ্ছে...'; }
+      if (container && adminLiveOffers.length === 0) {
+        container.innerHTML = '<p class="col-span-full text-center text-[#C4B5FD] py-10 text-xs font-semibold">SuccessTopUp ও ডাটাবেস থেকে লাইভ অফার আনা হচ্ছে...</p>';
+      }
+
+      const res = await admApi('/api/admin/live-offers');
+      offersLoading = false;
+      if (btn) { btn.disabled = false; btn.innerHTML = '<span>↻</span> লাইভ রিফ্রেশ'; }
+
+      if (res && res.success) {
+        adminLiveOffers = Array.isArray(res.offers) ? res.offers : [];
+        offerDiscountsMap = res.discounts && typeof res.discounts === 'object' ? res.discounts : {};
+        // Remove stale selected keys
+        const liveKeySet = new Set(adminLiveOffers.map(o => o.offerKey));
+        selectedOfferKeys.forEach(k => { if (!liveKeySet.has(k)) selectedOfferKeys.delete(k); });
+
+        if (warnEl) {
+          if (Array.isArray(res.warnings) && res.warnings.length > 0) {
+            warnEl.classList.remove('hidden');
+            warnEl.innerText = '⚠️ ' + res.warnings.join(' | ');
+          } else {
+            warnEl.classList.add('hidden');
+          }
+        }
+        syncOfferSummaryStats();
+        offerRenderLimit = 60;
+        renderAdminLiveOffers();
+        if (force) admToast(`✅ মোট ${adminLiveOffers.length}টি লাইভ অফার লোড হয়েছে!`);
+      } else {
+        if (container) {
+          container.innerHTML = `<p class="col-span-full text-center text-[#FB7185] py-10 text-xs font-semibold">অফার লোড ব্যর্থ: ${escAdmAttr(res?.message || 'সার্ভার এরর')}</p>`;
+        }
+      }
+    }
+
+    function setOfferCatFilter(cat) {
+      offerCatFilter = cat;
+      offerRenderLimit = 60;
+      document.querySelectorAll('.adm-ocat-btn').forEach(btn => {
+        if (btn.getAttribute('data-ocat') === cat) {
+          btn.className = 'adm-ocat-btn px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white border border-[#D8B4FE]/35 font-bold text-xs whitespace-nowrap shrink-0';
+        } else {
+          btn.className = 'adm-ocat-btn px-3.5 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-xs whitespace-nowrap shrink-0';
+        }
+      });
+      renderAdminLiveOffers();
+    }
+
+    function setOfferOpFilter(op) {
+      offerOpFilter = op;
+      offerRenderLimit = 60;
+      document.querySelectorAll('.adm-oop-btn').forEach(btn => {
+        if (btn.getAttribute('data-oop') === op) {
+          btn.className = 'adm-oop-btn px-3 py-1 rounded-lg bg-[#A855F7]/25 border border-[#C084FC]/50 text-white font-bold text-[11px] whitespace-nowrap shrink-0';
+        } else {
+          btn.className = 'adm-oop-btn px-3 py-1 rounded-lg bg-[#180E2E] border border-[#A855F7]/22 text-[#DDD6FE] font-bold text-[11px] whitespace-nowrap shrink-0';
+        }
+      });
+      renderAdminLiveOffers();
+    }
+
+    function toggleOfferDiscountedOnly() {
+      offerDiscOnly = !offerDiscOnly;
+      offerRenderLimit = 60;
+      const btn = document.getElementById('offers-disc-only-btn');
+      if (btn) {
+        btn.className = offerDiscOnly
+          ? 'px-3 py-2 rounded-xl bg-[#0F2A1F] border border-[#22C55E]/50 text-[#86EFAC] text-[11px] font-bold whitespace-nowrap shrink-0'
+          : 'px-3 py-2 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] text-[11px] font-bold whitespace-nowrap shrink-0';
+      }
+      renderAdminLiveOffers();
+    }
+
+    function getFilteredLiveOffers() {
+      const q = String(document.getElementById('offers-search-input')?.value || '').trim().toLowerCase();
+      return adminLiveOffers.filter(o => {
+        if (offerCatFilter !== 'all' && o.category !== offerCatFilter) return false;
+        if (offerOpFilter !== 'all' && (o.operator || '').toLowerCase() !== offerOpFilter.toLowerCase()) return false;
+        if (offerDiscOnly && !(o.discountAmount > 0)) return false;
+        if (q) {
+          const hay = `${o.title} ${o.operator} ${o.category} ${o.basePrice} ${o.id} ${o.offerKey}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateOfferSelectionUI(filteredList) {
+      const filtered = filteredList || getFilteredLiveOffers();
+      const selAllLbl = document.getElementById('offers-select-all-label');
+      const selAllChk = document.getElementById('offers-select-all-chk');
+      const badge = document.getElementById('offers-selected-badge');
+      const clrBtn = document.getElementById('offers-clear-sel-btn');
+      if (selAllLbl) selAllLbl.innerText = `সব সিলেক্ট (${filtered.length})`;
+      if (selAllChk) {
+        const allIn = filtered.length > 0 && filtered.every(o => selectedOfferKeys.has(o.offerKey));
+        selAllChk.checked = allIn;
+      }
+      if (badge) badge.innerText = `নির্বাচিত: ${selectedOfferKeys.size} টি`;
+      if (clrBtn) clrBtn.classList.toggle('hidden', selectedOfferKeys.size === 0);
+    }
+
+    function toggleOfferSelection(key, checked) {
+      if (checked) selectedOfferKeys.add(key);
+      else selectedOfferKeys.delete(key);
+      const card = document.querySelector(`[data-offer-card="${key}"]`);
+      if (card) {
+        card.classList.toggle('border-[#A855F7]', checked);
+        card.classList.toggle('bg-[#1B0F36]', checked);
+      }
+      updateOfferSelectionUI();
+    }
+
+    function toggleSelectAllOffers(checked) {
+      const filtered = getFilteredLiveOffers();
+      if (checked) {
+        filtered.forEach(o => selectedOfferKeys.add(o.offerKey));
+      } else {
+        filtered.forEach(o => selectedOfferKeys.delete(o.offerKey));
+      }
+      renderAdminLiveOffers();
+    }
+
+    function clearOfferSelection() {
+      selectedOfferKeys.clear();
+      renderAdminLiveOffers();
+    }
+
+    function setBulkDiscountType(type) {
+      bulkDiscountType = type === 'flat' ? 'flat' : 'percent';
+      const pBtn = document.getElementById('bulk-type-percent');
+      const fBtn = document.getElementById('bulk-type-flat');
+      const inp = document.getElementById('offers-bulk-value');
+      if (pBtn && fBtn) {
+        if (bulkDiscountType === 'percent') {
+          pBtn.className = 'px-3 py-2 text-xs font-extrabold bg-[#A855F7] text-white';
+          fBtn.className = 'px-3 py-2 text-xs font-extrabold text-[#C4B5FD]';
+          if (inp) inp.placeholder = 'যেমন: 5';
+        } else {
+          fBtn.className = 'px-3 py-2 text-xs font-extrabold bg-[#A855F7] text-white';
+          pBtn.className = 'px-3 py-2 text-xs font-extrabold text-[#C4B5FD]';
+          if (inp) inp.placeholder = 'যেমন: 20';
+        }
+      }
+    }
+
+    function loadMoreAdminOffers() {
+      offerRenderLimit += 80;
+      renderAdminLiveOffers();
+    }
+
+    function renderAdminLiveOffers() {
+      const container = document.getElementById('admin-live-offers-container');
+      const loadMoreWrap = document.getElementById('offers-load-more-wrap');
+      if (!container) return;
+
+      const filtered = getFilteredLiveOffers();
+      updateOfferSelectionUI(filtered);
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<p class="col-span-full text-center text-[#9C8FB8] py-10 text-xs font-semibold">এই ফিল্টারে কোনো অফার পাওয়া যায়নি।</p>';
+        if (loadMoreWrap) loadMoreWrap.classList.add('hidden');
+        return;
+      }
+
+      const slice = filtered.slice(0, offerRenderLimit);
+      const catBadge = (cat) => {
+        if (cat === 'drive') return '<span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-[#2B144A] text-[#D8B4FE] border border-[#A855F7]/40">Drive</span>';
+        if (cat === 'regular') return '<span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-[#0D253A] text-[#7DD3FC] border border-[#38BDF8]/35">Regular</span>';
+        return '<span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-[#2F2108] text-[#FCD34D] border border-[#F59E0B]/35">Bundle</span>';
+      };
+
+      container.innerHTML = slice.map(o => {
+        const isSel = selectedOfferKeys.has(o.offerKey);
+        const hasDisc = o.discountAmount > 0;
+        const safeKey = escAdmAttr(o.offerKey);
+        return `
+          <div data-offer-card="${safeKey}" class="px-card rounded-2xl p-3.5 space-y-2.5 border ${isSel ? 'border-[#A855F7] bg-[#1B0F36]' : (hasDisc ? 'border-[#22C55E]/40' : 'border-[#A855F7]/20')}">
+            <div class="flex items-start justify-between gap-2">
+              <label class="flex items-start gap-2.5 min-w-0 flex-1 cursor-pointer">
+                <input type="checkbox" ${isSel ? 'checked' : ''} onchange="toggleOfferSelection('${safeKey}', this.checked)" class="w-4 h-4 mt-0.5 accent-[#A855F7] shrink-0">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center flex-wrap gap-1.5 mb-1">
+                    ${catBadge(o.category)}
+                    <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#1D1233] text-[#EDE9FE] border border-[#A855F7]/25">${escAdmAttr(o.operator)}</span>
+                    ${hasDisc ? `<span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-[#3B1024] text-[#FDA4AF] border border-[#FB7185]/40">${escAdmAttr(o.discountLabel)}</span>` : ''}
+                  </div>
+                  <h4 class="text-xs font-bold text-white leading-snug line-clamp-2">${escAdmAttr(o.title)}</h4>
+                </div>
+              </label>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#A855F7]/15">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 tabular-nums">
+                  ${hasDisc ? `<span class="text-[10.5px] text-[#9C8FB8] line-through">৳${o.basePrice}</span>` : ''}
+                  <span class="text-sm font-black ${hasDisc ? 'text-[#22C55E]' : 'text-white'}">৳${o.finalPrice}</span>
+                </div>
+                <p class="text-[10px] text-[#9C8FB8] truncate">⏱️ ${escAdmAttr(o.validity)}${o.cashback > 0 ? ` • কমিশন ৳${o.cashback}` : (o.cashbackText ? ` • ${escAdmAttr(o.cashbackText)}` : '')}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openOfferDiscountModal('${safeKey}')" class="px-2.5 py-1.5 rounded-xl bg-[#241342] hover:bg-[#331B5E] text-[#EDE9FE] border border-[#A855F7]/40 text-[10.5px] font-bold transition">
+                  ${hasDisc ? 'এডিট' : 'ডিসকাউন্ট'}
+                </button>
+                ${hasDisc ? `<button type="button" onclick="quickClearOfferDiscount('${safeKey}')" title="ডিসকাউন্ট সরান" class="w-7 h-7 rounded-xl bg-[#2E0F20] hover:bg-[#42152E] text-[#FB7185] border border-[#FB7185]/35 text-xs font-bold flex items-center justify-center transition">✕</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (loadMoreWrap) {
+        if (filtered.length > offerRenderLimit) {
+          loadMoreWrap.classList.remove('hidden');
+          const b = loadMoreWrap.querySelector('button');
+          if (b) b.innerText = `আরও অফার দেখুন (${filtered.length - offerRenderLimit} টি বাকি)`;
+        } else {
+          loadMoreWrap.classList.add('hidden');
+        }
+      }
+    }
+
+    async function applyBulkOfferDiscount() {
+      const keys = Array.from(selectedOfferKeys);
+      if (keys.length === 0) {
+        admToast('আগে কমপক্ষে ১টি অফার বা "সব সিলেক্ট" নির্বাচন করুন!');
+        return;
+      }
+      const val = parseFloat(document.getElementById('offers-bulk-value')?.value || '');
+      if (isNaN(val) || val <= 0) {
+        admToast('সঠিক ডিসকাউন্টের মান (যেমন 5 বা 20) লিখুন!');
+        return;
+      }
+      const btn = document.getElementById('offers-bulk-apply-btn');
+      if (btn) { btn.disabled = true; btn.innerText = 'সেভ হচ্ছে...'; }
+      const res = await admApi('/api/admin/offer-discounts/save', 'POST', {
+        keys,
+        mode: 'set',
+        type: bulkDiscountType,
+        value: val
+      });
+      if (btn) { btn.disabled = false; btn.innerText = '✓ ডিসকাউন্ট প্রয়োগ'; }
+      if (res && res.success) {
+        applyDiscountsMapToLocalOffers(res.discounts);
+        renderAdminLiveOffers();
+        admToast(`✅ ${res.message}`);
+      } else {
+        admToast(res?.message || 'ডিসকাউন্ট সেভ করা যায়নি');
+      }
+    }
+
+    async function clearBulkOfferDiscount() {
+      const keys = Array.from(selectedOfferKeys);
+      if (keys.length === 0) {
+        admToast('যেসব অফারের ডিসকাউন্ট সরাবেন সেগুলো সিলেক্ট করুন!');
+        return;
+      }
+      const btn = document.getElementById('offers-bulk-clear-btn');
+      if (btn) { btn.disabled = true; btn.innerText = 'সরাচ্ছে...'; }
+      const res = await admApi('/api/admin/offer-discounts/save', 'POST', { keys, mode: 'clear' });
+      if (btn) { btn.disabled = false; btn.innerText = '✕ ছাড় সরান'; }
+      if (res && res.success) {
+        applyDiscountsMapToLocalOffers(res.discounts);
+        renderAdminLiveOffers();
+        admToast(`✅ ${res.message}`);
+      } else {
+        admToast(res?.message || 'ডিসকাউন্ট সরানো যায়নি');
+      }
+    }
+
+    async function quickClearOfferDiscount(offerKey) {
+      const res = await admApi('/api/admin/offer-discounts/save', 'POST', { keys: [offerKey], mode: 'clear' });
+      if (res && res.success) {
+        applyDiscountsMapToLocalOffers(res.discounts);
+        renderAdminLiveOffers();
+        admToast(`✅ ${res.message}`);
+      } else {
+        admToast(res?.message || 'ডিসকাউন্ট সরানো যায়নি');
+      }
+    }
+
+    function openOfferDiscountModal(offerKey) {
+      const o = adminLiveOffers.find(item => item.offerKey === offerKey);
+      if (!o) return;
+      document.getElementById('odm-offer-key').value = o.offerKey;
+      document.getElementById('odm-base-price').value = o.basePrice;
+      document.getElementById('odm-meta').innerText = `${o.operator} • ${o.category.toUpperCase()}`;
+      document.getElementById('odm-orig-badge').innerText = `মূল্য: ৳${o.basePrice}`;
+      document.getElementById('odm-title').innerText = o.title;
+      document.getElementById('odm-type').value = o.discount?.type === 'flat' ? 'flat' : 'percent';
+      document.getElementById('odm-value').value = o.discount?.value > 0 ? o.discount.value : '';
+      document.getElementById('odm-remove-btn').classList.toggle('hidden', !(o.discountAmount > 0));
+      updateOfferModalPreview();
+      document.getElementById('modal-offer-discount').classList.remove('hidden');
+    }
+
+    function closeOfferDiscountModal() {
+      document.getElementById('modal-offer-discount').classList.add('hidden');
+    }
+
+    function updateOfferModalPreview() {
+      const base = parseFloat(document.getElementById('odm-base-price').value || '0');
+      const type = document.getElementById('odm-type').value;
+      const val = parseFloat(document.getElementById('odm-value').value || '0');
+      const c = calcLocalOfferFinal(base, val > 0 ? { type, value: val } : null);
+      document.getElementById('odm-preview-disc').innerText = c.discountAmount > 0 ? `${c.discountLabel} (-৳${c.discountAmount})` : 'কোনো ছাড় নেই';
+      document.getElementById('odm-preview-final').innerText = `৳${c.finalPrice}`;
+    }
+
+    async function handleSaveSingleOfferDiscount(e) {
+      e.preventDefault();
+      const key = document.getElementById('odm-offer-key').value;
+      const type = document.getElementById('odm-type').value;
+      const value = parseFloat(document.getElementById('odm-value').value);
+      if (!key || isNaN(value) || value <= 0) {
+        admToast('সঠিক ডিসকাউন্ট মান লিখুন!');
+        return;
+      }
+      const res = await admApi('/api/admin/offer-discounts/save', 'POST', {
+        keys: [key],
+        mode: 'set',
+        type,
+        value
+      });
+      if (res && res.success) {
+        applyDiscountsMapToLocalOffers(res.discounts);
+        closeOfferDiscountModal();
+        renderAdminLiveOffers();
+        admToast(`✅ ${res.message}`);
+      } else {
+        admToast(res?.message || 'ডিসকাউন্ট সংরক্ষণ ব্যর্থ হয়েছে');
+      }
+    }
+
+    async function removeSingleOfferDiscount() {
+      const key = document.getElementById('odm-offer-key').value;
+      if (!key) return;
+      const res = await admApi('/api/admin/offer-discounts/save', 'POST', { keys: [key], mode: 'clear' });
+      if (res && res.success) {
+        applyDiscountsMapToLocalOffers(res.discounts);
+        closeOfferDiscountModal();
+        renderAdminLiveOffers();
+        admToast(`✅ ${res.message}`);
+      } else {
+        admToast(res?.message || 'ডিসকাউন্ট সরানো যায়নি');
       }
     }
 

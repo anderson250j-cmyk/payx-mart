@@ -5,6 +5,7 @@ import {
   ensureProductImageColumn,
   buildSettingsObject,
   getHeroSlides,
+  getOfferDiscounts,
   throttledAutoRetry
 } from '../../lib/server.js';
 
@@ -24,11 +25,12 @@ export async function onRequest(context) {
 
   await ensureCatalogSeeded(env.DB);
   await ensureProductImageColumn(env.DB);
-  const [settings, bundlesRes, productsRes, heroSlides] = await Promise.all([
+  const [settings, bundlesRes, productsRes, heroSlides, offerDiscounts] = await Promise.all([
     buildSettingsObject(env.DB),
     env.DB.prepare('SELECT id, op, title, price, validity, cashback FROM bundles ORDER BY created_at DESC').all(),
     env.DB.prepare('SELECT id, name, category, emoji, image_url, price, stock FROM products ORDER BY created_at DESC').all(),
-    getHeroSlides(env.DB)
+    getHeroSlides(env.DB),
+    getOfferDiscounts(env.DB)
   ]);
 
   const bundles = (bundlesRes.results || []).map(b => ({
@@ -65,6 +67,7 @@ export async function onRequest(context) {
     bundles,
     products,
     shopCategories,
-    heroSlides: heroSlides.filter(s => s && s.active !== false)
+    heroSlides: heroSlides.filter(s => s && s.active !== false),
+    offerDiscounts
   });
 }

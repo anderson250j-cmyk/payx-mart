@@ -7391,6 +7391,7 @@
       settings: {},
       operators: [],
       bundles: [],
+      offerDiscounts: {},
       products: [],
       shopCategories: ['All'],
       ledger: [],
@@ -7491,6 +7492,12 @@
           if (data.notice.title) appState.marqueeText = data.notice.title;
         }
         if (Array.isArray(data.bundles)) appState.bundles = data.bundles;
+        if (data.offerDiscounts && typeof data.offerDiscounts === 'object') {
+          appState.offerDiscounts = data.offerDiscounts;
+          if (typeof renderDrivePacks === 'function') renderDrivePacks();
+          if (typeof renderRegularPacks === 'function') renderRegularPacks();
+          if (typeof renderBundles === 'function') renderBundles();
+        }
         if (Array.isArray(data.products)) appState.products = data.products;
         if (Array.isArray(data.shopCategories)) appState.shopCategories = data.shopCategories;
         if (Array.isArray(data.heroSlides) && data.heroSlides.length) {
@@ -9018,23 +9025,72 @@
       }
     }
 
+    function getLiveOfferPricing(offerKey, basePrice) {
+      const originalAmount = Math.max(0, Number(basePrice || 0));
+      const map = appState.offerDiscounts && typeof appState.offerDiscounts === 'object' ? appState.offerDiscounts : {};
+      const rule = offerKey && map[offerKey] ? map[offerKey] : null;
+      const rType = rule && rule.type === 'flat' ? 'flat' : (rule && rule.type === 'percent' ? 'percent' : '');
+      const rVal = rule ? Math.max(0, Number(rule.value || 0)) : 0;
+
+      let offerDisc = 0;
+      let offerLabel = '';
+      if (rType === 'percent' && rVal > 0) {
+        const pct = Math.min(90, Math.round(rVal * 100) / 100);
+        offerDisc = Math.round(originalAmount * (pct / 100) * 100) / 100;
+        offerLabel = `-${pct}%`;
+      } else if (rType === 'flat' && rVal > 0) {
+        const flat = Math.round(rVal * 100) / 100;
+        offerDisc = flat;
+        offerLabel = `-৳${flat}`;
+      }
+      const afterOffer = originalAmount > 0 ? Math.max(1, Math.round((originalAmount - offerDisc) * 100) / 100) : 0;
+      const actualOfferDisc = Math.max(0, Math.round((originalAmount - afterOffer) * 100) / 100);
+      const hasOfferDiscount = actualOfferDisc > 0;
+
+      let finalPrice = afterOffer;
+      let vipDisc = 0;
+      const isVip = Boolean(appState.isVipMember);
+      const vipPct = isVip ? Math.max(0, Math.min(50, Number(appState.settings?.vipDiscountPercent ?? 5))) : 0;
+      if (isVip && vipPct > 0 && afterOffer > 0) {
+        const vRaw = Math.round(afterOffer * (vipPct / 100) * 100) / 100;
+        finalPrice = Math.max(1, Math.round((afterOffer - vRaw) * 100) / 100);
+        vipDisc = Math.max(0, Math.round((afterOffer - finalPrice) * 100) / 100);
+      }
+
+      return {
+        originalAmount,
+        afterOffer,
+        finalPrice,
+        offerDiscountAmount: actualOfferDisc,
+        offerDiscountLabel: hasOfferDiscount ? offerLabel : '',
+        vipDiscountAmount: vipDisc,
+        hasAnyDiscount: actualOfferDisc > 0 || vipDisc > 0
+      };
+    }
+
     function renderBundles() {
       const list = document.getElementById('bundle-list');
       if (!list) return;
-      list.innerHTML = (appState.bundles || []).map(b => `
+      list.innerHTML = (appState.bundles || []).map(b => {
+        const offerKey = b.offerKey || `bundle:${b.id}`;
+        const p = getLiveOfferPricing(offerKey, b.price);
+        return `
         <div class="card-2 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <h4 class="font-bold text-sm text-[#F4F2EA] leading-snug">${b.title}</h4>
-            <div class="flex items-center gap-2 mt-1 text-[11px]">
+            <div class="flex items-center flex-wrap gap-1.5 mt-1 text-[11px]">
               <span class="text-[#A3A099]">${b.op}</span>
-              <span class="text-[#2ECC71] font-semibold">• ${b.cashback}</span>
+              ${b.cashback ? `<span class="text-[#2ECC71] font-semibold">• ${b.cashback}</span>` : ''}
+              ${p.offerDiscountLabel ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/30 font-extrabold text-[10px]">${p.offerDiscountLabel} ছাড়</span>` : ''}
+              ${p.vipDiscountAmount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-bold text-[10px]">👑 VIP</span>` : ''}
             </div>
           </div>
-          <button type="button" onclick="buyBundle('${b.id}', '${String(b.title).replace(/'/g, "\\'")}', ${b.price}, '${b.op || ''}')" class="btn-primary py-2 px-3 text-xs shrink-0">
-            ৳${b.price} কিনুন
+          <button type="button" onclick="buyBundle('${b.id}', '${String(b.title).replace(/'/g, "\\'")}', ${b.price}, '${b.op || ''}', '${offerKey}')" class="btn-primary py-2 px-3 text-xs shrink-0 flex flex-col items-center leading-tight">
+            ${p.hasAnyDiscount ? `<span class="text-[9.5px] line-through opacity-75">৳${p.originalAmount}</span><span>৳${p.finalPrice} কিনুন</span>` : `<span>৳${b.price} কিনুন</span>`}
           </button>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     // =========================================================
@@ -9150,7 +9206,7 @@
       }
     }
 
-    async function buyBundle(bundleId, title, price, op = '') {
+    async function buyBundle(bundleId, title, price, op = '', offerKey = '') {
       if (!requireUserAuth()) return;
       const phone = (document.getElementById('recharge-phone')?.value || '').trim() || appState.userProfile?.phone || '';
       if (phone.length < 10) {
@@ -9158,7 +9214,9 @@
         return;
       }
       const numPrice = Number(price) || 0;
-      if (appState.walletBalance < numPrice) {
+      const resolvedKey = offerKey || `bundle:${bundleId}`;
+      const pricing = getLiveOfferPricing(resolvedKey, numPrice);
+      if (appState.walletBalance < pricing.finalPrice) {
         showToast('বান্ডেল কিনতে ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! আগে অ্যাড মানি করুন।', 'error');
         openAddMoneyModal();
         return;
@@ -9170,6 +9228,8 @@
 
       const apiRes = await executeStuApiOrder('recharge', {
         kind: 'bundle',
+        bundleId,
+        offerKey: resolvedKey,
         title: `Bundle: ${title}`,
         number: phone,
         type: 'prepaid',
@@ -9179,7 +9239,7 @@
       });
 
       if (apiRes.ok) {
-        deductUserWalletAfterApi(numPrice, `Bundle: ${title} (${phone})`, apiRes.data?.trxId || trxid);
+        deductUserWalletAfterApi(pricing.finalPrice, `Bundle: ${title} (${phone})`, apiRes.data?.trxId || trxid);
         showToast(`✅ ${apiRes.message}`, 'success');
       } else {
         showToast(`❌ ${apiRes.message}`, 'error');
@@ -9433,36 +9493,46 @@
         container.innerHTML = `<div class="p-4 text-center text-xs text-[#A89894] bg-[#241214] rounded-2xl border border-[#3A1B1E]">কোনো ড্রাইভ অফার পাওয়া যায়নি</div>`;
         return;
       }
-      container.innerHTML = filtered.map(item => `
-        <div class="card-2 p-3 flex items-center justify-between gap-2.5 border border-[#3A1B1E] hover:border-[#E11D48]/50 transition rounded-2xl bg-[#241214]">
+      container.innerHTML = filtered.map(item => {
+        const offerKey = `drive:${item.id}`;
+        const p = getLiveOfferPricing(offerKey, item.offerPrice);
+        const strikePrice = p.hasAnyDiscount ? Math.max(item.regularPrice, item.offerPrice) : item.regularPrice;
+        return `
+        <div class="card-2 p-3 flex items-center justify-between gap-2.5 border ${p.offerDiscountLabel ? 'border-[#E11D48]/60' : 'border-[#3A1B1E]'} hover:border-[#E11D48]/50 transition rounded-2xl bg-[#241214]">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <img src="${getOfficialOpIconPath(item.op)}" alt="${item.op}" class="px-real-icon px-real-icon-pack" />
             <div class="min-w-0 flex-1">
               <div class="text-xs font-bold text-white truncate">${item.title}</div>
               <div class="flex items-center flex-wrap gap-1.5 mt-1 text-[11px]">
-                <span class="text-[#A89894] line-through text-[10px]">৳${item.regularPrice}</span>
-                <span class="text-[#D4980E] font-black text-xs">৳${item.offerPrice}</span>
-                <span class="text-[#2ECC71] font-bold bg-[#2ECC71]/10 px-1.5 py-0.5 rounded text-[10px]">ক্যাশব্যাক ৳${item.cashback}</span>
+                ${strikePrice > p.finalPrice ? `<span class="text-[#A89894] line-through text-[10px]">৳${strikePrice}</span>` : ''}
+                <span class="text-[#D4980E] font-black text-xs">৳${p.finalPrice}</span>
+                ${p.offerDiscountLabel ? `<span class="text-rose-200 font-extrabold bg-rose-500/25 border border-rose-400/35 px-1.5 py-0.5 rounded text-[10px]">${p.offerDiscountLabel} ছাড়</span>` : ''}
+                ${p.vipDiscountAmount > 0 ? `<span class="text-amber-300 font-bold bg-amber-500/15 px-1.5 py-0.5 rounded text-[10px]">👑 VIP</span>` : ''}
+                ${item.cashback > 0 ? `<span class="text-[#2ECC71] font-bold bg-[#2ECC71]/10 px-1.5 py-0.5 rounded text-[10px]">ক্যাশব্যাক ৳${item.cashback}</span>` : ''}
               </div>
               <p class="text-[10px] text-[#A89894] mt-0.5">${cleanPackValidity(item.validity)}</p>
             </div>
           </div>
-          <button type="button" onclick="buyDrivePack('${item.id}', '${String(item.title).replace(/'/g, "\\'")}', ${item.offerPrice}, ${item.cashback || 0}, '${item.op || ''}')" class="btn-primary py-1.5 px-3 text-xs shrink-0 rounded-xl">
+          <button type="button" onclick="buyDrivePack('${item.id}', '${String(item.title).replace(/'/g, "\\'")}', ${item.offerPrice}, ${item.cashback || 0}, '${item.op || ''}', '${offerKey}')" class="btn-primary py-1.5 px-3 text-xs shrink-0 rounded-xl">
             অফার নিন
           </button>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
-    async function buyDrivePack(id, title, price, cashback = 0, op = '') {
+    async function buyDrivePack(id, title, price, cashback = 0, op = '', offerKey = '') {
       if (!requireUserAuth()) return;
       const numPrice = Number(price) || 0;
-      if (appState.walletBalance < numPrice) {
+      const resolvedKey = offerKey || `drive:${id}`;
+      const pricing = getLiveOfferPricing(resolvedKey, numPrice);
+      if (appState.walletBalance < pricing.finalPrice) {
         showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! আগে অ্যাড মানি করুন।', 'error');
         openAddMoneyModal();
         return;
       }
-      const targetPhone = prompt(`ড্রাইভ অফার নেওয়ার জন্য মোবাইল নম্বর দিন:\n(${title} - ৳${numPrice})`, appState.userProfile?.phone || '');
+      const priceHint = pricing.hasAnyDiscount ? `৳${pricing.finalPrice} (পূর্বে ৳${numPrice})` : `৳${numPrice}`;
+      const targetPhone = prompt(`ড্রাইভ অফার নেওয়ার জন্য মোবাইল নম্বর দিন:\n(${title} - ${priceHint})`, appState.userProfile?.phone || '');
       if (!targetPhone || targetPhone.trim().length < 10) return;
 
       const phone = targetPhone.trim();
@@ -9472,6 +9542,7 @@
 
       const apiRes = await executeStuApiOrder('recharge', {
         kind: 'drive',
+        offerKey: resolvedKey,
         title: `Drive: ${title}`,
         number: phone,
         type: 'prepaid',
@@ -9481,7 +9552,7 @@
       });
 
       if (apiRes.ok) {
-        deductUserWalletAfterApi(numPrice, `Drive: ${title} (${phone})`, apiRes.data?.trxId || trxid, Number(cashback) || 0);
+        deductUserWalletAfterApi(pricing.finalPrice, `Drive: ${title} (${phone})`, apiRes.data?.trxId || trxid, Number(cashback) || 0);
         showToast(`✅ ${apiRes.message}`, 'success');
       } else {
         showToast(`❌ ${apiRes.message}`, 'error');
@@ -9523,31 +9594,42 @@
         filtered = filtered.filter(p => p.type === selectedRegFilter);
       }
       filtered = interleaveByOperator(filtered);
-      container.innerHTML = filtered.map(item => `
-        <div class="card-2 p-3 flex items-center justify-between gap-2.5 border border-[#3A1B1E] hover:border-[#D4980E]/50 transition rounded-2xl bg-[#241214]">
+      container.innerHTML = filtered.map(item => {
+        const offerKey = `regular:${item.id}`;
+        const p = getLiveOfferPricing(offerKey, item.price);
+        return `
+        <div class="card-2 p-3 flex items-center justify-between gap-2.5 border ${p.offerDiscountLabel ? 'border-[#E11D48]/60' : 'border-[#3A1B1E]'} hover:border-[#D4980E]/50 transition rounded-2xl bg-[#241214]">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <img src="${getOfficialOpIconPath(item.op)}" alt="${item.op}" class="px-real-icon px-real-icon-pack" />
             <div class="min-w-0 flex-1">
               <div class="text-xs font-bold text-white truncate">${item.title}</div>
-              <p class="text-[11px] text-[#A89894] mt-0.5">${cleanPackValidity(item.validity)} মেয়াদ • সকল সিমে সক্রিয়</p>
+              <div class="flex items-center flex-wrap gap-1.5 mt-0.5 text-[10.5px]">
+                <span class="text-[#A89894]">${cleanPackValidity(item.validity)} মেয়াদ</span>
+                ${p.offerDiscountLabel ? `<span class="text-rose-200 font-extrabold bg-rose-500/25 border border-rose-400/35 px-1.5 py-0.5 rounded text-[9.5px]">${p.offerDiscountLabel} ছাড়</span>` : ''}
+                ${p.vipDiscountAmount > 0 ? `<span class="text-amber-300 font-bold bg-amber-500/15 px-1.5 py-0.5 rounded text-[9.5px]">👑 VIP</span>` : ''}
+              </div>
             </div>
           </div>
-          <button type="button" onclick="buyRegularPack('${item.id}', '${String(item.title).replace(/'/g, "\\'")}', ${item.price}, '${item.op || ''}')" class="btn-primary py-1.5 px-3 text-xs shrink-0 rounded-xl">
-            ৳${item.price} কিনুন
+          <button type="button" onclick="buyRegularPack('${item.id}', '${String(item.title).replace(/'/g, "\\'")}', ${item.price}, '${item.op || ''}', '${offerKey}')" class="btn-primary py-1.5 px-3 text-xs shrink-0 rounded-xl flex flex-col items-center leading-tight">
+            ${p.hasAnyDiscount ? `<span class="text-[9.5px] line-through opacity-75">৳${p.originalAmount}</span><span>৳${p.finalPrice} কিনুন</span>` : `<span>৳${item.price} কিনুন</span>`}
           </button>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
-    async function buyRegularPack(id, title, price, op = '') {
+    async function buyRegularPack(id, title, price, op = '', offerKey = '') {
       if (!requireUserAuth()) return;
       const numPrice = Number(price) || 0;
-      if (appState.walletBalance < numPrice) {
+      const resolvedKey = offerKey || `regular:${id}`;
+      const pricing = getLiveOfferPricing(resolvedKey, numPrice);
+      if (appState.walletBalance < pricing.finalPrice) {
         showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! আগে অ্যাড মানি করুন।', 'error');
         openAddMoneyModal();
         return;
       }
-      const targetPhone = prompt(`রেগুলার প্যাক রিচার্জের নম্বর দিন:\n(${title} - ৳${numPrice})`, appState.userProfile?.phone || '');
+      const priceHint = pricing.hasAnyDiscount ? `৳${pricing.finalPrice} (পূর্বে ৳${numPrice})` : `৳${numPrice}`;
+      const targetPhone = prompt(`রেগুলার প্যাক রিচার্জের নম্বর দিন:\n(${title} - ${priceHint})`, appState.userProfile?.phone || '');
       if (!targetPhone || targetPhone.trim().length < 10) return;
 
       const phone = targetPhone.trim();
@@ -9557,6 +9639,7 @@
 
       const apiRes = await executeStuApiOrder('recharge', {
         kind: 'regular',
+        offerKey: resolvedKey,
         title: `Regular: ${title}`,
         number: phone,
         type: 'prepaid',
@@ -9566,7 +9649,7 @@
       });
 
       if (apiRes.ok) {
-        deductUserWalletAfterApi(numPrice, `Regular: ${title} (${phone})`, apiRes.data?.trxId || trxid);
+        deductUserWalletAfterApi(pricing.finalPrice, `Regular: ${title} (${phone})`, apiRes.data?.trxId || trxid);
         showToast(`✅ ${apiRes.message}`, 'success');
       } else {
         showToast(`❌ ${apiRes.message}`, 'error');
@@ -12111,14 +12194,18 @@
           const liveBundles = regRes.drives
             .filter(p => String(p.product_type || '').toLowerCase() === 'bundle')
             .slice(0, 6)
-            .map((p, i) => ({
-              id: p.driveId || `stu_b_${i}`,
-              op: normalizeStuOp(p.operator),
-              title: p.title || 'Combo Bundle',
-              price: Number(p.price || 0),
-              validity: extractStuValidity(p),
-              cashback: p.commission > 0 ? `৳${p.commission} ক্যাশব্যাক` : 'লাইভ API অফার'
-            }));
+            .map((p, i) => {
+              const bid = String(p.driveId || p.id || `stu_b_${i}`).trim();
+              return {
+                id: bid,
+                offerKey: `regular:${bid}`,
+                op: normalizeStuOp(p.operator),
+                title: p.title || 'Combo Bundle',
+                price: Number(p.price || 0),
+                validity: extractStuValidity(p),
+                cashback: p.commission > 0 ? `৳${p.commission} ক্যাশব্যাক` : 'লাইভ API অফার'
+              };
+            });
           if (liveBundles.length > 0) {
             appState.bundles = liveBundles;
             if (typeof renderBundles === 'function') renderBundles();
