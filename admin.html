@@ -342,6 +342,14 @@
           <span class="flex items-center gap-2.5"><span>📢</span> Notice Board</span>
           <span class="sidebar-chevron text-[#7E6FA3]">›</span>
         </button>
+        <button onclick="switchAdminTab('slider')" id="tab-btn-slider" class="sidebar-item">
+          <span class="flex items-center gap-2.5"><span>🎞️</span> Auto Slider</span>
+          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
+        </button>
+        <button onclick="switchAdminTab('membership')" id="tab-btn-membership" class="sidebar-item">
+          <span class="flex items-center gap-2.5"><span>👑</span> Membership (VIP)</span>
+          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
+        </button>
         <button type="button" onclick="admToast('🎮 Game & AR Hub শীঘ্রই আসছে — বর্তমানে Coming Soon মোডে রয়েছে।');" class="sidebar-item opacity-80">
           <span class="flex items-center gap-2.5"><span>🎮</span> Game &amp; AR Hub</span>
           <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#241342] text-[#C084FC] border border-[#A855F7]/30">Soon</span>
@@ -864,6 +872,82 @@
 
       </section>
 
+      <!-- ==================== TAB: AUTO SLIDER CONTROL ==================== -->
+      <section id="tab-content-slider" class="admin-tab-content hidden space-y-4">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-display font-extrabold text-white flex items-center gap-2">
+              <span class="text-[#C084FC]">🎞️</span> হিরো অটো স্লাইডার কন্ট্রোল
+            </h3>
+            <p class="text-xs text-[#9C8FB8]">মূল সাইটের ব্যানার স্লাইডার কার্ড যোগ, এডিট, ক্রম পরিবর্তন, হাইড ও ডিলিট করুন</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openSlideModal()" class="px-btn-purple px-4 py-2.5 rounded-xl text-xs font-bold">+ নতুন স্লাইড</button>
+            <button type="button" onclick="fetchAdminSlides()" class="px-3.5 py-2.5 rounded-xl bg-[#21123D] hover:bg-[#2E1954] text-xs font-bold text-[#C4B5FD] border border-[#A855F7]/35">রিফ্রেশ</button>
+          </div>
+        </div>
+
+        <div id="admin-slides-container" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </section>
+
+      <!-- ==================== TAB: MEMBERSHIP (VIP) CONTROL ==================== -->
+      <section id="tab-content-membership" class="admin-tab-content hidden space-y-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-display font-extrabold text-white flex items-center gap-2">
+            <span class="text-[#C084FC]">👑</span> প্রিমিয়াম মেম্বারশিপ (VIP) কন্ট্রোল
+          </h3>
+          <p class="text-xs text-[#9C8FB8]">মেম্বারশিপের মূল্য, সকল অফারে ছাড়ের হার (%) এবং মেয়াদ এখান থেকে নিয়ন্ত্রণ করুন</p>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="px-card rounded-2xl p-3.5">
+            <span class="block text-[10.5px] text-[#9C8FB8]">সক্রিয় VIP সদস্য</span>
+            <strong id="mem-stat-count" class="block text-xl font-black text-white mt-0.5 tabular-nums">0</strong>
+          </div>
+          <div class="px-card rounded-2xl p-3.5">
+            <span class="block text-[10.5px] text-[#9C8FB8]">মেম্বারশিপ মূল্য</span>
+            <strong id="mem-stat-price" class="block text-xl font-black text-[#C084FC] mt-0.5 tabular-nums">৳161</strong>
+          </div>
+          <div class="px-card rounded-2xl p-3.5">
+            <span class="block text-[10.5px] text-[#9C8FB8]">সকল অফারে ছাড়</span>
+            <strong id="mem-stat-disc" class="block text-xl font-black text-[#22C55E] mt-0.5 tabular-nums">5%</strong>
+          </div>
+          <div class="px-card rounded-2xl p-3.5">
+            <span class="block text-[10.5px] text-[#9C8FB8]">মেয়াদ</span>
+            <strong id="mem-stat-days" class="block text-xl font-black text-white mt-0.5 tabular-nums">30 দিন</strong>
+          </div>
+        </div>
+
+        <div class="px-card rounded-3xl p-5 space-y-4">
+          <h4 class="text-sm font-bold text-white flex items-center gap-2"><span>⚙️</span> মেম্বারশিপ প্ল্যান ও ডিসকাউন্ট সেটিংস</h4>
+          <form onsubmit="handleSaveMembershipSettings(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="block text-xs font-bold text-[#EDE9FE] mb-1">মেম্বারশিপ মূল্য (৳)</label>
+              <input type="number" id="mem-input-price" value="161" min="1" required class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#EDE9FE] mb-1">অফার ছাড়ের হার (%)</label>
+              <input type="number" id="mem-input-discount" value="5" min="0" max="50" step="0.5" required class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#EDE9FE] mb-1">মেয়াদ (দিন)</label>
+              <input type="number" id="mem-input-days" value="30" min="1" required class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
+            </div>
+            <button type="submit" class="sm:col-span-3 px-btn-purple py-3 rounded-xl text-sm font-bold">
+              মেম্বারশিপ সেটিংস সংরক্ষণ করুন (লাইভ আপডেট)
+            </button>
+          </form>
+        </div>
+
+        <div class="px-card rounded-3xl p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h4 class="text-sm font-bold text-white flex items-center gap-2"><span>👑</span> সকল ইউজার VIP স্ট্যাটাস</h4>
+            <input type="text" id="mem-user-search" onkeyup="renderMembershipUsers()" placeholder="নাম বা ফোন দিয়ে খুঁজুন..." class="px-input sm:w-56 rounded-xl px-3.5 py-2 text-xs">
+          </div>
+          <div id="admin-membership-users" class="space-y-2"></div>
+        </div>
+      </section>
+
       <!-- ==================== TAB 6: SETTINGS & MODEMS ==================== -->
       <section id="tab-content-settings" class="admin-tab-content hidden space-y-4">
 
@@ -1157,11 +1241,29 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-[#EDE9FE] mb-1">ক্যাটাগরি</label>
-            <input type="text" id="prod-cat" placeholder="Gadgets / Books / Clothing" value="Gadgets" required class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
+            <select id="prod-cat" required class="px-input w-full rounded-xl px-3.5 py-2.5 text-xs">
+              <option value="Physical Product">Physical Product (ফিজিক্যাল প্রোডাক্ট)</option>
+              <option value="Digital Product">Digital Product (ডিজিটাল প্রোডাক্ট)</option>
+            </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">ইমোজি / আইকন</label>
-            <input type="text" id="prod-emoji" placeholder="🎧" value="📦" required class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
+            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">ইনবিল্ট ইমোজি (ঐচ্ছিক)</label>
+            <input type="text" id="prod-emoji" placeholder="🎧" value="📦" class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
+          </div>
+        </div>
+        <!-- Product Image Upload (Optional — overrides Emoji when set) -->
+        <div class="rounded-2xl bg-[#160B2B] border border-[#A855F7]/30 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[#EDE9FE]">🖼️ প্রোডাক্ট ছবি আপলোড (ঐচ্ছিক)</span>
+            <button type="button" id="prod-img-clear-btn" onclick="clearProductImage()" class="hidden px-2 py-0.5 rounded-lg bg-[#2E0F20] border border-[#FB7185]/35 text-[#FDA4AF] text-[10px] font-bold">ছবি মুছুন</button>
+          </div>
+          <div class="flex items-center gap-3">
+            <div id="prod-img-preview" class="w-16 h-16 rounded-xl bg-[#0D0619] border border-[#A855F7]/35 flex items-center justify-center overflow-hidden text-2xl shrink-0">📦</div>
+            <div class="flex-1 min-w-0 space-y-1">
+              <input type="hidden" id="prod-image-url" value="">
+              <input type="file" id="prod-image-file" accept="image/png,image/jpeg,image/webp" onchange="handleProductImageUpload(event)" class="block w-full text-[11px] text-[#C4B5FD] file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-[#2A1550] file:text-white hover:file:bg-[#3A1E6D] cursor-pointer">
+              <p class="text-[10px] text-[#9C8FB8]">ছবি না দিলে ইমোজি দেখাবে • অটো-রিসাইজ JPG/PNG/WEBP</p>
+            </div>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1177,6 +1279,61 @@
         <button type="submit" class="px-btn-purple w-full py-3 rounded-xl text-xs transition">
           প্রোডাক্ট সংরক্ষণ করুন
         </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. HERO SLIDE MODAL -->
+  <div id="modal-slide" class="fixed inset-0 z-50 bg-black/82 hidden flex items-center justify-center p-4">
+    <div class="px-card max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between pb-2.5 border-b border-[#A855F7]/20">
+        <h4 id="slide-modal-title" class="text-sm font-bold text-white flex items-center gap-2">
+          <span class="text-[#C084FC]">🎞️</span> স্লাইড তৈরি / সম্পাদনা
+        </h4>
+        <button type="button" onclick="closeSlideModal()" class="w-8 h-8 rounded-full bg-[#1C1034] border border-[#A855F7]/30 text-[#C4B5FD] hover:text-white flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="handleSaveSlide(event)" class="space-y-3">
+        <input type="hidden" id="slide-edit-idx" value="-1">
+        <input type="hidden" id="slide-id" value="">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">ব্যাজ টেক্সট</label>
+            <input type="text" id="slide-badge" placeholder="👑 VIP MEMBERSHIP" class="px-input w-full rounded-xl px-3.5 py-2.5 text-xs">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">ইমোজি আইকন</label>
+            <input type="text" id="slide-emoji" placeholder="🚀" value="🎁" class="px-input w-full rounded-xl px-3.5 py-2.5 text-xs">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#EDE9FE] mb-1">শিরোনাম (Title)</label>
+          <input type="text" id="slide-title" placeholder="যেমন: ৫০GB+ ড্রাইভ প্যাকে ধামাকা অফার!" required class="px-input w-full rounded-xl px-3.5 py-2.5 text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#EDE9FE] mb-1">সাবটাইটেল (Subtitle)</label>
+          <input type="text" id="slide-sub" placeholder="সংক্ষিপ্ত অফারের বিবরণ" class="px-input w-full rounded-xl px-3.5 py-2.5 text-xs">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">বাটন টেক্সট</label>
+            <input type="text" id="slide-cta" placeholder="এখনই দেখুন →" value="এখনই দেখুন →" class="px-input w-full rounded-xl px-3.5 py-2.5 text-xs">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">ক্লিক অ্যাকশন</label>
+            <select id="slide-srv" class="px-input w-full rounded-xl px-3.5 py-2.5 text-xs">
+              <option value="mobile">মোবাইল রিচার্জ</option>
+              <option value="drive">ড্রাইভ অফার</option>
+              <option value="regular">রেগুলার প্যাক</option>
+              <option value="bill">বিল পে</option>
+              <option value="international">আন্তর্জাতিক</option>
+              <option value="banking">মোবাইল ব্যাংকিং</option>
+              <option value="vip">প্রিমিয়াম মেম্বারশিপ (VIP)</option>
+              <option value="shop">ই-কমার্স শপ</option>
+              <option value="refer">রেফার ও ইনকাম</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="px-btn-purple w-full py-3 rounded-xl text-xs font-bold">স্লাইড সংরক্ষণ করুন</button>
       </form>
     </div>
   </div>
@@ -1780,6 +1937,8 @@
       }
       if (tabName === 'deposits') fetchAdminDeposits();
       if (tabName === 'notice') fetchAdminNotice();
+      if (tabName === 'slider') fetchAdminSlides();
+      if (tabName === 'membership') fetchAdminMembershipTab();
       if (tabName === 'settings') fetchAdminSettings();
       if (tabName === 'bundles') {
         if (adminBundles.length) renderAdminBundles();
@@ -2615,6 +2774,192 @@
       }
     }
 
+    // ==================== AUTO SLIDER MANAGEMENT ====================
+    let adminSlides = [];
+
+    async function fetchAdminSlides() {
+      const res = await admApi('/api/admin/slides');
+      if (res && res.success && Array.isArray(res.slides)) {
+        adminSlides = res.slides;
+        renderAdminSlides();
+      }
+    }
+
+    function renderAdminSlides() {
+      const box = document.getElementById('admin-slides-container');
+      if (!box) return;
+      if (!adminSlides.length) {
+        box.innerHTML = '<p class="col-span-full text-center text-[#9C8FB8] py-8 text-xs">কোনো স্লাইড পাওয়া যায়নি। নতুন স্লাইড তৈরি করুন।</p>';
+        return;
+      }
+      box.innerHTML = adminSlides.map((s, idx) => `
+        <div class="px-card rounded-2xl p-4 space-y-2.5 ${s.active === false ? 'opacity-60' : ''}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-[#241342] border border-[#A855F7]/35 flex items-center justify-center text-2xl shrink-0">${escHtml(s.emoji || '✨')}</span>
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold text-[#C084FC] truncate">${escHtml(s.badge || 'BANNER')}</div>
+                <h4 class="text-xs font-bold text-white leading-snug line-clamp-2">${escHtml(s.title)}</h4>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold shrink-0 ${s.active === false ? 'bg-[#2E0F20] text-[#FB7185]' : 'bg-[#0F2A1F] text-[#22C55E]'}">
+              ${s.active === false ? 'হাইড' : 'লাইভ'}
+            </span>
+          </div>
+          <p class="text-[11px] text-[#B8AAD1] line-clamp-2">${escHtml(s.sub || '')}</p>
+          <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-[#A855F7]/18">
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="moveAdminSlide(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-[#1A0E33] border border-[#A855F7]/28 text-[#DDD6FE] text-[10px] disabled:opacity-40">↑</button>
+              <button type="button" onclick="moveAdminSlide(${idx}, 1)" ${idx === adminSlides.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-[#1A0E33] border border-[#A855F7]/28 text-[#DDD6FE] text-[10px] disabled:opacity-40">↓</button>
+              <button type="button" onclick="toggleAdminSlideActive(${idx})" class="px-2.5 py-1 rounded-lg bg-[#241342] border border-[#A855F7]/35 text-[#E9D5FF] text-[10px] font-bold">${s.active === false ? 'চালু' : 'হাইড'}</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="openSlideModal(${idx})" class="px-2.5 py-1 rounded-lg bg-[#241342] border border-[#A855F7]/40 text-[#DDD6FE] text-[10.5px] font-bold">এডিট</button>
+              <button type="button" onclick="deleteAdminSlide(${idx})" class="px-2.5 py-1 rounded-lg bg-[#2E0F20] border border-[#FB7185]/35 text-[#FB7185] text-[10.5px] font-bold">মুছুন</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openSlideModal(idx = -1) {
+      const s = idx >= 0 ? adminSlides[idx] : null;
+      document.getElementById('slide-edit-idx').value = idx;
+      document.getElementById('slide-id').value = s ? (s.id || '') : '';
+      document.getElementById('slide-badge').value = s ? (s.badge || '') : '';
+      document.getElementById('slide-emoji').value = s ? (s.emoji || '🎁') : '🎁';
+      document.getElementById('slide-title').value = s ? (s.title || '') : '';
+      document.getElementById('slide-sub').value = s ? (s.sub || '') : '';
+      document.getElementById('slide-cta').value = s ? (s.cta || 'এখনই দেখুন →') : 'এখনই দেখুন →';
+      document.getElementById('slide-srv').value = s ? (s.srv || 'mobile') : 'mobile';
+      document.getElementById('slide-modal-title').innerHTML = s ? '<span>🎞️</span> স্লাইড সম্পাদনা' : '<span>🎞️</span> নতুন স্লাইড তৈরি';
+      document.getElementById('modal-slide').classList.remove('hidden');
+    }
+
+    function closeSlideModal() {
+      document.getElementById('modal-slide').classList.add('hidden');
+    }
+
+    async function persistAdminSlides() {
+      const res = await admApi('/api/admin/slides/save', 'POST', { slides: adminSlides });
+      admToast(res.message || (res.success ? 'স্লাইডার আপডেট হয়েছে!' : 'স্লাইডার সেভ ব্যর্থ'));
+      if (res.success && Array.isArray(res.slides)) {
+        adminSlides = res.slides;
+        renderAdminSlides();
+      }
+    }
+
+    async function handleSaveSlide(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('slide-edit-idx').value, 10);
+      const slideObj = {
+        id: document.getElementById('slide-id').value || `s_${Date.now().toString(36)}`,
+        badge: document.getElementById('slide-badge').value.trim(),
+        emoji: document.getElementById('slide-emoji').value.trim() || '✨',
+        title: document.getElementById('slide-title').value.trim(),
+        sub: document.getElementById('slide-sub').value.trim(),
+        cta: document.getElementById('slide-cta').value.trim() || 'এখনই দেখুন →',
+        srv: document.getElementById('slide-srv').value || 'mobile',
+        active: idx >= 0 && adminSlides[idx] ? (adminSlides[idx].active !== false) : true
+      };
+      if (idx >= 0) adminSlides[idx] = slideObj;
+      else adminSlides.push(slideObj);
+      closeSlideModal();
+      await persistAdminSlides();
+    }
+
+    async function moveAdminSlide(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= adminSlides.length) return;
+      const tmp = adminSlides[idx];
+      adminSlides[idx] = adminSlides[target];
+      adminSlides[target] = tmp;
+      await persistAdminSlides();
+    }
+
+    async function toggleAdminSlideActive(idx) {
+      if (!adminSlides[idx]) return;
+      adminSlides[idx].active = adminSlides[idx].active === false;
+      await persistAdminSlides();
+    }
+
+    async function deleteAdminSlide(idx) {
+      if (adminSlides.length <= 1) {
+        admToast('কমপক্ষে ১টি স্লাইড থাকতে হবে!');
+        return;
+      }
+      if (!confirm('এই স্লাইডটি মুছে ফেলতে চান?')) return;
+      adminSlides.splice(idx, 1);
+      await persistAdminSlides();
+    }
+
+    // ==================== MEMBERSHIP (VIP) TAB MANAGEMENT ====================
+    async function fetchAdminMembershipTab() {
+      const [setRes, usrRes] = await Promise.all([
+        admApi('/api/admin/settings'),
+        admApi('/api/admin/users')
+      ]);
+      if (setRes && setRes.success && setRes.settings) {
+        const s = setRes.settings;
+        const p = Number(s.vipPrice ?? 161);
+        const d = Number(s.vipDiscountPercent ?? 5);
+        const days = Number(s.vipDurationDays ?? 30);
+        document.getElementById('mem-input-price').value = p;
+        document.getElementById('mem-input-discount').value = d;
+        document.getElementById('mem-input-days').value = days;
+        document.getElementById('mem-stat-price').textContent = `৳${p}`;
+        document.getElementById('mem-stat-disc').textContent = `${d}%`;
+        document.getElementById('mem-stat-days').textContent = `${days} দিন`;
+      }
+      if (usrRes && usrRes.success && Array.isArray(usrRes.users)) {
+        adminState.users = usrRes.users;
+        renderMembershipUsers();
+      }
+    }
+
+    async function handleSaveMembershipSettings(e) {
+      e.preventDefault();
+      const vipPrice = parseFloat(document.getElementById('mem-input-price').value) || 161;
+      const vipDiscountPercent = parseFloat(document.getElementById('mem-input-discount').value ?? 5);
+      const vipDurationDays = parseInt(document.getElementById('mem-input-days').value || 30, 10);
+      const res = await admApi('/api/admin/settings', 'POST', { vipPrice, vipDiscountPercent, vipDurationDays });
+      admToast(res.message || (res.success ? 'মেম্বারশিপ সেটিংস সংরক্ষিত হয়েছে!' : 'সংরক্ষণ ব্যর্থ হয়েছে'));
+      if (res.success) fetchAdminMembershipTab();
+    }
+
+    function renderMembershipUsers() {
+      const box = document.getElementById('admin-membership-users');
+      const cntEl = document.getElementById('mem-stat-count');
+      const users = adminState.users || [];
+      if (cntEl) cntEl.textContent = users.filter(u => u.isVipMember).length;
+      if (!box) return;
+      const q = (document.getElementById('mem-user-search')?.value || '').trim().toLowerCase();
+      const filtered = !q ? users : users.filter(u =>
+        String(u.name || '').toLowerCase().includes(q) || String(u.phone || '').toLowerCase().includes(q)
+      );
+      if (!filtered.length) {
+        box.innerHTML = '<p class="text-xs text-[#9C8FB8] text-center py-4">কোনো ইউজার পাওয়া যায়নি।</p>';
+        return;
+      }
+      box.innerHTML = filtered.map(u => `
+        <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-[#0D071B] border border-[#A855F7]/22">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${renderAdmUserAvatar(u.avatarUrl, 'w-9 h-9 rounded-full', 'text-xs')}
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate flex items-center gap-1.5">
+                ${escHtml(u.name)}
+                ${u.isVipMember ? '<span class="px-1.5 py-0.5 rounded bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white text-[9px] font-extrabold">👑 VIP</span>' : ''}
+              </div>
+              <div class="text-[10px] text-[#9C8FB8] truncate">${escHtml(u.phone)}${u.isVipMember && u.vipExpiresAt ? ` • মেয়াদ: ${escHtml(String(u.vipExpiresAt).slice(0, 10))}` : ''}</div>
+            </div>
+          </div>
+          <button type="button" onclick="toggleUserVip('${escHtml(u.phone)}', ${u.isVipMember ? 'false' : 'true'}).then(()=>fetchAdminMembershipTab())" class="px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 ${u.isVipMember ? 'bg-[#2E0F20] border border-[#FB7185]/35 text-[#FDA4AF]' : 'px-btn-purple'}">
+            ${u.isVipMember ? 'VIP বন্ধ' : '👑 VIP দিন'}
+          </button>
+        </div>
+      `).join('');
+    }
+
     // ==================== SHOP MANAGEMENT ====================
     let adminProducts = [];
 
@@ -2624,6 +2969,14 @@
         adminProducts = res.products;
         renderAdminProducts();
       }
+    }
+
+    function renderProdThumb(p, sizeCls = 'w-11 h-11 rounded-xl') {
+      const validImg = typeof p.imageUrl === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.imageUrl);
+      if (validImg) {
+        return `<img src="${p.imageUrl}" alt="${escHtml(p.name)}" class="${sizeCls} object-cover border border-[#A855F7]/35 shrink-0 bg-[#0D0619]" />`;
+      }
+      return `<span class="${sizeCls} bg-[#1D1136] border border-[#A855F7]/30 flex items-center justify-center text-2xl shrink-0">${escHtml(p.emoji || '📦')}</span>`;
     }
 
     function renderAdminProducts() {
@@ -2637,31 +2990,85 @@
       container.innerHTML = adminProducts.map(p => `
         <div class="px-card rounded-2xl p-3.5 space-y-2.5 flex flex-col justify-between">
           <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="w-10 h-10 rounded-xl bg-[#1D1136] border border-[#A855F7]/30 flex items-center justify-center text-2xl">${p.emoji || '📦'}</span>
+            <div class="flex items-center justify-between gap-2">
+              ${renderProdThumb(p, 'w-12 h-12 rounded-xl')}
               <span class="text-sm font-black text-[#22C55E] tabular-nums">৳${p.price}</span>
             </div>
             <div>
-              <span class="text-[10px] font-bold text-[#C084FC] uppercase tracking-wider">${p.category}</span>
-              <h4 class="text-xs font-bold text-white line-clamp-2 leading-snug mt-0.5">${p.name}</h4>
+              <span class="text-[10px] font-bold text-[#C084FC] uppercase tracking-wider">${escHtml(p.category)}</span>
+              <h4 class="text-xs font-bold text-white line-clamp-2 leading-snug mt-0.5">${escHtml(p.name)}</h4>
             </div>
             <div class="text-[11px] text-[#9C8FB8]">
               স্টক: <strong class="text-white">${p.stock}</strong>
             </div>
           </div>
           <div class="pt-2 border-t border-[#A855F7]/18 flex items-center justify-end gap-1.5">
-            <button onclick="editAdminProduct('${p.id}')" class="px-2.5 py-1 rounded-lg bg-[#241342] hover:bg-[#331B5E] text-[#DDD6FE] border border-[#A855F7]/40 text-[11px] font-bold transition">এডিট</button>
-            <button onclick="deleteAdminProduct('${p.id}')" class="px-2.5 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] text-[#FB7185] border border-[#FB7185]/35 text-[11px] font-bold transition">মুছুন</button>
+            <button onclick="editAdminProduct('${escHtml(p.id)}')" class="px-2.5 py-1 rounded-lg bg-[#241342] hover:bg-[#331B5E] text-[#DDD6FE] border border-[#A855F7]/40 text-[11px] font-bold transition">এডিট</button>
+            <button onclick="deleteAdminProduct('${escHtml(p.id)}')" class="px-2.5 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] text-[#FB7185] border border-[#FB7185]/35 text-[11px] font-bold transition">মুছুন</button>
           </div>
         </div>
       `).join('');
     }
 
+    function updateProdImgPreview(url, emoji) {
+      const box = document.getElementById('prod-img-preview');
+      const clr = document.getElementById('prod-img-clear-btn');
+      const valid = typeof url === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,/.test(url);
+      if (box) {
+        box.innerHTML = valid
+          ? `<img src="${url}" alt="Preview" class="w-full h-full object-cover" />`
+          : escHtml(emoji || '📦');
+      }
+      if (clr) clr.classList.toggle('hidden', !valid);
+    }
+
+    function handleProductImageUpload(e) {
+      const file = e?.target?.files?.[0];
+      if (!file) return;
+      if (!/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) {
+        admToast('শুধুমাত্র JPG, PNG বা WEBP ছবি আপলোড করুন!');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const size = 360;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+          const sx = ((img.naturalWidth || img.width) - minSide) / 2;
+          const sy = ((img.naturalHeight || img.height) - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          let out = canvas.toDataURL('image/jpeg', 0.8);
+          if (out.length > 280000) out = canvas.toDataURL('image/jpeg', 0.62);
+          document.getElementById('prod-image-url').value = out;
+          updateProdImgPreview(out, document.getElementById('prod-emoji').value);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearProductImage() {
+      document.getElementById('prod-image-url').value = '';
+      const f = document.getElementById('prod-image-file');
+      if (f) f.value = '';
+      updateProdImgPreview('', document.getElementById('prod-emoji').value);
+    }
+
     function openProductModal(prod = null) {
       document.getElementById('prod-id').value = prod ? prod.id : '';
       document.getElementById('prod-name').value = prod ? prod.name : '';
-      document.getElementById('prod-cat').value = prod ? prod.category : 'Gadgets';
-      document.getElementById('prod-emoji').value = prod ? prod.emoji : '📦';
+      const cat = prod && prod.category === 'Digital Product' ? 'Digital Product' : 'Physical Product';
+      document.getElementById('prod-cat').value = cat;
+      document.getElementById('prod-emoji').value = prod ? (prod.emoji || '📦') : '📦';
+      document.getElementById('prod-image-url').value = prod ? (prod.imageUrl || '') : '';
+      const f = document.getElementById('prod-image-file');
+      if (f) f.value = '';
+      updateProdImgPreview(prod ? (prod.imageUrl || '') : '', prod ? (prod.emoji || '📦') : '📦');
       document.getElementById('prod-price').value = prod ? prod.price : '';
       document.getElementById('prod-stock').value = prod ? prod.stock : '10';
       document.getElementById('product-modal-title').innerHTML = prod ? '<span>🛍️</span> প্রোডাক্ট সম্পাদনা' : '<span>🛍️</span> নতুন প্রোডাক্ট তৈরি';
@@ -2682,11 +3089,12 @@
       const id = document.getElementById('prod-id').value;
       const name = document.getElementById('prod-name').value;
       const category = document.getElementById('prod-cat').value;
-      const emoji = document.getElementById('prod-emoji').value;
+      const emoji = document.getElementById('prod-emoji').value || '📦';
+      const imageUrl = document.getElementById('prod-image-url').value || '';
       const price = parseFloat(document.getElementById('prod-price').value);
       const stock = parseInt(document.getElementById('prod-stock').value);
 
-      const res = await admApi('/api/admin/product/save', 'POST', { id, name, category, emoji, price, stock });
+      const res = await admApi('/api/admin/product/save', 'POST', { id, name, category, emoji, imageUrl, price, stock });
       if (res.success) {
         closeProductModal();
         admToast(res.message);

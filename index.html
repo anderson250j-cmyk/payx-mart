@@ -5755,9 +5755,8 @@
         <!-- Category Filter Tabs -->
         <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1" id="shop-category-tabs">
           <button type="button" onclick="filterShopCategory('All')" class="shop-cat-btn active" data-cat="All">সব প্রোডাক্ট</button>
-          <button type="button" onclick="filterShopCategory('Gadgets')" class="shop-cat-btn" data-cat="Gadgets">গ্যাজেট ও স্পোর্টস</button>
-          <button type="button" onclick="filterShopCategory('Books')" class="shop-cat-btn" data-cat="Books">বই (Books)</button>
-          <button type="button" onclick="filterShopCategory('Clothing')" class="shop-cat-btn" data-cat="Clothing">পোশাক (Clothing)</button>
+          <button type="button" onclick="filterShopCategory('Physical Product')" class="shop-cat-btn" data-cat="Physical Product">ফিজিক্যাল প্রোডাক্ট</button>
+          <button type="button" onclick="filterShopCategory('Digital Product')" class="shop-cat-btn" data-cat="Digital Product">ডিজিটাল প্রোডাক্ট</button>
         </div>
 
         <!-- Products Grid -->
@@ -7494,6 +7493,10 @@
         if (Array.isArray(data.bundles)) appState.bundles = data.bundles;
         if (Array.isArray(data.products)) appState.products = data.products;
         if (Array.isArray(data.shopCategories)) appState.shopCategories = data.shopCategories;
+        if (Array.isArray(data.heroSlides) && data.heroSlides.length) {
+          appState.heroSlides = data.heroSlides;
+          if (typeof renderLiveHeroSlides === 'function') renderLiveHeroSlides();
+        }
         if (Array.isArray(data.operators)) appState.operators = data.operators;
 
         if (appState.settings.marqueeText) {
@@ -10076,6 +10079,8 @@
     // Longest-first Bengali -> English dictionary covering all static & dynamic UI text
     const PAYX_RAW_BN_EN = [
       ['আজ রবি ও এয়ারটেল রিচার্জে পাচ্ছেন ১৫% পর্যন্ত ইনস্ট্যান্ট ক্যাশব্যাক এবং বিশেষ বোনাস অফার!', 'Today enjoy up to 15% instant cashback and special bonus offers on Robi & Airtel recharge!'],
+      ['ফিজিক্যাল প্রোডাক্ট', 'Physical Product'],
+      ['ডিজিটাল প্রোডাক্ট', 'Digital Product'],
       ['প্রিমিয়াম মেম্বারশিপে সকল অফারে', 'Exclusive discount on all offers with Premium Membership'],
       ['মেম্বারশিপ নিন', 'Get Membership'],
       ['লোকেশন অনুমতি আবশ্যক', 'Location Permission Required'],
@@ -11120,7 +11125,11 @@
       if (!grid) return;
       const filtered = appState.shopCategory === 'All'
         ? (appState.products || [])
-        : (appState.products || []).filter(p => p.category === appState.shopCategory);
+        : (appState.products || []).filter(p => {
+            if (appState.shopCategory === 'Digital Product') return p.category === 'Digital Product';
+            if (appState.shopCategory === 'Physical Product') return p.category !== 'Digital Product';
+            return p.category === appState.shopCategory;
+          });
 
       if (!filtered.length) {
         grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-[#C8AEB4]">এই ক্যাটাগরিতে এখনো কোনো প্রোডাক্ট নেই।</div>`;
@@ -11131,12 +11140,17 @@
       grid.innerHTML = filtered.map(p => {
         const rawPrice = Number(p.price || 0);
         const finalPrice = discPct > 0 ? Math.max(1, Math.round(rawPrice * (1 - discPct / 100))) : rawPrice;
+        const hasImg = typeof p.imageUrl === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.imageUrl);
+        const mediaHtml = hasImg
+          ? `<img src="${p.imageUrl}" alt="${String(p.name || '').replace(/"/g, '&quot;')}" style="width:100%;height:100%;object-fit:cover;border-radius:14px;display:block;" />`
+          : (p.emoji || '📦');
+        const catLabel = p.category === 'Digital Product' ? 'Digital Product' : 'Physical Product';
         return `
         <div class="px-shop-card">
           <div>
-            <div class="px-shop-media">${p.emoji}</div>
+            <div class="px-shop-media" style="${hasImg ? 'padding:0;overflow:hidden;' : ''}">${mediaHtml}</div>
             <div class="px-shop-meta">
-              <span class="px-shop-cat">${p.category}</span>
+              <span class="px-shop-cat">${catLabel}</span>
               <span class="px-shop-stock">স্টক: ${p.stock}</span>
             </div>
             <h4 class="px-shop-name">${p.name}</h4>
@@ -12573,7 +12587,67 @@
       }
     ];
 
+    let __lastHeroSig = '';
+    function renderLiveHeroSlides() {
+      const list = Array.isArray(appState.heroSlides) && appState.heroSlides.length ? appState.heroSlides : null;
+      if (!list) return;
+      const disc = Number(appState.settings?.vipDiscountPercent ?? 5);
+      const price = Number(appState.settings?.vipPrice || 161);
+      const sig = JSON.stringify([list, disc, price]);
+      if (sig === __lastHeroSig) return;
+      __lastHeroSig = sig;
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const fill = (s) => esc(String(s ?? '').replace(/\{discount\}/g, disc).replace(/\{price\}/g, price));
+      const clickFor = (srv, isDt) => {
+        if (srv === 'vip') return 'openVipModal()';
+        if (srv === 'shop') return isDt ? "dtOpenTab('shop')" : "switchTab('shop')";
+        if (srv === 'refer') return 'openReferModal()';
+        return isDt ? `dtOpenService('${esc(srv || 'mobile')}')` : `mhOpenService('${esc(srv || 'mobile')}')`;
+      };
+
+      const dtTrack = document.getElementById('dt-hero-track');
+      const mhTrack = document.getElementById('mh-hero-track');
+      const dtDots = document.getElementById('dt-hero-dots');
+      const mhDots = document.getElementById('mh-hero-dots');
+
+      if (dtTrack) {
+        dtTrack.innerHTML = list.map(s => `
+          <div class="dt-hero-slide" style="background: radial-gradient(circle at 82% 45%, rgba(255,196,0,0.2) 0%, transparent 55%), linear-gradient(135deg, #430618 0%, #24030D 60%, #160108 100%);">
+            <div class="dt-hero-left">
+              ${s.badge ? `<span class="dt-hero-badge">${fill(s.badge)}</span>` : ''}
+              <h1 class="dt-hero-title">${fill(s.title)}</h1>
+              <p class="dt-hero-sub">${fill(s.sub || s.subDt || '')}</p>
+              <button type="button" class="dt-hero-cta" onclick="${clickFor(s.srv, true)}">${fill(s.cta || 'এখনই দেখুন →')}</button>
+            </div>
+            <div class="dt-hero-art" style="font-size:82px;filter:drop-shadow(0 8px 24px rgba(217,155,0,0.45));">${esc(s.emoji || '✨')}</div>
+          </div>`).join('');
+      }
+      if (mhTrack) {
+        mhTrack.innerHTML = list.map(s => `
+          <div class="mh-hero-slide" style="background: radial-gradient(circle at 82% 45%, rgba(255,196,0,0.2) 0%, transparent 55%), linear-gradient(135deg, #430618 0%, #24030D 60%, #160108 100%);">
+            <div class="mh-hero-copy">
+              ${s.badge ? `<span class="mh-badge">${fill(s.badge)}</span>` : ''}
+              <h1 class="mh-hero-title">${fill(s.title)}</h1>
+              <p class="mh-hero-sub">${fill(s.sub || s.subMh || '')}</p>
+              <button type="button" class="mh-hero-cta" onclick="${clickFor(s.srv, false)}">${fill(s.cta || 'এখনই দেখুন →')}</button>
+            </div>
+            <div class="mh-hero-art" style="display:flex;align-items:center;justify-content:center;font-size:70px;right:10px;bottom:26px;filter:drop-shadow(0 6px 18px rgba(217,155,0,0.45));">${esc(s.emoji || '✨')}</div>
+          </div>`).join('');
+      }
+      if (dtDots) dtDots.innerHTML = list.map((_, i) => `<span class="dt-dot${i === 0 ? ' active' : ''}" onclick="goPayxHeroSlide(${i})"></span>`).join('');
+      if (mhDots) mhDots.innerHTML = list.map((_, i) => `<span class="mh-dot${i === 0 ? ' active' : ''}" onclick="goPayxHeroSlide(${i})"></span>`).join('');
+
+      payxHeroSlides.length = 0;
+      list.forEach(s => payxHeroSlides.push(s));
+      payxHeroIndex = 0;
+      applyPayxHeroSlide(0);
+    }
+
     function syncVipHeroSlide() {
+      if (Array.isArray(appState.heroSlides) && appState.heroSlides.length) {
+        renderLiveHeroSlides();
+        return;
+      }
       const disc = Number(appState.settings?.vipDiscountPercent ?? 5);
       const price = Number(appState.settings?.vipPrice || 161);
       const dtT = document.getElementById('dt-vip-slide-title');

@@ -16,6 +16,8 @@ import {
   fetchStuBalances,
   autoRetryPendingApiOrders,
   ensureUserAvatarColumn,
+  ensureProductImageColumn,
+  getHeroSlides,
   isUserVipActive
 } from '../../../lib/server.js';
 
@@ -648,26 +650,63 @@ export async function onRequest(context) {
     return json({ success: true, message: 'বান্ডেল লাইভ ডাটাবেস থেকে মুছে ফেলা হয়েছে!' });
   }
 
+  // GET /api/admin/slides — Live Hero Auto-Slider slides
+  if (method === 'GET' && actionPath === 'slides') {
+    const slides = await getHeroSlides(env.DB);
+    return json({ success: true, slides });
+  }
+
+  // POST /api/admin/slides/save — Save full ordered Hero Auto-Slider slides to D1 settings
+  if (method === 'POST' && actionPath === 'slides/save') {
+    const body = await request.json().catch(() => ({}));
+    const rawList = Array.isArray(body.slides) ? body.slides : [];
+    const cleaned = rawList.slice(0, 12).map((s, idx) => ({
+      id: String(s.id || `s_${Date.now().toString(36)}_${idx}`).slice(0, 40),
+      badge: String(s.badge || '').trim().slice(0, 60),
+      title: String(s.title || '').trim().slice(0, 120),
+      sub: String(s.sub || '').trim().slice(0, 160),
+      cta: String(s.cta || 'বিস্তারিত →').trim().slice(0, 50),
+      srv: String(s.srv || 'mobile').trim().slice(0, 30),
+      emoji: String(s.emoji || '✨').trim().slice(0, 16),
+      imageUrl: /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(s.imageUrl || '')) && String(s.imageUrl).length <= 260000
+        ? String(s.imageUrl)
+        : '',
+      active: s.active !== false
+    })).filter(s => s.title.length > 0);
+
+    if (cleaned.length === 0) {
+      return json({ success: false, message: 'কমপক্ষে ১টি স্লাইড থাকতে হবে!' }, 400);
+    }
+
+    await env.DB.prepare(
+      "INSERT INTO settings (key, value, updated_at) VALUES ('hero_slides', ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')"
+    ).bind(JSON.stringify(cleaned)).run();
+
+    return json({ success: true, slides: cleaned, message: 'অটো স্লাইডার সফলভাবে লাইভ ডাটাবেসে সংরক্ষিত হয়েছে!' });
+  }
+
   // GET /api/admin/products
   if (method === 'GET' && actionPath === 'products') {
     await ensureCatalogSeeded(env.DB);
+    await ensureProductImageColumn(env.DB);
     const { results } = await env.DB.prepare(
-      'SELECT id, name, category, emoji, price, stock, created_at FROM products ORDER BY created_at DESC'
+      'SELECT id, name, category, emoji, image_url, price, stock, created_at FROM products ORDER BY created_at DESC'
     ).all();
     const products = (results || []).map(p => ({
       id: p.id,
       name: p.name,
-      category: p.category || 'Gadgets',
+      category: p.category || 'Physical Product',
       emoji: p.emoji || '📦',
+      imageUrl: p.image_url || '',
       price: Number(p.price || 0),
       stock: Number(p.stock || 0)
     }));
-    const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
-    return json({ success: true, products, categories });
+    return json({ success: true, products, categories: ['Physical Product', 'Digital Product'] });
   }
 
   // POST /api/admin/product/save
   if (method === 'POST' && actionPath === 'product/save') {
+    await ensureProductImageColumn(env.DB);
     const body = await request.json().catch(() => ({}));
     const name = String(body.name || '').trim();
     const price = parseFloat(body.price);
@@ -675,15 +714,25 @@ export async function onRequest(context) {
       return json({ success: false, message: 'সঠিক প্রোডাক্ট নাম ও মূল্য দিন।' }, 400);
     }
     const id = String(body.id || '').trim() || `p_${Date.now().toString(36)}`;
-    const category = String(body.category || 'Gadgets').trim();
-    const emoji = String(body.emoji || '📦').trim();
+    const rawCat = String(body.category || 'Physical Product').trim();
+    const category = rawCat === 'Digital Product' ? 'Digital Product' : 'Physical Product';
+    const emoji = String(body.emoji || '📦').trim().slice(0, 12);
     const stock = Math.max(0, parseInt(body.stock ?? 0, 10) || 0);
+    const rawImg = String(body.imageUrl || '').trim();
+    if (rawImg) {
+      if (!/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(rawImg)) {
+        return json({ success: false, message: 'শুধুমাত্র JPG, PNG বা WEBP ছবি আপলোড করুন!' }, 400);
+      }
+      if (rawImg.length > 350000) {
+        return json({ success: false, message: 'ছবির সাইজ বেশি বড়! ছোট ছবি নির্বাচন করুন।' }, 413);
+      }
+    }
 
     await env.DB.prepare(
-      `INSERT INTO products (id, name, category, emoji, price, stock)
-       VALUES (?, ?, ?, ?, ?, ?)
-       ON CONFLICT(id) DO UPDATE SET name = excluded.name, category = excluded.category, emoji = excluded.emoji, price = excluded.price, stock = excluded.stock`
-    ).bind(id, name, category, emoji, price, stock).run();
+      `INSERT INTO products (id, name, category, emoji, image_url, price, stock)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET name = excluded.name, category = excluded.category, emoji = excluded.emoji, image_url = excluded.image_url, price = excluded.price, stock = excluded.stock`
+    ).bind(id, name, category, emoji, rawImg, price, stock).run();
     return json({ success: true, message: 'প্রোডাক্ট সফলভাবে লাইভ ডাটাবেসে সংরক্ষিত হয়েছে!', id });
   }
 

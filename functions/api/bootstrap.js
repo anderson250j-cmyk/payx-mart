@@ -1,5 +1,12 @@
 // Public Live Bootstrap Endpoint backed by Cloudflare D1 (Zero fake users/ledger)
-import { json, ensureCatalogSeeded, buildSettingsObject, throttledAutoRetry } from '../../lib/server.js';
+import {
+  json,
+  ensureCatalogSeeded,
+  ensureProductImageColumn,
+  buildSettingsObject,
+  getHeroSlides,
+  throttledAutoRetry
+} from '../../lib/server.js';
 
 export async function onRequest(context) {
   const { env, request } = context;
@@ -16,10 +23,12 @@ export async function onRequest(context) {
   }
 
   await ensureCatalogSeeded(env.DB);
-  const [settings, bundlesRes, productsRes] = await Promise.all([
+  await ensureProductImageColumn(env.DB);
+  const [settings, bundlesRes, productsRes, heroSlides] = await Promise.all([
     buildSettingsObject(env.DB),
     env.DB.prepare('SELECT id, op, title, price, validity, cashback FROM bundles ORDER BY created_at DESC').all(),
-    env.DB.prepare('SELECT id, name, category, emoji, price, stock FROM products ORDER BY created_at DESC').all()
+    env.DB.prepare('SELECT id, name, category, emoji, image_url, price, stock FROM products ORDER BY created_at DESC').all(),
+    getHeroSlides(env.DB)
   ]);
 
   const bundles = (bundlesRes.results || []).map(b => ({
@@ -34,13 +43,14 @@ export async function onRequest(context) {
   const products = (productsRes.results || []).map(p => ({
     id: p.id,
     name: p.name,
-    category: p.category || 'Gadgets',
+    category: p.category || 'Physical Product',
     emoji: p.emoji || '📦',
+    imageUrl: p.image_url || '',
     price: Number(p.price || 0),
     stock: Number(p.stock || 0)
   }));
 
-  const shopCategories = ['All', ...new Set(products.map(p => p.category).filter(Boolean))];
+  const shopCategories = ['All', 'Physical Product', 'Digital Product'];
 
   return json({
     success: true,
@@ -54,6 +64,7 @@ export async function onRequest(context) {
     },
     bundles,
     products,
-    shopCategories
+    shopCategories,
+    heroSlides: heroSlides.filter(s => s && s.active !== false)
   });
 }
