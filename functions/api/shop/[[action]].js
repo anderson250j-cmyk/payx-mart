@@ -4,7 +4,11 @@ import {
   json,
   sha256Hex,
   verifyToken,
-  sanitizeUser
+  sanitizeUser,
+  getSettingsMap,
+  isUserVipActive,
+  calcVipDiscount,
+  ensureUserExtendedColumns
 } from '../../../lib/server.js';
 
 export async function onRequest(context) {
@@ -23,7 +27,11 @@ export async function onRequest(context) {
       return json({ success: false, authenticated: false, message: 'অর্ডার করতে আগে Google দিয়ে লগইন করুন!' }, 401);
     }
 
-    const userRow = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(payload.uid).first();
+    await ensureUserExtendedColumns(env.DB);
+    const [userRow, sMap] = await Promise.all([
+      env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(payload.uid).first(),
+      getSettingsMap(env.DB)
+    ]);
     if (!userRow || userRow.status === 'blocked') {
       return json({ success: false, message: 'আপনার অ্যাকাউন্টটি পাওয়া যায়নি বা স্থগিত করা হয়েছে।' }, 403);
     }
@@ -67,15 +75,20 @@ export async function onRequest(context) {
       verifiedItems.push({ id: pRow.id, name: pRow.name, price: Number(pRow.price), qty });
     }
 
+    // Server-verified VIP discount % on total shop cart
+    const vipDisc = calcVipDiscount(total, isUserVipActive(userRow), sMap.vipDiscountPercent ?? 5);
+    const payableTotal = vipDisc.payableAmount;
+    const discNote = vipDisc.discountAmount > 0 ? ` [VIP -${vipDisc.discountPercent}%: -৳${vipDisc.discountAmount}]` : '';
+
     if (payMethod === 'Wallet') {
       const deduct = await env.DB.prepare(
         'UPDATE users SET wallet_balance = wallet_balance - ? WHERE id = ? AND wallet_balance >= ?'
-      ).bind(total, userRow.id, total).run();
+      ).bind(payableTotal, userRow.id, payableTotal).run();
       if (!deduct.meta?.changes) {
         return json({
           success: false,
           insufficientBalance: true,
-          message: `ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! প্রয়োজন: ৳${total}। অ্যাড মানি করুন অথবা COD বেছে নিন।`
+          message: `ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! প্রয়োজন: ৳${payableTotal}। অ্যাড মানি করুন অথবা COD বেছে নিন।`
         }, 402);
       }
     }
@@ -89,7 +102,7 @@ export async function onRequest(context) {
 
     const trxId = `SHP-${Date.now().toString(36).toUpperCase()}`;
     const itemSummary = verifiedItems.map(i => `${i.name} ×${i.qty}`).join(', ').slice(0, 140);
-    const title = `Shop Order (${payMethod}): ${itemSummary}`;
+    const title = `Shop Order (${payMethod}): ${itemSummary}${discNote}`;
     // All shop orders (both Wallet and COD) go straight to Admin Panel as Pending!
     const txStatus = 'Pending';
     const operator = payMethod === 'Wallet' ? 'Shop-Wallet' : 'Shop-COD';
@@ -105,9 +118,9 @@ export async function onRequest(context) {
       altPhone,
       operator,
       title,
-      total,
+      payableTotal,
       txStatus,
-      JSON.stringify({ address: `${addr}, ${thana}, ${city}`, items: verifiedItems, payMethod }).slice(0, 500)
+      JSON.stringify({ address: `${addr}, ${thana}, ${city}`, items: verifiedItems, payMethod, originalTotal: total, discountAmount: vipDisc.discountAmount }).slice(0, 500)
     ).run();
 
     const [updatedUser, productsRes] = await Promise.all([
@@ -128,10 +141,12 @@ export async function onRequest(context) {
       success: true,
       pending: true,
       trxId,
-      total,
+      total: payableTotal,
+      originalTotal: total,
+      discountAmount: vipDisc.discountAmount,
       message: payMethod === 'Wallet'
-        ? `✅ শপ অর্ডার অ্যাডমিন প্যানেলে জমা হয়েছে! (ID: ${trxId}, ৳${total} — ওয়ালেট পেইড)`
-        : `✅ Cash on Delivery অর্ডার অ্যাডমিন প্যানেলে জমা হয়েছে! (ID: ${trxId}, ৳${total})`,
+        ? `✅ শপ অর্ডার অ্যাডমিন প্যানেলে জমা হয়েছে! (ID: ${trxId}, ৳${payableTotal}${discNote} — ওয়ালেট পেইড)`
+        : `✅ Cash on Delivery অর্ডার অ্যাডমিন প্যানেলে জমা হয়েছে! (ID: ${trxId}, ৳${payableTotal}${discNote})`,
       user: sanitizeUser(updatedUser),
       products
     });

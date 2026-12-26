@@ -10,7 +10,7 @@ import {
   verifyToken,
   normalizeBdPhone,
   sanitizeUser,
-  ensureUserAvatarColumn
+  ensureUserExtendedColumns
 } from '../../../lib/server.js';
 
 export async function onRequest(context) {
@@ -82,6 +82,7 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
       return json({ success: false, message: 'Google অ্যাকাউন্ট ভেরিফিকেশন অসম্পূর্ণ বা অবৈধ।' }, 401);
     }
 
+    await ensureUserExtendedColumns(env.DB);
     let userRow = await env.DB.prepare('SELECT * FROM users WHERE LOWER(email) = ? LIMIT 1').bind(email).first();
 
     if (!userRow) {
@@ -213,13 +214,60 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
     }, 200, { 'Set-Cookie': cookie });
   }
 
+  // POST /api/auth/location — Save verified user's GPS location + reverse-geocoded exact address for Admin Panel
+  if (method === 'POST' && action === 'location') {
+    const payload = await verifyToken(request, USER_COOKIE, userSecret, false);
+    if (!payload?.uid) {
+      return json({ success: false, authenticated: false, message: 'লগইন করুন।' }, 401);
+    }
+    await ensureUserExtendedColumns(env.DB);
+    let body = {};
+    try { body = await request.json(); } catch { return json({ success: false, message: 'অবৈধ রিকোয়েস্ট।' }, 400); }
+
+    const lat = Number(body.lat);
+    const lng = Number(body.lng);
+    if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      return json({ success: false, message: 'অবৈধ লোকেশন কো-অর্ডিনেট।' }, 400);
+    }
+
+    // Server-side reverse geocoding via OpenStreetMap Nominatim (graceful fallback to coordinates)
+    let address = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+    try {
+      const geoRes = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=18&addressdetails=1`,
+        { headers: { 'User-Agent': 'PayXMarket/1.0 (https://payxmarket.cyou)', 'Accept-Language': 'en' } }
+      );
+      if (geoRes.ok) {
+        const geo = await geoRes.json().catch(() => null);
+        if (geo && geo.display_name) {
+          address = String(geo.display_name).slice(0, 260);
+        }
+      }
+    } catch {
+      // Fallback stays coordinates
+    }
+
+    await env.DB.prepare(
+      "UPDATE users SET location_lat = ?, location_lng = ?, location_address = ?, location_updated_at = datetime('now') WHERE id = ?"
+    ).bind(lat, lng, address, payload.uid).run();
+
+    const userRow = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(payload.uid).first();
+    return json({
+      success: true,
+      locationAddress: address,
+      locationLat: lat,
+      locationLng: lng,
+      user: sanitizeUser(userRow)
+    });
+  }
+
   // POST /api/auth/avatar — Save or remove user's uploaded profile photo (strictly validated base64 image)
   if (method === 'POST' && action === 'avatar') {
     const payload = await verifyToken(request, USER_COOKIE, userSecret, false);
     if (!payload?.uid) {
       return json({ success: false, authenticated: false, message: 'ছবি আপলোড করতে আগে লগইন করুন!' }, 401);
     }
-    await ensureUserAvatarColumn(env.DB);
+    await ensureUserExtendedColumns(env.DB);
     let body = {};
     try { body = await request.json(); } catch { return json({ success: false, message: 'অবৈধ রিকোয়েস্ট।' }, 400); }
 
@@ -245,7 +293,7 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
 
   // GET /api/auth/me
   if (method === 'GET' && action === 'me') {
-    await ensureUserAvatarColumn(env.DB);
+    await ensureUserExtendedColumns(env.DB);
     const payload = await verifyToken(request, USER_COOKIE, userSecret, false);
     if (!payload?.uid) {
       return json({ success: false, authenticated: false }, 401);

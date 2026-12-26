@@ -14,6 +14,12 @@ CREATE TABLE IF NOT EXISTS users (
   reward_coins INTEGER NOT NULL DEFAULT 0,
   lifetime_spend REAL NOT NULL DEFAULT 0,
   avatar_url TEXT DEFAULT '',
+  is_vip INTEGER NOT NULL DEFAULT 0,
+  vip_expires_at TEXT DEFAULT '',
+  location_lat REAL,
+  location_lng REAL,
+  location_address TEXT DEFAULT '',
+  location_updated_at TEXT DEFAULT '',
   status TEXT NOT NULL DEFAULT 'active',
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );

@@ -9,7 +9,11 @@ import {
   getStuBucketForCategory,
   isInsufficientApiBalanceMessage,
   fetchStuBalances,
-  throttledAutoRetry
+  throttledAutoRetry,
+  getSettingsMap,
+  isUserVipActive,
+  calcVipDiscount,
+  ensureUserExtendedColumns
 } from '../../../lib/server.js';
 
 function inferOp(raw, phone = '') {
@@ -64,7 +68,11 @@ export async function onRequest(context) {
       return json({ success: false, message: 'রিচার্জ API সার্ভার কনফিগার করা হয়নি।' }, 503);
     }
 
-    const userRow = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(payload.uid).first();
+    await ensureUserExtendedColumns(env.DB);
+    const [userRow, sMap] = await Promise.all([
+      env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(payload.uid).first(),
+      getSettingsMap(env.DB)
+    ]);
     if (!userRow || userRow.status === 'blocked') {
       return json({ success: false, message: 'অ্যাকাউন্ট স্থগিত করা হয়েছে।' }, 403);
     }
@@ -80,10 +88,16 @@ export async function onRequest(context) {
       return json({ success: false, message: 'সর্বনিম্ন অর্ডার পরিমাণ ৳10।' }, 400);
     }
 
+    // Apply Premium VIP percentage discount server-side (user pays payableAmount; API receives full original amount!)
+    const isVip = isUserVipActive(userRow);
+    const vipDiscount = calcVipDiscount(amount, isVip, sMap.vipDiscountPercent ?? 5);
+    const payableAmount = vipDiscount.payableAmount;
+    const discountNote = vipDiscount.discountAmount > 0 ? ` [VIP -${vipDiscount.discountPercent}%: -৳${vipDiscount.discountAmount}]` : '';
+
     // 1. Atomic conditional balance deduction in D1 (prevents race conditions & double-spend!)
     const deduct = await env.DB.prepare(
       'UPDATE users SET wallet_balance = wallet_balance - ? WHERE id = ? AND wallet_balance >= ?'
-    ).bind(amount, userRow.id, amount).run();
+    ).bind(payableAmount, userRow.id, payableAmount).run();
 
     if (!deduct.meta?.changes || deduct.meta.changes === 0) {
       return json({
@@ -188,7 +202,7 @@ export async function onRequest(context) {
         await env.DB.prepare(
           `INSERT INTO transactions (trx_id, user_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status, api_response)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'debit', ?, 'Pending', ?)`
-        ).bind(trxId, userRow.id, userRow.name, userRow.phone, targetNumber, operatorCode, kind, `${title} (${targetNumber})`, amount, JSON.stringify(queueMeta).slice(0, 950)).run();
+        ).bind(trxId, userRow.id, userRow.name, userRow.phone, targetNumber, operatorCode, kind, `${title} (${targetNumber})${discountNote}`, payableAmount, JSON.stringify(queueMeta).slice(0, 950)).run();
 
         const updatedUser = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userRow.id).first();
         return json({
@@ -196,17 +210,20 @@ export async function onRequest(context) {
           pending: true,
           waitingForApiBalance: true,
           trxId,
+          originalAmount: amount,
+          discountAmount: vipDiscount.discountAmount,
+          payableAmount,
           user: sanitizeUser(updatedUser),
-          message: `আপনার অর্ডারটি গ্রহণ করা হয়েছে! (ID: ${trxId}) আমাদের সার্ভার থেকে স্বয়ংক্রিয়ভাবে দ্রুত সম্পন্ন হয়ে যাবে।`
+          message: `আপনার অর্ডারটি গ্রহণ করা হয়েছে! (ID: ${trxId}${discountNote}) আমাদের সার্ভার থেকে স্বয়ংক্রিয়ভাবে দ্রুত সম্পন্ন হয়ে যাবে।`
         });
       }
 
-      // Non-balance API error (invalid number, operator issue, etc.) -> Auto-refund user wallet atomically
-      await env.DB.prepare('UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?').bind(amount, userRow.id).run();
+      // Non-balance API error (invalid number, operator issue, etc.) -> Auto-refund exact payableAmount atomically
+      await env.DB.prepare('UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?').bind(payableAmount, userRow.id).run();
       await env.DB.prepare(
         `INSERT INTO transactions (trx_id, user_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status, api_response)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'debit', ?, 'Failed (Refunded)', ?)`
-      ).bind(trxId, userRow.id, userRow.name, userRow.phone, targetNumber, operatorCode, kind, `${title} (${targetNumber})`, amount, JSON.stringify(apiData).slice(0, 400)).run();
+      ).bind(trxId, userRow.id, userRow.name, userRow.phone, targetNumber, operatorCode, kind, `${title} (${targetNumber})${discountNote}`, payableAmount, JSON.stringify(apiData).slice(0, 400)).run();
 
       const freshUser = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userRow.id).first();
       return json({
@@ -222,18 +239,21 @@ export async function onRequest(context) {
     const coinAdd = amount >= 312 ? 1 : 0;
     await env.DB.prepare(
       'UPDATE users SET lifetime_spend = lifetime_spend + ?, reward_coins = reward_coins + ? WHERE id = ?'
-    ).bind(amount, coinAdd, userRow.id).run();
+    ).bind(payableAmount, coinAdd, userRow.id).run();
 
     await env.DB.prepare(
       `INSERT INTO transactions (trx_id, user_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status, api_response)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'debit', ?, 'Completed', ?)`
-    ).bind(trxId, userRow.id, userRow.name, userRow.phone, targetNumber, operatorCode, kind, `${title} (${targetNumber})`, amount, JSON.stringify(apiData).slice(0, 400)).run();
+    ).bind(trxId, userRow.id, userRow.name, userRow.phone, targetNumber, operatorCode, kind, `${title} (${targetNumber})${discountNote}`, payableAmount, JSON.stringify(apiData).slice(0, 400)).run();
 
     const updatedUser = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userRow.id).first();
     return json({
       success: true,
       trxId,
-      message: apiData.message || 'অর্ডার সফলভাবে API দিয়ে সম্পন্ন হয়েছে!',
+      originalAmount: amount,
+      discountAmount: vipDiscount.discountAmount,
+      payableAmount,
+      message: (apiData.message || 'অর্ডার সফলভাবে API দিয়ে সম্পন্ন হয়েছে!') + (vipDiscount.discountAmount > 0 ? ` (👑 VIP ছাড়: ৳${vipDiscount.discountAmount})` : ''),
       user: sanitizeUser(updatedUser)
     });
   }

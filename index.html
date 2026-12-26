@@ -5885,6 +5885,7 @@
               <div class="px-acc-name-row">
                 <span class="px-acc-name" id="acc-user-name">AR Member</span>
                 <span class="px-acc-verified" id="acc-verified-badge">✓ Verified</span>
+                <span id="acc-vip-badge" class="hidden" style="padding:2px 7px;border-radius:999px;background:linear-gradient(135deg,#FFD84D,#D99B00);color:#160108;font-size:10px;font-weight:900;white-space:nowrap;flex-shrink:0;">👑 VIP</span>
               </div>
               <div class="px-acc-email" id="acc-user-email">member@payx.market</div>
             </div>
@@ -5940,6 +5941,14 @@
             <span class="px-acc-item-left">
               <span class="px-acc-item-ico"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M18 6h-2a4 4 0 0 0-8 0H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-6-2a2 2 0 0 1 2 2h-4a2 2 0 0 1 2-2z"/></svg></span>
               <span>My Orders</span>
+            </span>
+            <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <button type="button" class="px-acc-item" onclick="setAccMenuActive(this); openVipModal()">
+            <span class="px-acc-item-left">
+              <span class="px-acc-item-ico"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg></span>
+              <span id="acc-vip-menu-label">Premium Membership</span>
             </span>
             <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
@@ -6961,6 +6970,49 @@
     </div>
   </div>
 
+  <!-- PREMIUM MEMBERSHIP (VIP) MODAL -->
+  <div id="modal-vip-membership" class="hidden fixed inset-0 z-[255] bg-black/85 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-vip-membership');">
+    <div style="width:100%;max-width:380px;border-radius:26px;padding:24px 20px 20px;background:linear-gradient(165deg,#3A0817 0%,#1E030C 58%,#120207 100%);border:1.5px solid #D99B00;box-shadow:0 24px 64px rgba(0,0,0,0.8),0 0 38px rgba(217,155,0,0.22);text-align:center;color:#F7F5F4;position:relative;display:flex;flex-direction:column;gap:14px;">
+      <button type="button" onclick="closeModal('modal-vip-membership')" class="cs-close-btn" aria-label="বন্ধ করুন">✕</button>
+      <div style="width:68px;height:68px;margin:0 auto;border-radius:50%;background:linear-gradient(135deg,#FFD84D 0%,#D99B00 65%,#B87900 100%);color:#160108;display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 0 26px rgba(255,196,0,0.45);">👑</div>
+      <div>
+        <h3 style="margin:0;font-family:var(--font-display);font-size:20px;font-weight:900;color:#FFD84D;">প্রিমিয়াম মেম্বারশিপ</h3>
+        <p id="vip-modal-subtitle" style="margin:6px 0 0;font-size:12.5px;color:#E5D5D8;line-height:1.5;">
+          সকল অফার, বান্ডেল, ড্রাইভ, রেগুলার ও শপ প্রোডাক্টে বিশেষ শতাংশ ছাড় উপভোগ করুন!
+        </p>
+      </div>
+
+      <div id="vip-modal-price-box" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <div style="border-radius:14px;background:rgba(20,0,8,0.65);border:1px solid rgba(217,155,0,0.38);padding:10px 6px;">
+          <div style="font-size:10px;color:#C7B7BC;">মূল্য</div>
+          <div id="vip-modal-price" style="font-size:16px;font-weight:900;color:#FFD84D;margin-top:2px;">৳161</div>
+        </div>
+        <div style="border-radius:14px;background:rgba(20,0,8,0.65);border:1px solid rgba(217,155,0,0.38);padding:10px 6px;">
+          <div style="font-size:10px;color:#C7B7BC;">ছাড়</div>
+          <div id="vip-modal-discount" style="font-size:16px;font-weight:900;color:#22C55E;margin-top:2px;">5%</div>
+        </div>
+        <div style="border-radius:14px;background:rgba(20,0,8,0.65);border:1px solid rgba(217,155,0,0.38);padding:10px 6px;">
+          <div style="font-size:10px;color:#C7B7BC;">মেয়াদ</div>
+          <div id="vip-modal-days" style="font-size:16px;font-weight:900;color:#FFFFFF;margin-top:2px;">30 দিন</div>
+        </div>
+      </div>
+
+      <div style="text-align:left;display:flex;flex-direction:column;gap:7px;font-size:12px;color:#F0E2E5;background:rgba(20,0,8,0.5);border:1px solid rgba(169,27,60,0.45);border-radius:16px;padding:12px 14px;">
+        <div>✅ ড্রাইভ, রেগুলার ও বান্ডেল অফারে সরাসরি শতাংশ ছাড়</div>
+        <div>✅ শপের সকল প্রোডাক্টে অটোমেটিক VIP ডিসকাউন্ট</div>
+        <div>✅ প্রোফাইলে গোল্ডেন 👑 VIP ব্যাজ ও অগ্রাধিকার সাপোর্ট</div>
+      </div>
+
+      <div id="vip-modal-active-banner" class="hidden" style="border-radius:14px;background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.45);padding:10px 12px;font-size:12.5px;font-weight:700;color:#86EFAC;">
+        👑 আপনার প্রিমিয়াম মেম্বারশিপ সক্রিয় রয়েছে!
+      </div>
+
+      <button type="button" id="vip-modal-buy-btn" onclick="purchaseVipMembership()" style="width:100%;height:46px;border-radius:14px;background:linear-gradient(135deg,#FFD84D 0%,#D99B00 60%,#C28A00 100%);color:#160108;border:none;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 6px 22px rgba(217,155,0,0.35);">
+        👑 মেম্বারশিপ অ্যাক্টিভ করুন
+      </button>
+    </div>
+  </div>
+
   <!-- PASSWORD CHANGE MODAL -->
   <div id="modal-change-password" class="hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#190D0D] border border-[#402020] rounded-3xl w-full max-w-sm p-5 flex flex-col gap-4 shadow-2xl">
@@ -7431,6 +7483,10 @@
           appState.totalCashback = 0;
           appState.ledger = [];
           appState.role = 'guest';
+      appState.isVipMember = false;
+      appState.vipExpiresAt = '';
+      document.body.classList.remove('vip-active');
+      document.getElementById('acc-vip-badge')?.classList.add('hidden');
           syncAccountAuthViews();
         }
 
@@ -7572,18 +7628,62 @@
         appState.totalCashback = Number(u.totalCashback || 0);
       }
       appState.lifetimeSpend = Number(u.lifetimeSpend || 0);
+      appState.isVipMember = Boolean(u.isVipMember);
+      appState.vipExpiresAt = u.vipExpiresAt || '';
+      document.body.classList.toggle('vip-active', appState.isVipMember);
+      const vipBadge = document.getElementById('acc-vip-badge');
+      if (vipBadge) vipBadge.classList.toggle('hidden', !appState.isVipMember);
       appState.userProfile = {
         ...appState.userProfile,
         name: u.name || appState.userProfile.name,
         phone: u.phone || appState.userProfile.phone,
         email: u.email || appState.userProfile.email,
-        avatarUrl: u.avatarUrl !== undefined ? u.avatarUrl : (appState.userProfile.avatarUrl || '')
+        avatarUrl: u.avatarUrl !== undefined ? u.avatarUrl : (appState.userProfile.avatarUrl || ''),
+        locationLat: u.locationLat !== undefined ? u.locationLat : (appState.userProfile.locationLat ?? null),
+        locationLng: u.locationLng !== undefined ? u.locationLng : (appState.userProfile.locationLng ?? null),
+        locationAddress: u.locationAddress !== undefined ? u.locationAddress : (appState.userProfile.locationAddress || '')
       };
       renderUserAvatar(appState.userProfile.avatarUrl || '');
       saveAuthHint({ ...u, totalCashback: appState.totalCashback });
       document.documentElement.removeAttribute('data-init-auth');
       if (typeof syncUI === 'function') syncUI();
+      if (typeof renderShopProducts === 'function') renderShopProducts();
       syncAccountAuthViews();
+      // Gently capture location once if logged-in user hasn't shared location yet
+      if (appState.userProfile.locationLat === null && !window.__pxLocationAttempted) {
+        captureAndSaveUserLocation(false);
+      }
+    }
+
+    window.__pxLocationAttempted = false;
+    function captureAndSaveUserLocation(force = false) {
+      if (!cloudUserAuthed || !navigator.geolocation) return;
+      if (!force && window.__pxLocationAttempted) return;
+      window.__pxLocationAttempted = true;
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          try {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            const res = await fetch('/api/auth/location', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ lat, lng })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.success && data.user) {
+              appState.userProfile.locationLat = data.user.locationLat;
+              appState.userProfile.locationLng = data.user.locationLng;
+              appState.userProfile.locationAddress = data.user.locationAddress || '';
+            }
+          } catch {}
+        },
+        () => {
+          // User declined or GPS unavailable — stay silent and never block login/UX
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
     }
 
     function renderUserAvatar(url) {
@@ -7837,6 +7937,7 @@
           return;
         }
         applyServerUser(data.user);
+        captureAndSaveUserLocation(true);
         if (typeof closeModal === 'function') {
           try { closeModal('cloud-auth-modal'); } catch (e) {}
         }
@@ -9872,6 +9973,13 @@
     // Longest-first Bengali -> English dictionary covering all static & dynamic UI text
     const PAYX_RAW_BN_EN = [
       ['আজ রবি ও এয়ারটেল রিচার্জে পাচ্ছেন ১৫% পর্যন্ত ইনস্ট্যান্ট ক্যাশব্যাক এবং বিশেষ বোনাস অফার!', 'Today enjoy up to 15% instant cashback and special bonus offers on Robi & Airtel recharge!'],
+      ['প্রিমিয়াম মেম্বারশিপ', 'Premium Membership'],
+      ['মেম্বারশিপ অ্যাক্টিভ করুন', 'Activate Membership'],
+      ['সকল অফার, বান্ডেল, ড্রাইভ, রেগুলার ও শপ প্রোডাক্টে বিশেষ শতাংশ ছাড় উপভোগ করুন!', 'Enjoy exclusive percentage discounts on all offers, bundles, drives, regular packs & shop items!'],
+      ['ড্রাইভ, রেগুলার ও বান্ডেল অফারে সরাসরি শতাংশ ছাড়', 'Direct % discount on Drive, Regular & Bundle offers'],
+      ['শপের সকল প্রোডাক্টে অটোমেটিক VIP ডিসকাউন্ট', 'Automatic VIP discount on all Shop products'],
+      ['প্রোফাইলে গোল্ডেন 👑 VIP ব্যাজ ও অগ্রাধিকার সাপোর্ট', 'Golden 👑 VIP badge & priority support'],
+      ['আপনার প্রিমিয়াম মেম্বারশিপ সক্রিয় রয়েছে!', 'Your Premium Membership is active!'],
       ['প্রোফাইল ছবি সফলভাবে আপডেট হয়েছে!', 'Profile photo updated successfully!'],
       ['প্রোফাইল ছবি মুছে ফেলা হয়েছে।', 'Profile photo removed.'],
       ['প্রোফাইল ছবি পরিবর্তন করুন', 'Change profile photo'],
@@ -10592,6 +10700,7 @@
       'My Profile': 'আমার প্রোফাইল',
       'Transaction History': 'লেনদেনের ইতিহাস',
       'My Orders': 'আমার অর্ডারসমূহ',
+      'Premium Membership': 'প্রিমিয়াম মেম্বারশিপ',
       'My Rewards & Cashback': 'আমার রিওয়ার্ড ও ক্যাশব্যাক',
       'Support Center': 'সাপোর্ট সেন্টার',
       'FAQs': 'সাধারণ প্রশ্নোত্তর',
@@ -10852,14 +10961,31 @@
     }
 
     function openVipModal() {
+      const price = Number(appState.settings?.vipPrice || 161);
+      const disc = Number(appState.settings?.vipDiscountPercent ?? 5);
+      const days = Number(appState.settings?.vipDurationDays ?? 30);
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('vip-modal-price', `৳${price}`);
+      setTxt('vip-modal-discount', `${disc}%`);
+      setTxt('vip-modal-days', `${days} দিন`);
+
+      const activeBanner = document.getElementById('vip-modal-active-banner');
+      const buyBtn = document.getElementById('vip-modal-buy-btn');
       if (appState.isVipMember) {
-        showToast('আপনি ইতিমধ্যেই একজন VIP মেম্বার! বিশেষ সুবিধা সক্রিয় আছে।', 'info');
-        return;
+        if (activeBanner) {
+          const expTxt = appState.vipExpiresAt ? ` (মেয়াদ: ${String(appState.vipExpiresAt).slice(0, 10)})` : '';
+          activeBanner.textContent = `👑 আপনার প্রিমিয়াম মেম্বারশিপ সক্রিয়! সকল অফারে ${disc}% ছাড় চলছে${expTxt}`;
+          activeBanner.classList.remove('hidden');
+        }
+        if (buyBtn) buyBtn.classList.add('hidden');
+      } else {
+        if (activeBanner) activeBanner.classList.add('hidden');
+        if (buyBtn) {
+          buyBtn.textContent = `👑 মেম্বারশিপ অ্যাক্টিভ করুন (৳${price})`;
+          buyBtn.classList.remove('hidden');
+        }
       }
-      const vipPrice = appState.settings.vipPrice || 161;
-      if (confirm(`👑 ভিআইপি মেম্বারশিপে আপগ্রেড করতে চান?\nমূল্য: ৳${vipPrice}\nসুবিধা: গোল্ডেন থিম, এক্সট্রা ক্যাশব্যাক ও অগ্রাধিকার সেবা!`)) {
-        purchaseVipMembership();
-      }
+      document.getElementById('modal-vip-membership')?.classList.remove('hidden');
     }
 
     // =========================================================
@@ -10892,7 +11018,11 @@
         return;
       }
 
-      grid.innerHTML = filtered.map(p => `
+      const discPct = appState.isVipMember ? Math.max(0, Math.min(50, Number(appState.settings?.vipDiscountPercent ?? 5))) : 0;
+      grid.innerHTML = filtered.map(p => {
+        const rawPrice = Number(p.price || 0);
+        const finalPrice = discPct > 0 ? Math.max(1, Math.round(rawPrice * (1 - discPct / 100))) : rawPrice;
+        return `
         <div class="px-shop-card">
           <div>
             <div class="px-shop-media">${p.emoji}</div>
@@ -10904,13 +11034,16 @@
           </div>
 
           <div class="px-shop-foot">
-            <strong class="px-shop-price">৳${Number(p.price || 0).toLocaleString()}</strong>
+            <div class="flex flex-col leading-tight">
+              ${discPct > 0 ? `<span style="font-size:10px;color:#BFA9A9;text-decoration:line-through;">৳${rawPrice.toLocaleString()}</span>` : ''}
+              <strong class="px-shop-price">৳${finalPrice.toLocaleString()}${discPct > 0 ? ` <span style="font-size:9px;color:#22C55E;font-weight:800;">VIP</span>` : ''}</strong>
+            </div>
             <button type="button" onclick="addToCart('${p.id}')" class="px-shop-add-btn">
               + কার্ট
             </button>
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
     function addToCart(prodId) {
@@ -11127,33 +11260,47 @@
     async function purchaseVipMembership() {
       if (!requireUserAuth()) return;
       if (appState.isVipMember) {
-        showToast('আপনি ইতিমধ্যেই একজন AR VIP মেম্বার!', 'info');
+        showToast('আপনি ইতিমধ্যেই একজন VIP মেম্বার!', 'info');
         return;
       }
-      const vipPrice = appState.settings.vipPrice || 161;
+      const vipPrice = Number(appState.settings?.vipPrice || 161);
       if (appState.walletBalance < vipPrice) {
-        showToast('ভিআইপি মেম্বারশিপ কিনতে ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই। অ্যাড মানি করুন।', 'error');
+        closeModal('modal-vip-membership');
+        showToast(`ভিআইপি মেম্বারশিপ কিনতে ওয়ালেটে ৳${vipPrice} প্রয়োজন! আগে অ্যাড মানি করুন।`, 'error');
         openAddMoneyModal();
         return;
       }
 
-      const res = await apiRequest('/api/membership/vip', 'POST', {
-        userPhone: appState.userProfile.phone
-      });
-
-      if (res && res.success) {
-        appState.walletBalance = res.user.walletBalance;
-        appState.rewardCoins = res.user.rewardCoins;
-        appState.lifetimeSpend = res.user.lifetimeSpend;
-        appState.isVipMember = true;
-        document.body.classList.add('vip-active');
-        if (res.transaction) appState.ledger.unshift(res.transaction);
-        syncUI();
-        renderLedger();
-        renderAdminOrdersList();
-        showToast(res.message, 'success');
-      } else {
-        showToast(res ? res.message : 'ভিআইপি মেম্বারশিপ সক্রিয় করা যায়নি', 'error');
+      const btn = document.getElementById('vip-modal-buy-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'প্রসেসিং...'; }
+      try {
+        const res = await fetch('/api/wallet/buy-vip', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 402 && data.insufficientBalance) {
+          closeModal('modal-vip-membership');
+          showToast(data.message || 'ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই!', 'error');
+          openAddMoneyModal();
+          return;
+        }
+        if (res.ok && data.success) {
+          if (data.user) applyServerUser(data.user);
+          openVipModal();
+          refreshCloudOrders().catch(() => {});
+          showToast(data.message || '👑 প্রিমিয়াম মেম্বারশিপ সক্রিয় হয়েছে!', 'success');
+        } else {
+          showToast(data.message || 'ভিআইপি মেম্বারশিপ সক্রিয় করা যায়নি', 'error');
+        }
+      } catch {
+        showToast('সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।', 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = `👑 মেম্বারশিপ অ্যাক্টিভ করুন (৳${vipPrice})`;
+        }
       }
     }
 
@@ -12583,6 +12730,10 @@
       cloudUserAuthed = false;
       clearAuthHint();
       appState.role = 'guest';
+      appState.isVipMember = false;
+      appState.vipExpiresAt = '';
+      document.body.classList.remove('vip-active');
+      document.getElementById('acc-vip-badge')?.classList.add('hidden');
       appState.walletBalance = 0;
       appState.rewardCoins = 0;
       appState.totalCashback = 0;

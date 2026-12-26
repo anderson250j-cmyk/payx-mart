@@ -15,7 +15,8 @@ import {
   safeParseJson,
   fetchStuBalances,
   autoRetryPendingApiOrders,
-  ensureUserAvatarColumn
+  ensureUserAvatarColumn,
+  isUserVipActive
 } from '../../../lib/server.js';
 
 const MAX_ATTEMPTS = 5;
@@ -175,7 +176,7 @@ export async function onRequest(context) {
   if (method === 'GET' && actionPath === 'users') {
     await ensureUserAvatarColumn(env.DB);
     const { results } = await env.DB.prepare(
-      'SELECT id, user_code, name, phone, email, role, wallet_balance, drive_balance, avatar_url, status, created_at FROM users ORDER BY id DESC'
+      'SELECT id, user_code, name, phone, email, role, wallet_balance, drive_balance, avatar_url, is_vip, vip_expires_at, location_lat, location_lng, location_address, location_updated_at, status, created_at FROM users ORDER BY id DESC'
     ).all();
     const users = (results || []).map(u => ({
       id: u.user_code || u.id,
@@ -186,10 +187,36 @@ export async function onRequest(context) {
       rechargeBalance: Number(u.wallet_balance || 0),
       driveBalance: Number(u.drive_balance || 0),
       avatarUrl: u.avatar_url || '',
+      isVipMember: isUserVipActive(u),
+      vipExpiresAt: u.vip_expires_at || '',
+      locationLat: u.location_lat !== null && u.location_lat !== undefined ? Number(u.location_lat) : null,
+      locationLng: u.location_lng !== null && u.location_lng !== undefined ? Number(u.location_lng) : null,
+      locationAddress: u.location_address || '',
+      locationUpdatedAt: u.location_updated_at || '',
       status: u.status,
       createdAt: u.created_at
     }));
     return json({ success: true, users });
+  }
+
+  // POST /api/admin/user/vip — Grant or revoke Premium VIP Membership manually
+  if (method === 'POST' && actionPath === 'user/vip') {
+    await ensureUserAvatarColumn(env.DB);
+    const body = await request.json().catch(() => ({}));
+    const phone = String(body.phone || '').trim();
+    const enable = Boolean(body.enable);
+    const s = await getSettingsMap(env.DB);
+    const days = Math.max(1, Number(body.days || s.vipDurationDays || 30));
+    if (!phone) return json({ success: false, message: 'ফোন/আইডি পাওয়া যায়নি।' }, 400);
+
+    if (enable) {
+      const expiresAt = new Date(Date.now() + days * 86400 * 1000).toISOString();
+      await env.DB.prepare('UPDATE users SET is_vip = 1, vip_expires_at = ? WHERE phone = ?').bind(expiresAt, phone).run();
+      return json({ success: true, isVipMember: true, vipExpiresAt: expiresAt, message: `👑 প্রিমিয়াম মেম্বারশিপ সক্রিয় করা হয়েছে (${days} দিন)!` });
+    } else {
+      await env.DB.prepare("UPDATE users SET is_vip = 0, vip_expires_at = '' WHERE phone = ?").bind(phone).run();
+      return json({ success: true, isVipMember: false, message: 'প্রিমিয়াম মেম্বারশিপ বন্ধ করা হয়েছে।' });
+    }
   }
 
   // POST /api/admin/user/balance

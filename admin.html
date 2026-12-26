@@ -728,6 +728,7 @@
                 <tr>
                   <th class="px-4 py-3.5">ইউজার / রিটেইলার</th>
                   <th class="px-4 py-3.5">মোবাইল নম্বর</th>
+                  <th class="px-4 py-3.5">লোকেশন (Map)</th>
                   <th class="px-4 py-3.5">লেভেল (রোল)</th>
                   <th class="px-4 py-3.5">রিচার্জ ব্যালেন্স</th>
                   <th class="px-4 py-3.5">ড্রাইভ ব্যালেন্স</th>
@@ -923,6 +924,27 @@
                 <div>
                   <label class="block text-xs font-bold text-[#EDE9FE] mb-1">সর্বনিম্ন অ্যাড মানি (টাকা)</label>
                   <input type="number" id="adm-set-mindep" value="20" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-[#A855F7]/20 space-y-3">
+              <h4 class="text-xs font-bold text-[#C084FC] uppercase tracking-wider flex items-center gap-1.5">
+                <span>👑</span> <span>প্রিমিয়াম মেম্বারশিপ (VIP) কন্ট্রোল</span>
+              </h4>
+              <p class="text-[11px] text-[#9C8FB8] -mt-1.5">প্রিমিয়াম ইউজাররা সকল অফার, বান্ডেল, ড্রাইভ, রেগুলার ও শপ প্রোডাক্টে এই শতাংশ (%) অনুযায়ী ছাড় পাবেন।</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-[#EDE9FE] mb-1">মেম্বারশিপ মূল্য (৳)</label>
+                  <input type="number" id="adm-set-vipprice" value="161" min="1" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#EDE9FE] mb-1">অফার ছাড়ের হার (%)</label>
+                  <input type="number" id="adm-set-vipdiscount" value="5" min="0" max="50" step="0.5" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#EDE9FE] mb-1">মেয়াদ (দিন)</label>
+                  <input type="number" id="adm-set-vipdays" value="30" min="1" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
                 </div>
               </div>
             </div>
@@ -1971,10 +1993,27 @@
       const mobList = document.getElementById('users-mobile-list');
 
       if (!users || users.length === 0) {
-        if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-[#9C8FB8]">কোনো ইউজার পাওয়া যায়নি। গ্রাহকরা সাইট থেকে রেজিস্ট্রেশন করলে এখানে দেখা যাবে।</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-[#9C8FB8]">কোনো ইউজার পাওয়া যায়নি। গ্রাহকরা সাইট থেকে রেজিস্ট্রেশন করলে এখানে দেখা যাবে।</td></tr>`;
         if (mobList) mobList.innerHTML = `<div class="px-card rounded-2xl p-6 text-center text-xs text-[#9C8FB8]">কোনো ইউজার পাওয়া যায়নি।</div>`;
         return;
       }
+
+      const locCell = (u) => {
+        const hasCoords = u.locationLat !== null && u.locationLat !== undefined && u.locationLng !== null && u.locationLng !== undefined;
+        if (!hasCoords) return `<span class="text-[10.5px] text-[#7E6FA3]">পাওয়া যায়নি</span>`;
+        const mapUrl = `https://www.google.com/maps?q=${encodeURIComponent(u.locationLat)},${encodeURIComponent(u.locationLng)}`;
+        const addr = u.locationAddress ? escHtml(u.locationAddress) : `${u.locationLat.toFixed(5)}, ${u.locationLng.toFixed(5)}`;
+        return `<div class="max-w-[190px] space-y-1">
+          <div class="text-[10.5px] text-[#DDD6FE] truncate" title="${addr}">${addr}</div>
+          <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#241342] hover:bg-[#331B5C] border border-[#A855F7]/40 text-[#E9D5FF] text-[10px] font-bold transition">
+            <span>📍</span><span>Google Map</span>
+          </a>
+        </div>`;
+      };
+
+      const vipBadge = (u) => u.isVipMember
+        ? `<span class="px-1.5 py-0.5 rounded-md bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white text-[9px] font-extrabold shrink-0" title="Premium VIP">👑 VIP</span>`
+        : '';
 
       if (tbody) {
         tbody.innerHTML = users.map(u => `
@@ -1982,12 +2021,19 @@
             <td class="px-4 py-3 font-bold text-white">
               <div class="flex items-center gap-2.5">
                 ${renderAdmUserAvatar(u.avatarUrl, 'w-9 h-9 rounded-full', 'text-xs')}
-                <span class="max-w-[190px] truncate" title="${escHtml(u.name)}">${escHtml(u.name)}</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="max-w-[155px] truncate" title="${escHtml(u.name)}">${escHtml(u.name)}</span>
+                    ${vipBadge(u)}
+                  </div>
+                  ${u.email ? `<div class="text-[10px] font-normal text-[#9C8FB8] truncate max-w-[180px]">${escHtml(u.email)}</div>` : ''}
+                </div>
               </div>
             </td>
-            <td class="px-4 py-3 font-mono text-[#C4B5FD] font-semibold">${u.phone}</td>
+            <td class="px-4 py-3 font-mono text-[#C4B5FD] font-semibold">${escHtml(u.phone)}</td>
+            <td class="px-4 py-3">${locCell(u)}</td>
             <td class="px-4 py-3">
-              <select onchange="updateUserRole('${u.phone}', this.value)" class="bg-[#180E2E] border border-[#A855F7]/30 rounded-lg px-2.5 py-1 text-[11px] text-[#E9D5FF] font-semibold outline-none focus:border-[#A855F7]">
+              <select onchange="updateUserRole('${escHtml(u.phone)}', this.value)" class="bg-[#180E2E] border border-[#A855F7]/30 rounded-lg px-2.5 py-1 text-[11px] text-[#E9D5FF] font-semibold outline-none focus:border-[#A855F7]">
                 <option value="Retailer" ${u.role === 'Retailer' ? 'selected' : ''}>Retailer</option>
                 <option value="Dealer" ${u.role === 'Dealer' ? 'selected' : ''}>Dealer</option>
                 <option value="DGM" ${u.role === 'DGM' ? 'selected' : ''}>DGM</option>
@@ -2001,14 +2047,17 @@
                 ${u.status === 'blocked' ? 'ব্লকড' : 'সক্রিয়'}
               </span>
             </td>
-            <td class="px-4 py-3 text-right space-x-1.5">
-              <button onclick="openAdjustBalanceModal('${u.phone}', '${u.name}')" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#7C3AED] hover:brightness-110 text-white font-bold text-[11px] transition shadow-sm shadow-[#7C3AED]/40" title="ব্যালেন্স পরিবর্তন">
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="toggleUserVip('${escHtml(u.phone)}', ${u.isVipMember ? 'false' : 'true'})" class="px-2 py-1 rounded-lg ${u.isVipMember ? 'bg-[#2E0F20] border border-[#FB7185]/30 text-[#FDA4AF]' : 'bg-[#2B1650] border border-[#A855F7]/45 text-[#E9D5FF]'} font-bold text-[10px] transition" title="VIP মেম্বারশিপ টগল">
+                ${u.isVipMember ? 'VIP বন্ধ' : '👑 VIP'}
+              </button>
+              <button onclick="openAdjustBalanceModal('${escHtml(u.phone)}', '${escHtml(u.name)}')" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#7C3AED] hover:brightness-110 text-white font-bold text-[10.5px] transition shadow-sm shadow-[#7C3AED]/40" title="ব্যালেন্স পরিবর্তন">
                 ± ব্যালেন্স
               </button>
-              <button onclick="toggleUserStatus('${u.phone}', '${u.status === 'blocked' ? 'active' : 'blocked'}')" class="px-2.5 py-1 rounded-lg bg-[#1D1136] hover:bg-[#2A184E] border border-[#A855F7]/25 text-[#DDD6FE] font-bold text-[11px] transition">
+              <button onclick="toggleUserStatus('${escHtml(u.phone)}', '${u.status === 'blocked' ? 'active' : 'blocked'}')" class="px-2 py-1 rounded-lg bg-[#1D1136] hover:bg-[#2A184E] border border-[#A855F7]/25 text-[#DDD6FE] font-bold text-[10.5px] transition">
                 ${u.status === 'blocked' ? 'আনব্লক' : 'ব্লক'}
               </button>
-              <button onclick="deleteUser('${u.phone}')" class="px-2 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] border border-[#FB7185]/25 text-[#FB7185] font-bold text-[11px] transition" title="ডিলিট">
+              <button onclick="deleteUser('${escHtml(u.phone)}')" class="px-2 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] border border-[#FB7185]/25 text-[#FB7185] font-bold text-[10.5px] transition" title="ডিলিট">
                 🗑️
               </button>
             </td>
@@ -2017,11 +2066,15 @@
       }
 
       if (mobList) {
-        mobList.innerHTML = users.map((u, idx) => `
+        mobList.innerHTML = users.map((u, idx) => {
+          const hasCoords = u.locationLat !== null && u.locationLat !== undefined && u.locationLng !== null && u.locationLng !== undefined;
+          const mapUrl = hasCoords ? `https://www.google.com/maps?q=${encodeURIComponent(u.locationLat)},${encodeURIComponent(u.locationLng)}` : '';
+          const locAddr = hasCoords ? escHtml(u.locationAddress || `${u.locationLat.toFixed(5)}, ${u.locationLng.toFixed(5)}`) : '';
+          return `
           <div class="px-card rounded-2xl overflow-hidden">
             <button type="button" onclick="toggleMobDrawer('usr', ${idx})" class="w-full px-3 py-2.5 flex items-center gap-2 text-left">
               ${renderAdmUserAvatar(u.avatarUrl, 'w-7 h-7 rounded-full', 'text-[11px]')}
-              <span class="flex-1 min-w-0 text-[12.5px] font-bold text-white truncate">${escHtml(u.name)}</span>
+              <span class="flex-1 min-w-0 text-[12.5px] font-bold text-white truncate flex items-center gap-1">${escHtml(u.name)} ${vipBadge(u)}</span>
               <span class="text-[12px] font-extrabold text-[#22C55E] tabular-nums whitespace-nowrap shrink-0">৳${Number(u.rechargeBalance || 0).toLocaleString('en-IN')}</span>
               <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold whitespace-nowrap shrink-0 ${u.status === 'blocked' ? 'bg-[#2E0F20] text-[#FB7185] border border-[#FB7185]/35' : 'bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/35'}">
                 ${u.status === 'blocked' ? 'ব্লকড' : 'সক্রিয়'}
@@ -2032,15 +2085,15 @@
             <div id="usr-drawer-${idx}" class="hidden px-3 pb-3 pt-2.5 border-t border-[#A855F7]/18 bg-[#0C0618] space-y-2.5">
               <div class="flex items-center gap-2.5 pb-1">
                 ${renderAdmUserAvatar(u.avatarUrl, 'w-11 h-11 rounded-full', 'text-base')}
-                <div class="min-w-0">
-                  <div class="text-[12.5px] font-bold text-white truncate">${escHtml(u.name)}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-[12.5px] font-bold text-white truncate flex items-center gap-1.5">${escHtml(u.name)} ${vipBadge(u)}</div>
                   <div class="text-[10.5px] text-[#9C8FB8] truncate">${escHtml(u.email || u.phone)}</div>
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-2 text-[11px]">
                 <div class="rounded-xl bg-[#150C28] border border-[#A855F7]/20 px-2.5 py-1.5">
                   <span class="text-[#9C8FB8] block text-[9.5px]">মোবাইল / আইডি</span>
-                  <strong class="font-mono text-[#DDD6FE] text-[10.5px] break-all">${u.phone}</strong>
+                  <strong class="font-mono text-[#DDD6FE] text-[10.5px] break-all">${escHtml(u.phone)}</strong>
                 </div>
                 <div class="rounded-xl bg-[#150C28] border border-[#A855F7]/20 px-2.5 py-1.5">
                   <span class="text-[#9C8FB8] block text-[9.5px]">ড্রাইভ ব্যালেন্স</span>
@@ -2048,9 +2101,17 @@
                 </div>
               </div>
 
+              <div class="rounded-xl bg-[#150C28] border border-[#A855F7]/25 px-2.5 py-2 text-[11px] space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[#C4B5FD] font-semibold text-[10px]">📍 লোকেশন ঠিকানা</span>
+                  ${hasCoords ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-lg bg-[#2A1550] border border-[#A855F7]/45 text-[#E9D5FF] text-[10px] font-bold shrink-0">Google Map ↗</a>` : `<span class="text-[9.5px] text-[#7E6FA3]">শেয়ার করেননি</span>`}
+                </div>
+                ${hasCoords ? `<div class="text-[10.5px] text-[#EDE9FE] leading-snug break-words">${locAddr}</div>` : ''}
+              </div>
+
               <div class="flex items-center justify-between gap-2 text-[11px]">
                 <span class="text-[#C4B5FD] font-semibold">লেভেল (রোল):</span>
-                <select onchange="updateUserRole('${u.phone}', this.value)" class="flex-1 max-w-[160px] bg-[#180E2E] border border-[#A855F7]/30 rounded-xl px-2.5 py-1.5 text-[11px] text-[#E9D5FF] font-semibold outline-none focus:border-[#A855F7]">
+                <select onchange="updateUserRole('${escHtml(u.phone)}', this.value)" class="flex-1 max-w-[160px] bg-[#180E2E] border border-[#A855F7]/30 rounded-xl px-2.5 py-1.5 text-[11px] text-[#E9D5FF] font-semibold outline-none focus:border-[#A855F7]">
                   <option value="Retailer" ${u.role === 'Retailer' ? 'selected' : ''}>Retailer</option>
                   <option value="Dealer" ${u.role === 'Dealer' ? 'selected' : ''}>Dealer</option>
                   <option value="DGM" ${u.role === 'DGM' ? 'selected' : ''}>DGM</option>
@@ -2058,20 +2119,23 @@
                 </select>
               </div>
 
-              <div class="grid grid-cols-3 gap-1.5 pt-0.5">
-                <button type="button" onclick="openAdjustBalanceModal('${u.phone}', '${u.name}')" class="py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white font-bold text-[11px]">
+              <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                <button type="button" onclick="toggleUserVip('${escHtml(u.phone)}', ${u.isVipMember ? 'false' : 'true'})" class="py-2 rounded-xl ${u.isVipMember ? 'bg-[#2E0F20] border border-[#FB7185]/35 text-[#FDA4AF]' : 'bg-[#2B1650] border border-[#A855F7]/45 text-[#E9D5FF]'} font-bold text-[11px]">
+                  ${u.isVipMember ? 'VIP বন্ধ করুন' : '👑 VIP চালু করুন'}
+                </button>
+                <button type="button" onclick="openAdjustBalanceModal('${escHtml(u.phone)}', '${escHtml(u.name)}')" class="py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white font-bold text-[11px]">
                   ± ব্যালেন্স
                 </button>
-                <button type="button" onclick="toggleUserStatus('${u.phone}', '${u.status === 'blocked' ? 'active' : 'blocked'}')" class="py-2 rounded-xl bg-[#1D1136] border border-[#A855F7]/30 text-[#DDD6FE] font-bold text-[11px]">
+                <button type="button" onclick="toggleUserStatus('${escHtml(u.phone)}', '${u.status === 'blocked' ? 'active' : 'blocked'}')" class="py-2 rounded-xl bg-[#1D1136] border border-[#A855F7]/30 text-[#DDD6FE] font-bold text-[11px]">
                   ${u.status === 'blocked' ? 'আনব্লক' : 'ব্লক'}
                 </button>
-                <button type="button" onclick="deleteUser('${u.phone}')" class="py-2 rounded-xl bg-[#2E0F20] border border-[#FB7185]/30 text-[#FB7185] font-bold text-[11px]">
+                <button type="button" onclick="deleteUser('${escHtml(u.phone)}')" class="py-2 rounded-xl bg-[#2E0F20] border border-[#FB7185]/30 text-[#FB7185] font-bold text-[11px]">
                   ডিলিট
                 </button>
               </div>
             </div>
-          </div>
-        `).join('');
+          </div>`;
+        }).join('');
       }
     }
 
@@ -2407,6 +2471,18 @@
         const ng = document.getElementById('adm-set-nagad'); if (ng) ng.value = s.nagadNumber || '';
         const rk = document.getElementById('adm-set-rocket'); if (rk) rk.value = s.rocketNumber || '';
         const md = document.getElementById('adm-set-mindep'); if (md) md.value = s.minDeposit || 20;
+        const vp = document.getElementById('adm-set-vipprice'); if (vp) vp.value = s.vipPrice ?? 161;
+        const vd = document.getElementById('adm-set-vipdiscount'); if (vd) vd.value = s.vipDiscountPercent ?? 5;
+        const vdays = document.getElementById('adm-set-vipdays'); if (vdays) vdays.value = s.vipDurationDays ?? 30;
+      }
+    }
+
+    async function toggleUserVip(phone, enable) {
+      const res = await admApi('/api/admin/user/vip', 'POST', { phone, enable });
+      admToast(res.message || (res.success ? 'VIP আপডেট হয়েছে!' : 'VIP আপডেট ব্যর্থ হয়েছে।'));
+      if (res.success) {
+        fetchAdminUsers();
+        refreshAdminData();
       }
     }
 
@@ -2421,10 +2497,14 @@
       const nagadNumber = document.getElementById('adm-set-nagad')?.value.trim() || '';
       const rocketNumber = document.getElementById('adm-set-rocket')?.value.trim() || '';
       const minDeposit = parseFloat(document.getElementById('adm-set-mindep')?.value) || 20;
+      const vipPrice = parseFloat(document.getElementById('adm-set-vipprice')?.value) || 161;
+      const vipDiscountPercent = parseFloat(document.getElementById('adm-set-vipdiscount')?.value ?? 5);
+      const vipDurationDays = parseInt(document.getElementById('adm-set-vipdays')?.value || 30, 10);
 
       const res = await admApi('/api/admin/settings', 'POST', {
         serverName, minRecharge, maxRecharge, helpline, rechargeMode,
-        bkashNumber, nagadNumber, rocketNumber, minDeposit
+        bkashNumber, nagadNumber, rocketNumber, minDeposit,
+        vipPrice, vipDiscountPercent, vipDurationDays
       });
       if (res && res.success) admToast(res.message);
       else admToast((res && res.message) || 'সেটিংস সংরক্ষণ ব্যর্থ হয়েছে');

@@ -5,7 +5,9 @@ import {
   sha256Hex,
   verifyToken,
   getSettingsMap,
-  sanitizeUser
+  sanitizeUser,
+  isUserVipActive,
+  ensureUserExtendedColumns
 } from '../../../lib/server.js';
 
 export async function onRequest(context) {
@@ -66,6 +68,70 @@ export async function onRequest(context) {
       trxId,
       credited: creditAmount,
       message: `🎉 ${coins} কয়েন রিডিম করে ওয়ালেটে ৳${creditAmount} যোগ করা হয়েছে!`,
+      user: sanitizeUser(updatedUser)
+    });
+  }
+
+  // POST /api/wallet/buy-vip — Real D1 Premium Membership Purchase (Server-Verified Price & Duration)
+  if (method === 'POST' && action === 'buy-vip') {
+    const userSecret = await sha256Hex(`USER_TOKEN:${env.ADMIN_SESSION_SECRET}`);
+    const payload = await verifyToken(request, USER_COOKIE, userSecret, false);
+    if (!payload?.uid) {
+      return json({ success: false, authenticated: false, message: 'মেম্বারশিপ নিতে আগে লগইন করুন!' }, 401);
+    }
+    await ensureUserExtendedColumns(env.DB);
+    const [userRow, s] = await Promise.all([
+      env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(payload.uid).first(),
+      getSettingsMap(env.DB)
+    ]);
+    if (!userRow || userRow.status === 'blocked') {
+      return json({ success: false, message: 'অ্যাকাউন্ট পাওয়া যায়নি বা স্থগিত করা হয়েছে।' }, 403);
+    }
+
+    const vipPrice = Math.max(1, Number(s.vipPrice || 161));
+    const vipDiscountPercent = Math.max(0, Math.min(50, Number(s.vipDiscountPercent ?? 5)));
+    const vipDurationDays = Math.max(1, Number(s.vipDurationDays ?? 30));
+
+    if (isUserVipActive(userRow)) {
+      return json({
+        success: true,
+        alreadyVip: true,
+        message: 'আপনার প্রিমিয়াম মেম্বারশিপ ইতিমধ্যেই সক্রিয় রয়েছে!',
+        user: sanitizeUser(userRow)
+      });
+    }
+
+    const deduct = await env.DB.prepare(
+      'UPDATE users SET wallet_balance = wallet_balance - ?, lifetime_spend = lifetime_spend + ? WHERE id = ? AND wallet_balance >= ?'
+    ).bind(vipPrice, vipPrice, userRow.id, vipPrice).run();
+
+    if (!deduct.meta?.changes) {
+      return json({
+        success: false,
+        insufficientBalance: true,
+        requiredAmount: vipPrice,
+        message: `প্রিমিয়াম মেম্বারশিপ নিতে ওয়ালেটে ৳${vipPrice} প্রয়োজন! আগে অ্যাড মানি করুন।`
+      }, 402);
+    }
+
+    const expiresAt = new Date(Date.now() + vipDurationDays * 86400 * 1000).toISOString();
+    await env.DB.prepare(
+      'UPDATE users SET is_vip = 1, vip_expires_at = ? WHERE id = ?'
+    ).bind(expiresAt, userRow.id).run();
+
+    const trxId = `VIP-${Date.now().toString(36).toUpperCase()}`;
+    await env.DB.prepare(
+      `INSERT INTO transactions (trx_id, user_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status)
+       VALUES (?, ?, ?, ?, ?, 'VIP', 'membership', ?, 'debit', ?, 'Completed')`
+    ).bind(trxId, userRow.id, userRow.name, userRow.phone, userRow.phone, `Premium Membership (${vipDurationDays} days, ${vipDiscountPercent}% off)`, vipPrice).run();
+
+    const updatedUser = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userRow.id).first();
+    return json({
+      success: true,
+      trxId,
+      vipDiscountPercent,
+      vipExpiresAt: expiresAt,
+      message: `👑 অভিনন্দন! প্রিমিয়াম মেম্বারশিপ সক্রিয় হয়েছে (${vipDurationDays} দিন • সকল অফারে ${vipDiscountPercent}% ছাড়)!`,
       user: sanitizeUser(updatedUser)
     });
   }
