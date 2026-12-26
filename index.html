@@ -4053,12 +4053,23 @@
               </div>
               <div class="dt-hero-art" style="font-size:82px;filter:drop-shadow(0 8px 24px rgba(217,155,0,0.45));">⚡</div>
             </div>
+            <!-- Slide 5: Premium VIP Membership Offer -->
+            <div class="dt-hero-slide" style="background: radial-gradient(circle at 82% 45%, rgba(255,196,0,0.22) 0%, transparent 55%), linear-gradient(135deg, #430618 0%, #24030D 60%, #160108 100%);">
+              <div class="dt-hero-left">
+                <span class="dt-hero-badge">👑 VIP MEMBERSHIP</span>
+                <h1 class="dt-hero-title" id="dt-vip-slide-title">প্রিমিয়াম মেম্বারশিপে সকল অফারে 5% ছাড়!</h1>
+                <p class="dt-hero-sub" id="dt-vip-slide-sub">ড্রাইভ, রেগুলার, বান্ডেল ও শপে এক্সক্লুসিভ ডিসকাউন্ট — মাত্র ৳161</p>
+                <button type="button" class="dt-hero-cta" onclick="openVipModal()">মেম্বারশিপ নিন →</button>
+              </div>
+              <div class="dt-hero-art" style="font-size:84px;filter:drop-shadow(0 8px 26px rgba(255,196,0,0.5));">👑</div>
+            </div>
           </div>
           <div class="dt-hero-dots" id="dt-hero-dots">
             <span class="dt-dot active" onclick="goPayxHeroSlide(0)"></span>
             <span class="dt-dot" onclick="goPayxHeroSlide(1)"></span>
             <span class="dt-dot" onclick="goPayxHeroSlide(2)"></span>
             <span class="dt-dot" onclick="goPayxHeroSlide(3)"></span>
+            <span class="dt-dot" onclick="goPayxHeroSlide(4)"></span>
           </div>
         </section>
 
@@ -4406,12 +4417,23 @@
             </div>
             <div class="mh-hero-art" style="display:flex;align-items:center;justify-content:center;font-size:72px;right:8px;bottom:26px;filter:drop-shadow(0 6px 18px rgba(217,155,0,0.45));">⚡</div>
           </div>
+          <!-- Slide 5: Premium VIP Membership Offer -->
+          <div class="mh-hero-slide" style="background: radial-gradient(circle at 82% 45%, rgba(255,196,0,0.22) 0%, transparent 55%), linear-gradient(135deg, #430618 0%, #24030D 60%, #160108 100%);">
+            <div class="mh-hero-copy">
+              <span class="mh-badge">👑 VIP MEMBERSHIP</span>
+              <h1 class="mh-hero-title" id="mh-vip-slide-title">প্রিমিয়াম মেম্বারশিপে সকল অফারে 5% ছাড়!</h1>
+              <p class="mh-hero-sub" id="mh-vip-slide-sub">সকল অফার ও শপে বিশেষ ডিসকাউন্ট — মাত্র ৳161</p>
+              <button type="button" class="mh-hero-cta" onclick="openVipModal()">মেম্বারশিপ নিন →</button>
+            </div>
+            <div class="mh-hero-art" style="display:flex;align-items:center;justify-content:center;font-size:70px;right:10px;bottom:26px;filter:drop-shadow(0 6px 20px rgba(255,196,0,0.5));">👑</div>
+          </div>
         </div>
         <div class="mh-dots" id="mh-hero-dots">
           <span class="mh-dot active" onclick="goPayxHeroSlide(0)"></span>
           <span class="mh-dot" onclick="goPayxHeroSlide(1)"></span>
           <span class="mh-dot" onclick="goPayxHeroSlide(2)"></span>
           <span class="mh-dot" onclick="goPayxHeroSlide(3)"></span>
+          <span class="mh-dot" onclick="goPayxHeroSlide(4)"></span>
         </div>
       </section>
 
@@ -6970,6 +6992,26 @@
     </div>
   </div>
 
+  <!-- MANDATORY LOCATION PERMISSION GATE (Blocks site usage for logged-in users until location is allowed & saved) -->
+  <div id="px-location-gate" class="hidden fixed inset-0 z-[9999] bg-black/95 flex items-center justify-center p-5" role="dialog" aria-modal="true" aria-labelledby="px-loc-gate-title">
+    <div style="width:100%;max-width:390px;border-radius:28px;padding:28px 22px 24px;background:linear-gradient(165deg,#3A0817 0%,#1E030C 60%,#120207 100%);border:2px solid #D99B00;box-shadow:0 24px 70px rgba(0,0,0,0.9),0 0 42px rgba(217,155,0,0.22);text-align:center;color:#F7F5F4;display:flex;flex-direction:column;align-items:center;gap:14px;">
+      <div style="width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#FFD84D 0%,#D99B00 65%,#B87900 100%);color:#160108;display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 0 28px rgba(255,196,0,0.45);">📍</div>
+      <div>
+        <h3 id="px-loc-gate-title" style="margin:0;font-family:var(--font-display);font-size:20px;font-weight:900;color:#FFD84D;">লোকেশন অনুমতি আবশ্যক</h3>
+        <p style="margin:8px 0 0;font-size:13px;line-height:1.6;color:#E5D5D8;">
+          নিরাপত্তা ও সেবা যাচাইয়ের জন্য সাইট ব্যবহার করতে আপনার সঠিক লোকেশন অনুমতি দেওয়া বাধ্যতামূলক। অনুমতি না দিলে সাইট ব্যবহার করা যাবে না।
+        </p>
+      </div>
+      <div id="px-loc-gate-error" class="hidden" style="width:100%;border-radius:14px;background:rgba(169,27,60,0.28);border:1px solid #FB7185;padding:10px 12px;font-size:11.5px;line-height:1.5;color:#FECDD3;"></div>
+      <button type="button" id="px-loc-gate-btn" onclick="captureAndSaveUserLocation(true, true)" style="width:100%;height:48px;border-radius:14px;background:linear-gradient(135deg,#FFD84D 0%,#D99B00 60%,#C28A00 100%);color:#160108;border:none;font-size:14.5px;font-weight:900;cursor:pointer;box-shadow:0 6px 22px rgba(217,155,0,0.35);display:flex;align-items:center;justify-content:center;gap:8px;">
+        <span>📍</span> <span>লোকেশন অনুমতি দিন</span>
+      </button>
+      <button type="button" onclick="logoutAccount()" style="background:transparent;border:none;color:#C7B7BC;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;padding:4px 8px;">
+        লগআউট করুন
+      </button>
+    </div>
+  </div>
+
   <!-- PREMIUM MEMBERSHIP (VIP) MODAL -->
   <div id="modal-vip-membership" class="hidden fixed inset-0 z-[255] bg-black/85 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-vip-membership');">
     <div style="width:100%;max-width:380px;border-radius:26px;padding:24px 20px 20px;background:linear-gradient(165deg,#3A0817 0%,#1E030C 58%,#120207 100%);border:1.5px solid #D99B00;box-shadow:0 24px 64px rgba(0,0,0,0.8),0 0 38px rgba(217,155,0,0.22);text-align:center;color:#F7F5F4;position:relative;display:flex;flex-direction:column;gap:14px;">
@@ -7487,10 +7529,13 @@
       appState.vipExpiresAt = '';
       document.body.classList.remove('vip-active');
       document.getElementById('acc-vip-badge')?.classList.add('hidden');
+      if (typeof hideLocationGate === 'function') hideLocationGate();
+      window.__pxLocationAttempted = false;
           syncAccountAuthViews();
         }
 
         syncUI();
+      if (typeof syncVipHeroSlide === 'function') syncVipHeroSlide();
         renderMarquee();
         initPromoSlider();
         renderSpecialOffers();
@@ -7649,17 +7694,52 @@
       if (typeof syncUI === 'function') syncUI();
       if (typeof renderShopProducts === 'function') renderShopProducts();
       syncAccountAuthViews();
-      // Gently capture location once if logged-in user hasn't shared location yet
-      if (appState.userProfile.locationLat === null && !window.__pxLocationAttempted) {
-        captureAndSaveUserLocation(false);
+      // Strictly enforce mandatory location permission for logged-in users before site use!
+      if (appState.userProfile.locationLat === null || appState.userProfile.locationLng === null) {
+        showLocationGate();
+        captureAndSaveUserLocation(false, false);
+      } else {
+        hideLocationGate();
       }
     }
 
+    function showLocationGate(errMsg = '') {
+      const gate = document.getElementById('px-location-gate');
+      const errEl = document.getElementById('px-loc-gate-error');
+      if (gate) gate.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      if (errEl) {
+        if (errMsg) {
+          errEl.textContent = errMsg;
+          errEl.classList.remove('hidden');
+        } else {
+          errEl.classList.add('hidden');
+        }
+      }
+    }
+
+    function hideLocationGate() {
+      const gate = document.getElementById('px-location-gate');
+      if (gate) gate.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
     window.__pxLocationAttempted = false;
-    function captureAndSaveUserLocation(force = false) {
-      if (!cloudUserAuthed || !navigator.geolocation) return;
+    function captureAndSaveUserLocation(force = false, fromButton = false) {
+      if (!cloudUserAuthed) return;
+      if (!navigator.geolocation) {
+        showLocationGate('আপনার ব্রাউজার বা ডিভাইসে লোকেশন (GPS) সাপোর্ট পাওয়া যায়নি। অন্য ব্রাউজার দিয়ে চেষ্টা করুন।');
+        return;
+      }
       if (!force && window.__pxLocationAttempted) return;
       window.__pxLocationAttempted = true;
+
+      const btn = document.getElementById('px-loc-gate-btn');
+      if (btn && fromButton) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>⏳</span> <span>লোকেশন যাচাই হচ্ছে...</span>';
+      }
+
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
           try {
@@ -7676,13 +7756,31 @@
               appState.userProfile.locationLat = data.user.locationLat;
               appState.userProfile.locationLng = data.user.locationLng;
               appState.userProfile.locationAddress = data.user.locationAddress || '';
+              hideLocationGate();
+              if (fromButton) showToast('📍 লোকেশন সফলভাবে ভেরিফাই হয়েছে!', 'success');
+            } else {
+              showLocationGate(data.message || 'লোকেশন সেভ করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
             }
-          } catch {}
+          } catch {
+            showLocationGate('সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে। আবার চেষ্টা করুন।');
+          } finally {
+            if (btn) {
+              btn.disabled = false;
+              btn.innerHTML = '<span>📍</span> <span>লোকেশন অনুমতি দিন</span>';
+            }
+          }
         },
-        () => {
-          // User declined or GPS unavailable — stay silent and never block login/UX
+        (err) => {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<span>📍</span> <span>লোকেশন অনুমতি দিন</span>';
+          }
+          const msg = err && err.code === 1
+            ? 'লোকেশন অনুমতি বাতিল করা হয়েছে! ব্রাউজারের অ্যাড্রেস বারের Lock/Settings আইকন থেকে Location "Allow" করে আবার চেষ্টা করুন।'
+            : 'লোকেশন পাওয়া যায়নি। ফোনের GPS/Location চালু করে আবার চেষ্টা করুন।';
+          showLocationGate(msg);
         },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
       );
     }
 
@@ -7944,7 +8042,9 @@
         // Keep loading overlay briefly on frame swap so main profile renders cleanly with zero login-card glitch
         requestAnimationFrame(() => {
           hideAuthLoadingOverlay();
-          showLoginSuccessPopup('সফল ভাবে লগইন সম্পন্ন হয়েছে');
+          if (data.user.locationLat !== null && data.user.locationLat !== undefined) {
+            showLoginSuccessPopup('সফল ভাবে লগইন সম্পন্ন হয়েছে');
+          }
         });
         // Load user orders safely in background
         refreshCloudOrders().catch(() => {});
@@ -8621,6 +8721,7 @@
     // Section 02: Reward & Cashback Dashboard
     function openRewardDashboardModal() {
       syncUI();
+      if (typeof syncVipHeroSlide === 'function') syncVipHeroSlide();
       renderRewardHistory();
       document.getElementById('modal-reward-dashboard')?.classList.remove('hidden');
     }
@@ -9915,6 +10016,7 @@
       }
       appState.walletBalance -= amount;
       syncUI();
+      if (typeof syncVipHeroSlide === 'function') syncVipHeroSlide();
       closeModal('modal-transfer');
       showToast(`৳${amount} সফলভাবে ${phone} নম্বরে ট্রান্সফার হয়েছে!`, 'success');
       if (document.getElementById('transfer-phone')) document.getElementById('transfer-phone').value = '';
@@ -9943,6 +10045,7 @@
       }
       appState.walletBalance -= amount;
       syncUI();
+      if (typeof syncVipHeroSlide === 'function') syncVipHeroSlide();
       closeModal('modal-withdraw');
       showToast(`৳${amount} উত্তোলন রিকোয়েস্ট (${method}) জমা হয়েছে!`, 'success');
       if (document.getElementById('withdraw-account')) document.getElementById('withdraw-account').value = '';
@@ -9973,6 +10076,12 @@
     // Longest-first Bengali -> English dictionary covering all static & dynamic UI text
     const PAYX_RAW_BN_EN = [
       ['আজ রবি ও এয়ারটেল রিচার্জে পাচ্ছেন ১৫% পর্যন্ত ইনস্ট্যান্ট ক্যাশব্যাক এবং বিশেষ বোনাস অফার!', 'Today enjoy up to 15% instant cashback and special bonus offers on Robi & Airtel recharge!'],
+      ['প্রিমিয়াম মেম্বারশিপে সকল অফারে', 'Exclusive discount on all offers with Premium Membership'],
+      ['মেম্বারশিপ নিন', 'Get Membership'],
+      ['লোকেশন অনুমতি আবশ্যক', 'Location Permission Required'],
+      ['নিরাপত্তা ও সেবা যাচাইয়ের জন্য সাইট ব্যবহার করতে আপনার সঠিক লোকেশন অনুমতি দেওয়া বাধ্যতামূলক। অনুমতি না দিলে সাইট ব্যবহার করা যাবে না।', 'For security and verification, sharing your exact location is mandatory to use this site. Access is blocked without permission.'],
+      ['লোকেশন অনুমতি দিন', 'Allow Location'],
+      ['লগআউট করুন', 'Log Out'],
       ['প্রিমিয়াম মেম্বারশিপ', 'Premium Membership'],
       ['মেম্বারশিপ অ্যাক্টিভ করুন', 'Activate Membership'],
       ['সকল অফার, বান্ডেল, ড্রাইভ, রেগুলার ও শপ প্রোডাক্টে বিশেষ শতাংশ ছাড় উপভোগ করুন!', 'Enjoy exclusive percentage discounts on all offers, bundles, drives, regular packs & shop items!'],
@@ -11057,6 +11166,7 @@
         appState.cart.push({ ...prod, qty: 1 });
       }
       syncUI();
+      if (typeof syncVipHeroSlide === 'function') syncVipHeroSlide();
       showToast(`${prod.name} কার্টে যুক্ত হয়েছে!`, 'success');
     }
 
@@ -11138,6 +11248,7 @@
         appState.cart = [];
         closeModal('checkout-modal');
         syncUI();
+      if (typeof syncVipHeroSlide === 'function') syncVipHeroSlide();
         renderShopProducts();
         refreshCloudOrders();
         showToast(data.message || 'অর্ডার সফলভাবে সম্পন্ন হয়েছে!', 'success');
@@ -11667,6 +11778,7 @@
         if (res.ledger) appState.ledger = res.ledger;
         document.getElementById('adm-user-amount').value = '';
         syncUI();
+      if (typeof syncVipHeroSlide === 'function') syncVipHeroSlide();
         renderLedger();
         renderAdminOrdersList();
         showToast(res.message, 'success');
@@ -11686,6 +11798,7 @@
           else document.body.classList.remove('vip-active');
         }
         syncUI();
+      if (typeof syncVipHeroSlide === 'function') syncVipHeroSlide();
         showToast(res.message, 'success');
       }
     }
@@ -12449,8 +12562,29 @@
         subMh: 'ওয়ালেট থেকে সহজেই সকল বিল পরিশোধ করুন',
         cta: 'বিল পে করুন →',
         srv: 'bill'
+      },
+      {
+        badge: '👑 VIP MEMBERSHIP',
+        title: 'প্রিমিয়াম মেম্বারশিপে সকল অফারে বিশেষ ছাড়!',
+        subDt: 'ড্রাইভ, রেগুলার, বান্ডেল ও শপে এক্সক্লুসিভ ডিসকাউন্ট',
+        subMh: 'সকল অফার ও শপে বিশেষ ডিসকাউন্ট',
+        cta: 'মেম্বারশিপ নিন →',
+        srv: 'vip'
       }
     ];
+
+    function syncVipHeroSlide() {
+      const disc = Number(appState.settings?.vipDiscountPercent ?? 5);
+      const price = Number(appState.settings?.vipPrice || 161);
+      const dtT = document.getElementById('dt-vip-slide-title');
+      const dtS = document.getElementById('dt-vip-slide-sub');
+      const mhT = document.getElementById('mh-vip-slide-title');
+      const mhS = document.getElementById('mh-vip-slide-sub');
+      if (dtT) dtT.textContent = `প্রিমিয়াম মেম্বারশিপে সকল অফারে ${disc}% ছাড়!`;
+      if (dtS) dtS.textContent = `ড্রাইভ, রেগুলার, বান্ডেল ও শপে এক্সক্লুসিভ ডিসকাউন্ট — মাত্র ৳${price}`;
+      if (mhT) mhT.textContent = `প্রিমিয়াম মেম্বারশিপে সকল অফারে ${disc}% ছাড়!`;
+      if (mhS) mhS.textContent = `সকল অফার ও শপে বিশেষ ডিসকাউন্ট — মাত্র ৳${price}`;
+    }
 
     let payxHeroIndex = 0;
     let payxHeroTimer = null;
@@ -12734,6 +12868,8 @@
       appState.vipExpiresAt = '';
       document.body.classList.remove('vip-active');
       document.getElementById('acc-vip-badge')?.classList.add('hidden');
+      if (typeof hideLocationGate === 'function') hideLocationGate();
+      window.__pxLocationAttempted = false;
       appState.walletBalance = 0;
       appState.rewardCoins = 0;
       appState.totalCashback = 0;
@@ -12742,6 +12878,7 @@
       if (typeof renderUserAvatar === 'function') renderUserAvatar('');
       try { localStorage.removeItem('payx_app_state'); } catch (e) {}
       syncUI();
+      if (typeof syncVipHeroSlide === 'function') syncVipHeroSlide();
       syncAccountAuthViews();
       goToProfilePage();
       showLoginSuccessPopup('সফল ভাবে লগআউট সম্পন্ন হয়েছে', 'পুনরায় লগইন করতে আপনার Google অ্যাকাউন্ট ব্যবহার করুন।');
