@@ -133,7 +133,7 @@ export async function onRequest(context) {
         originalTotal: total,
         discountAmount: vipDisc.discountAmount,
         statusHistory: [{ status: 'Order Pending', at: nowIso, note: 'অর্ডার গ্রহণ করা হয়েছে' }]
-      }).slice(0, 950)
+      })
     ).run();
 
     // Send instant "Order Pending" notification to user's notification bell

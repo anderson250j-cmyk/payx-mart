@@ -918,6 +918,24 @@ export async function onRequest(context) {
       const meta = safeParseJson(t.api_response) || {};
       const isCod = t.operator === 'Shop-COD' || meta.payMethod === 'COD';
       const normStatus = t.status === 'Pending' ? 'Order Pending' : (t.status === 'Completed' ? 'Delivered' : t.status);
+      // Recover VIP discount & clean product info from title if legacy row JSON was truncated
+      let discAmt = Number(meta.discountAmount || 0);
+      if (!discAmt && t.title) {
+        const vm = String(t.title).match(/VIP[^0-9]*-\s*৳\s*([0-9]+(?:\.[0-9]+)?)/i);
+        if (vm) discAmt = parseFloat(vm[1]) || 0;
+      }
+      const amtNum = Number(t.amount || 0);
+      const origTotal = Number(meta.originalTotal || (discAmt > 0 ? Math.round((amtNum + discAmt) * 100) / 100 : amtNum));
+      let itemsList = Array.isArray(meta.items) ? meta.items : [];
+      if (!itemsList.length && t.title) {
+        const cleanTitle = String(t.title).replace(/^Shop Order\s*\([^)]*\):\s*/i, '').replace(/\s*\[VIP[^\]]*\]/i, '').trim();
+        if (cleanTitle) {
+          itemsList = cleanTitle.split(',').map(part => {
+            const m = part.trim().match(/^(.+?)\s*[×x]\s*(\d+)$/);
+            return m ? { name: m[1].trim(), qty: Number(m[2]) || 1 } : { name: part.trim(), qty: 1 };
+          }).filter(it => it.name);
+        }
+      }
       const rawAddr = meta.address ? String(meta.address) : '';
       const addrParts = rawAddr ? rawAddr.split(',').map(s => s.trim()).filter(Boolean) : [];
       const street = meta.street ? String(meta.street) : (addrParts.length >= 3 ? addrParts.slice(0, -2).join(', ') : (addrParts[0] || ''));
@@ -935,11 +953,11 @@ export async function onRequest(context) {
         city,
         payMethod: meta.payMethod ? String(meta.payMethod) : (isCod ? 'COD' : 'Wallet'),
         isCod,
-        items: Array.isArray(meta.items) ? meta.items : [],
+        items: itemsList,
         title: t.title || '',
-        amount: Number(t.amount || 0),
-        originalTotal: Number(meta.originalTotal || t.amount || 0),
-        discountAmount: Number(meta.discountAmount || 0),
+        amount: amtNum,
+        originalTotal: origTotal,
+        discountAmount: discAmt,
         status: normStatus,
         lastNote: meta.lastNote ? String(meta.lastNote) : '',
         statusHistory: Array.isArray(meta.statusHistory) ? meta.statusHistory : [],
@@ -986,7 +1004,7 @@ export async function onRequest(context) {
     if (newStatus === 'Rejected' && row.status !== 'Rejected' && row.status !== 'Delivered' && row.status !== 'Completed') {
       const claim = await env.DB.prepare(
         "UPDATE transactions SET status = 'Rejected', api_response = ? WHERE trx_id = ? AND category = 'shop' AND status NOT IN ('Rejected', 'Delivered', 'Completed')"
-      ).bind(JSON.stringify({ ...meta, lastNote: note, statusHistory: history }).slice(0, 950), trxId).run();
+      ).bind(JSON.stringify({ ...meta, lastNote: note, statusHistory: history.slice(-8) }), trxId).run();
       if (!claim.meta?.changes) {
         return json({ success: false, message: 'অর্ডারটি ইতিমধ্যেই আপডেট হয়েছে।' }, 409);
       }
@@ -1000,12 +1018,12 @@ export async function onRequest(context) {
       const nextMeta = {
         ...meta,
         lastNote: note,
-        statusHistory: history.slice(-12),
+        statusHistory: history.slice(-8),
         deliveredCounted: deliveredCounted || newStatus === 'Delivered'
       };
       await env.DB.prepare(
         "UPDATE transactions SET status = ?, api_response = ? WHERE trx_id = ? AND category = 'shop'"
-      ).bind(newStatus, JSON.stringify(nextMeta).slice(0, 950), trxId).run();
+      ).bind(newStatus, JSON.stringify(nextMeta), trxId).run();
 
       if (newStatus === 'Delivered' && !deliveredCounted && row.user_id) {
         await env.DB.prepare('UPDATE users SET lifetime_spend = lifetime_spend + ? WHERE id = ?')
