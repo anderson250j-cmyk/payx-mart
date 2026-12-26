@@ -4190,9 +4190,10 @@
       return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#241342] text-[#DDD6FE]">${escAdmAttr(s)}</span>`;
     }
 
-    function copyOrderTrxId(id) {
+    function copyOrderTrxId(id, label = '') {
+      const msg = label ? `📋 ${label} কপি হয়েছে: ${id}` : `📋 কপি হয়েছে: ${id}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(id).then(() => admToast(`📋 কপি হয়েছে: ${id}`)).catch(() => admToast(id));
+        navigator.clipboard.writeText(id).then(() => admToast(msg)).catch(() => admToast(id));
       } else {
         admToast(id);
       }
@@ -4260,19 +4261,33 @@
 
       const buildReceiverHtml = (o) => {
         const a = splitOrderAddress(o);
+        const safeName = escAdmAttr(o.customerName);
+        const safePhone = escAdmAttr(o.deliveryPhone);
         return `
           <div class="space-y-1 text-[11px] leading-snug">
             <div class="flex items-start gap-2 min-w-0">
               ${icoUser}
-              <span class="min-w-0 break-words"><span class="text-[#9C8FB8]">Name:</span> <strong class="text-white">${escAdmAttr(o.customerName)}</strong></span>
+              <span class="min-w-0 break-words">
+                <span class="font-normal text-[#8E80AB]">Name:</span>
+                <button type="button" onclick="copyOrderTrxId('${safeName}', 'Name')" title="ক্লিক করে নাম কপি করুন" class="font-extrabold text-white hover:text-[#D8B4FE] text-left cursor-pointer transition underline-offset-2 hover:underline">${safeName}</button>
+              </span>
             </div>
             <div class="flex items-start gap-2">
               ${icoPhone}
-              <span class="font-mono text-[#E2D9F3]"><span class="font-sans text-[#9C8FB8]">Phone:</span> ${escAdmAttr(o.deliveryPhone)}</span>
+              <span>
+                <span class="font-normal text-[#8E80AB]">Phone:</span>
+                <button type="button" onclick="copyOrderTrxId('${safePhone}', 'Phone')" title="ক্লিক করে নম্বর কপি করুন" class="font-mono font-extrabold text-white hover:text-[#D8B4FE] cursor-pointer transition underline-offset-2 hover:underline">${safePhone}</button>
+              </span>
             </div>
             <div class="flex items-start gap-2 min-w-0">
               ${icoPin}
-              <span class="min-w-0 break-words text-[#E2D9F3]"><span class="text-[#9C8FB8]">Address:</span> ${escAdmAttr(a.street)} <span class="text-[#7E6FA3]">•</span> <span class="text-[#9C8FB8]">Thana:</span> ${escAdmAttr(a.thana)} <span class="text-[#7E6FA3]">•</span> <span class="text-[#9C8FB8]">City:</span> ${escAdmAttr(a.city)}</span>
+              <span class="min-w-0 break-words">
+                <span class="font-normal text-[#8E80AB]">Address:</span> <strong class="font-bold text-white">${escAdmAttr(a.street)}</strong>
+                <span class="text-[#5C4F7A] mx-1">•</span>
+                <span class="font-normal text-[#8E80AB]">Thana:</span> <strong class="font-bold text-white">${escAdmAttr(a.thana)}</strong>
+                <span class="text-[#5C4F7A] mx-1">•</span>
+                <span class="font-normal text-[#8E80AB]">City:</span> <strong class="font-bold text-white">${escAdmAttr(a.city)}</strong>
+              </span>
             </div>
           </div>
         `;
@@ -4310,11 +4325,11 @@
                   ${icoBag}
                   <div class="min-w-0 space-y-0.5">${primaryItems}</div>
                 </div>
-                <div class="flex items-center gap-2 text-[#B4A7C7] text-[10.5px]">
+                <div class="flex items-center gap-2 text-[10.5px]">
                   ${icoHash}
-                  <span>Items Qty: <strong class="text-[#EDE9FE]">${totalQty}</strong></span>
+                  <span><span class="font-normal text-[#8E80AB]">Items Qty:</span> <strong class="font-extrabold text-white">${totalQty}</strong></span>
                 </div>
-                ${o.lastNote ? `<div class="text-[10px] text-[#9C8FB8] pl-5 truncate" title="${escAdmAttr(o.lastNote)}">Note: ${escAdmAttr(o.lastNote)}</div>` : ''}
+                ${o.lastNote ? `<div class="text-[10px] pl-5 truncate" title="${escAdmAttr(o.lastNote)}"><span class="font-normal text-[#8E80AB]">Note:</span> <strong class="font-bold text-white">${escAdmAttr(o.lastNote)}</strong></div>` : ''}
               </div>
             </td>
             <td class="px-4 py-3 w-[26%]">
