@@ -198,6 +198,76 @@
     .mob-acc-arrow {
       transition: transform 0.16s ease;
     }
+    /* In-App Interactive User Location Map (Leaflet + OpenStreetMap) */
+    #user-leaflet-map {
+      width: 100%;
+      height: 360px;
+      background: #140B26;
+      z-index: 1;
+    }
+    @media (max-width: 640px) {
+      #user-leaflet-map {
+        height: 310px;
+      }
+    }
+    #user-leaflet-map .leaflet-tile-pane {
+      filter: brightness(0.9) contrast(1.06) saturate(0.9);
+    }
+    #user-leaflet-map .leaflet-control-zoom a {
+      background: #160B2B !important;
+      color: #F5F3FF !important;
+      border-color: rgba(168, 85, 247, 0.45) !important;
+    }
+    #user-leaflet-map .leaflet-control-zoom a:hover {
+      background: #28154C !important;
+    }
+    #user-leaflet-map .leaflet-popup-content-wrapper {
+      background: #170C2E !important;
+      color: #F5F3FF !important;
+      border: 1.5px solid rgba(168, 85, 247, 0.55) !important;
+      border-radius: 16px !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72) !important;
+    }
+    #user-leaflet-map .leaflet-popup-tip {
+      background: #170C2E !important;
+      border: 1px solid rgba(168, 85, 247, 0.45) !important;
+    }
+    #user-leaflet-map .leaflet-popup-close-button {
+      color: #C4B5FD !important;
+      font-size: 18px !important;
+      top: 6px !important;
+      right: 8px !important;
+    }
+    #user-leaflet-map .leaflet-tooltip {
+      background: #140A26 !important;
+      color: #F5F3FF !important;
+      border: 1px solid rgba(168, 85, 247, 0.55) !important;
+      border-radius: 10px !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6) !important;
+      padding: 4px 8px !important;
+    }
+    #user-leaflet-map .leaflet-tooltip-top::before {
+      border-top-color: #140A26 !important;
+    }
+    .px-map-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      color: #FFFFFF;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.28), 0 4px 12px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+    }
+    .px-map-dot.approx {
+      box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.28), 0 4px 12px rgba(0, 0, 0, 0.65);
+    }
     .mob-acc-arrow.open {
       transform: rotate(90deg);
       color: #FFFFFF;
@@ -1513,6 +1583,57 @@
     </div>
   </div>
 
+  <!-- 7. IN-APP INTERACTIVE USER LOCATION MAP MODAL (No external redirect) -->
+  <div id="modal-user-map" class="fixed inset-0 z-50 bg-black/84 hidden flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) closeUserMapModal();">
+    <div class="px-card max-w-3xl w-full max-h-[92dvh] overflow-y-auto rounded-3xl p-4 sm:p-5 space-y-3 border border-[#A855F7]/45">
+      <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-[#A855F7]/20">
+        <div class="min-w-0">
+          <div class="flex items-center flex-wrap gap-2">
+            <h4 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-1.5">
+              <span>📍</span> <span id="umap-user-name">ইউজার লোকেশন ম্যাপ</span>
+            </h4>
+            <span id="umap-type-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#0F2A1F] text-[#86EFAC] border border-[#22C55E]/40">Exact GPS</span>
+          </div>
+          <p id="umap-subtitle" class="text-[11px] text-[#B4A7C7] mt-0.5 truncate">ম্যাপের ডটে ক্লিক করে বিস্তারিত ঠিকানা ও তারিখ দেখুন</p>
+        </div>
+        <button type="button" onclick="closeUserMapModal()" class="w-8 h-8 rounded-full bg-[#1C1034] border border-[#A855F7]/30 text-[#C4B5FD] hover:text-white flex items-center justify-center shrink-0">✕</button>
+      </div>
+
+      <div class="relative rounded-2xl overflow-hidden border border-[#A855F7]/35 bg-[#140B26]">
+        <div id="user-leaflet-map"></div>
+        <div id="umap-loading" class="hidden absolute inset-0 bg-[#140B26]/90 flex items-center justify-center z-10 text-xs font-bold text-[#C4B5FD]">
+          ⏳ ম্যাপ লোড হচ্ছে...
+        </div>
+      </div>
+
+      <!-- Legend + Info Footer (matches reference map view) -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1 text-[11px]">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[#DDD6FE]">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-[#16A34A] border border-white inline-block"></span>
+            <span>অ্যাকাউন্ট খোলার স্থান (Exact GPS)</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-[#D97706] border border-white inline-block"></span>
+            <span>আনুমানিক লোকেশন (Approx IP)</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="copyCurrentMapCoords()" class="px-3 py-1.5 rounded-xl bg-[#241342] hover:bg-[#331B5E] border border-[#A855F7]/40 text-[#EDE9FE] text-[10.5px] font-bold transition">
+            📋 কো-অর্ডিনেট কপি
+          </button>
+          <button type="button" onclick="recenterUserMap()" class="px-3 py-1.5 rounded-xl bg-[#180E2E] hover:bg-[#241342] border border-[#A855F7]/30 text-[#C4B5FD] text-[10.5px] font-bold transition">
+            ⌖ সেন্টার
+          </button>
+        </div>
+      </div>
+
+      <p class="text-[10.5px] text-[#9C8FB8] text-center bg-[#120822] border border-[#A855F7]/18 rounded-xl px-3 py-1.5">
+        💡 ম্যাপের ডটে (পয়েন্ট) ক্লিক করলে আইডি খোলার তারিখ, সময় ও বিস্তারিত ঠিকানা পপআপে দেখা যাবে।
+      </p>
+    </div>
+  </div>
+
   <!-- FLOATING TOAST -->
   <div id="adm-toast" class="fixed top-4 right-4 z-50 opacity-0 pointer-events-none transition-opacity duration-200 max-w-sm">
     <div class="bg-[#140A29] text-[#F5F3FF] border border-[#A855F7]/60 px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5">
@@ -2342,13 +2463,13 @@
       const locCell = (u) => {
         const hasCoords = u.locationLat !== null && u.locationLat !== undefined && u.locationLng !== null && u.locationLng !== undefined;
         if (!hasCoords) return `<span class="text-[10.5px] text-[#7E6FA3]">পাওয়া যায়নি</span>`;
-        const mapUrl = `https://www.google.com/maps?q=${encodeURIComponent(u.locationLat)},${encodeURIComponent(u.locationLng)}`;
+        const isApprox = /approx\s*ip/i.test(String(u.locationAddress || ''));
         const addr = u.locationAddress ? escHtml(u.locationAddress) : `${u.locationLat.toFixed(5)}, ${u.locationLng.toFixed(5)}`;
         return `<div class="max-w-[190px] space-y-1">
           <div class="text-[10.5px] text-[#DDD6FE] truncate" title="${addr}">${addr}</div>
-          <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#241342] hover:bg-[#331B5C] border border-[#A855F7]/40 text-[#E9D5FF] text-[10px] font-bold transition">
-            <span>📍</span><span>Google Map</span>
-          </a>
+          <button type="button" onclick="openUserMapModal('${escHtml(u.phone)}')" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-[#241342] hover:bg-[#331B5C] border ${isApprox ? 'border-[#F59E0B]/45 text-[#FDE68A]' : 'border-[#22C55E]/45 text-[#BBF7D0]'} text-[10px] font-bold transition">
+            <span class="w-2 h-2 rounded-full ${isApprox ? 'bg-[#F59E0B]' : 'bg-[#22C55E]'} inline-block"></span><span>ম্যাপ দেখুন</span>
+          </button>
         </div>`;
       };
 
@@ -2409,7 +2530,7 @@
       if (mobList) {
         mobList.innerHTML = users.map((u, idx) => {
           const hasCoords = u.locationLat !== null && u.locationLat !== undefined && u.locationLng !== null && u.locationLng !== undefined;
-          const mapUrl = hasCoords ? `https://www.google.com/maps?q=${encodeURIComponent(u.locationLat)},${encodeURIComponent(u.locationLng)}` : '';
+          const isApprox = /approx\s*ip/i.test(String(u.locationAddress || ''));
           const locAddr = hasCoords ? escHtml(u.locationAddress || `${u.locationLat.toFixed(5)}, ${u.locationLng.toFixed(5)}`) : '';
           return `
           <div class="px-card rounded-2xl overflow-hidden">
@@ -2445,7 +2566,7 @@
               <div class="rounded-xl bg-[#150C28] border border-[#A855F7]/25 px-2.5 py-2 text-[11px] space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[#C4B5FD] font-semibold text-[10px]">📍 লোকেশন ঠিকানা</span>
-                  ${hasCoords ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-lg bg-[#2A1550] border border-[#A855F7]/45 text-[#E9D5FF] text-[10px] font-bold shrink-0">Google Map ↗</a>` : `<span class="text-[9.5px] text-[#7E6FA3]">শেয়ার করেননি</span>`}
+                  ${hasCoords ? `<button type="button" onclick="openUserMapModal('${escHtml(u.phone)}')" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-[#2A1550] border ${isApprox ? 'border-[#F59E0B]/50 text-[#FDE68A]' : 'border-[#22C55E]/50 text-[#BBF7D0]'} text-[10px] font-bold shrink-0"><span class="w-2 h-2 rounded-full ${isApprox ? 'bg-[#F59E0B]' : 'bg-[#22C55E]'} inline-block"></span><span>ম্যাপ দেখুন</span></button>` : `<span class="text-[9.5px] text-[#7E6FA3]">শেয়ার করেননি</span>`}
                 </div>
                 ${hasCoords ? `<div class="text-[10.5px] text-[#EDE9FE] leading-snug break-words">${locAddr}</div>` : ''}
               </div>
@@ -3709,6 +3830,171 @@
       } else {
         admToast(res?.message || 'ডিসকাউন্ট সরানো যায়নি');
       }
+    }
+
+    // ==================== IN-APP INTERACTIVE USER LOCATION MAP (LEAFLET) ====================
+    let userMapInstance = null;
+    let userMapMarker = null;
+    let userMapActiveCoords = null;
+    let leafletLoadPromise = null;
+
+    function loadLeafletAssets() {
+      if (window.L && typeof window.L.map === 'function') return Promise.resolve();
+      if (leafletLoadPromise) return leafletLoadPromise;
+      leafletLoadPromise = new Promise((resolve, reject) => {
+        if (!document.getElementById('leaflet-css-cdn')) {
+          const link = document.createElement('link');
+          link.id = 'leaflet-css-cdn';
+          link.rel = 'stylesheet';
+          link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+          document.head.appendChild(link);
+        }
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = () => {
+          leafletLoadPromise = null;
+          reject(new Error('Leaflet লোড করা যায়নি। ইন্টারনেট সংযোগ চেক করুন।'));
+        };
+        document.head.appendChild(script);
+      });
+      return leafletLoadPromise;
+    }
+
+    function fmtMapDateTime(raw) {
+      if (!raw) return 'অজানা তারিখ';
+      const normalized = String(raw).includes('T') ? String(raw) : String(raw).replace(' ', 'T') + 'Z';
+      const d = new Date(normalized);
+      if (isNaN(d.getTime())) return String(raw);
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ', ' +
+        d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+    }
+
+    async function openUserMapModal(phone) {
+      const u = (adminState.users || []).find(item => String(item.phone) === String(phone));
+      if (!u || u.locationLat === null || u.locationLat === undefined || u.locationLng === null || u.locationLng === undefined) {
+        admToast('এই ইউজারের লোকেশন পাওয়া যায়নি।');
+        return;
+      }
+
+      const lat = Number(u.locationLat);
+      const lng = Number(u.locationLng);
+      const isApprox = /approx\s*ip/i.test(String(u.locationAddress || ''));
+      const createdStr = fmtMapDateTime(u.createdAt);
+      const updatedStr = u.locationUpdatedAt ? fmtMapDateTime(u.locationUpdatedAt) : createdStr;
+      const addrText = u.locationAddress || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+      userMapActiveCoords = { lat, lng };
+
+      const modal = document.getElementById('modal-user-map');
+      const loadingEl = document.getElementById('umap-loading');
+      const nameEl = document.getElementById('umap-user-name');
+      const subEl = document.getElementById('umap-subtitle');
+      const badgeEl = document.getElementById('umap-type-badge');
+      if (nameEl) nameEl.innerText = `${u.name || 'User'} — লোকেশন ম্যাপ`;
+      if (subEl) subEl.innerText = `আইডি খোলা হয়েছে: ${createdStr} • ${u.email || u.phone}`;
+      if (badgeEl) {
+        badgeEl.innerText = isApprox ? 'Approx IP' : 'Exact GPS';
+        badgeEl.className = isApprox
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#2F2108] text-[#FCD34D] border border-[#F59E0B]/40'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#0F2A1F] text-[#86EFAC] border border-[#22C55E]/40';
+      }
+
+      if (modal) modal.classList.remove('hidden');
+      if (loadingEl) loadingEl.classList.remove('hidden');
+
+      try {
+        await loadLeafletAssets();
+      } catch (err) {
+        if (loadingEl) {
+          loadingEl.innerText = err.message || 'ম্যাপ লোড ব্যর্থ হয়েছে';
+        }
+        return;
+      }
+
+      if (loadingEl) loadingEl.classList.add('hidden');
+      const mapEl = document.getElementById('user-leaflet-map');
+      if (!mapEl) return;
+
+      const zoomLevel = isApprox ? 12 : 15;
+      if (!userMapInstance) {
+        userMapInstance = L.map(mapEl, { zoomControl: true, attributionControl: true }).setView([lat, lng], zoomLevel);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(userMapInstance);
+      } else {
+        userMapInstance.setView([lat, lng], zoomLevel);
+      }
+
+      if (userMapMarker) {
+        userMapInstance.removeLayer(userMapMarker);
+        userMapMarker = null;
+      }
+
+      const dotColor = isApprox ? '#D97706' : '#16A34A';
+      const dotLetter = isApprox ? 'P' : 'S';
+      const dotIcon = L.divIcon({
+        className: '',
+        html: `<div class="px-map-dot ${isApprox ? 'approx' : ''}" style="background:${dotColor};">${dotLetter}</div>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11],
+        popupAnchor: [0, -14]
+      });
+
+      const popupHtml = `
+        <div style="min-width:210px;max-width:255px;font-family:inherit;line-height:1.45;">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
+            <span style="width:9px;height:9px;border-radius:50%;background:${dotColor};display:inline-block;"></span>
+            <strong style="color:${isApprox ? '#FCD34D' : '#86EFAC'};font-size:12px;">অ্যাকাউন্ট খোলা হয়েছে</strong>
+            <span style="font-size:9px;padding:1px 6px;border-radius:999px;background:rgba(168,85,247,0.22);color:#E9D5FF;font-weight:700;">${isApprox ? 'Approx IP' : 'Exact GPS'}</span>
+          </div>
+          <div style="font-size:11px;color:#E2E8F0;font-weight:700;margin-bottom:2px;">${escHtml(u.name || '')}</div>
+          <div style="font-size:10.5px;color:#CBD5E1;margin-bottom:6px;">
+            📅 তারিখ: <strong>${escHtml(createdStr)}</strong><br>
+            🕒 লোকেশন সেভ: ${escHtml(updatedStr)}
+          </div>
+          <div style="font-size:10.5px;color:#F5F3FF;background:rgba(255,255,255,0.06);border:1px solid rgba(168,85,247,0.28);border-radius:10px;padding:6px 8px;margin-bottom:5px;word-break:break-word;">
+            📍 ${escHtml(addrText)}
+          </div>
+          <div style="font-size:10px;color:#A78BFA;font-family:monospace;">
+            ${lat.toFixed(6)}, ${lng.toFixed(6)}
+          </div>
+        </div>
+      `;
+
+      userMapMarker = L.marker([lat, lng], { icon: dotIcon }).addTo(userMapInstance);
+      userMapMarker.bindTooltip(`আইডি খোলা হয়েছে • ${escHtml(createdStr)}`, { direction: 'top', offset: [0, -10] });
+      userMapMarker.bindPopup(popupHtml, { maxWidth: 270 });
+
+      // Ensure tiles render crisply after modal becomes visible
+      setTimeout(() => {
+        if (userMapInstance) {
+          userMapInstance.invalidateSize();
+          userMapInstance.setView([lat, lng], zoomLevel);
+        }
+      }, 120);
+    }
+
+    function recenterUserMap() {
+      if (userMapInstance && userMapActiveCoords) {
+        userMapInstance.setView([userMapActiveCoords.lat, userMapActiveCoords.lng], userMapInstance.getZoom());
+      }
+    }
+
+    function copyCurrentMapCoords() {
+      if (!userMapActiveCoords) return;
+      const text = `${userMapActiveCoords.lat.toFixed(6)}, ${userMapActiveCoords.lng.toFixed(6)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => admToast(`📋 কপি হয়েছে: ${text}`)).catch(() => admToast(text));
+      } else {
+        admToast(text);
+      }
+    }
+
+    function closeUserMapModal() {
+      const modal = document.getElementById('modal-user-map');
+      if (modal) modal.classList.add('hidden');
     }
 
     // Startup check: always verify real HttpOnly session cookie with Cloudflare server
