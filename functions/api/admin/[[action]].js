@@ -921,7 +921,7 @@ export async function onRequest(context) {
       // Recover VIP discount & clean product info from title if legacy row JSON was truncated
       let discAmt = Number(meta.discountAmount || 0);
       if (!discAmt && t.title) {
-        const vm = String(t.title).match(/VIP[^0-9]*-\s*৳\s*([0-9]+(?:\.[0-9]+)?)/i);
+        const vm = String(t.title).match(/VIP[^\]]*?-\s*৳\s*([0-9]+(?:\.[0-9]+)?)/i);
         if (vm) discAmt = parseFloat(vm[1]) || 0;
       }
       const amtNum = Number(t.amount || 0);
