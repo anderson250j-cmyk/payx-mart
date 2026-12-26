@@ -4199,6 +4199,15 @@
       }
     }
 
+    function toggleShopOrderDrawer(scope, idx) {
+      const dr = document.getElementById(`so-drawer-${scope}-${idx}`);
+      const ar = document.getElementById(`so-arrow-${scope}-${idx}`);
+      if (!dr) return;
+      const isHidden = dr.classList.contains('hidden');
+      dr.classList.toggle('hidden', !isHidden);
+      if (ar) ar.style.transform = isHidden ? 'rotate(90deg)' : 'rotate(0deg)';
+    }
+
     function renderAdminShopOrders() {
       const container = document.getElementById('admin-shop-orders-container');
       if (!container) return;
@@ -4207,14 +4216,14 @@
         : adminShopOrders.filter(o => o.status === currentShopOrderFilter);
 
       if (list.length === 0) {
-        container.innerHTML = '<div class="px-card rounded-2xl py-10 text-center text-[#9C8FB8] text-xs font-semibold">এই ক্যাটাগরিতে কোনো অর্ডার পাওয়া যায়নি।</div>';
+        container.innerHTML = '<div class="px-card rounded-2xl py-10 text-center text-[#9A8FB2] text-xs font-semibold">এই ক্যাটাগরিতে কোনো অর্ডার পাওয়া যায়নি।</div>';
         return;
       }
 
       const buildSelectCtrl = (o, scope) => {
         const safeId = escAdmAttr(o.id);
         if (o.status === 'Rejected') {
-          return '<span class="text-[11px] font-bold text-[#FB7185]">Cancelled</span>';
+          return '<span class="text-[11px] font-semibold text-[#FDA4AF]">Cancelled</span>';
         }
         const curOpt = o.status === 'Order Pending'
           ? `<option value="Order Pending" selected>Order Pending</option>`
@@ -4223,32 +4232,32 @@
           ? `<option value="Rejected">${o.isCod ? 'Cancel Order' : 'Cancel & Refund'}</option>`
           : '';
         return `
-          <div class="flex items-center gap-1.5">
-            <select id="so-select-${scope}-${safeId}" onchange="onShopOrderSelectChange('${safeId}', '${escAdmAttr(o.status)}', '${scope}')" class="px-input flex-1 min-w-[140px] rounded-xl px-2.5 py-1.5 text-[11px] font-semibold">
+          <div class="inline-flex items-center gap-1.5">
+            <select id="so-select-${scope}-${safeId}" onchange="onShopOrderSelectChange('${safeId}', '${escAdmAttr(o.status)}', '${scope}')" class="bg-[#140B24] border border-[#A855F7]/28 text-[#D8D1E8] rounded-lg px-2 py-1 text-[11px] font-medium outline-none focus:border-[#A855F7]">
               ${curOpt}
-              <option value="Order In Process" ${o.status === 'Order In Process' ? 'selected' : ''}>1. Order In Process</option>
-              <option value="Order In Transit" ${o.status === 'Order In Transit' ? 'selected' : ''}>2. Order In Transit</option>
-              <option value="Assign For Delivery" ${o.status === 'Assign For Delivery' ? 'selected' : ''}>3. Assign For Delivery</option>
+              <option value="Order In Process" ${o.status === 'Order In Process' ? 'selected' : ''}>1. In Process</option>
+              <option value="Order In Transit" ${o.status === 'Order In Transit' ? 'selected' : ''}>2. In Transit</option>
+              <option value="Assign For Delivery" ${o.status === 'Assign For Delivery' ? 'selected' : ''}>3. Assign Delivery</option>
               <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>4. Delivered</option>
               ${cancelOpt}
             </select>
-            <button type="button" id="so-save-btn-${scope}-${safeId}" disabled onclick="openShopStatusConfirmModal('${safeId}', '${scope}')" class="px-3.5 py-1.5 rounded-xl text-[11px] font-extrabold transition shrink-0 bg-[#241342] text-[#7E6FA3] border border-[#A855F7]/20 opacity-60 cursor-not-allowed">
+            <button type="button" id="so-save-btn-${scope}-${safeId}" disabled onclick="openShopStatusConfirmModal('${safeId}', '${scope}')" class="px-3 py-1 rounded-lg text-[11px] font-bold transition shrink-0 bg-[#1B102E] text-[#6E6089] border border-[#A855F7]/18 cursor-not-allowed">
               Save
             </button>
           </div>
         `;
       };
 
-      const oIco = (path) => `<svg class="w-3.5 h-3.5 text-[#A78BFA] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">${path}</svg>`;
-      const icoOrder = oIco('<path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>');
-      const icoClock = oIco('<circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/>');
-      const icoPay = oIco('<rect x="2" y="5" width="20" height="14" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 10h20"/>');
-      const icoBag = oIco('<path stroke-linecap="round" stroke-linejoin="round" d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0"/>');
-      const icoHash = oIco('<path stroke-linecap="round" stroke-linejoin="round" d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/>');
-      const icoUser = oIco('<path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>');
-      const icoPhone = oIco('<path stroke-linecap="round" stroke-linejoin="round" d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>');
-      const icoPin = oIco('<path stroke-linecap="round" stroke-linejoin="round" d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>');
-      const icoCopy = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
+      const softBadge = (status) => {
+        const s = String(status || 'Order Pending');
+        if (s === 'Order Pending') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#2B200B] text-[#E9C46A] border border-[#E9C46A]/28 whitespace-nowrap">Pending</span>';
+        if (s === 'Order In Process') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#0E2233] text-[#8AC4E8] border border-[#8AC4E8]/28 whitespace-nowrap">In Process</span>';
+        if (s === 'Order In Transit') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#221238] text-[#C8B2EB] border border-[#C8B2EB]/28 whitespace-nowrap">In Transit</span>';
+        if (s === 'Assign For Delivery') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#2E1A0E] text-[#EBB080] border border-[#EBB080]/28 whitespace-nowrap">Delivery</span>';
+        if (s === 'Delivered') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#0E241C] text-[#7DD3A8] border border-[#7DD3A8]/28 whitespace-nowrap">Delivered</span>';
+        if (s === 'Rejected') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#2B121D] text-[#E89AAA] border border-[#E89AAA]/28 whitespace-nowrap">Cancelled</span>';
+        return `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1E1330] text-[#CFC6E0] whitespace-nowrap">${escAdmAttr(s)}</span>`;
+      };
 
       const splitOrderAddress = (o) => {
         const parts = o.address ? String(o.address).split(',').map(s => s.trim()).filter(Boolean) : [];
@@ -4259,111 +4268,87 @@
         };
       };
 
-      const buildReceiverHtml = (o) => {
+      const icoCopy = '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
+      const icoChevron = (id) => `<svg id="${id}" class="mob-acc-arrow w-4 h-4 text-[#8E80AB] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>`;
+
+      const buildDrawerDetails = (o) => {
         const a = splitOrderAddress(o);
-        const safeName = escAdmAttr(o.customerName);
-        const safePhone = escAdmAttr(o.deliveryPhone);
+        const totalQty = (o.items || []).reduce((acc, it) => acc + (Number(it.qty) || 1), 0) || 1;
+        const itemsText = o.items && o.items.length
+          ? o.items.map(it => `<span class="px-2 py-0.5 rounded-md bg-[#160D28] border border-[#A855F7]/20 text-[10.5px] text-[#CFC6E0] font-medium">${escAdmAttr(it.name)} ×${Number(it.qty || 1)}</span>`).join('')
+          : `<span class="text-[10.5px] text-[#CFC6E0]">${escAdmAttr(o.title)}</span>`;
         return `
-          <div class="space-y-1 text-[11px] leading-snug">
-            <div class="flex items-start gap-2 min-w-0">
-              ${icoUser}
-              <span class="min-w-0 break-words">
-                <span class="font-normal text-[#8E80AB]">Name:</span>
-                <button type="button" onclick="copyOrderTrxId('${safeName}', 'Name')" title="ক্লিক করে নাম কপি করুন" class="font-extrabold text-white hover:text-[#D8B4FE] text-left cursor-pointer transition underline-offset-2 hover:underline">${safeName}</button>
-              </span>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px] leading-snug">
+            <div class="space-y-1">
+              <div><span class="text-[#7C6F95]">Date:</span> <span class="text-[#D8D1E8] font-medium">${escAdmAttr(fmtMapDateTime(o.createdAt))}</span></div>
+              <div><span class="text-[#7C6F95]">Payment:</span> <span class="text-[#D8D1E8] font-medium">${o.isCod ? 'Cash on Delivery (COD)' : 'Wallet Paid'}</span></div>
+              ${o.discountAmount > 0 ? `<div><span class="text-[#7C6F95]">VIP Discount:</span> <span class="text-[#E9C46A] font-medium">-৳${o.discountAmount}</span></div>` : ''}
             </div>
-            <div class="flex items-start gap-2">
-              ${icoPhone}
-              <span>
-                <span class="font-normal text-[#8E80AB]">Phone:</span>
-                <button type="button" onclick="copyOrderTrxId('${safePhone}', 'Phone')" title="ক্লিক করে নম্বর কপি করুন" class="font-mono font-extrabold text-white hover:text-[#D8B4FE] cursor-pointer transition underline-offset-2 hover:underline">${safePhone}</button>
-              </span>
+            <div class="space-y-1">
+              <div><span class="text-[#7C6F95]">Address:</span> <span class="text-[#D8D1E8] font-medium">${escAdmAttr(a.street)}</span></div>
+              <div><span class="text-[#7C6F95]">Thana:</span> <span class="text-[#D8D1E8] font-medium">${escAdmAttr(a.thana)}</span> <span class="text-[#4F4368] mx-1">•</span> <span class="text-[#7C6F95]">City:</span> <span class="text-[#D8D1E8] font-medium">${escAdmAttr(a.city)}</span></div>
+              ${o.lastNote ? `<div><span class="text-[#7C6F95]">Note:</span> <span class="text-[#CFC6E0]">${escAdmAttr(o.lastNote)}</span></div>` : ''}
             </div>
-            <div class="flex items-start gap-2 min-w-0">
-              ${icoPin}
-              <span class="min-w-0 break-words">
-                <span class="font-normal text-[#8E80AB]">Address:</span> <strong class="font-bold text-white">${escAdmAttr(a.street)}</strong>
-                <span class="text-[#5C4F7A] mx-1">•</span>
-                <span class="font-normal text-[#8E80AB]">Thana:</span> <strong class="font-bold text-white">${escAdmAttr(a.thana)}</strong>
-                <span class="text-[#5C4F7A] mx-1">•</span>
-                <span class="font-normal text-[#8E80AB]">City:</span> <strong class="font-bold text-white">${escAdmAttr(a.city)}</strong>
-              </span>
+            <div class="space-y-1.5">
+              <div><span class="text-[#7C6F95]">Products (Qty: ${totalQty}):</span></div>
+              <div class="flex flex-wrap gap-1">${itemsText}</div>
             </div>
           </div>
         `;
       };
 
-      // DESKTOP: Clean 5-column part-by-part courier layout matching reference screenshot
-      const desktopRows = list.map(o => {
+      // DESKTOP: Clean single-line row + Status & Action flush right + expandable drawer for secondary details
+      const desktopRows = list.map((o, idx) => {
         const safeId = escAdmAttr(o.id);
-        const totalQty = (o.items || []).reduce((acc, it) => acc + (Number(it.qty) || 1), 0) || 1;
-        const primaryItems = o.items && o.items.length
-          ? o.items.map(it => `<div class="text-[11px] text-white font-semibold leading-snug break-words">${escAdmAttr(it.name)} <span class="text-[#C084FC]">×${Number(it.qty || 1)}</span></div>`).join('')
-          : `<div class="text-[11px] text-white font-semibold leading-snug break-words">${escAdmAttr(o.title)}</div>`;
+        const safeName = escAdmAttr(o.customerName);
+        const safePhone = escAdmAttr(o.deliveryPhone);
         return `
-          <tr class="table-row align-top bg-[#0A0412] hover:bg-[#130824] transition-colors">
-            <td class="px-4 py-3 w-[19%]">
-              <div class="space-y-1.5 text-[11px]">
-                <div class="flex items-center gap-2">
-                  ${icoOrder}
-                  <span class="font-mono font-extrabold text-[#C084FC]">${safeId}</span>
-                  <button type="button" onclick="copyOrderTrxId('${safeId}')" title="Copy Order ID" class="text-[#9C8FB8] hover:text-white transition">${icoCopy}</button>
-                </div>
-                <div class="flex items-start gap-2 text-[#B4A7C7] text-[10.5px]">
-                  ${icoClock}
-                  <span>${escAdmAttr(fmtMapDateTime(o.createdAt))}</span>
-                </div>
-                <div class="flex items-center gap-2 text-[10.5px]">
-                  ${icoPay}
-                  <span class="font-bold ${o.isCod ? 'text-[#FCD34D]' : 'text-[#86EFAC]'}">${o.isCod ? 'Cash on Delivery' : 'Wallet Paid'}</span>
-                </div>
+          <tr class="bg-[#0C0615] hover:bg-[#130924] transition-colors">
+            <td class="px-4 py-2.5 whitespace-nowrap">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="toggleShopOrderDrawer('d', ${idx})" class="p-0.5 rounded hover:bg-[#211338] transition" title="বিস্তারিত দেখুন">${icoChevron(`so-arrow-d-${idx}`)}</button>
+                <span class="font-mono text-[11.5px] font-semibold text-[#B9A4DF]">${safeId}</span>
+                <button type="button" onclick="copyOrderTrxId('${safeId}', 'Order ID')" title="Copy ID" class="text-[#7C6F95] hover:text-[#D8D1E8] transition">${icoCopy}</button>
               </div>
             </td>
-            <td class="px-4 py-3 w-[22%]">
-              <div class="space-y-1.5 text-[11px]">
-                <div class="flex items-start gap-2 min-w-0">
-                  ${icoBag}
-                  <div class="min-w-0 space-y-0.5">${primaryItems}</div>
-                </div>
-                <div class="flex items-center gap-2 text-[10.5px]">
-                  ${icoHash}
-                  <span><span class="font-normal text-[#8E80AB]">Items Qty:</span> <strong class="font-extrabold text-white">${totalQty}</strong></span>
-                </div>
-                ${o.lastNote ? `<div class="text-[10px] pl-5 truncate" title="${escAdmAttr(o.lastNote)}"><span class="font-normal text-[#8E80AB]">Note:</span> <strong class="font-bold text-white">${escAdmAttr(o.lastNote)}</strong></div>` : ''}
-              </div>
+            <td class="px-3 py-2.5 max-w-[180px]">
+              <button type="button" onclick="copyOrderTrxId('${safeName}', 'Name')" title="ক্লিক করে নাম কপি করুন" class="text-[11.5px] font-semibold text-[#DDD6EC] hover:text-white truncate block max-w-full text-left cursor-pointer">${safeName}</button>
             </td>
-            <td class="px-4 py-3 w-[26%]">
-              ${buildReceiverHtml(o)}
+            <td class="px-3 py-2.5 whitespace-nowrap">
+              <button type="button" onclick="copyOrderTrxId('${safePhone}', 'Phone')" title="ক্লিক করে নম্বর কপি করুন" class="font-mono text-[11.5px] font-medium text-[#CFC6E0] hover:text-white cursor-pointer">${safePhone}</button>
             </td>
-            <td class="px-4 py-3 w-[11%] whitespace-nowrap">
-              <div class="text-sm font-black text-[#22C55E] tabular-nums">৳${o.amount.toLocaleString('en-IN')}</div>
-              ${o.discountAmount > 0 ? `<div class="text-[10px] text-[#FCD34D] font-bold mt-1">VIP -৳${o.discountAmount}</div>` : ''}
-              <div class="text-[10px] text-[#9C8FB8] mt-1">${o.isCod ? 'COD' : 'Paid'}</div>
+            <td class="px-3 py-2.5 whitespace-nowrap">
+              <span class="text-[12.5px] font-bold text-[#7AD6A8] tabular-nums">৳${o.amount.toLocaleString('en-IN')}</span>
             </td>
-            <td class="px-4 py-3 w-[22%] min-w-[225px]">
-              <div class="space-y-2">
-                <div>${shopStatusBadgeHtml(o.status)}</div>
+            <td class="px-4 py-2.5 whitespace-nowrap text-right">
+              <div class="inline-flex items-center justify-end gap-2">
+                ${softBadge(o.status)}
                 ${buildSelectCtrl(o, 'd')}
               </div>
+            </td>
+          </tr>
+          <tr id="so-drawer-d-${idx}" class="hidden bg-[#08040E]">
+            <td colspan="5" class="px-5 py-3 border-t border-[#A855F7]/12">
+              ${buildDrawerDetails(o)}
             </td>
           </tr>
         `;
       }).join('');
 
       const desktopTable = `
-        <div class="hidden md:block px-card rounded-2xl overflow-hidden border border-[#A855F7]/25">
+        <div class="hidden md:block px-card rounded-2xl overflow-hidden border border-[#A855F7]/22">
           <div class="overflow-x-auto">
-            <table class="w-full table-fixed min-w-[940px] text-left border-collapse">
+            <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-[#160B2B] border-b border-[#A855F7]/22 text-[11px] font-bold text-[#C4B5FD] tracking-wide whitespace-nowrap">
-                  <th class="px-4 py-3 w-[19%]">Order Info</th>
-                  <th class="px-4 py-3 w-[22%]">Product Info</th>
-                  <th class="px-4 py-3 w-[26%]">Receiver Info</th>
-                  <th class="px-4 py-3 w-[11%]">Amount</th>
-                  <th class="px-4 py-3 w-[22%]">Status &amp; Action</th>
+                <tr class="bg-[#140A26] border-b border-[#A855F7]/18 text-[10.5px] font-semibold text-[#9A8FB2] tracking-wide whitespace-nowrap">
+                  <th class="px-4 py-2.5">Order ID</th>
+                  <th class="px-3 py-2.5">Name</th>
+                  <th class="px-3 py-2.5">Phone</th>
+                  <th class="px-3 py-2.5">Amount</th>
+                  <th class="px-4 py-2.5 text-right">Status &amp; Action</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-[#A855F7]/14 bg-[#0A0412]">
+              <tbody class="divide-y divide-[#A855F7]/12">
                 ${desktopRows}
               </tbody>
             </table>
@@ -4371,32 +4356,30 @@
         </div>
       `;
 
-      // MOBILE: Slimmer, compact single-screen cards
+      // MOBILE: Single-line row + clean expandable drawer
       const mobileCards = `
         <div class="md:hidden space-y-2">
-          ${list.map(o => {
+          ${list.map((o, idx) => {
             const safeId = escAdmAttr(o.id);
-            const itemsHtml = o.items && o.items.length
-              ? o.items.map(it => `<span class="px-2 py-0.5 rounded-md bg-[#1A0E33] border border-[#A855F7]/22 text-[10px] text-[#EDE9FE] font-semibold">${escAdmAttr(it.name)} ×${Number(it.qty || 1)}</span>`).join('')
-              : `<span class="text-[10.5px] text-[#DDD6FE]">${escAdmAttr(o.title)}</span>`;
+            const safeName = escAdmAttr(o.customerName);
+            const safePhone = escAdmAttr(o.deliveryPhone);
             return `
-              <div class="px-card rounded-2xl p-2.5 space-y-1.5 border ${o.status === 'Order Pending' ? 'border-[#F59E0B]/35' : o.status === 'Delivered' ? 'border-[#22C55E]/32' : 'border-[#A855F7]/22'}" style="background:#0A0412;">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="font-mono text-[11px] font-extrabold text-[#C084FC]">${safeId}</span>
-                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${o.isCod ? 'bg-[#2F2108] text-[#FCD34D] border border-[#F59E0B]/30' : 'bg-[#0F2A1F] text-[#86EFAC] border border-[#22C55E]/30'}">${o.isCod ? 'COD' : 'Wallet'}</span>
+              <div class="rounded-2xl overflow-hidden border border-[#A855F7]/20 bg-[#0C0615]">
+                <button type="button" onclick="toggleShopOrderDrawer('m', ${idx})" class="w-full px-3 py-2.5 flex items-center gap-2 text-left">
+                  <span class="flex-1 min-w-0 text-[12px] font-semibold text-[#DDD6EC] truncate">${safeName}</span>
+                  <span class="text-[12px] font-bold text-[#7AD6A8] tabular-nums whitespace-nowrap shrink-0">৳${o.amount.toLocaleString('en-IN')}</span>
+                  ${softBadge(o.status)}
+                  ${icoChevron(`so-arrow-m-${idx}`)}
+                </button>
+                <div id="so-drawer-m-${idx}" class="hidden px-3 pb-3 pt-2.5 border-t border-[#A855F7]/14 bg-[#08040E] space-y-2.5">
+                  <div class="flex items-center justify-between gap-2 text-[11px]">
+                    <button type="button" onclick="copyOrderTrxId('${safeId}', 'Order ID')" class="font-mono text-[#B9A4DF] font-semibold inline-flex items-center gap-1">${safeId} ${icoCopy}</button>
+                    <button type="button" onclick="copyOrderTrxId('${safePhone}', 'Phone')" class="font-mono text-[#CFC6E0] font-medium">${safePhone}</button>
                   </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    ${shopStatusBadgeHtml(o.status)}
-                    <span class="text-[13px] font-black text-[#22C55E] tabular-nums">৳${o.amount.toLocaleString('en-IN')}</span>
+                  ${buildDrawerDetails(o)}
+                  <div class="pt-2 border-t border-[#A855F7]/12 flex items-center justify-end">
+                    ${buildSelectCtrl(o, 'm')}
                   </div>
-                </div>
-                <div class="rounded-xl bg-[#120822] border border-[#A855F7]/18 px-2.5 py-1.5">
-                  ${buildReceiverHtml(o, true)}
-                </div>
-                <div class="flex flex-wrap gap-1">${itemsHtml}</div>
-                <div class="pt-1.5 border-t border-[#A855F7]/16">
-                  ${buildSelectCtrl(o, 'm')}
                 </div>
               </div>
             `;
@@ -4415,10 +4398,10 @@
       btn.disabled = !changed;
       if (changed) {
         btn.className = sel.value === 'Rejected'
-          ? 'px-3.5 py-1.5 rounded-xl text-[11px] font-extrabold transition shrink-0 bg-[#7F1D1D] hover:bg-[#991B1B] text-white border border-[#FB7185]/50 cursor-pointer'
-          : 'px-3.5 py-1.5 rounded-xl text-[11px] font-extrabold transition shrink-0 px-btn-purple cursor-pointer';
+          ? 'px-3 py-1 rounded-lg text-[11px] font-bold transition shrink-0 bg-[#7F1D1D] hover:bg-[#991B1B] text-white border border-[#FB7185]/45 cursor-pointer'
+          : 'px-3 py-1 rounded-lg text-[11px] font-bold transition shrink-0 px-btn-purple cursor-pointer';
       } else {
-        btn.className = 'px-3.5 py-1.5 rounded-xl text-[11px] font-extrabold transition shrink-0 bg-[#241342] text-[#7E6FA3] border border-[#A855F7]/20 opacity-60 cursor-not-allowed';
+        btn.className = 'px-3 py-1 rounded-lg text-[11px] font-bold transition shrink-0 bg-[#1B102E] text-[#6E6089] border border-[#A855F7]/18 cursor-not-allowed';
       }
     }
 
