@@ -4286,7 +4286,7 @@
           ? o.items.map(it => `<div class="text-[11px] text-white font-semibold leading-snug break-words">${escAdmAttr(it.name)} <span class="text-[#C084FC]">×${Number(it.qty || 1)}</span></div>`).join('')
           : `<div class="text-[11px] text-white font-semibold leading-snug break-words">${escAdmAttr(o.title)}</div>`;
         return `
-          <tr class="table-row align-top">
+          <tr class="table-row align-top bg-[#0A0412] hover:bg-[#130824] transition-colors">
             <td class="px-4 py-3 w-[19%]">
               <div class="space-y-1.5 text-[11px]">
                 <div class="flex items-center gap-2">
@@ -4348,7 +4348,7 @@
                   <th class="px-4 py-3 w-[22%]">Status &amp; Action</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-[#A855F7]/14">
+              <tbody class="divide-y divide-[#A855F7]/14 bg-[#0A0412]">
                 ${desktopRows}
               </tbody>
             </table>
@@ -4365,7 +4365,7 @@
               ? o.items.map(it => `<span class="px-2 py-0.5 rounded-md bg-[#1A0E33] border border-[#A855F7]/22 text-[10px] text-[#EDE9FE] font-semibold">${escAdmAttr(it.name)} ×${Number(it.qty || 1)}</span>`).join('')
               : `<span class="text-[10.5px] text-[#DDD6FE]">${escAdmAttr(o.title)}</span>`;
             return `
-              <div class="px-card rounded-2xl p-2.5 space-y-1.5 border ${o.status === 'Order Pending' ? 'border-[#F59E0B]/35' : o.status === 'Delivered' ? 'border-[#22C55E]/32' : 'border-[#A855F7]/22'}">
+              <div class="px-card rounded-2xl p-2.5 space-y-1.5 border ${o.status === 'Order Pending' ? 'border-[#F59E0B]/35' : o.status === 'Delivered' ? 'border-[#22C55E]/32' : 'border-[#A855F7]/22'}" style="background:#0A0412;">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 min-w-0">
                     <span class="font-mono text-[11px] font-extrabold text-[#C084FC]">${safeId}</span>
