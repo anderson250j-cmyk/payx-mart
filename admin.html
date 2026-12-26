@@ -1286,31 +1286,31 @@
 
         <!-- SUB-PAGE 1: CUSTOMER'S ORDERS (Clean, Minimal & Safe 3-Click Status Flow) -->
         <div id="shop-subpage-orders" class="space-y-3.5">
-          <!-- Compact KPI Summary -->
-          <div class="grid grid-cols-3 lg:grid-cols-6 gap-2">
-            <div class="px-card rounded-2xl px-3 py-2.5">
-              <p class="text-[10px] text-[#9C8FB8] font-semibold">Total</p>
-              <p id="so-stat-total" class="text-lg font-black text-white tabular-nums leading-tight mt-0.5">0</p>
+          <!-- KPI Summary (Taller, clearer presence) -->
+          <div class="grid grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <div class="px-card rounded-2xl px-3.5 py-4 sm:py-5 flex flex-col justify-center">
+              <p class="text-[11px] sm:text-xs text-[#9C8FB8] font-bold">Total</p>
+              <p id="so-stat-total" class="text-xl sm:text-2xl font-black text-white tabular-nums leading-tight mt-1">0</p>
             </div>
-            <div class="px-card rounded-2xl px-3 py-2.5 border border-[#F59E0B]/30">
-              <p class="text-[10px] text-[#FCD34D] font-semibold">Pending</p>
-              <p id="so-stat-pending" class="text-lg font-black text-[#FBBF24] tabular-nums leading-tight mt-0.5">0</p>
+            <div class="px-card rounded-2xl px-3.5 py-4 sm:py-5 border border-[#F59E0B]/35 flex flex-col justify-center">
+              <p class="text-[11px] sm:text-xs text-[#FCD34D] font-bold">Pending</p>
+              <p id="so-stat-pending" class="text-xl sm:text-2xl font-black text-[#FBBF24] tabular-nums leading-tight mt-1">0</p>
             </div>
-            <div class="px-card rounded-2xl px-3 py-2.5 border border-[#38BDF8]/30">
-              <p class="text-[10px] text-[#7DD3FC] font-semibold">In Process</p>
-              <p id="so-stat-process" class="text-lg font-black text-[#38BDF8] tabular-nums leading-tight mt-0.5">0</p>
+            <div class="px-card rounded-2xl px-3.5 py-4 sm:py-5 border border-[#38BDF8]/35 flex flex-col justify-center">
+              <p class="text-[11px] sm:text-xs text-[#7DD3FC] font-bold">In Process</p>
+              <p id="so-stat-process" class="text-xl sm:text-2xl font-black text-[#38BDF8] tabular-nums leading-tight mt-1">0</p>
             </div>
-            <div class="px-card rounded-2xl px-3 py-2.5 border border-[#A855F7]/35">
-              <p class="text-[10px] text-[#D8B4FE] font-semibold">In Transit</p>
-              <p id="so-stat-transit" class="text-lg font-black text-[#C084FC] tabular-nums leading-tight mt-0.5">0</p>
+            <div class="px-card rounded-2xl px-3.5 py-4 sm:py-5 border border-[#A855F7]/38 flex flex-col justify-center">
+              <p class="text-[11px] sm:text-xs text-[#D8B4FE] font-bold">In Transit</p>
+              <p id="so-stat-transit" class="text-xl sm:text-2xl font-black text-[#C084FC] tabular-nums leading-tight mt-1">0</p>
             </div>
-            <div class="px-card rounded-2xl px-3 py-2.5 border border-[#FB923C]/35">
-              <p class="text-[10px] text-[#FDBA74] font-semibold">Delivery</p>
-              <p id="so-stat-assign" class="text-lg font-black text-[#FB923C] tabular-nums leading-tight mt-0.5">0</p>
+            <div class="px-card rounded-2xl px-3.5 py-4 sm:py-5 border border-[#FB923C]/38 flex flex-col justify-center">
+              <p class="text-[11px] sm:text-xs text-[#FDBA74] font-bold">Delivery</p>
+              <p id="so-stat-assign" class="text-xl sm:text-2xl font-black text-[#FB923C] tabular-nums leading-tight mt-1">0</p>
             </div>
-            <div class="px-card rounded-2xl px-3 py-2.5 border border-[#22C55E]/35">
-              <p class="text-[10px] text-[#86EFAC] font-semibold">Delivered</p>
-              <p id="so-stat-delivered" class="text-lg font-black text-[#22C55E] tabular-nums leading-tight mt-0.5">0</p>
+            <div class="px-card rounded-2xl px-3.5 py-4 sm:py-5 border border-[#22C55E]/38 flex flex-col justify-center">
+              <p class="text-[11px] sm:text-xs text-[#86EFAC] font-bold">Delivered</p>
+              <p id="so-stat-delivered" class="text-xl sm:text-2xl font-black text-[#22C55E] tabular-nums leading-tight mt-1">0</p>
             </div>
           </div>
 
@@ -4223,7 +4223,7 @@
           : '';
         return `
           <div class="flex items-center gap-1.5">
-            <select id="so-select-${scope}-${safeId}" onchange="onShopOrderSelectChange('${safeId}', '${escAdmAttr(o.status)}', '${scope}')" class="px-input flex-1 min-w-[140px] rounded-xl px-2.5 py-2 text-[11px] font-semibold">
+            <select id="so-select-${scope}-${safeId}" onchange="onShopOrderSelectChange('${safeId}', '${escAdmAttr(o.status)}', '${scope}')" class="px-input flex-1 min-w-[140px] rounded-xl px-2.5 py-1.5 text-[11px] font-semibold">
               ${curOpt}
               <option value="Order In Process" ${o.status === 'Order In Process' ? 'selected' : ''}>1. Order In Process</option>
               <option value="Order In Transit" ${o.status === 'Order In Transit' ? 'selected' : ''}>2. Order In Transit</option>
@@ -4231,45 +4231,45 @@
               <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>4. Delivered</option>
               ${cancelOpt}
             </select>
-            <button type="button" id="so-save-btn-${scope}-${safeId}" disabled onclick="openShopStatusConfirmModal('${safeId}', '${scope}')" class="px-3.5 py-2 rounded-xl text-[11px] font-extrabold transition shrink-0 bg-[#241342] text-[#7E6FA3] border border-[#A855F7]/20 opacity-60 cursor-not-allowed">
+            <button type="button" id="so-save-btn-${scope}-${safeId}" disabled onclick="openShopStatusConfirmModal('${safeId}', '${scope}')" class="px-3.5 py-1.5 rounded-xl text-[11px] font-extrabold transition shrink-0 bg-[#241342] text-[#7E6FA3] border border-[#A855F7]/20 opacity-60 cursor-not-allowed">
               Save
             </button>
           </div>
         `;
       };
 
-      // DESKTOP: Full-width structured courier-style table (matches 3rd reference screenshot!)
+      // DESKTOP: Slim, compact structured courier-style table
       const desktopRows = list.map(o => {
         const safeId = escAdmAttr(o.id);
         const itemsText = o.items && o.items.length
-          ? o.items.map(it => `<div class="text-[11px] text-[#EDE9FE] font-semibold leading-snug">• ${escAdmAttr(it.name)} <span class="text-[#C084FC]">×${Number(it.qty || 1)}</span></div>`).join('')
-          : `<div class="text-[11px] text-[#EDE9FE]">${escAdmAttr(o.title)}</div>`;
+          ? o.items.map(it => `<div class="text-[10.5px] text-[#EDE9FE] font-semibold leading-tight">• ${escAdmAttr(it.name)} <span class="text-[#C084FC]">×${Number(it.qty || 1)}</span></div>`).join('')
+          : `<div class="text-[10.5px] text-[#EDE9FE]">${escAdmAttr(o.title)}</div>`;
         return `
-          <tr class="table-row align-top">
-            <td class="px-4 py-3.5 whitespace-nowrap">
+          <tr class="table-row align-middle">
+            <td class="px-3.5 py-2 whitespace-nowrap">
               <div class="flex items-center gap-1.5">
-                <span class="font-mono text-xs font-extrabold text-[#C084FC]">${safeId}</span>
-                <button type="button" onclick="copyOrderTrxId('${safeId}')" title="কপি করুন" class="text-[#9C8FB8] hover:text-white text-[11px]">⧉</button>
+                <span class="font-mono text-[11.5px] font-extrabold text-[#C084FC]">${safeId}</span>
+                <button type="button" onclick="copyOrderTrxId('${safeId}')" title="কপি করুন" class="text-[#9C8FB8] hover:text-white text-[10.5px]">⧉</button>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${o.isCod ? 'bg-[#2F2108] text-[#FCD34D] border border-[#F59E0B]/30' : 'bg-[#0F2A1F] text-[#86EFAC] border border-[#22C55E]/30'}">${o.isCod ? 'COD' : 'Wallet'}</span>
               </div>
-              <div class="text-[10.5px] text-[#9C8FB8] mt-1">🕒 ${escAdmAttr(fmtMapDateTime(o.createdAt))}</div>
-              <div class="mt-1">
-                <span class="px-1.5 py-0.5 rounded-md text-[9.5px] font-bold ${o.isCod ? 'bg-[#2F2108] text-[#FCD34D] border border-[#F59E0B]/30' : 'bg-[#0F2A1F] text-[#86EFAC] border border-[#22C55E]/30'}">${o.isCod ? 'COD' : 'Wallet Paid'}</span>
+              <div class="text-[10px] text-[#9C8FB8] mt-0.5">${escAdmAttr(fmtMapDateTime(o.createdAt))}</div>
+            </td>
+            <td class="px-3.5 py-2 max-w-[260px]">
+              <div class="flex items-center gap-2 text-[11px] leading-tight">
+                <strong class="text-white truncate">${escAdmAttr(o.customerName)}</strong>
+                <span class="font-mono text-[#DDD6FE] text-[10px] shrink-0">${escAdmAttr(o.deliveryPhone)}</span>
               </div>
+              ${o.address ? `<div class="text-[10px] text-[#A89BBF] mt-0.5 truncate" title="${escAdmAttr(o.address)}">${escAdmAttr(o.address)}</div>` : ''}
             </td>
-            <td class="px-4 py-3.5 max-w-[260px]">
-              <div class="text-xs font-bold text-white leading-snug">👤 ${escAdmAttr(o.customerName)}</div>
-              <div class="text-[11px] font-mono text-[#DDD6FE] mt-1">📞 ${escAdmAttr(o.deliveryPhone)}</div>
-              ${o.address ? `<div class="text-[10.5px] text-[#A89BBF] mt-1 leading-snug break-words">📍 ${escAdmAttr(o.address)}</div>` : ''}
-            </td>
-            <td class="px-4 py-3.5 max-w-[220px] space-y-0.5">
+            <td class="px-3.5 py-2 max-w-[220px] space-y-0.5">
               ${itemsText}
-              ${o.lastNote ? `<div class="text-[10px] text-[#9C8FB8] mt-1 italic">Note: ${escAdmAttr(o.lastNote)}</div>` : ''}
+              ${o.lastNote ? `<div class="text-[9.5px] text-[#9C8FB8] truncate">Note: ${escAdmAttr(o.lastNote)}</div>` : ''}
             </td>
-            <td class="px-4 py-3.5 whitespace-nowrap">
-              <div class="text-sm font-black text-[#22C55E] tabular-nums">৳${o.amount.toLocaleString('en-IN')}</div>
-              ${o.discountAmount > 0 ? `<div class="text-[9.5px] text-[#FCD34D] font-bold mt-0.5">VIP -৳${o.discountAmount}</div>` : ''}
+            <td class="px-3.5 py-2 whitespace-nowrap">
+              <div class="text-[13px] font-black text-[#22C55E] tabular-nums">৳${o.amount.toLocaleString('en-IN')}</div>
+              ${o.discountAmount > 0 ? `<div class="text-[9px] text-[#FCD34D] font-bold">VIP -৳${o.discountAmount}</div>` : ''}
             </td>
-            <td class="px-4 py-3.5 min-w-[250px] space-y-2">
+            <td class="px-3.5 py-2 min-w-[250px] space-y-1">
               <div>${shopStatusBadgeHtml(o.status)}</div>
               ${buildSelectCtrl(o, 'd')}
             </td>
@@ -4282,12 +4282,12 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-[#160B2B] border-b border-[#A855F7]/22 text-[11px] font-bold text-[#C4B5FD] uppercase tracking-wide">
-                  <th class="px-4 py-3">Order Info</th>
-                  <th class="px-4 py-3">Receiver Info</th>
-                  <th class="px-4 py-3">Product Info</th>
-                  <th class="px-4 py-3">Amount</th>
-                  <th class="px-4 py-3">Status &amp; Action</th>
+                <tr class="bg-[#160B2B] border-b border-[#A855F7]/22 text-[10.5px] font-bold text-[#C4B5FD] uppercase tracking-wide">
+                  <th class="px-3.5 py-2">Order Info</th>
+                  <th class="px-3.5 py-2">Receiver Info</th>
+                  <th class="px-3.5 py-2">Product Info</th>
+                  <th class="px-3.5 py-2">Amount</th>
+                  <th class="px-3.5 py-2">Status &amp; Action</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-[#A855F7]/12">
@@ -4298,38 +4298,35 @@
         </div>
       `;
 
-      // MOBILE: Compact single-screen cards
+      // MOBILE: Slimmer, compact single-screen cards
       const mobileCards = `
-        <div class="md:hidden space-y-2.5">
+        <div class="md:hidden space-y-2">
           ${list.map(o => {
             const safeId = escAdmAttr(o.id);
             const itemsHtml = o.items && o.items.length
-              ? o.items.map(it => `<span class="px-2 py-0.5 rounded-lg bg-[#1A0E33] border border-[#A855F7]/22 text-[10.5px] text-[#EDE9FE] font-semibold">${escAdmAttr(it.name)} ×${Number(it.qty || 1)}</span>`).join('')
-              : `<span class="text-[11px] text-[#DDD6FE]">${escAdmAttr(o.title)}</span>`;
+              ? o.items.map(it => `<span class="px-2 py-0.5 rounded-md bg-[#1A0E33] border border-[#A855F7]/22 text-[10px] text-[#EDE9FE] font-semibold">${escAdmAttr(it.name)} ×${Number(it.qty || 1)}</span>`).join('')
+              : `<span class="text-[10.5px] text-[#DDD6FE]">${escAdmAttr(o.title)}</span>`;
             return `
-              <div class="px-card rounded-2xl p-3.5 space-y-2.5 border ${o.status === 'Order Pending' ? 'border-[#F59E0B]/35' : o.status === 'Delivered' ? 'border-[#22C55E]/32' : 'border-[#A855F7]/22'}">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                      <span class="font-mono text-xs font-extrabold text-[#C084FC]">${safeId}</span>
-                      <span class="px-1.5 py-0.5 rounded-md text-[9.5px] font-bold ${o.isCod ? 'bg-[#2F2108] text-[#FCD34D] border border-[#F59E0B]/30' : 'bg-[#0F2A1F] text-[#86EFAC] border border-[#22C55E]/30'}">${o.isCod ? 'COD' : 'Wallet'}</span>
-                    </div>
-                    <p class="text-[10px] text-[#9C8FB8] mt-0.5">${escAdmAttr(fmtMapDateTime(o.createdAt))}</p>
+              <div class="px-card rounded-2xl p-2.5 space-y-1.5 border ${o.status === 'Order Pending' ? 'border-[#F59E0B]/35' : o.status === 'Delivered' ? 'border-[#22C55E]/32' : 'border-[#A855F7]/22'}">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="font-mono text-[11px] font-extrabold text-[#C084FC]">${safeId}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${o.isCod ? 'bg-[#2F2108] text-[#FCD34D] border border-[#F59E0B]/30' : 'bg-[#0F2A1F] text-[#86EFAC] border border-[#22C55E]/30'}">${o.isCod ? 'COD' : 'Wallet'}</span>
                   </div>
-                  <div class="text-right shrink-0 space-y-1">
+                  <div class="flex items-center gap-1.5 shrink-0">
                     ${shopStatusBadgeHtml(o.status)}
-                    <div class="text-[14px] font-black text-[#22C55E] tabular-nums">৳${o.amount.toLocaleString('en-IN')}</div>
+                    <span class="text-[13px] font-black text-[#22C55E] tabular-nums">৳${o.amount.toLocaleString('en-IN')}</span>
                   </div>
                 </div>
-                <div class="rounded-xl bg-[#120822] border border-[#A855F7]/18 px-2.5 py-2 text-[11px] space-y-0.5">
+                <div class="rounded-xl bg-[#120822] border border-[#A855F7]/18 px-2.5 py-1.5 text-[10.5px] leading-tight">
                   <div class="flex items-center justify-between gap-2">
                     <strong class="text-white truncate">${escAdmAttr(o.customerName)}</strong>
-                    <span class="font-mono text-[#DDD6FE] text-[10.5px] shrink-0">${escAdmAttr(o.deliveryPhone)}</span>
+                    <span class="font-mono text-[#DDD6FE] text-[10px] shrink-0">${escAdmAttr(o.deliveryPhone)}</span>
                   </div>
-                  ${o.address ? `<p class="text-[#A89BBF] text-[10.5px] break-words">${escAdmAttr(o.address)}</p>` : ''}
+                  ${o.address ? `<p class="text-[#A89BBF] text-[10px] truncate mt-0.5">${escAdmAttr(o.address)}</p>` : ''}
                 </div>
-                <div class="flex flex-wrap gap-1.5">${itemsHtml}</div>
-                <div class="pt-2 border-t border-[#A855F7]/16">
+                <div class="flex flex-wrap gap-1">${itemsHtml}</div>
+                <div class="pt-1.5 border-t border-[#A855F7]/16">
                   ${buildSelectCtrl(o, 'm')}
                 </div>
               </div>
@@ -4349,10 +4346,10 @@
       btn.disabled = !changed;
       if (changed) {
         btn.className = sel.value === 'Rejected'
-          ? 'px-3.5 py-2 rounded-xl text-[11px] font-extrabold transition shrink-0 bg-[#7F1D1D] hover:bg-[#991B1B] text-white border border-[#FB7185]/50 cursor-pointer'
-          : 'px-3.5 py-2 rounded-xl text-[11px] font-extrabold transition shrink-0 px-btn-purple cursor-pointer';
+          ? 'px-3.5 py-1.5 rounded-xl text-[11px] font-extrabold transition shrink-0 bg-[#7F1D1D] hover:bg-[#991B1B] text-white border border-[#FB7185]/50 cursor-pointer'
+          : 'px-3.5 py-1.5 rounded-xl text-[11px] font-extrabold transition shrink-0 px-btn-purple cursor-pointer';
       } else {
-        btn.className = 'px-3.5 py-2 rounded-xl text-[11px] font-extrabold transition shrink-0 bg-[#241342] text-[#7E6FA3] border border-[#A855F7]/20 opacity-60 cursor-not-allowed';
+        btn.className = 'px-3.5 py-1.5 rounded-xl text-[11px] font-extrabold transition shrink-0 bg-[#241342] text-[#7E6FA3] border border-[#A855F7]/20 opacity-60 cursor-not-allowed';
       }
     }
 
