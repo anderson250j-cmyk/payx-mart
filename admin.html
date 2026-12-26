@@ -4310,12 +4310,17 @@
         `;
       };
 
-      // DESKTOP: Clean single-line row; click Status Pill -> drawer opens with options -> Save appears on change -> Confirm popup!
+      // DESKTOP: Clean single-line row; drawer row uses exact 5 matching <td> columns so every detail aligns vertically!
       const desktopRows = list.map((o, idx) => {
         const safeId = escAdmAttr(o.id);
         const safeName = escAdmAttr(o.customerName);
         const safePhone = escAdmAttr(o.deliveryPhone);
         const isClosed = o.status === 'Rejected';
+        const a = splitOrderAddress(o);
+        const totalQty = (o.items || []).reduce((acc, it) => acc + (Number(it.qty) || 1), 0) || 1;
+        const itemsText = o.items && o.items.length
+          ? o.items.map(it => `<span class="inline-block px-2 py-0.5 rounded-md bg-[#160D28] border border-[#A855F7]/20 text-[10px] text-[#CFC6E0] font-medium">${escAdmAttr(it.name)} ×${Number(it.qty || 1)}</span>`).join(' ')
+          : `<span class="text-[10px] text-[#CFC6E0]">${escAdmAttr(o.title)}</span>`;
         return `
           <tr class="bg-[#0C0615] hover:bg-[#130924] transition-colors">
             <td class="px-4 py-2.5 whitespace-nowrap">
@@ -4334,7 +4339,7 @@
             <td class="px-3 py-2.5 whitespace-nowrap">
               <span class="text-[12.5px] font-bold text-[#7AD6A8] tabular-nums">৳${o.amount.toLocaleString('en-IN')}</span>
             </td>
-            <td class="px-4 py-2.5 whitespace-nowrap text-left w-[200px]">
+            <td class="px-4 py-2.5 whitespace-nowrap text-left w-[220px]">
               ${isClosed
                 ? softBadge(o.status, false)
                 : `<button type="button" onclick="toggleShopStatusEditor('d', '${safeId}', ${idx})" title="স্ট্যাটাস পরিবর্তন করতে ক্লিক করুন" class="cursor-pointer hover:opacity-90 transition">${softBadge(o.status, true)}</button>`
@@ -4342,8 +4347,8 @@
             </td>
           </tr>
           <tr id="so-status-drawer-d-${idx}" data-status-drawer="d" class="hidden bg-[#110820]">
-            <td colspan="5" class="px-5 py-2.5 border-t border-[#A855F7]/20">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <td colspan="5" class="px-4 py-2.5 border-t border-[#A855F7]/20">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] pl-6">
                 <span class="text-[#9A8FB2] font-medium">স্ট্যাটাস পরিবর্তন করুন (<span class="font-mono text-[#B9A4DF]">${safeId}</span>):</span>
                 <div class="flex items-center gap-2">
                   ${buildSelectCtrl(o, 'd')}
@@ -4352,9 +4357,35 @@
               </div>
             </td>
           </tr>
-          <tr id="so-drawer-d-${idx}" class="hidden bg-[#08040E]">
-            <td colspan="5" class="px-5 py-3 border-t border-[#A855F7]/12">
-              ${buildDrawerDetails(o)}
+          <tr id="so-drawer-d-${idx}" class="hidden bg-[#08040E] text-[10.5px] leading-snug align-top border-t border-[#A855F7]/12">
+            <td class="px-4 py-2.5">
+              <div class="pl-6 space-y-1">
+                <div><span class="text-[#7C6F95]">Date:</span> <span class="text-[#D8D1E8] font-medium">${escAdmAttr(fmtMapDateTime(o.createdAt))}</span></div>
+              </div>
+            </td>
+            <td class="px-3 py-2.5">
+              <div class="space-y-1">
+                <div class="break-words"><span class="text-[#7C6F95]">Address:</span> <span class="text-[#D8D1E8] font-medium">${escAdmAttr(a.street)}</span></div>
+                <div><span class="text-[#7C6F95]">Thana:</span> <span class="text-[#D8D1E8] font-medium">${escAdmAttr(a.thana)}</span> <span class="text-[#4F4368] mx-1">•</span> <span class="text-[#7C6F95]">City:</span> <span class="text-[#D8D1E8] font-medium">${escAdmAttr(a.city)}</span></div>
+              </div>
+            </td>
+            <td class="px-3 py-2.5">
+              <div class="space-y-1">
+                <div><span class="text-[#7C6F95]">Payment:</span> <span class="text-[#D8D1E8] font-medium">${o.isCod ? 'COD' : 'Wallet Paid'}</span></div>
+                ${o.lastNote ? `<div class="break-words"><span class="text-[#7C6F95]">Note:</span> <span class="text-[#CFC6E0]">${escAdmAttr(o.lastNote)}</span></div>` : ''}
+              </div>
+            </td>
+            <td class="px-3 py-2.5 whitespace-nowrap">
+              <div class="space-y-1">
+                ${o.discountAmount > 0 ? `<div><span class="text-[#7C6F95]">VIP:</span> <span class="text-[#E9C46A] font-medium">-৳${o.discountAmount}</span></div>` : `<div><span class="text-[#7C6F95]">Disc:</span> <span class="text-[#9A8FB2]">—</span></div>`}
+                <div><span class="text-[#7C6F95]">Qty:</span> <span class="text-[#D8D1E8] font-medium">${totalQty}</span></div>
+              </div>
+            </td>
+            <td class="px-4 py-2.5 text-left w-[220px]">
+              <div class="space-y-1">
+                <div class="text-[#7C6F95]">Products:</div>
+                <div class="flex flex-wrap gap-1">${itemsText}</div>
+              </div>
             </td>
           </tr>
         `;
@@ -4370,7 +4401,7 @@
                   <th class="px-3 py-2.5">Name</th>
                   <th class="px-3 py-2.5">Phone</th>
                   <th class="px-3 py-2.5">Amount</th>
-                  <th class="px-4 py-2.5 text-left w-[200px]">Status &amp; Action</th>
+                  <th class="px-4 py-2.5 text-left w-[220px]">Status &amp; Action</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-[#A855F7]/12">
