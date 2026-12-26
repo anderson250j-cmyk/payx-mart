@@ -4280,30 +4280,30 @@
               </div>
               <div class="text-[9.5px] text-[#9C8FB8] mt-0.5">${escAdmAttr(fmtMapDateTime(o.createdAt))}</div>
             </td>
-            <td class="px-3 py-2 max-w-[160px]">
+            <td class="px-3 py-2 w-[11%] max-w-[130px]">
               <strong class="text-[11px] text-white leading-tight block truncate" title="${escAdmAttr(o.customerName)}">${escAdmAttr(o.customerName)}</strong>
             </td>
-            <td class="px-3 py-2 whitespace-nowrap">
+            <td class="px-3 py-2 whitespace-nowrap w-[10%]">
               <span class="font-mono text-[10.5px] text-[#DDD6FE]">${escAdmAttr(o.deliveryPhone)}</span>
             </td>
-            <td class="px-3 py-2 max-w-[160px]">
-              <span class="text-[10.5px] text-[#E2D9F3] break-words leading-tight">${escAdmAttr(a.street)}</span>
+            <td class="px-3 py-2 w-[11%] max-w-[170px]">
+              <span class="text-[10.5px] text-[#E2D9F3] break-words leading-tight block">${escAdmAttr(a.street)}</span>
             </td>
-            <td class="px-3 py-2 whitespace-nowrap">
+            <td class="px-3 py-2 whitespace-nowrap w-[8%]">
               <span class="text-[10.5px] text-[#E2D9F3]">${escAdmAttr(a.thana)}</span>
             </td>
-            <td class="px-3 py-2 whitespace-nowrap">
+            <td class="px-3 py-2 whitespace-nowrap w-[7%]">
               <span class="text-[10.5px] text-[#E2D9F3]">${escAdmAttr(a.city)}</span>
             </td>
-            <td class="px-3 py-2 max-w-[180px] space-y-0.5">
+            <td class="px-3 py-2 w-[14%] max-w-[200px] space-y-0.5">
               ${itemsText}
               ${o.lastNote ? `<div class="text-[9.5px] text-[#9C8FB8] truncate">Note: ${escAdmAttr(o.lastNote)}</div>` : ''}
             </td>
-            <td class="px-3 py-2 whitespace-nowrap">
+            <td class="px-3 py-2 whitespace-nowrap w-[7%]">
               <div class="text-[13px] font-black text-[#22C55E] tabular-nums">৳${o.amount.toLocaleString('en-IN')}</div>
               ${o.discountAmount > 0 ? `<div class="text-[9px] text-[#FCD34D] font-bold">VIP -৳${o.discountAmount}</div>` : ''}
             </td>
-            <td class="px-3 py-2 min-w-[235px] space-y-1">
+            <td class="px-3 py-2 w-[19%] min-w-[220px] space-y-1">
               <div>${shopStatusBadgeHtml(o.status)}</div>
               ${buildSelectCtrl(o, 'd')}
             </td>
@@ -4314,18 +4314,18 @@
       const desktopTable = `
         <div class="hidden md:block px-card rounded-2xl overflow-hidden border border-[#A855F7]/25">
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full table-fixed min-w-[1060px] text-left border-collapse">
               <thead>
                 <tr class="bg-[#160B2B] border-b border-[#A855F7]/22 text-[10.5px] font-bold text-[#C4B5FD] uppercase tracking-wide whitespace-nowrap">
-                  <th class="px-3 py-2.5">Order Info</th>
-                  <th class="px-3 py-2.5">Name</th>
-                  <th class="px-3 py-2.5">Phone</th>
-                  <th class="px-3 py-2.5">Address</th>
-                  <th class="px-3 py-2.5">Thana</th>
-                  <th class="px-3 py-2.5">City</th>
-                  <th class="px-3 py-2.5">Product Info</th>
-                  <th class="px-3 py-2.5">Amount</th>
-                  <th class="px-3 py-2.5">Status &amp; Action</th>
+                  <th class="px-3 py-2.5 w-[13%]">Order Info</th>
+                  <th class="px-3 py-2.5 w-[11%]">Name</th>
+                  <th class="px-3 py-2.5 w-[10%]">Phone</th>
+                  <th class="px-3 py-2.5 w-[11%]">Address</th>
+                  <th class="px-3 py-2.5 w-[8%]">Thana</th>
+                  <th class="px-3 py-2.5 w-[7%]">City</th>
+                  <th class="px-3 py-2.5 w-[14%]">Product Info</th>
+                  <th class="px-3 py-2.5 w-[7%]">Amount</th>
+                  <th class="px-3 py-2.5 w-[19%]">Status &amp; Action</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-[#A855F7]/12">
