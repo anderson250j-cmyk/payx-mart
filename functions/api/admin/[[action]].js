@@ -918,13 +918,21 @@ export async function onRequest(context) {
       const meta = safeParseJson(t.api_response) || {};
       const isCod = t.operator === 'Shop-COD' || meta.payMethod === 'COD';
       const normStatus = t.status === 'Pending' ? 'Order Pending' : (t.status === 'Completed' ? 'Delivered' : t.status);
+      const rawAddr = meta.address ? String(meta.address) : '';
+      const addrParts = rawAddr ? rawAddr.split(',').map(s => s.trim()).filter(Boolean) : [];
+      const street = meta.street ? String(meta.street) : (addrParts.length >= 3 ? addrParts.slice(0, -2).join(', ') : (addrParts[0] || ''));
+      const thana = meta.thana ? String(meta.thana) : (addrParts.length >= 3 ? addrParts[addrParts.length - 2] : (addrParts[1] || ''));
+      const city = meta.city ? String(meta.city) : (addrParts.length >= 2 ? addrParts[addrParts.length - 1] : '');
       return {
         id: t.trx_id,
         userId: t.user_id,
         customerName: t.user_name || 'Customer',
         userPhone: t.user_phone || '',
         deliveryPhone: t.target_number || t.user_phone || '',
-        address: meta.address ? String(meta.address) : '',
+        address: rawAddr,
+        street,
+        thana,
+        city,
         payMethod: meta.payMethod ? String(meta.payMethod) : (isCod ? 'COD' : 'Wallet'),
         isCod,
         items: Array.isArray(meta.items) ? meta.items : [],

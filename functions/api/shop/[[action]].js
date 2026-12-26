@@ -125,6 +125,9 @@ export async function onRequest(context) {
       txStatus,
       JSON.stringify({
         address: `${addr}, ${thana}, ${city}`,
+        street: addr,
+        thana,
+        city,
         items: verifiedItems,
         payMethod,
         originalTotal: total,

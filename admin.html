@@ -4238,6 +4238,23 @@
         `;
       };
 
+      const buildReceiverHtml = (o, isMobile = false) => {
+        const parts = o.address ? String(o.address).split(',').map(s => s.trim()).filter(Boolean) : [];
+        const street = o.street || (parts.length >= 3 ? parts.slice(0, -2).join(', ') : (parts[0] || ''));
+        const thana = o.thana || (parts.length >= 3 ? parts[parts.length - 2] : (parts[1] || ''));
+        const city = o.city || (parts.length >= 2 ? parts[parts.length - 1] : '');
+        const lineCls = isMobile ? 'text-[10px] leading-tight' : 'text-[10.5px] leading-tight';
+        const lblCls = 'text-[#A78BFA] font-bold';
+        return `
+          <div class="space-y-0.5 ${lineCls}">
+            <div><span class="${lblCls}">Name:</span> <strong class="text-white">${escAdmAttr(o.customerName)}</strong></div>
+            <div><span class="${lblCls}">Phone:</span> <span class="font-mono text-[#DDD6FE]">${escAdmAttr(o.deliveryPhone)}</span></div>
+            ${street ? `<div class="break-words"><span class="${lblCls}">Address:</span> <span class="text-[#E2D9F3]">${escAdmAttr(street)}</span></div>` : ''}
+            ${(thana || city) ? `<div class="flex flex-wrap gap-x-2.5 gap-y-0.5">${thana ? `<span><span class="${lblCls}">Thana:</span> <span class="text-[#E2D9F3]">${escAdmAttr(thana)}</span></span>` : ''}${city ? `<span><span class="${lblCls}">City:</span> <span class="text-[#E2D9F3]">${escAdmAttr(city)}</span></span>` : ''}</div>` : ''}
+          </div>
+        `;
+      };
+
       // DESKTOP: Slim, compact structured courier-style table
       const desktopRows = list.map(o => {
         const safeId = escAdmAttr(o.id);
@@ -4255,11 +4272,7 @@
               <div class="text-[10px] text-[#9C8FB8] mt-0.5">${escAdmAttr(fmtMapDateTime(o.createdAt))}</div>
             </td>
             <td class="px-3.5 py-2 max-w-[260px]">
-              <div class="flex items-center gap-2 text-[11px] leading-tight">
-                <strong class="text-white truncate">${escAdmAttr(o.customerName)}</strong>
-                <span class="font-mono text-[#DDD6FE] text-[10px] shrink-0">${escAdmAttr(o.deliveryPhone)}</span>
-              </div>
-              ${o.address ? `<div class="text-[10px] text-[#A89BBF] mt-0.5 truncate" title="${escAdmAttr(o.address)}">${escAdmAttr(o.address)}</div>` : ''}
+              ${buildReceiverHtml(o, false)}
             </td>
             <td class="px-3.5 py-2 max-w-[220px] space-y-0.5">
               ${itemsText}
@@ -4318,12 +4331,8 @@
                     <span class="text-[13px] font-black text-[#22C55E] tabular-nums">৳${o.amount.toLocaleString('en-IN')}</span>
                   </div>
                 </div>
-                <div class="rounded-xl bg-[#120822] border border-[#A855F7]/18 px-2.5 py-1.5 text-[10.5px] leading-tight">
-                  <div class="flex items-center justify-between gap-2">
-                    <strong class="text-white truncate">${escAdmAttr(o.customerName)}</strong>
-                    <span class="font-mono text-[#DDD6FE] text-[10px] shrink-0">${escAdmAttr(o.deliveryPhone)}</span>
-                  </div>
-                  ${o.address ? `<p class="text-[#A89BBF] text-[10px] truncate mt-0.5">${escAdmAttr(o.address)}</p>` : ''}
+                <div class="rounded-xl bg-[#120822] border border-[#A855F7]/18 px-2.5 py-1.5">
+                  ${buildReceiverHtml(o, true)}
                 </div>
                 <div class="flex flex-wrap gap-1">${itemsHtml}</div>
                 <div class="pt-1.5 border-t border-[#A855F7]/16">
