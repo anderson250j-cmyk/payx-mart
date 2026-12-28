@@ -399,25 +399,21 @@
           <span class="sidebar-chevron text-[#7E6FA3]">›</span>
         </button>
 
-        <div class="sidebar-section">Recharge &amp; Services</div>
-        <button onclick="switchAdminTab('offers')" id="tab-btn-offers" class="sidebar-item">
-          <span class="flex items-center gap-2.5"><span>🏷️</span> Live Offers &amp; Discount</span>
-          <span id="badge-offers-disc" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#241342] text-[#C084FC]">0</span>
-        </button>
+        <div class="sidebar-section">Services &amp; Commerce</div>
         <button onclick="switchAdminTab('bundles')" id="tab-btn-bundles" class="sidebar-item">
           <span class="flex items-center gap-2.5"><span>📱</span> Mobile &amp; Bundles</span>
           <span class="sidebar-chevron text-[#7E6FA3]">›</span>
         </button>
         <button onclick="switchAdminTab('shop')" id="tab-btn-shop" class="sidebar-item">
-          <span class="flex items-center gap-2.5"><span>🛍️</span> Shop</span>
+          <span class="flex items-center gap-2.5"><span>🛍️</span> Shop Products</span>
           <span id="badge-shop-orders" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#241342] text-[#C084FC]">0</span>
+        </button>
+        <button onclick="switchAdminTab('offers')" id="tab-btn-offers" class="sidebar-item">
+          <span class="flex items-center gap-2.5"><span>🏷️</span> Live Offers &amp; Discount</span>
+          <span id="badge-offers-disc" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#241342] text-[#C084FC]">0</span>
         </button>
         <button onclick="switchAdminTab('membership')" id="tab-btn-membership" class="sidebar-item">
           <span class="flex items-center gap-2.5"><span>👑</span> Membership (VIP)</span>
-          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
-        </button>
-        <button onclick="switchAdminTab('tutorials')" id="tab-btn-tutorials" class="sidebar-item">
-          <span class="flex items-center gap-2.5"><span>🎬</span> Tutorial Videos</span>
           <span class="sidebar-chevron text-[#7E6FA3]">›</span>
         </button>
         <button type="button" onclick="admToast('🎮 Game & AR Hub শীঘ্রই আসছে — বর্তমানে Coming Soon মোডে রয়েছে।');" class="sidebar-item opacity-80">
@@ -425,10 +421,28 @@
           <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#241342] text-[#C084FC] border border-[#A855F7]/30">Soon</span>
         </button>
 
-        <div class="sidebar-section">Finance Management</div>
+        <div class="sidebar-section">Finance &amp; Payouts</div>
         <button onclick="switchAdminTab('deposits')" id="tab-btn-deposits" class="sidebar-item">
           <span class="flex items-center gap-2.5"><span>💳</span> Balance Requests</span>
           <span id="badge-pending-deposits" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#241342] text-[#C084FC]">0</span>
+        </button>
+        <button onclick="switchAdminTab('recharges')" id="tab-btn-recharges-fin" class="sidebar-item">
+          <span class="flex items-center gap-2.5"><span>⇄</span> Transactions</span>
+          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
+        </button>
+
+        <div class="sidebar-section">Content &amp; UI</div>
+        <button onclick="switchAdminTab('notice')" id="tab-btn-notice" class="sidebar-item">
+          <span class="flex items-center gap-2.5"><span>📢</span> Notice Board</span>
+          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
+        </button>
+        <button onclick="switchAdminTab('slider')" id="tab-btn-slider" class="sidebar-item">
+          <span class="flex items-center gap-2.5"><span>🎞️</span> Auto Slider</span>
+          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
+        </button>
+        <button onclick="switchAdminTab('tutorials')" id="tab-btn-tutorials" class="sidebar-item">
+          <span class="flex items-center gap-2.5"><span>🎬</span> Tutorial Videos</span>
+          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
         </button>
       </nav>
 
@@ -2719,7 +2733,7 @@
       document.querySelectorAll('.sidebar-item').forEach(btn => btn.classList.remove('active'));
 
       const target = document.getElementById(`tab-content-${tabName}`);
-      const btn = document.getElementById(`tab-btn-${tabName}`);
+      const btn = document.getElementById(`tab-btn-${settingsSub || tabName}`);
       if (target) target.classList.remove('hidden');
       if (btn) btn.classList.add('active');
 
@@ -2735,7 +2749,7 @@
       }
 
       const titleEl = document.getElementById('admin-page-title');
-      if (titleEl) titleEl.innerText = ADMIN_PAGE_TITLES[tabName] || 'Dashboard';
+      if (titleEl) titleEl.innerText = ADMIN_PAGE_TITLES[settingsSub || tabName] || 'Dashboard';
 
       // Auto-close mobile drawer after selecting a tab
       const sb = document.getElementById('admin-sidebar');
