@@ -3857,6 +3857,7 @@
       <div class="drawer-section">Main Menu</div>
       <button type="button" id="dt-side-btn-recharge" onclick="dtGoHome()" class="drawer-item active">
         <span class="flex items-center gap-2.5"><span>📱</span> রিচার্জ</span>
+        <span class="drawer-chevron text-[#6E675C]">›</span>
       </button>
       <button type="button" id="dt-side-btn-shop" onclick="dtOpenTab('shop')" class="drawer-item">
         <span class="flex items-center gap-2.5"><span>🛍️</span> ই-কমার্স শপ</span>
@@ -4159,10 +4160,6 @@
           <button type="button" class="dt-srv-tile" onclick="openReferModal()">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="10" cy="7" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 20v-1a3.5 3.5 0 0 0-2.5-3.37"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 3.3a3.5 3.5 0 0 1 0 6.4"/></svg>
             <span>রেফার</span>
-          </button>
-          <button type="button" class="dt-srv-tile" onclick="openCommissionModal()">
-            <span class="dt-srv-pct">%</span>
-            <span>আমার কমিশন</span>
           </button>
           <button type="button" class="dt-srv-tile" onclick="openVipModal()">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 18l2-11 5 5 4-7 4 7 5-5 2 11H3z"/></svg>
@@ -4510,10 +4507,6 @@
           <button type="button" class="mh-srv-tile" onclick="openReferModal()">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="10" cy="7" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 20v-1a3.5 3.5 0 0 0-2.5-3.37"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 3.3a3.5 3.5 0 0 1 0 6.4"/></svg>
             <span>রেফার</span>
-          </button>
-          <button type="button" class="mh-srv-tile" onclick="openCommissionModal()">
-            <span class="mh-srv-pct">%</span>
-            <span>আমার কমিশন</span>
           </button>
           <button type="button" class="mh-srv-tile" onclick="openVipModal()">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 18l2-11 5 5 4-7 4 7 5-5 2 11H3z"/></svg>
@@ -4996,13 +4989,7 @@
           <span class="srv-text text-[10.5px] font-semibold text-[#F5F2EF] leading-none">রেফার</span>
         </button>
 
-        <!-- 13. আমার কমিশন -->
-        <button type="button" onclick="openCommissionModal()" class="service-tile-btn h-[51px] rounded-[14px] flex flex-col items-center justify-center gap-0.5 transition active:scale-95 border border-[#493333] cursor-pointer" style="background: #211817;">
-          <span class="srv-icon text-[19px] font-black text-[#D99B00] leading-none">%</span>
-          <span class="srv-text text-[10.5px] font-semibold text-[#F5F2EF] leading-none">আমার কমিশন</span>
-        </button>
-
-        <!-- 14. অ্যাকাউন্ট আপগ্রেড -->
+        <!-- 13. অ্যাকাউন্ট আপগ্রেড -->
         <button type="button" onclick="openVipModal()" class="service-tile-btn h-[51px] rounded-[14px] flex flex-col items-center justify-center gap-0.5 transition active:scale-95 border border-[#493333] cursor-pointer" style="background: #211817;">
           <svg class="srv-icon w-[20px] h-[20px] text-[#D99B00]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 18l2-11 5 5 4-7 4 7 5-5 2 11H3z"/>
@@ -6001,10 +5988,10 @@
             <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
 
-          <button type="button" class="px-acc-item" onclick="setAccMenuActive(this); openAccSectionModal('transactions')">
+          <button type="button" class="px-acc-item" onclick="setAccMenuActive(this); openVipModal()">
             <span class="px-acc-item-left">
-              <span class="px-acc-item-ico"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span>
-              <span>Transaction History</span>
+              <span class="px-acc-item-ico"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg></span>
+              <span id="acc-vip-menu-label">Premium Membership</span>
             </span>
             <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
@@ -6017,10 +6004,10 @@
             <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
 
-          <button type="button" class="px-acc-item" onclick="setAccMenuActive(this); openVipModal()">
+          <button type="button" class="px-acc-item" onclick="setAccMenuActive(this); openAccSectionModal('transactions')">
             <span class="px-acc-item-left">
-              <span class="px-acc-item-ico"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg></span>
-              <span id="acc-vip-menu-label">Premium Membership</span>
+              <span class="px-acc-item-ico"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span>
+              <span>Transaction History</span>
             </span>
             <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
@@ -6029,6 +6016,22 @@
             <span class="px-acc-item-left">
               <span class="px-acc-item-ico"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1a3 3 0 0 0-3-3c-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2a3 3 0 0 0-3 3c0 .35.07.69.18 1H4c-1.11 0-2 .89-2 2v3h20V8c0-1.11-.89-2-2-2zM3 13v6c0 1.1.9 2 2 2h6v-8H3zm10 0v8h6c1.1 0 2-.9 2-2v-6h-8z"/></svg></span>
               <span>My Rewards &amp; Cashback</span>
+            </span>
+            <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <button type="button" class="px-acc-item" onclick="setAccMenuActive(this); openAccSectionModal('settings')">
+            <span class="px-acc-item-left">
+              <span class="px-acc-item-ico"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></span>
+              <span>Settings</span>
+            </span>
+            <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <button type="button" class="px-acc-item" onclick="setAccMenuActive(this); openAccSectionModal('security')">
+            <span class="px-acc-item-left">
+              <span class="px-acc-item-ico"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/></svg></span>
+              <span>Privacy &amp; Security</span>
             </span>
             <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
@@ -6045,22 +6048,6 @@
             <span class="px-acc-item-left">
               <span class="px-acc-item-ico"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><line x1="12" y1="17.5" x2="12.01" y2="17.5"/></svg></span>
               <span>FAQs</span>
-            </span>
-            <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          </button>
-
-          <button type="button" class="px-acc-item" onclick="setAccMenuActive(this); openAccSectionModal('security')">
-            <span class="px-acc-item-left">
-              <span class="px-acc-item-ico"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/></svg></span>
-              <span>Privacy &amp; Security</span>
-            </span>
-            <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          </button>
-
-          <button type="button" class="px-acc-item" onclick="setAccMenuActive(this); openAccSectionModal('settings')">
-            <span class="px-acc-item-left">
-              <span class="px-acc-item-ico"><svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></span>
-              <span>Settings</span>
             </span>
             <svg class="px-acc-item-chev" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
@@ -7042,6 +7029,7 @@
         <div class="drawer-section">Main Menu</div>
         <button type="button" onclick="closeQuickDrawer(); if(window.innerWidth<1024&&typeof mhGoHome==='function'){mhGoHome();}else{switchTab('recharge');}" class="drawer-item active">
           <span class="flex items-center gap-2.5"><span>📱</span> রিচার্জ</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
         </button>
         <button type="button" onclick="closeQuickDrawer(); switchTab('shop');" class="drawer-item">
           <span class="flex items-center gap-2.5"><span>🛍️</span> ই-কমার্স শপ</span>
