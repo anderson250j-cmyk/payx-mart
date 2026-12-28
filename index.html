@@ -1671,6 +1671,104 @@
       .px-acc-stat-label { font-size: 12px; }
       .px-acc-stat-val { font-size: 15.5px; }
     }
+    /* Unique Ticket-Style Refer & Earn Button on Profile Page */
+    @keyframes pxReferShimmer {
+      0% { transform: translateX(-120%) skewX(-18deg); }
+      100% { transform: translateX(220%) skewX(-18deg); }
+    }
+    .px-acc-refer-btn {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 20px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      border: 1.5px dashed rgba(255, 216, 77, 0.72);
+      background:
+        radial-gradient(circle at 88% 20%, rgba(16, 185, 129, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 12% 85%, rgba(217, 155, 0, 0.26) 0%, transparent 52%),
+        linear-gradient(125deg, #2D0614 0%, #1B281E 54%, #102B22 100%);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 216, 77, 0.22);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .px-acc-refer-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 42%;
+      background: linear-gradient(90deg, transparent, rgba(255, 216, 77, 0.14), transparent);
+      animation: pxReferShimmer 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .px-acc-refer-btn:hover {
+      border-color: #FFD84D;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.48), 0 0 22px rgba(16, 185, 129, 0.22);
+    }
+    .px-acc-refer-btn:active {
+      transform: scale(0.985);
+    }
+    .px-acc-refer-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #FFD84D 0%, #D99B00 100%);
+      box-shadow: 0 6px 16px rgba(217, 155, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    .px-acc-refer-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 900;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #6EE7B7;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+    .px-acc-refer-steps {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #E2F5EE;
+      opacity: 0.92;
+      flex-wrap: wrap;
+    }
+    .px-acc-refer-cta {
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FFD84D 0%, #D99B00 100%);
+      color: #160108;
+      font-size: 11.5px;
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 4px 14px rgba(217, 155, 0, 0.34);
+    }
+    @media (max-width: 375px) {
+      .px-acc-refer-btn { padding: 11px 11px; gap: 8px; }
+      .px-acc-refer-icon { width: 38px; height: 38px; font-size: 19px; border-radius: 12px; }
+      .px-acc-refer-cta { padding: 7px 10px; font-size: 10.5px; }
+      .px-acc-refer-steps { font-size: 9px; }
+    }
     .px-acc-menu {
       border-radius: 22px;
       border: 1.5px solid #B52A43;
@@ -3877,10 +3975,6 @@
         <span class="flex items-center gap-2.5"><span>📜</span> লেনদেনের ইতিহাস / অর্ডার</span>
         <span class="drawer-chevron text-[#6E675C]">›</span>
       </button>
-      <button type="button" onclick="openReferModal()" class="drawer-item">
-        <span class="flex items-center gap-2.5"><span>🎁</span> রেফার ও ইনকাম</span>
-        <span class="drawer-chevron text-[#6E675C]">›</span>
-      </button>
 
       <div class="drawer-section">Settings &amp; Security</div>
       <div onclick="toggleAppTheme(event)" class="drawer-item">
@@ -6000,6 +6094,27 @@
           </div>
         </section>
 
+        <!-- Unique Ticket-Style Refer & Earn Button -->
+        <button type="button" class="px-acc-refer-btn" onclick="openReferModal()" aria-label="Refer and Earn">
+          <div class="flex items-center gap-2.5 min-w-0 relative z-10">
+            <span class="px-acc-refer-icon" aria-hidden="true">🎁</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[14.5px] font-extrabold text-[#FFD84D] leading-tight">Refer &amp; Earn</span>
+                <span class="px-acc-refer-badge">+1 Coin / Recharge</span>
+              </div>
+              <div class="px-acc-refer-steps">
+                <span style="color:#FDE68A;">50% সাইনআপ</span>
+                <span style="opacity:0.55;">→</span>
+                <span style="color:#7DD3FC;">70% অ্যাড</span>
+                <span style="opacity:0.55;">→</span>
+                <span style="color:#6EE7B7;">100% রিচার্জ</span>
+              </div>
+            </div>
+          </div>
+          <span class="px-acc-refer-cta relative z-10">Invite <span>→</span></span>
+        </button>
+
         <!-- Menu List Card -->
         <nav class="px-acc-menu" aria-label="Account Menu">
           <button type="button" class="px-acc-item active" onclick="setAccMenuActive(this); openAccSectionModal('profile')">
@@ -7069,10 +7184,6 @@
         </button>
         <button type="button" onclick="closeQuickDrawer(); openAccSectionModal('transactions');" class="drawer-item">
           <span class="flex items-center gap-2.5"><span>📜</span> লেনদেনের ইতিহাস / অর্ডার</span>
-          <span class="drawer-chevron text-[#6E675C]">›</span>
-        </button>
-        <button type="button" onclick="closeQuickDrawer(); openReferModal();" class="drawer-item">
-          <span class="flex items-center gap-2.5"><span>🎁</span> রেফার ও ইনকাম</span>
           <span class="drawer-chevron text-[#6E675C]">›</span>
         </button>
 
