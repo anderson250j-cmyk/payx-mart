@@ -444,6 +444,10 @@
           <span class="flex items-center gap-2.5"><span>🎬</span> Tutorial Videos</span>
           <span class="sidebar-chevron text-[#7E6FA3]">›</span>
         </button>
+        <button onclick="switchAdminTab('referui')" id="tab-btn-referui" class="sidebar-item">
+          <span class="flex items-center gap-2.5"><span>🎁</span> Refer &amp; Earn UI</span>
+          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
+        </button>
       </nav>
 
       <!-- Sidebar Footer Actions -->
@@ -975,6 +979,176 @@
           </div>
         </div>
 
+      </section>
+
+      <!-- ==================== TAB: REFER & EARN UI EDITOR ==================== -->
+      <section id="tab-content-referui" class="admin-tab-content hidden space-y-4">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-display font-extrabold text-white flex items-center gap-2">
+              <span class="text-[#C084FC]">🎁</span> Refer Card ও All Services Refer কন্ট্রোল
+            </h3>
+            <p class="text-xs text-[#9C8FB8]">প্রোফাইল রেফার কার্ড, সকল সেবার রেফার বাটন, হোম কার্ড এবং পপআপের সকল টেক্সট ও ইমোজি লাইভ এডিট করুন</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="resetAdminReferConfig()" class="px-3.5 py-2.5 rounded-xl bg-[#2E0F20] hover:bg-[#42152E] text-xs font-bold text-[#FDA4AF] border border-[#FB7185]/35 cursor-pointer">ডিফল্ট রিসেট</button>
+            <button type="button" onclick="fetchAdminReferConfig()" class="px-3.5 py-2.5 rounded-xl bg-[#21123D] hover:bg-[#2E1954] text-xs font-bold text-[#C4B5FD] border border-[#A855F7]/35 cursor-pointer">রিফ্রেশ</button>
+          </div>
+        </div>
+
+        <form onsubmit="handleSaveReferConfig(event)" class="space-y-4">
+          <!-- Live Mini Preview -->
+          <div class="rounded-2xl p-3.5 flex items-center justify-between gap-3" style="border:1.5px dashed rgba(255,216,77,0.68);background:linear-gradient(125deg,#2D0614 0%,#1B281E 54%,#102B22 100%);">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span id="refui-prev-emoji" class="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0" style="background:linear-gradient(135deg,#FFD84D,#D99B00);">🎁</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span id="refui-prev-title" class="text-sm font-extrabold text-[#FFD84D]">Refer &amp; Earn</span>
+                  <span id="refui-prev-badge" class="px-1.5 py-0.5 rounded-full text-[9.5px] font-black bg-[#10B981]/25 border border-[#34D399]/50 text-[#6EE7B7]">+1 Coin / Recharge</span>
+                </div>
+                <div id="refui-prev-steps" class="text-[10px] text-[#E2F5EE] font-bold mt-0.5">50% সাইনআপ → 70% অ্যাড → 100% রিচার্জ</div>
+              </div>
+            </div>
+            <span id="refui-prev-cta" class="px-3 py-1.5 rounded-xl text-[11px] font-black text-[#160108] shrink-0" style="background:linear-gradient(135deg,#FFD84D,#D99B00);">Invite →</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- 1. Profile Page Unique Refer Card -->
+            <div class="px-card rounded-3xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#A855F7]/20">
+                <h4 class="text-sm font-bold text-white">১. প্রোফাইল পেজ Refer কার্ড</h4>
+                <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#C4B5FD] cursor-pointer">
+                  <input type="checkbox" id="refui-profile-active" checked class="accent-[#A855F7] w-4 h-4"> দেখান
+                </label>
+              </div>
+              <div class="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-[#EDE9FE] mb-1">ইমোজি</label>
+                  <input type="text" id="refui-profile-emoji" oninput="syncReferUiPreview()" class="px-input w-full rounded-xl px-3 py-2 text-center text-base">
+                </div>
+                <div class="col-span-2">
+                  <label class="block text-[11px] font-bold text-[#EDE9FE] mb-1">টাইটেল</label>
+                  <input type="text" id="refui-profile-title" oninput="syncReferUiPreview()" class="px-input w-full rounded-xl px-3 py-2 text-xs">
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-[#EDE9FE] mb-1">ব্যাজ টেক্সট</label>
+                  <input type="text" id="refui-profile-badge" oninput="syncReferUiPreview()" class="px-input w-full rounded-xl px-3 py-2 text-xs">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-[#EDE9FE] mb-1">বাটন টেক্সট (CTA)</label>
+                  <input type="text" id="refui-profile-cta" oninput="syncReferUiPreview()" class="px-input w-full rounded-xl px-3 py-2 text-xs">
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[10.5px] font-bold text-[#EDE9FE] mb-1">স্টেপ ১</label>
+                  <input type="text" id="refui-profile-step1" oninput="syncReferUiPreview()" class="px-input w-full rounded-xl px-2.5 py-2 text-[11px]">
+                </div>
+                <div>
+                  <label class="block text-[10.5px] font-bold text-[#EDE9FE] mb-1">স্টেপ ২</label>
+                  <input type="text" id="refui-profile-step2" oninput="syncReferUiPreview()" class="px-input w-full rounded-xl px-2.5 py-2 text-[11px]">
+                </div>
+                <div>
+                  <label class="block text-[10.5px] font-bold text-[#EDE9FE] mb-1">স্টেপ ৩</label>
+                  <input type="text" id="refui-profile-step3" oninput="syncReferUiPreview()" class="px-input w-full rounded-xl px-2.5 py-2 text-[11px]">
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. All Services Refer Tile + Home/Sidebar Card -->
+            <div class="space-y-4">
+              <div class="px-card rounded-3xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#A855F7]/20">
+                  <h4 class="text-sm font-bold text-white">২. সকল সেবার Refer অপশন (Tile)</h4>
+                  <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#C4B5FD] cursor-pointer">
+                    <input type="checkbox" id="refui-tile-active" checked class="accent-[#A855F7] w-4 h-4"> দেখান
+                  </label>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#EDE9FE] mb-1">ইমোজি (ফাঁকা = আইকন)</label>
+                    <input type="text" id="refui-tile-emoji" placeholder="🎁" class="px-input w-full rounded-xl px-3 py-2 text-center text-base">
+                  </div>
+                  <div class="col-span-2">
+                    <label class="block text-[11px] font-bold text-[#EDE9FE] mb-1">সার্ভিস লেবেল</label>
+                    <input type="text" id="refui-tile-label" class="px-input w-full rounded-xl px-3 py-2 text-xs">
+                  </div>
+                </div>
+              </div>
+
+              <div class="px-card rounded-3xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#A855F7]/20">
+                  <h4 class="text-sm font-bold text-white">৩. হোম ও সাইডবার Refer কার্ড</h4>
+                  <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#C4B5FD] cursor-pointer">
+                    <input type="checkbox" id="refui-home-active" checked class="accent-[#A855F7] w-4 h-4"> দেখান
+                  </label>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#EDE9FE] mb-1">ইমোজি</label>
+                    <input type="text" id="refui-home-emoji" class="px-input w-full rounded-xl px-3 py-2 text-center text-base">
+                  </div>
+                  <div class="col-span-2">
+                    <label class="block text-[11px] font-bold text-[#EDE9FE] mb-1">টাইটেল</label>
+                    <input type="text" id="refui-home-title" class="px-input w-full rounded-xl px-3 py-2 text-xs">
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-[#EDE9FE] mb-1">মোবাইল হোম বিবরণ</label>
+                  <input type="text" id="refui-home-desc" class="px-input w-full rounded-xl px-3 py-2 text-xs">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#EDE9FE] mb-1">ডেস্কটপ সাইডবার বিবরণ</label>
+                    <input type="text" id="refui-sidebar-desc" class="px-input w-full rounded-xl px-3 py-2 text-xs">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-[#EDE9FE] mb-1">বাটন টেক্সট</label>
+                    <input type="text" id="refui-home-cta" class="px-input w-full rounded-xl px-3 py-2 text-xs">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Refer Modal Content -->
+          <div class="px-card rounded-3xl p-4 sm:p-5 space-y-3">
+            <h4 class="text-sm font-bold text-white pb-2 border-b border-[#A855F7]/20">৪. Refer পপআপ / মোডাল টেক্সট ও ইমোজি</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-[#EDE9FE] mb-1">মোডাল ইমোজি</label>
+                <input type="text" id="refui-modal-emoji" class="px-input w-full rounded-xl px-3 py-2 text-center text-base">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#EDE9FE] mb-1">মোডাল টাইটেল</label>
+                <input type="text" id="refui-modal-title" class="px-input w-full rounded-xl px-3 py-2 text-xs">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#EDE9FE] mb-1">সাবটাইটেল</label>
+                <input type="text" id="refui-modal-subtitle" class="px-input w-full rounded-xl px-3 py-2 text-xs">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+              <div><label class="block text-[10px] font-bold text-[#EDE9FE] mb-1">ধাপ ১ %</label><input type="text" id="refui-s1-pct" class="px-input w-full rounded-xl px-2.5 py-2 text-xs text-center"></div>
+              <div class="sm:col-span-1"><label class="block text-[10px] font-bold text-[#EDE9FE] mb-1">ধাপ ১ লেখা</label><input type="text" id="refui-s1-lbl" class="px-input w-full rounded-xl px-2.5 py-2 text-xs"></div>
+              <div><label class="block text-[10px] font-bold text-[#EDE9FE] mb-1">ধাপ ২ %</label><input type="text" id="refui-s2-pct" class="px-input w-full rounded-xl px-2.5 py-2 text-xs text-center"></div>
+              <div class="sm:col-span-1"><label class="block text-[10px] font-bold text-[#EDE9FE] mb-1">ধাপ ২ লেখা</label><input type="text" id="refui-s2-lbl" class="px-input w-full rounded-xl px-2.5 py-2 text-xs"></div>
+              <div><label class="block text-[10px] font-bold text-[#EDE9FE] mb-1">ধাপ ৩ %</label><input type="text" id="refui-s3-pct" class="px-input w-full rounded-xl px-2.5 py-2 text-xs text-center"></div>
+              <div class="sm:col-span-1"><label class="block text-[10px] font-bold text-[#EDE9FE] mb-1">ধাপ ৩ লেখা</label><input type="text" id="refui-s3-lbl" class="px-input w-full rounded-xl px-2.5 py-2 text-xs"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div><label class="block text-[11px] font-bold text-[#EDE9FE] mb-1">লিংক হেডিং</label><input type="text" id="refui-link-heading" class="px-input w-full rounded-xl px-3 py-2 text-xs"></div>
+              <div><label class="block text-[11px] font-bold text-[#EDE9FE] mb-1">কপি বাটন</label><input type="text" id="refui-copy-btn" class="px-input w-full rounded-xl px-3 py-2 text-xs"></div>
+              <div><label class="block text-[11px] font-bold text-[#EDE9FE] mb-1">শেয়ার বাটন</label><input type="text" id="refui-share-btn" class="px-input w-full rounded-xl px-3 py-2 text-xs"></div>
+            </div>
+          </div>
+
+          <button type="submit" class="px-btn-purple w-full py-3.5 rounded-xl text-sm font-bold transition cursor-pointer">
+            সকল Refer টেক্সট ও ইমোজি সংরক্ষণ করুন (লাইভ আপডেট)
+          </button>
+        </form>
       </section>
 
       <!-- ==================== TAB: TUTORIAL VIDEOS MANAGER ==================== -->
@@ -2388,6 +2562,7 @@
       slider: 'Auto Slider',
       membership: 'Membership (VIP)',
       tutorials: 'Tutorial Videos',
+      referui: 'Refer & Earn UI',
       settings: 'Settings',
       offers: 'Live Offers & Discounts',
       bundles: 'Mobile & Bundles',
@@ -2771,6 +2946,7 @@
       if (tabName === 'deposits') fetchAdminDeposits();
       if (tabName === 'membership') fetchAdminMembershipTab();
       if (tabName === 'tutorials') fetchAdminTutorials();
+      if (tabName === 'referui') fetchAdminReferConfig();
       if (tabName === 'settings') {
         switchSettingsSubTab(settingsSub || 'general');
       }
@@ -3545,6 +3721,115 @@
       });
       if (res && res.success) admToast(res.message);
       else admToast((res && res.message) || 'সেটিংস সংরক্ষণ ব্যর্থ হয়েছে');
+    }
+
+    // ==================== REFER & EARN UI EDITOR ====================
+    function syncReferUiPreview() {
+      const g = (id) => (document.getElementById(id)?.value || '').trim();
+      const s = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      s('refui-prev-emoji', g('refui-profile-emoji') || '🎁');
+      s('refui-prev-title', g('refui-profile-title') || 'Refer & Earn');
+      const bEl = document.getElementById('refui-prev-badge');
+      const bv = g('refui-profile-badge');
+      if (bEl) { bEl.textContent = bv; bEl.classList.toggle('hidden', !bv); }
+      const steps = [g('refui-profile-step1'), g('refui-profile-step2'), g('refui-profile-step3')].filter(Boolean).join(' → ');
+      s('refui-prev-steps', steps);
+      s('refui-prev-cta', g('refui-profile-cta') || 'Invite →');
+    }
+
+    function fillReferUiForm(c = {}) {
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+      const setC = (id, v) => { const el = document.getElementById(id); if (el) el.checked = v !== false; };
+      setC('refui-profile-active', c.profileActive);
+      setV('refui-profile-emoji', c.profileEmoji);
+      setV('refui-profile-title', c.profileTitle);
+      setV('refui-profile-badge', c.profileBadge);
+      setV('refui-profile-cta', c.profileCta);
+      setV('refui-profile-step1', c.profileStep1);
+      setV('refui-profile-step2', c.profileStep2);
+      setV('refui-profile-step3', c.profileStep3);
+      setC('refui-tile-active', c.tileActive);
+      setV('refui-tile-emoji', c.tileEmoji);
+      setV('refui-tile-label', c.tileLabel);
+      setC('refui-home-active', c.homeActive);
+      setV('refui-home-emoji', c.homeEmoji);
+      setV('refui-home-title', c.homeTitle);
+      setV('refui-home-desc', c.homeDesc);
+      setV('refui-sidebar-desc', c.sidebarDesc);
+      setV('refui-home-cta', c.homeCta);
+      setV('refui-modal-emoji', c.modalEmoji);
+      setV('refui-modal-title', c.modalTitle);
+      setV('refui-modal-subtitle', c.modalSubtitle);
+      setV('refui-s1-pct', c.step1Pct);
+      setV('refui-s1-lbl', c.step1Label);
+      setV('refui-s2-pct', c.step2Pct);
+      setV('refui-s2-lbl', c.step2Label);
+      setV('refui-s3-pct', c.step3Pct);
+      setV('refui-s3-lbl', c.step3Label);
+      setV('refui-link-heading', c.linkHeading);
+      setV('refui-copy-btn', c.copyBtnText);
+      setV('refui-share-btn', c.shareBtnText);
+      syncReferUiPreview();
+    }
+
+    async function fetchAdminReferConfig() {
+      const res = await admApi('/api/admin/refer-config');
+      if (res && res.success && res.referConfig) {
+        fillReferUiForm(res.referConfig);
+      }
+    }
+
+    async function handleSaveReferConfig(e) {
+      e.preventDefault();
+      const gv = (id) => (document.getElementById(id)?.value || '').trim();
+      const gc = (id) => Boolean(document.getElementById(id)?.checked);
+      const payload = {
+        profileActive: gc('refui-profile-active'),
+        profileEmoji: gv('refui-profile-emoji'),
+        profileTitle: gv('refui-profile-title'),
+        profileBadge: gv('refui-profile-badge'),
+        profileCta: gv('refui-profile-cta'),
+        profileStep1: gv('refui-profile-step1'),
+        profileStep2: gv('refui-profile-step2'),
+        profileStep3: gv('refui-profile-step3'),
+        tileActive: gc('refui-tile-active'),
+        tileEmoji: gv('refui-tile-emoji'),
+        tileLabel: gv('refui-tile-label'),
+        homeActive: gc('refui-home-active'),
+        homeEmoji: gv('refui-home-emoji'),
+        homeTitle: gv('refui-home-title'),
+        homeDesc: gv('refui-home-desc'),
+        sidebarDesc: gv('refui-sidebar-desc'),
+        homeCta: gv('refui-home-cta'),
+        modalEmoji: gv('refui-modal-emoji'),
+        modalTitle: gv('refui-modal-title'),
+        modalSubtitle: gv('refui-modal-subtitle'),
+        step1Pct: gv('refui-s1-pct'),
+        step1Label: gv('refui-s1-lbl'),
+        step2Pct: gv('refui-s2-pct'),
+        step2Label: gv('refui-s2-lbl'),
+        step3Pct: gv('refui-s3-pct'),
+        step3Label: gv('refui-s3-lbl'),
+        linkHeading: gv('refui-link-heading'),
+        copyBtnText: gv('refui-copy-btn'),
+        shareBtnText: gv('refui-share-btn')
+      };
+      const res = await admApi('/api/admin/refer-config/save', 'POST', payload);
+      if (res && res.success) {
+        admToast(res.message);
+        if (res.referConfig) fillReferUiForm(res.referConfig);
+      } else {
+        admToast((res && res.message) || 'সংরক্ষণ ব্যর্থ হয়েছে');
+      }
+    }
+
+    async function resetAdminReferConfig() {
+      if (!confirm('সকল Refer টেক্সট ও ইমোজি ডিফল্টে রিসেট করতে চান?')) return;
+      const res = await admApi('/api/admin/refer-config/save', 'POST', { reset: true });
+      if (res && res.success && res.referConfig) {
+        fillReferUiForm(res.referConfig);
+        admToast(res.message);
+      }
     }
 
     // ==================== TUTORIAL VIDEOS MANAGEMENT ====================

@@ -7,7 +7,8 @@ import {
   getHeroSlides,
   getOfferDiscounts,
   throttledAutoRetry,
-  ensureTutorialsTable
+  ensureTutorialsTable,
+  getReferConfig
 } from '../../lib/server.js';
 
 export async function onRequest(context) {
@@ -27,13 +28,14 @@ export async function onRequest(context) {
   await ensureCatalogSeeded(env.DB);
   await ensureProductImageColumn(env.DB);
   await ensureTutorialsTable(env.DB);
-  const [settings, bundlesRes, productsRes, tutorialsRes, heroSlides, offerDiscounts] = await Promise.all([
+  const [settings, bundlesRes, productsRes, tutorialsRes, heroSlides, offerDiscounts, referConfig] = await Promise.all([
     buildSettingsObject(env.DB),
     env.DB.prepare('SELECT id, op, title, price, validity, cashback FROM bundles ORDER BY created_at DESC').all(),
     env.DB.prepare('SELECT id, name, category, emoji, image_url, description, price, stock FROM products ORDER BY created_at DESC').all(),
     env.DB.prepare('SELECT id, category, title, description, video_url, sort_order FROM tutorials WHERE active = 1 ORDER BY sort_order ASC, created_at DESC').all(),
     getHeroSlides(env.DB),
-    getOfferDiscounts(env.DB)
+    getOfferDiscounts(env.DB),
+    getReferConfig(env.DB)
   ]);
 
   const bundles = (bundlesRes.results || []).map(b => ({
@@ -80,6 +82,7 @@ export async function onRequest(context) {
     bundles,
     products,
     tutorials,
+    referConfig,
     shopCategories,
     heroSlides: heroSlides.filter(s => s && s.active !== false),
     offerDiscounts

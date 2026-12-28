@@ -28,7 +28,9 @@ import {
   recordReferralDeposit,
   recordReferralRechargeSuccess,
   ensureTutorialsTable,
-  isValidTutorialVideoUrl
+  isValidTutorialVideoUrl,
+  DEFAULT_REFER_CONFIG,
+  getReferConfig
 } from '../../../lib/server.js';
 
 const MAX_ATTEMPTS = 5;
@@ -1441,6 +1443,65 @@ export async function onRequest(context) {
     if (!id) return json({ success: false, message: 'টিউটোরিয়াল আইডি পাওয়া যায়নি।' }, 400);
     await env.DB.prepare('DELETE FROM tutorials WHERE id = ?').bind(id).run();
     return json({ success: true, message: 'টিউটোরিয়াল ভিডিও মুছে ফেলা হয়েছে!' });
+  }
+
+  // GET /api/admin/refer-config — Load editable Refer Card & All-Services Refer texts/emojis
+  if (method === 'GET' && actionPath === 'refer-config') {
+    const referConfig = await getReferConfig(env.DB);
+    return json({ success: true, referConfig, defaults: DEFAULT_REFER_CONFIG });
+  }
+
+  // POST /api/admin/refer-config/save — Save editable Refer UI texts & emojis to D1 settings
+  if (method === 'POST' && actionPath === 'refer-config/save') {
+    const body = await request.json().catch(() => ({}));
+    if (body.reset === true) {
+      await env.DB.prepare("DELETE FROM settings WHERE key = 'refer_config'").run();
+      return json({
+        success: true,
+        referConfig: { ...DEFAULT_REFER_CONFIG },
+        message: 'রেফার কার্ড ও সকল সেবার রেফার অপশন ডিফল্টে রিসেট হয়েছে!'
+      });
+    }
+    const cleanStr = (k, maxLen = 120) => String(body[k] !== undefined ? body[k] : DEFAULT_REFER_CONFIG[k] || '').trim().slice(0, maxLen);
+    const cleaned = {
+      tileActive: body.tileActive !== false,
+      tileEmoji: cleanStr('tileEmoji', 16),
+      tileLabel: cleanStr('tileLabel', 40) || DEFAULT_REFER_CONFIG.tileLabel,
+      profileActive: body.profileActive !== false,
+      profileEmoji: cleanStr('profileEmoji', 16),
+      profileTitle: cleanStr('profileTitle', 60) || DEFAULT_REFER_CONFIG.profileTitle,
+      profileBadge: cleanStr('profileBadge', 50),
+      profileStep1: cleanStr('profileStep1', 40),
+      profileStep2: cleanStr('profileStep2', 40),
+      profileStep3: cleanStr('profileStep3', 40),
+      profileCta: cleanStr('profileCta', 30) || DEFAULT_REFER_CONFIG.profileCta,
+      homeActive: body.homeActive !== false,
+      homeEmoji: cleanStr('homeEmoji', 16),
+      homeTitle: cleanStr('homeTitle', 60) || DEFAULT_REFER_CONFIG.homeTitle,
+      homeDesc: cleanStr('homeDesc', 140),
+      sidebarDesc: cleanStr('sidebarDesc', 140),
+      homeCta: cleanStr('homeCta', 40) || DEFAULT_REFER_CONFIG.homeCta,
+      modalEmoji: cleanStr('modalEmoji', 16),
+      modalTitle: cleanStr('modalTitle', 60) || DEFAULT_REFER_CONFIG.modalTitle,
+      modalSubtitle: cleanStr('modalSubtitle', 140),
+      step1Pct: cleanStr('step1Pct', 16),
+      step1Label: cleanStr('step1Label', 40),
+      step2Pct: cleanStr('step2Pct', 16),
+      step2Label: cleanStr('step2Label', 40),
+      step3Pct: cleanStr('step3Pct', 16),
+      step3Label: cleanStr('step3Label', 50),
+      linkHeading: cleanStr('linkHeading', 60),
+      copyBtnText: cleanStr('copyBtnText', 40),
+      shareBtnText: cleanStr('shareBtnText', 40)
+    };
+    await env.DB.prepare(
+      "INSERT INTO settings (key, value, updated_at) VALUES ('refer_config', ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')"
+    ).bind(JSON.stringify(cleaned)).run();
+    return json({
+      success: true,
+      referConfig: cleaned,
+      message: 'রেফার কার্ড ও সকল সেবার রেফার অপশন সফলভাবে লাইভ আপডেট হয়েছে!'
+    });
   }
 
   // GET /api/admin/webhook-info

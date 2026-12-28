@@ -4003,11 +4003,11 @@
       </button>
 
       <!-- Refer & Earn + Need Help Cards (Desktop Sidebar) -->
-      <div class="dt-refer-card" style="margin-top:14px;">
-        <div class="dt-refer-icon">🎁</div>
-        <div class="dt-refer-title">রেফার ও ইনকাম</div>
-        <p class="dt-refer-desc">বন্ধুকে রেফার করে পান আকর্ষণীয় বোনাস!</p>
-        <button type="button" class="dt-outline-pill" onclick="openReferModal()">রেফার করুন →</button>
+      <div class="dt-refer-card" data-refer-home-card style="margin-top:14px;">
+        <div class="dt-refer-icon" data-refer-home-emoji>🎁</div>
+        <div class="dt-refer-title" data-refer-home-title>রেফার ও ইনকাম</div>
+        <p class="dt-refer-desc" data-refer-sidebar-desc>বন্ধুকে রেফার করে পান আকর্ষণীয় বোনাস!</p>
+        <button type="button" class="dt-outline-pill" data-refer-home-cta onclick="openReferModal()">রেফার করুন →</button>
       </div>
 
       <div class="dt-support-card" style="margin-top:10px;margin-bottom:6px;">
@@ -4261,9 +4261,9 @@
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 18v-6a9 9 0 0 1 18 0v6"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
             <span>সাপোর্ট</span>
           </button>
-          <button type="button" class="dt-srv-tile" onclick="openReferModal()">
-            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="10" cy="7" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 20v-1a3.5 3.5 0 0 0-2.5-3.37"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 3.3a3.5 3.5 0 0 1 0 6.4"/></svg>
-            <span>রেফার</span>
+          <button type="button" class="dt-srv-tile" data-refer-tile onclick="openReferModal()">
+            <span data-refer-tile-ico><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="10" cy="7" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 20v-1a3.5 3.5 0 0 0-2.5-3.37"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 3.3a3.5 3.5 0 0 1 0 6.4"/></svg></span>
+            <span data-refer-tile-label>রেফার</span>
           </button>
           <button type="button" class="dt-srv-tile" onclick="openVipModal()">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 18l2-11 5 5 4-7 4 7 5-5 2 11H3z"/></svg>
@@ -4608,9 +4608,9 @@
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 18v-6a9 9 0 0 1 18 0v6"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
             <span>সাপোর্ট</span>
           </button>
-          <button type="button" class="mh-srv-tile" onclick="openReferModal()">
-            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="10" cy="7" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 20v-1a3.5 3.5 0 0 0-2.5-3.37"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 3.3a3.5 3.5 0 0 1 0 6.4"/></svg>
-            <span>রেফার</span>
+          <button type="button" class="mh-srv-tile" data-refer-tile onclick="openReferModal()">
+            <span data-refer-tile-ico><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="10" cy="7" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 20v-1a3.5 3.5 0 0 0-2.5-3.37"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 3.3a3.5 3.5 0 0 1 0 6.4"/></svg></span>
+            <span data-refer-tile-label>রেফার</span>
           </button>
           <button type="button" class="mh-srv-tile" onclick="openVipModal()">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 18l2-11 5 5 4-7 4 7 5-5 2 11H3z"/></svg>
@@ -4713,15 +4713,15 @@
       </section>
 
       <!-- Refer & Earn Card (Mobile Home) -->
-      <section class="mh-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;border-color:rgba(217,155,0,0.48);background:linear-gradient(145deg,#350614 0%,#1B020A 100%);">
+      <section class="mh-card" data-refer-home-card style="display:flex;align-items:center;justify-content:space-between;gap:10px;border-color:rgba(217,155,0,0.48);background:linear-gradient(145deg,#350614 0%,#1B020A 100%);">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-          <span style="width:44px;height:44px;border-radius:14px;background:rgba(217,155,0,0.16);border:1.5px solid rgba(217,155,0,0.52);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🎁</span>
+          <span data-refer-home-emoji style="width:44px;height:44px;border-radius:14px;background:rgba(217,155,0,0.16);border:1.5px solid rgba(217,155,0,0.52);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🎁</span>
           <div style="min-width:0;">
-            <div style="font-size:14.5px;color:#FFD84D;font-weight:800;line-height:1.2;">রেফার ও ইনকাম</div>
-            <div style="font-size:10.5px;color:#E2CDD2;font-weight:600;line-height:1.3;margin-top:2px;">50% → 70% → 100% · প্রতি রিচার্জে +১ কয়েন</div>
+            <div data-refer-home-title style="font-size:14.5px;color:#FFD84D;font-weight:800;line-height:1.2;">রেফার ও ইনকাম</div>
+            <div data-refer-home-desc style="font-size:10.5px;color:#E2CDD2;font-weight:600;line-height:1.3;margin-top:2px;">50% → 70% → 100% · প্রতি রিচার্জে +১ কয়েন</div>
           </div>
         </div>
-        <button type="button" onclick="openReferModal()" style="padding:8px 12px;border-radius:12px;border:none;background:linear-gradient(135deg,#D99B00 0%,#B47B00 100%);color:#160108;font-size:11.5px;font-weight:800;white-space:nowrap;flex-shrink:0;cursor:pointer;box-shadow:0 4px 12px rgba(217,155,0,0.28);">রেফার করুন →</button>
+        <button type="button" data-refer-home-cta onclick="openReferModal()" style="padding:8px 12px;border-radius:12px;border:none;background:linear-gradient(135deg,#D99B00 0%,#B47B00 100%);color:#160108;font-size:11.5px;font-weight:800;white-space:nowrap;flex-shrink:0;cursor:pointer;box-shadow:0 4px 12px rgba(217,155,0,0.28);">রেফার করুন →</button>
       </section>
 
       <!-- Recent Activity Card -->
@@ -5095,14 +5095,14 @@
         </button>
 
         <!-- 12. রেফার -->
-        <button type="button" onclick="openReferModal()" class="service-tile-btn h-[51px] rounded-[14px] flex flex-col items-center justify-center gap-0.5 transition active:scale-95 border border-[#493333] cursor-pointer" style="background: #211817;">
-          <svg class="srv-icon w-[20px] h-[20px] text-[#D99B00]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button type="button" data-refer-tile onclick="openReferModal()" class="service-tile-btn h-[51px] rounded-[14px] flex flex-col items-center justify-center gap-0.5 transition active:scale-95 border border-[#493333] cursor-pointer" style="background: #211817;">
+          <span data-refer-tile-ico><svg class="srv-icon w-[20px] h-[20px] text-[#D99B00]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/>
             <circle cx="10" cy="7" r="4"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 20v-1a3.5 3.5 0 0 0-2.5-3.37"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 3.3a3.5 3.5 0 0 1 0 6.4"/>
-          </svg>
-          <span class="srv-text text-[10.5px] font-semibold text-[#F5F2EF] leading-none">রেফার</span>
+          </svg></span>
+          <span data-refer-tile-label class="srv-text text-[10.5px] font-semibold text-[#F5F2EF] leading-none">রেফার</span>
         </button>
 
         <!-- 13. অ্যাকাউন্ট আপগ্রেড -->
@@ -6095,15 +6095,15 @@
         </section>
 
         <!-- Unique Ticket-Style Refer & Earn Button -->
-        <button type="button" class="px-acc-refer-btn" onclick="openReferModal()" aria-label="Refer and Earn">
+        <button type="button" id="px-acc-refer-btn" class="px-acc-refer-btn" onclick="openReferModal()" aria-label="Refer and Earn">
           <div class="flex items-center gap-2.5 min-w-0 relative z-10">
-            <span class="px-acc-refer-icon" aria-hidden="true">🎁</span>
+            <span id="ref-prof-emoji" class="px-acc-refer-icon" aria-hidden="true">🎁</span>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[14.5px] font-extrabold text-[#FFD84D] leading-tight">Refer &amp; Earn</span>
-                <span class="px-acc-refer-badge">+1 Coin / Recharge</span>
+                <span id="ref-prof-title" class="text-[14.5px] font-extrabold text-[#FFD84D] leading-tight">Refer &amp; Earn</span>
+                <span id="ref-prof-badge" class="px-acc-refer-badge">+1 Coin / Recharge</span>
               </div>
-              <div class="px-acc-refer-steps">
+              <div id="ref-prof-steps" class="px-acc-refer-steps">
                 <span style="color:#FDE68A;">50% সাইনআপ</span>
                 <span style="opacity:0.55;">→</span>
                 <span style="color:#7DD3FC;">70% অ্যাড</span>
@@ -6112,7 +6112,7 @@
               </div>
             </div>
           </div>
-          <span class="px-acc-refer-cta relative z-10">Invite <span>→</span></span>
+          <span id="ref-prof-cta" class="px-acc-refer-cta relative z-10">Invite →</span>
         </button>
 
         <!-- Menu List Card -->
@@ -6974,10 +6974,10 @@
     <div class="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5 shadow-2xl" style="background:linear-gradient(165deg,#330613 0%,#180209 100%);border:1.5px solid rgba(217,155,0,0.45);">
       <div class="flex items-center justify-between pb-2.5 border-b border-[#6A162B]">
         <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-2xl bg-[#2E2509] border border-[#D4980E]/50 text-[#FFD84D] flex items-center justify-center text-xl shrink-0">🎁</div>
+          <div id="ref-modal-emoji" class="w-10 h-10 rounded-2xl bg-[#2E2509] border border-[#D4980E]/50 text-[#FFD84D] flex items-center justify-center text-xl shrink-0">🎁</div>
           <div class="leading-tight">
-            <h3 class="font-extrabold text-base text-white">রেফার ও ইনকাম</h3>
-            <p class="text-[11px] text-[#C8AEB4]">প্রতি সফল রিচার্জে +১ রিওয়ার্ড কয়েন!</p>
+            <h3 id="ref-modal-title" class="font-extrabold text-base text-white">রেফার ও ইনকাম</h3>
+            <p id="ref-modal-subtitle" class="text-[11px] text-[#C8AEB4]">প্রতি সফল রিচার্জে +১ রিওয়ার্ড কয়েন!</p>
           </div>
         </div>
         <button type="button" onclick="closeModal('modal-refer')" class="w-8 h-8 rounded-full bg-[#2A0812] border border-[#6A162B] text-[#E6CDD3] hover:text-white flex items-center justify-center font-bold cursor-pointer">✕</button>
@@ -6986,29 +6986,29 @@
       <!-- 3-Step Milestone Guide -->
       <div class="grid grid-cols-3 gap-1.5 text-center">
         <div class="rounded-xl p-2" style="background:rgba(20,0,8,0.65);border:1px solid rgba(251,191,36,0.35);">
-          <div class="text-sm font-black text-[#FBBF24]">50%</div>
-          <div class="text-[10px] text-[#F2DDE2] font-semibold mt-0.5 leading-tight">সাইনআপ করলে</div>
+          <div id="ref-m-s1-pct" class="text-sm font-black text-[#FBBF24]">50%</div>
+          <div id="ref-m-s1-lbl" class="text-[10px] text-[#F2DDE2] font-semibold mt-0.5 leading-tight">সাইনআপ করলে</div>
         </div>
         <div class="rounded-xl p-2" style="background:rgba(20,0,8,0.65);border:1px solid rgba(56,189,248,0.35);">
-          <div class="text-sm font-black text-[#38BDF8]">70%</div>
-          <div class="text-[10px] text-[#F2DDE2] font-semibold mt-0.5 leading-tight">টাকা অ্যাড করলে</div>
+          <div id="ref-m-s2-pct" class="text-sm font-black text-[#38BDF8]">70%</div>
+          <div id="ref-m-s2-lbl" class="text-[10px] text-[#F2DDE2] font-semibold mt-0.5 leading-tight">টাকা অ্যাড করলে</div>
         </div>
         <div class="rounded-xl p-2" style="background:rgba(20,0,8,0.65);border:1px solid rgba(34,197,94,0.45);">
-          <div class="text-sm font-black text-[#22C55E]">100%</div>
-          <div class="text-[10px] text-[#F2DDE2] font-semibold mt-0.5 leading-tight">২০৳+ রিচার্জ (+১ কয়েন)</div>
+          <div id="ref-m-s3-pct" class="text-sm font-black text-[#22C55E]">100%</div>
+          <div id="ref-m-s3-lbl" class="text-[10px] text-[#F2DDE2] font-semibold mt-0.5 leading-tight">২০৳+ রিচার্জ (+১ কয়েন)</div>
         </div>
       </div>
 
       <!-- Referral Link Box -->
       <div class="rounded-2xl p-3 space-y-2" style="background:rgba(16,1,6,0.72);border:1px solid rgba(217,155,0,0.4);">
         <div class="flex items-center justify-between text-[10.5px]">
-          <span class="text-[#FFD84D] font-bold">🔗 আপনার রেফার লিংক</span>
+          <span id="ref-m-link-head" class="text-[#FFD84D] font-bold">🔗 আপনার রেফার লিংক</span>
           <span id="user-refer-code" class="font-mono font-bold text-[#E6CDD3]">—</span>
         </div>
         <input id="user-refer-link" type="text" readonly value="লগইন করলে রেফার লিংক দেখাবে..." class="w-full rounded-xl px-3 py-2 text-[11px] font-mono text-[#FFD84D] outline-none" style="background:#1A030A;border:1px solid rgba(181,42,67,0.5);" />
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="copyReferCode()" class="py-2.5 rounded-xl bg-gradient-to-r from-[#D99B00] to-[#B47B00] text-[#17120A] text-xs font-extrabold active:scale-95 transition cursor-pointer">📋 লিংক কপি করুন</button>
-          <button type="button" onclick="shareReferLink()" class="py-2.5 rounded-xl bg-[#2E0A16] border border-[#D99B00]/45 text-[#FFD84D] text-xs font-extrabold active:scale-95 transition cursor-pointer">📤 শেয়ার করুন</button>
+          <button type="button" id="ref-m-copy-btn" onclick="copyReferCode()" class="py-2.5 rounded-xl bg-gradient-to-r from-[#D99B00] to-[#B47B00] text-[#17120A] text-xs font-extrabold active:scale-95 transition cursor-pointer">📋 লিংক কপি করুন</button>
+          <button type="button" id="ref-m-share-btn" onclick="shareReferLink()" class="py-2.5 rounded-xl bg-[#2E0A16] border border-[#D99B00]/45 text-[#FFD84D] text-xs font-extrabold active:scale-95 transition cursor-pointer">📤 শেয়ার করুন</button>
         </div>
       </div>
 
@@ -7787,6 +7787,10 @@
         }
         if (Array.isArray(data.products)) appState.products = data.products;
         if (Array.isArray(data.tutorials)) appState.tutorials = data.tutorials;
+        if (data.referConfig && typeof data.referConfig === 'object') {
+          appState.referConfig = data.referConfig;
+          if (typeof applyReferConfig === 'function') applyReferConfig(data.referConfig);
+        }
         if (Array.isArray(data.shopCategories)) appState.shopCategories = data.shopCategories;
         if (Array.isArray(data.heroSlides) && data.heroSlides.length) {
           appState.heroSlides = data.heroSlides;
@@ -10960,7 +10964,76 @@
       `).join('');
     }
     function openSupportModal() { document.getElementById('modal-support')?.classList.remove('hidden'); }
+    function applyReferConfig(cfg) {
+      const c = cfg || appState.referConfig || {};
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.textContent = String(v); };
+
+      // 1) Profile Unique Refer Card
+      const profBtn = document.getElementById('px-acc-refer-btn');
+      if (profBtn) profBtn.style.display = c.profileActive === false ? 'none' : '';
+      if (c.profileEmoji !== undefined) setTxt('ref-prof-emoji', c.profileEmoji);
+      if (c.profileTitle !== undefined) setTxt('ref-prof-title', c.profileTitle);
+      const badgeEl = document.getElementById('ref-prof-badge');
+      if (badgeEl && c.profileBadge !== undefined) {
+        badgeEl.textContent = String(c.profileBadge);
+        badgeEl.style.display = String(c.profileBadge).trim() ? '' : 'none';
+      }
+      if (c.profileCta !== undefined) setTxt('ref-prof-cta', c.profileCta);
+      const stepsEl = document.getElementById('ref-prof-steps');
+      if (stepsEl && (c.profileStep1 !== undefined || c.profileStep2 !== undefined || c.profileStep3 !== undefined)) {
+        const colors = ['#FDE68A', '#7DD3FC', '#6EE7B7'];
+        const parts = [c.profileStep1, c.profileStep2, c.profileStep3].filter(p => String(p || '').trim());
+        const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        stepsEl.innerHTML = parts.map((p, i) =>
+          `<span style="color:${colors[i] || '#E2F5EE'};">${esc(p)}</span>`
+        ).join('<span style="opacity:0.55;">→</span>');
+      }
+
+      // 2) All Services Refer Tiles (Desktop, Mobile, Legacy)
+      const defaultTileSvg = `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:17px;height:17px;color:#D69802;"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="10" cy="7" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 20v-1a3.5 3.5 0 0 0-2.5-3.37"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 3.3a3.5 3.5 0 0 1 0 6.4"/></svg>`;
+      document.querySelectorAll('[data-refer-tile]').forEach(tile => {
+        tile.style.display = c.tileActive === false ? 'none' : '';
+        const lbl = tile.querySelector('[data-refer-tile-label]');
+        if (lbl && c.tileLabel) lbl.textContent = String(c.tileLabel);
+        const ico = tile.querySelector('[data-refer-tile-ico]');
+        if (ico && c.tileEmoji !== undefined) {
+          const em = String(c.tileEmoji || '').trim();
+          ico.innerHTML = em ? `<span style="font-size:17px;line-height:1;">${em.replace(/</g, '&lt;')}</span>` : defaultTileSvg;
+        }
+      });
+
+      // 3) Mobile Home & Desktop Sidebar Refer Card
+      document.querySelectorAll('[data-refer-home-card]').forEach(card => {
+        card.style.display = c.homeActive === false ? 'none' : '';
+        const em = card.querySelector('[data-refer-home-emoji]');
+        if (em && c.homeEmoji !== undefined) em.textContent = String(c.homeEmoji);
+        const ti = card.querySelector('[data-refer-home-title]');
+        if (ti && c.homeTitle !== undefined) ti.textContent = String(c.homeTitle);
+        const d1 = card.querySelector('[data-refer-home-desc]');
+        if (d1 && c.homeDesc !== undefined) d1.textContent = String(c.homeDesc);
+        const d2 = card.querySelector('[data-refer-sidebar-desc]');
+        if (d2 && c.sidebarDesc !== undefined) d2.textContent = String(c.sidebarDesc);
+        const cta = card.querySelector('[data-refer-home-cta]');
+        if (cta && c.homeCta !== undefined) cta.textContent = String(c.homeCta);
+      });
+
+      // 4) Refer Modal texts
+      if (c.modalEmoji !== undefined) setTxt('ref-modal-emoji', c.modalEmoji);
+      if (c.modalTitle !== undefined) setTxt('ref-modal-title', c.modalTitle);
+      if (c.modalSubtitle !== undefined) setTxt('ref-modal-subtitle', c.modalSubtitle);
+      if (c.step1Pct !== undefined) setTxt('ref-m-s1-pct', c.step1Pct);
+      if (c.step1Label !== undefined) setTxt('ref-m-s1-lbl', c.step1Label);
+      if (c.step2Pct !== undefined) setTxt('ref-m-s2-pct', c.step2Pct);
+      if (c.step2Label !== undefined) setTxt('ref-m-s2-lbl', c.step2Label);
+      if (c.step3Pct !== undefined) setTxt('ref-m-s3-pct', c.step3Pct);
+      if (c.step3Label !== undefined) setTxt('ref-m-s3-lbl', c.step3Label);
+      if (c.linkHeading !== undefined) setTxt('ref-m-link-head', c.linkHeading);
+      if (c.copyBtnText !== undefined) setTxt('ref-m-copy-btn', c.copyBtnText);
+      if (c.shareBtnText !== undefined) setTxt('ref-m-share-btn', c.shareBtnText);
+    }
+
     function openReferModal() {
+      if (appState.referConfig) applyReferConfig(appState.referConfig);
       document.getElementById('modal-refer')?.classList.remove('hidden');
       loadReferralStats(false);
     }
