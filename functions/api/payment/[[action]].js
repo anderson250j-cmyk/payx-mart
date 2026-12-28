@@ -7,7 +7,8 @@ import {
   verifyToken,
   getSettingsMap,
   sanitizeUser,
-  pushAdminNotification
+  pushAdminNotification,
+  recordReferralDeposit
 } from '../../../lib/server.js';
 
 function parsePaymentSms(raw) {
@@ -67,6 +68,8 @@ async function creditUserForDeposit(db, depositRow, verifiedBy) {
     amount: Number(depositRow.amount || 0),
     targetTab: 'deposits'
   });
+
+  await recordReferralDeposit(db, depositRow.user_id, depositRow.amount);
 }
 
 export async function onRequest(context) {

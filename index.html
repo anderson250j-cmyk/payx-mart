@@ -1916,8 +1916,9 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
-      padding: 14px 13px 13px;
+      padding: 12px 11px 12px;
       border-radius: 20px;
+      cursor: pointer;
       background: linear-gradient(165deg, #3B0716 0%, #24040D 58%, #1A0209 100%);
       border: 1.5px solid rgba(181, 42, 67, 0.8);
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.05);
@@ -1930,14 +1931,25 @@
     }
     .px-shop-media {
       width: 100%;
-      height: 112px;
+      height: 178px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 68px;
       line-height: 1;
-      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.38));
+      border-radius: 14px;
+      background: rgba(16, 2, 7, 0.55);
+      border: 1px solid rgba(181, 42, 67, 0.32);
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.36));
       user-select: none;
+      margin-bottom: 8px;
+    }
+    .px-shop-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
     }
     .px-shop-meta {
       display: flex;
@@ -2009,7 +2021,7 @@
       transform: scale(0.94);
     }
     @media (max-width: 375px) {
-      .px-shop-media { height: 96px; font-size: 58px; }
+      .px-shop-media { height: 152px; font-size: 58px; }
       .px-shop-name { font-size: 13.5px; }
       .px-shop-price { font-size: 16px; }
       .px-shop-add-btn { padding: 6px 9px; font-size: 11px; }
@@ -6799,26 +6811,112 @@
     </div>
   </div>
 
-  <!-- 8. REFER & EARN MODAL -->
-  <div id="modal-refer" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#151517] border border-[#2B2B30] rounded-3xl w-full max-w-sm p-5 flex flex-col gap-4 shadow-2xl text-center">
-      <div class="flex items-center justify-between pb-2 border-b border-[#2B2B30]">
-        <div class="flex items-center gap-2">
-          <span class="text-xl">👥</span>
-          <h3 class="font-extrabold text-base text-white text-left">রেফার ও ইনকাম করুন</h3>
+  <!-- 8. REFER & EARN MODAL (Live Link + 50% -> 70% -> 100% Milestone Tracker) -->
+  <div id="modal-refer" class="hidden fixed inset-0 z-50 bg-black/82 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this)closeModal('modal-refer')">
+    <div class="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5 shadow-2xl" style="background:linear-gradient(165deg,#330613 0%,#180209 100%);border:1.5px solid rgba(217,155,0,0.45);">
+      <div class="flex items-center justify-between pb-2.5 border-b border-[#6A162B]">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-[#2E2509] border border-[#D4980E]/50 text-[#FFD84D] flex items-center justify-center text-xl shrink-0">🎁</div>
+          <div class="leading-tight">
+            <h3 class="font-extrabold text-base text-white">রেফার ও ইনকাম</h3>
+            <p class="text-[11px] text-[#C8AEB4]">প্রতি সফল রিচার্জে +১ রিওয়ার্ড কয়েন!</p>
+          </div>
         </div>
-        <button onclick="closeModal('modal-refer')" class="w-8 h-8 rounded-full bg-[#1A0D0E] text-[#A89894] hover:text-white flex items-center justify-center font-bold">✕</button>
+        <button type="button" onclick="closeModal('modal-refer')" class="w-8 h-8 rounded-full bg-[#2A0812] border border-[#6A162B] text-[#E6CDD3] hover:text-white flex items-center justify-center font-bold cursor-pointer">✕</button>
       </div>
-      <div class="w-16 h-16 rounded-full bg-[#2E2509] border border-[#D4980E]/40 text-[#D4980E] flex items-center justify-center text-2xl mx-auto shadow-md">
-        🎁
+
+      <!-- 3-Step Milestone Guide -->
+      <div class="grid grid-cols-3 gap-1.5 text-center">
+        <div class="rounded-xl p-2" style="background:rgba(20,0,8,0.65);border:1px solid rgba(251,191,36,0.35);">
+          <div class="text-sm font-black text-[#FBBF24]">50%</div>
+          <div class="text-[10px] text-[#F2DDE2] font-semibold mt-0.5 leading-tight">সাইনআপ করলে</div>
+        </div>
+        <div class="rounded-xl p-2" style="background:rgba(20,0,8,0.65);border:1px solid rgba(56,189,248,0.35);">
+          <div class="text-sm font-black text-[#38BDF8]">70%</div>
+          <div class="text-[10px] text-[#F2DDE2] font-semibold mt-0.5 leading-tight">টাকা অ্যাড করলে</div>
+        </div>
+        <div class="rounded-xl p-2" style="background:rgba(20,0,8,0.65);border:1px solid rgba(34,197,94,0.45);">
+          <div class="text-sm font-black text-[#22C55E]">100%</div>
+          <div class="text-[10px] text-[#F2DDE2] font-semibold mt-0.5 leading-tight">২০৳+ রিচার্জ (+১ কয়েন)</div>
+        </div>
       </div>
-      <div>
-        <h4 class="font-extrabold text-base text-white">প্রতি রেফারে পান ৳২০ রিওয়ার্ড!</h4>
-        <p class="text-xs text-[#A89894] mt-1">আপনার রেফারেল লিংক বন্ধুদের সাথে শেয়ার করুন এবং তারা প্রথম রিচার্জ করলেই পেয়ে যাবেন ইনস্ট্যান্ট বোনাস।</p>
+
+      <!-- Referral Link Box -->
+      <div class="rounded-2xl p-3 space-y-2" style="background:rgba(16,1,6,0.72);border:1px solid rgba(217,155,0,0.4);">
+        <div class="flex items-center justify-between text-[10.5px]">
+          <span class="text-[#FFD84D] font-bold">🔗 আপনার রেফার লিংক</span>
+          <span id="user-refer-code" class="font-mono font-bold text-[#E6CDD3]">—</span>
+        </div>
+        <input id="user-refer-link" type="text" readonly value="লগইন করলে রেফার লিংক দেখাবে..." class="w-full rounded-xl px-3 py-2 text-[11px] font-mono text-[#FFD84D] outline-none" style="background:#1A030A;border:1px solid rgba(181,42,67,0.5);" />
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="copyReferCode()" class="py-2.5 rounded-xl bg-gradient-to-r from-[#D99B00] to-[#B47B00] text-[#17120A] text-xs font-extrabold active:scale-95 transition cursor-pointer">📋 লিংক কপি করুন</button>
+          <button type="button" onclick="shareReferLink()" class="py-2.5 rounded-xl bg-[#2E0A16] border border-[#D99B00]/45 text-[#FFD84D] text-xs font-extrabold active:scale-95 transition cursor-pointer">📤 শেয়ার করুন</button>
+        </div>
       </div>
-      <div class="card-2 p-3 flex items-center justify-between">
-        <span class="font-mono font-bold text-xs text-[#D4980E]" id="user-refer-code">REF-PAYX01934</span>
-        <button type="button" onclick="copyReferCode()" class="px-3 py-1 rounded-lg bg-[#D4980E] text-[#17120A] text-xs font-bold active:scale-95 transition">কপি</button>
+
+      <!-- Summary KPIs -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="rounded-xl p-2" style="background:rgba(20,0,8,0.65);border:1px solid rgba(169,27,60,0.45);">
+          <div id="ref-stat-total" class="text-base font-black text-white tabular-nums">0</div>
+          <div class="text-[9.5px] text-[#C8AEB4] font-semibold">মোট রেফার</div>
+        </div>
+        <div class="rounded-xl p-2" style="background:rgba(20,0,8,0.65);border:1px solid rgba(34,197,94,0.35);">
+          <div id="ref-stat-done" class="text-base font-black text-[#22C55E] tabular-nums">0</div>
+          <div class="text-[9.5px] text-[#C8AEB4] font-semibold">১০০% সফল</div>
+        </div>
+        <div class="rounded-xl p-2" style="background:rgba(20,0,8,0.65);border:1px solid rgba(217,155,0,0.45);">
+          <div id="ref-stat-coins" class="text-base font-black text-[#FFD84D] tabular-nums">0</div>
+          <div class="text-[9.5px] text-[#C8AEB4] font-semibold">মোট কয়েন</div>
+        </div>
+      </div>
+
+      <!-- Referred Friends List -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-extrabold text-white">👥 আপনার রেফার তালিকা</h4>
+          <button type="button" onclick="loadReferralStats(true)" class="text-[10.5px] font-bold text-[#FFD84D] cursor-pointer">↻ রিফ্রেশ</button>
+        </div>
+        <div id="refer-friends-list" class="space-y-2 max-h-[220px] overflow-y-auto pr-0.5">
+          <p class="text-center text-[11px] text-[#C8AEB4] py-4">লগইন করলে আপনার রেফার তালিকা দেখা যাবে।</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCT DETAIL PAGE MODAL (Full Image + Description + Qty + Add to Cart) -->
+  <div id="product-detail-modal" class="hidden fixed inset-0 z-[120] bg-black/86 backdrop-blur-md flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this)closeProductDetailModal()">
+    <div class="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl shadow-2xl flex flex-col" style="background:linear-gradient(165deg,#350614 0%,#160108 100%);border:1.5px solid rgba(217,155,0,0.42);">
+      <div class="sticky top-0 z-10 flex items-center justify-between px-4 py-3 border-b border-[#6A162B]" style="background:rgba(42,5,16,0.94);backdrop-filter:blur(8px);">
+        <span id="pd-cat" class="text-[11px] font-extrabold text-[#FFD84D] uppercase tracking-wider">Physical Product</span>
+        <button type="button" onclick="closeProductDetailModal()" class="w-8 h-8 rounded-full bg-[#2A0812] border border-[#6A162B] text-white flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <div id="pd-media" class="w-full rounded-2xl flex items-center justify-center p-2" style="min-height:240px;max-height:340px;background:rgba(14,1,6,0.72);border:1px solid rgba(181,42,67,0.45);"></div>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span id="pd-stock" class="font-bold text-[#00D878]">স্টক: 0</span>
+            <span id="pd-vip-tag" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#0F2A1F] text-[#86EFAC] border border-[#22C55E]/40">👑 VIP ছাড়</span>
+          </div>
+          <h3 id="pd-title" class="text-lg font-extrabold text-white leading-snug"></h3>
+          <div class="flex items-baseline gap-2">
+            <strong id="pd-price" class="text-2xl font-black text-[#FFD84D]">৳0</strong>
+            <span id="pd-raw-price" class="hidden text-sm text-[#BFA9A9] line-through"></span>
+          </div>
+        </div>
+        <div class="rounded-2xl p-3.5 space-y-1.5" style="background:rgba(16,1,6,0.68);border:1px solid rgba(169,27,60,0.45);">
+          <div class="text-xs font-extrabold text-[#FFD84D]">📝 বিবরণ (Description)</div>
+          <p id="pd-desc" class="text-[13px] text-[#F2DDE2] leading-relaxed" style="white-space:pre-line;"></p>
+        </div>
+        <div class="flex items-center gap-2.5 pt-1">
+          <div class="inline-flex items-center rounded-xl overflow-hidden shrink-0" style="background:#1A030A;border:1px solid rgba(217,155,0,0.45);">
+            <button type="button" onclick="adjustPdQty(-1)" class="w-10 h-11 text-lg font-black text-[#FFD84D] cursor-pointer">−</button>
+            <span id="pd-qty" class="w-9 text-center text-sm font-extrabold text-white tabular-nums">1</span>
+            <button type="button" onclick="adjustPdQty(1)" class="w-10 h-11 text-lg font-black text-[#FFD84D] cursor-pointer">+</button>
+          </div>
+          <button type="button" onclick="addProductFromDetail()" class="flex-1 h-11 rounded-xl bg-gradient-to-r from-[#D99B00] to-[#B47B00] text-[#17120A] text-sm font-extrabold shadow-lg active:scale-[0.98] transition cursor-pointer">
+            + কার্টে যোগ করুন
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -8455,6 +8553,33 @@
     // Pre-warm device fingerprint early so Google Sign-In stays instant
     setTimeout(() => { getPayxDevicePayload().catch(() => {}); }, 250);
 
+    // =========================================================
+    // REFERRAL CAPTURE (?ref=PX-XXXXXX)
+    // =========================================================
+    function captureReferralFromUrl() {
+      try {
+        const sp = new URLSearchParams(window.location.search || '');
+        const ref = String(sp.get('ref') || '').trim().toUpperCase();
+        if (/^PX-[A-Z0-9]{4,16}$/i.test(ref)) {
+          try { localStorage.setItem('payx_ref_code', ref); } catch (e) {}
+          try { document.cookie = `payx_ref_code=${encodeURIComponent(ref)}; Path=/; Max-Age=2592000; SameSite=Lax`; } catch (e) {}
+          sp.delete('ref');
+          const clean = window.location.pathname + (sp.toString() ? '?' + sp.toString() : '') + (window.location.hash || '');
+          history.replaceState(null, '', clean);
+        }
+      } catch (e) {}
+    }
+
+    function getSavedReferralCode() {
+      try {
+        const ls = String(localStorage.getItem('payx_ref_code') || '').trim().toUpperCase();
+        if (/^PX-[A-Z0-9]{4,16}$/i.test(ls)) return ls;
+      } catch (e) {}
+      const ck = String(_pxReadCookie('payx_ref_code') || '').trim().toUpperCase();
+      return /^PX-[A-Z0-9]{4,16}$/i.test(ck) ? ck : '';
+    }
+    captureReferralFromUrl();
+
     async function handleGoogleCredentialResponse(response) {
       const credential = response && response.credential;
       if (!credential) {
@@ -8464,11 +8589,12 @@
       showAuthLoadingOverlay();
       try {
         const devPayload = await getPayxDevicePayload();
+        const referralCode = getSavedReferralCode();
         const res = await fetch('/api/auth/google', {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ credential, ...devPayload })
+          body: JSON.stringify({ credential, referralCode, ...devPayload })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.success || !data.user) {
@@ -10423,7 +10549,10 @@
     function openTalikhataModal() { document.getElementById('modal-talikhata')?.classList.remove('hidden'); }
     function openTutorialModal() { document.getElementById('modal-tutorial')?.classList.remove('hidden'); }
     function openSupportModal() { document.getElementById('modal-support')?.classList.remove('hidden'); }
-    function openReferModal() { document.getElementById('modal-refer')?.classList.remove('hidden'); }
+    function openReferModal() {
+      document.getElementById('modal-refer')?.classList.remove('hidden');
+      loadReferralStats(false);
+    }
     function openCommissionModal() { document.getElementById('modal-commission')?.classList.remove('hidden'); }
     function openApiModal() { document.getElementById('modal-api')?.classList.remove('hidden'); }
     function openQuickDrawer() {
@@ -11659,16 +11788,118 @@
       }
     }, 45000);
 
+    let currentReferLink = '';
+    function _getReferLinkFallback() {
+      const code = appState.userProfile?.userCode || '';
+      if (!code) return '';
+      return `${window.location.origin}/?ref=${encodeURIComponent(code)}`;
+    }
+
+    async function loadReferralStats(showLoader = false) {
+      const linkEl = document.getElementById('user-refer-link');
+      const codeEl = document.getElementById('user-refer-code');
+      const listEl = document.getElementById('refer-friends-list');
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+      if (!cloudUserAuthed) {
+        currentReferLink = '';
+        if (codeEl) codeEl.textContent = 'লগইন প্রয়োজন';
+        if (linkEl) linkEl.value = 'রেফার লিংক পেতে আগে লগইন করুন';
+        if (listEl) listEl.innerHTML = `<div class="text-center py-4 space-y-2"><p class="text-[11px] text-[#C8AEB4]">আপনার ইউনিক রেফার লিংক ও ট্র্যাকার দেখতে Google দিয়ে লগইন করুন।</p><button type="button" onclick="closeModal('modal-refer');openCloudAuthModal();" class="px-4 py-1.5 rounded-xl bg-[#D99B00] text-[#17120A] text-xs font-extrabold cursor-pointer">লগইন করুন</button></div>`;
+        setTxt('ref-stat-total', '0');
+        setTxt('ref-stat-done', '0');
+        setTxt('ref-stat-coins', '0');
+        return;
+      }
+
+      if (showLoader && listEl) {
+        listEl.innerHTML = `<p class="text-center text-[11px] text-[#C8AEB4] py-4">লোড হচ্ছে...</p>`;
+      }
+
+      try {
+        const res = await fetch('/api/refer/stats', { credentials: 'same-origin' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          currentReferLink = _getReferLinkFallback();
+          if (linkEl) linkEl.value = currentReferLink || 'লিংক পাওয়া যায়নি';
+          return;
+        }
+        currentReferLink = data.referralLink || _getReferLinkFallback();
+        if (codeEl) codeEl.textContent = data.referralCode || '';
+        if (linkEl) linkEl.value = currentReferLink;
+        const s = data.summary || {};
+        setTxt('ref-stat-total', String(s.total || 0));
+        setTxt('ref-stat-done', String(s.completed100 || 0));
+        setTxt('ref-stat-coins', String(s.totalCoinsEarned || 0));
+
+        const refs = Array.isArray(data.referrals) ? data.referrals : [];
+        if (!refs.length) {
+          if (listEl) listEl.innerHTML = `<div class="text-center py-5 text-[11px] text-[#C8AEB4]">এখনো কেউ আপনার লিংক দিয়ে সাইনআপ করেনি। উপরের লিংকটি বন্ধুদের পাঠান!</div>`;
+        } else if (listEl) {
+          listEl.innerHTML = refs.map(r => {
+            const pct = Number(r.progress || 50);
+            const barColor = pct >= 100 ? '#22C55E' : (pct >= 70 ? '#38BDF8' : '#FBBF24');
+            const statusLbl = pct >= 100 ? 'সফল রেফার ✅' : (pct >= 70 ? 'টাকা অ্যাড সম্পন্ন' : 'সাইনআপ সম্পন্ন');
+            return `
+              <div class="rounded-xl p-2.5 space-y-1.5" style="background:rgba(16,1,6,0.72);border:1px solid rgba(169,27,60,0.45);">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-white truncate">${String(r.friendName || 'Friend').replace(/</g, '&lt;')}</span>
+                  <span class="text-[11px] font-black tabular-nums" style="color:${barColor};">${pct}%</span>
+                </div>
+                <div class="h-2 w-full rounded-full overflow-hidden" style="background:rgba(255,255,255,0.12);">
+                  <div style="width:${Math.min(100, Math.max(10, pct))}%;height:100%;border-radius:999px;background:${barColor};transition:width .35s ease;"></div>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-[10px] text-[#C8AEB4]">
+                  <span>${statusLbl}</span>
+                  <span class="font-bold text-[#FFD84D]">রিচার্জ: ${r.successfulRecharges} • +${r.coinsEarned} কয়েন</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1 text-[9px] font-bold text-center pt-0.5">
+                  <span class="rounded px-1 py-0.5" style="background:${r.hasSignedUp ? 'rgba(251,191,36,0.18)' : 'rgba(255,255,255,0.06)'};color:${r.hasSignedUp ? '#FDE68A' : '#8A7378'};">${r.hasSignedUp ? '✓' : '○'} 50% সাইনআপ</span>
+                  <span class="rounded px-1 py-0.5" style="background:${r.hasDeposited ? 'rgba(56,189,248,0.18)' : 'rgba(255,255,255,0.06)'};color:${r.hasDeposited ? '#BAE6FD' : '#8A7378'};">${r.hasDeposited ? '✓' : '○'} 70% অ্যাড</span>
+                  <span class="rounded px-1 py-0.5" style="background:${r.hasRecharged ? 'rgba(34,197,94,0.2)' : 'rgba(255,255,255,0.06)'};color:${r.hasRecharged ? '#BBF7D0' : '#8A7378'};">${r.hasRecharged ? '✓' : '○'} 100% রিচার্জ</span>
+                </div>
+              </div>`;
+          }).join('');
+        }
+      } catch (e) {
+        if (listEl) listEl.innerHTML = `<p class="text-center text-[11px] text-[#FB7185] py-4">ডেটা লোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।</p>`;
+      }
+    }
+
     function copyReferCode() {
-      const code = 'PAYX' + (appState.userProfile?.phone?.slice(-4) || '2026');
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(code).then(() => {
-          showToast(`রেফারেল কোড (${code}) কপি হয়েছে!`, 'success');
+      const link = currentReferLink || _getReferLinkFallback();
+      if (!link) {
+        showToast('রেফার লিংক পেতে আগে লগইন করুন!', 'info');
+        closeModal('modal-refer');
+        openCloudAuthModal();
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => {
+          showToast('রেফার লিংক কপি হয়েছে! বন্ধুদের পাঠান।', 'success');
         }).catch(() => {
-          showToast(`রেফারেল কোড: ${code}`, 'info');
+          const el = document.getElementById('user-refer-link');
+          if (el) { el.select(); document.execCommand('copy'); }
+          showToast('রেফার লিংক কপি হয়েছে!', 'success');
         });
       } else {
-        showToast(`রেফারেল কোড: ${code}`, 'info');
+        const el = document.getElementById('user-refer-link');
+        if (el) { el.select(); document.execCommand('copy'); }
+        showToast('রেফার লিংক কপি হয়েছে!', 'success');
+      }
+    }
+
+    function shareReferLink() {
+      const link = currentReferLink || _getReferLinkFallback();
+      if (!link) {
+        copyReferCode();
+        return;
+      }
+      const shareText = `PayX.Market-এ জয়েন করুন এবং সহজেই মোবাইল রিচার্জ, ড্রাইভ ও শপিং করুন! আমার রেফার লিংক: ${link}`;
+      if (navigator.share) {
+        navigator.share({ title: 'PayX.Market Referral', text: shareText, url: link }).catch(() => {});
+      } else {
+        copyReferCode();
       }
     }
 
@@ -11739,14 +11970,15 @@
         const rawPrice = Number(p.price || 0);
         const finalPrice = discPct > 0 ? Math.max(1, Math.round(rawPrice * (1 - discPct / 100))) : rawPrice;
         const hasImg = typeof p.imageUrl === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.imageUrl);
+        const safeId = String(p.id || '').replace(/'/g, "\\'");
         const mediaHtml = hasImg
-          ? `<img src="${p.imageUrl}" alt="${String(p.name || '').replace(/"/g, '&quot;')}" style="width:100%;height:100%;object-fit:cover;border-radius:14px;display:block;" />`
+          ? `<img src="${p.imageUrl}" alt="${String(p.name || '').replace(/"/g, '&quot;')}" />`
           : (p.emoji || '📦');
         const catLabel = p.category === 'Digital Product' ? 'Digital Product' : 'Physical Product';
         return `
-        <div class="px-shop-card">
+        <div class="px-shop-card" onclick="openProductDetailModal('${safeId}')">
           <div>
-            <div class="px-shop-media" style="${hasImg ? 'padding:0;overflow:hidden;' : ''}">${mediaHtml}</div>
+            <div class="px-shop-media" style="${hasImg ? 'padding:5px;overflow:hidden;' : ''}">${mediaHtml}</div>
             <div class="px-shop-meta">
               <span class="px-shop-cat">${catLabel}</span>
               <span class="px-shop-stock">স্টক: ${p.stock}</span>
@@ -11759,12 +11991,80 @@
               ${discPct > 0 ? `<span style="font-size:10px;color:#BFA9A9;text-decoration:line-through;">৳${rawPrice.toLocaleString()}</span>` : ''}
               <strong class="px-shop-price">৳${finalPrice.toLocaleString()}${discPct > 0 ? ` <span style="font-size:9px;color:#22C55E;font-weight:800;">VIP</span>` : ''}</strong>
             </div>
-            <button type="button" onclick="addToCart('${p.id}')" class="px-shop-add-btn">
+            <button type="button" onclick="event.stopPropagation(); addToCart('${safeId}')" class="px-shop-add-btn">
               + কার্ট
             </button>
           </div>
         </div>`;
       }).join('');
+    }
+
+    let __activePdId = '';
+    let __activePdQty = 1;
+    function openProductDetailModal(prodId) {
+      const prod = (appState.products || []).find(p => String(p.id) === String(prodId));
+      if (!prod) return;
+      __activePdId = prod.id;
+      __activePdQty = 1;
+
+      const discPct = appState.isVipMember ? Math.max(0, Math.min(50, Number(appState.settings?.vipDiscountPercent ?? 5))) : 0;
+      const rawPrice = Number(prod.price || 0);
+      const finalPrice = discPct > 0 ? Math.max(1, Math.round(rawPrice * (1 - discPct / 100))) : rawPrice;
+      const hasImg = typeof prod.imageUrl === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(prod.imageUrl);
+
+      const mediaEl = document.getElementById('pd-media');
+      if (mediaEl) {
+        mediaEl.innerHTML = hasImg
+          ? `<img src="${prod.imageUrl}" alt="${String(prod.name || '').replace(/"/g, '&quot;')}" style="max-width:100%;max-height:310px;width:auto;height:auto;object-fit:contain;border-radius:12px;display:block;" />`
+          : `<span style="font-size:88px;">${prod.emoji || '📦'}</span>`;
+      }
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('pd-cat', prod.category === 'Digital Product' ? 'Digital Product' : 'Physical Product');
+      setTxt('pd-stock', `স্টক: ${Number(prod.stock || 0)}`);
+      setTxt('pd-title', prod.name || '');
+      setTxt('pd-price', `৳${finalPrice.toLocaleString()}`);
+      setTxt('pd-qty', '1');
+      const rawEl = document.getElementById('pd-raw-price');
+      const vipEl = document.getElementById('pd-vip-tag');
+      if (discPct > 0) {
+        if (rawEl) { rawEl.textContent = `৳${rawPrice.toLocaleString()}`; rawEl.classList.remove('hidden'); }
+        if (vipEl) { vipEl.textContent = `👑 VIP -${discPct}%`; vipEl.classList.remove('hidden'); }
+      } else {
+        if (rawEl) rawEl.classList.add('hidden');
+        if (vipEl) vipEl.classList.add('hidden');
+      }
+      const descText = String(prod.description || '').trim();
+      setTxt('pd-desc', descText || 'এই প্রোডাক্টের বিস্তারিত বিবরণ এখনো যোগ করা হয়নি।');
+
+      document.getElementById('product-detail-modal')?.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeProductDetailModal() {
+      document.getElementById('product-detail-modal')?.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function adjustPdQty(delta) {
+      const prod = (appState.products || []).find(p => String(p.id) === String(__activePdId));
+      const maxStock = prod ? Math.max(1, Number(prod.stock || 1)) : 50;
+      __activePdQty = Math.min(maxStock, Math.max(1, __activePdQty + delta));
+      const qEl = document.getElementById('pd-qty');
+      if (qEl) qEl.textContent = String(__activePdQty);
+    }
+
+    function addProductFromDetail() {
+      if (!SHOP_ACTIONS_ENABLED) { notifyShopComingSoon(); return; }
+      const prod = (appState.products || []).find(p => String(p.id) === String(__activePdId));
+      if (!prod) return;
+      const qty = Math.max(1, __activePdQty);
+      const existing = appState.cart.find(c => c.id === prod.id);
+      if (existing) existing.qty += qty;
+      else appState.cart.push({ ...prod, qty });
+      syncUI();
+      if (typeof syncVipHeroSlide === 'function') syncVipHeroSlide();
+      closeProductDetailModal();
+      showToast(`${prod.name} (×${qty}) কার্টে যুক্ত হয়েছে!`, 'success');
     }
 
     function addToCart(prodId) {

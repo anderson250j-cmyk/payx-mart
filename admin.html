@@ -1588,6 +1588,11 @@
             <input type="number" id="prod-stock" placeholder="যেমন: ২৫" min="0" value="10" required class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
           </div>
         </div>
+        <div>
+          <label class="block text-xs font-bold text-[#EDE9FE] mb-1">📝 প্রোডাক্ট / বইয়ের বিবরণ (Description)</label>
+          <textarea id="prod-desc" rows="4" maxlength="3000" placeholder="বই বা প্রোডাক্টের বিস্তারিত বিবরণ, লেখক, পৃষ্ঠা সংখ্যা, সংস্করণ ইত্যাদি লিখুন..." class="px-input w-full rounded-xl px-3.5 py-2.5 text-xs leading-relaxed resize-y"></textarea>
+          <p class="text-[10px] text-[#9C8FB8] mt-1">ইউজার প্রোডাক্ট কার্ডে ক্লিক করলেই এই বিবরণটি দেখতে পারবে।</p>
+        </div>
         <button type="submit" class="px-btn-purple w-full py-3 rounded-xl text-xs transition">
           প্রোডাক্ট সংরক্ষণ করুন
         </button>
@@ -3668,7 +3673,7 @@
     function renderProdThumb(p, sizeCls = 'w-11 h-11 rounded-xl') {
       const validImg = typeof p.imageUrl === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.imageUrl);
       if (validImg) {
-        return `<img src="${p.imageUrl}" alt="${escHtml(p.name)}" class="${sizeCls} object-cover border border-[#A855F7]/35 shrink-0 bg-[#0D0619]" />`;
+        return `<img src="${p.imageUrl}" alt="${escHtml(p.name)}" class="${sizeCls} object-contain p-0.5 border border-[#A855F7]/35 shrink-0 bg-[#0D0619]" />`;
       }
       return `<span class="${sizeCls} bg-[#1D1136] border border-[#A855F7]/30 flex items-center justify-center text-2xl shrink-0">${escHtml(p.emoji || '📦')}</span>`;
     }
@@ -3692,8 +3697,9 @@
               <span class="text-[10px] font-bold text-[#C084FC] uppercase tracking-wider">${escHtml(p.category)}</span>
               <h4 class="text-xs font-bold text-white line-clamp-2 leading-snug mt-0.5">${escHtml(p.name)}</h4>
             </div>
-            <div class="text-[11px] text-[#9C8FB8]">
-              স্টক: <strong class="text-white">${p.stock}</strong>
+            <div class="flex items-center justify-between gap-2 text-[11px] text-[#9C8FB8]">
+              <span>স্টক: <strong class="text-white">${p.stock}</strong></span>
+              ${p.description ? `<span class="text-[9.5px] font-bold text-[#C4B5FD] px-1.5 py-0.5 rounded bg-[#241342] border border-[#A855F7]/30">📝 বিবরণ</span>` : ''}
             </div>
           </div>
           <div class="pt-2 border-t border-[#A855F7]/18 flex items-center justify-end gap-1.5">
@@ -3710,7 +3716,7 @@
       const valid = typeof url === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,/.test(url);
       if (box) {
         box.innerHTML = valid
-          ? `<img src="${url}" alt="Preview" class="w-full h-full object-cover" />`
+          ? `<img src="${url}" alt="Preview" class="w-full h-full object-contain p-0.5" />`
           : escHtml(emoji || '📦');
       }
       if (clr) clr.classList.toggle('hidden', !valid);
@@ -3765,6 +3771,8 @@
       updateProdImgPreview(prod ? (prod.imageUrl || '') : '', prod ? (prod.emoji || '📦') : '📦');
       document.getElementById('prod-price').value = prod ? prod.price : '';
       document.getElementById('prod-stock').value = prod ? prod.stock : '10';
+      const descEl = document.getElementById('prod-desc');
+      if (descEl) descEl.value = prod ? (prod.description || '') : '';
       document.getElementById('product-modal-title').innerHTML = prod ? '<span>🛍️</span> প্রোডাক্ট সম্পাদনা' : '<span>🛍️</span> নতুন প্রোডাক্ট তৈরি';
       document.getElementById('modal-product').classList.remove('hidden');
     }
@@ -3787,8 +3795,9 @@
       const imageUrl = document.getElementById('prod-image-url').value || '';
       const price = parseFloat(document.getElementById('prod-price').value);
       const stock = parseInt(document.getElementById('prod-stock').value);
+      const description = (document.getElementById('prod-desc')?.value || '').trim();
 
-      const res = await admApi('/api/admin/product/save', 'POST', { id, name, category, emoji, imageUrl, price, stock });
+      const res = await admApi('/api/admin/product/save', 'POST', { id, name, category, emoji, imageUrl, description, price, stock });
       if (res.success) {
         closeProductModal();
         admToast(res.message);

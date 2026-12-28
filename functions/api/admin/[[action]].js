@@ -24,7 +24,9 @@ import {
   isUserVipActive,
   ensureDeviceLocksTable,
   ensureAdminNotificationsTable,
-  pushAdminNotification
+  pushAdminNotification,
+  recordReferralDeposit,
+  recordReferralRechargeSuccess
 } from '../../../lib/server.js';
 
 const MAX_ATTEMPTS = 5;
@@ -623,6 +625,7 @@ export async function onRequest(context) {
       await env.DB.prepare(
         'UPDATE users SET lifetime_spend = lifetime_spend + ?, reward_coins = reward_coins + ? WHERE id = ?'
       ).bind(amount, coinAdd, row.user_id).run();
+      await recordReferralRechargeSuccess(env.DB, row.user_id, amount, trxId, row.category);
     }
 
     await pushAdminNotification(env.DB, {
@@ -713,6 +716,7 @@ export async function onRequest(context) {
         await env.DB.prepare(
           'UPDATE users SET lifetime_spend = lifetime_spend + ?, reward_coins = reward_coins + ? WHERE id = ?'
         ).bind(amount, coinAdd, row.user_id).run();
+        await recordReferralRechargeSuccess(env.DB, row.user_id, amount, trxId, row.category);
       }
       await pushAdminNotification(env.DB, {
         eventType: row.category === 'shop' ? 'shop_order' : (row.category === 'recharge' ? 'recharge' : 'order'),
@@ -763,6 +767,7 @@ export async function onRequest(context) {
       const col = dep.target_balance === 'drive' ? 'drive_balance' : 'wallet_balance';
       await env.DB.prepare("UPDATE deposits SET status = 'Approved', verified_by = 'Admin-Manual', updated_at = datetime('now') WHERE id = ? AND status = 'Pending'").bind(dep.id).run();
       await env.DB.prepare(`UPDATE users SET ${col} = ${col} + ? WHERE id = ?`).bind(dep.amount, dep.user_id).run();
+      await recordReferralDeposit(env.DB, dep.user_id, dep.amount);
       await env.DB.prepare(
         `INSERT OR IGNORE INTO transactions (trx_id, user_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status)
          VALUES (?, ?, ?, ?, ?, ?, 'deposit', ?, 'credit', ?, 'Completed')`
@@ -1316,7 +1321,7 @@ export async function onRequest(context) {
     await ensureCatalogSeeded(env.DB);
     await ensureProductImageColumn(env.DB);
     const { results } = await env.DB.prepare(
-      'SELECT id, name, category, emoji, image_url, price, stock, created_at FROM products ORDER BY created_at DESC'
+      'SELECT id, name, category, emoji, image_url, description, price, stock, created_at FROM products ORDER BY created_at DESC'
     ).all();
     const products = (results || []).map(p => ({
       id: p.id,
@@ -1324,6 +1329,7 @@ export async function onRequest(context) {
       category: p.category || 'Physical Product',
       emoji: p.emoji || '📦',
       imageUrl: p.image_url || '',
+      description: p.description || '',
       price: Number(p.price || 0),
       stock: Number(p.stock || 0)
     }));
@@ -1345,6 +1351,7 @@ export async function onRequest(context) {
     const emoji = String(body.emoji || '📦').trim().slice(0, 12);
     const stock = Math.max(0, parseInt(body.stock ?? 0, 10) || 0);
     const rawImg = String(body.imageUrl || '').trim();
+    const description = String(body.description || '').trim().slice(0, 3000);
     if (rawImg) {
       if (!/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(rawImg)) {
         return json({ success: false, message: 'শুধুমাত্র JPG, PNG বা WEBP ছবি আপলোড করুন!' }, 400);
@@ -1355,10 +1362,10 @@ export async function onRequest(context) {
     }
 
     await env.DB.prepare(
-      `INSERT INTO products (id, name, category, emoji, image_url, price, stock)
-       VALUES (?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT(id) DO UPDATE SET name = excluded.name, category = excluded.category, emoji = excluded.emoji, image_url = excluded.image_url, price = excluded.price, stock = excluded.stock`
-    ).bind(id, name, category, emoji, rawImg, price, stock).run();
+      `INSERT INTO products (id, name, category, emoji, image_url, description, price, stock)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET name = excluded.name, category = excluded.category, emoji = excluded.emoji, image_url = excluded.image_url, description = excluded.description, price = excluded.price, stock = excluded.stock`
+    ).bind(id, name, category, emoji, rawImg, description, price, stock).run();
     return json({ success: true, message: 'প্রোডাক্ট সফলভাবে লাইভ ডাটাবেসে সংরক্ষিত হয়েছে!', id });
   }
 

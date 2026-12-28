@@ -17,7 +17,8 @@ import {
   safeParseJson,
   ensureNotificationsTable,
   ensureUserExtendedColumns,
-  pushAdminNotification
+  pushAdminNotification,
+  recordReferralRechargeSuccess
 } from '../../../lib/server.js';
 
 function inferOp(raw, phone = '') {
@@ -340,6 +341,9 @@ export async function onRequest(context) {
     await env.DB.prepare(
       'UPDATE users SET lifetime_spend = lifetime_spend + ?, reward_coins = reward_coins + ? WHERE id = ?'
     ).bind(payableAmount, coinAdd, userRow.id).run();
+
+    // Referral progress 100% + 1 coin to referrer for every successful >= 20 tk recharge!
+    await recordReferralRechargeSuccess(env.DB, userRow.id, payableAmount, trxId, kind);
 
     await env.DB.prepare(
       `INSERT INTO transactions (trx_id, user_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status, api_response)

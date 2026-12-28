@@ -94,6 +94,7 @@ CREATE TABLE IF NOT EXISTS products (
   category TEXT NOT NULL DEFAULT 'Physical Product',
   emoji TEXT DEFAULT '📦',
   image_url TEXT DEFAULT '',
+  description TEXT DEFAULT '',
   price REAL NOT NULL,
   stock INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -127,11 +128,39 @@ CREATE TABLE IF NOT EXISTS admin_notifications (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS referrals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  referrer_id INTEGER NOT NULL,
+  referred_id INTEGER UNIQUE NOT NULL,
+  referral_code TEXT NOT NULL,
+  has_signed_up INTEGER NOT NULL DEFAULT 1,
+  has_deposited INTEGER NOT NULL DEFAULT 0,
+  has_recharged INTEGER NOT NULL DEFAULT 0,
+  progress INTEGER NOT NULL DEFAULT 50,
+  successful_recharges INTEGER NOT NULL DEFAULT 0,
+  coins_earned INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS referral_rewards_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  trx_id TEXT UNIQUE NOT NULL,
+  referral_id INTEGER NOT NULL,
+  referrer_id INTEGER NOT NULL,
+  referred_id INTEGER NOT NULL,
+  amount REAL NOT NULL,
+  coins INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX IF NOT EXISTS idx_tx_user ON transactions(user_id);
 CREATE INDEX IF NOT EXISTS idx_dep_user ON deposits(user_id);
 CREATE INDEX IF NOT EXISTS idx_dep_status ON deposits(status);
 CREATE INDEX IF NOT EXISTS idx_sms_trx ON sms_payments(trx_id);
 CREATE INDEX IF NOT EXISTS idx_adm_notif_read ON admin_notifications(is_read, id);
+CREATE INDEX IF NOT EXISTS idx_ref_referrer ON referrals(referrer_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ref_referred_uniq ON referrals(referred_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_dev_lock_token_uniq ON device_locks(device_token_hash) WHERE device_token_hash != '';
 CREATE INDEX IF NOT EXISTS idx_dev_lock_fp ON device_locks(device_fp_hash);
 CREATE INDEX IF NOT EXISTS idx_dev_lock_hw_ip ON device_locks(device_hw_hash, signup_ip);

@@ -28,7 +28,7 @@ export async function onRequest(context) {
   const [settings, bundlesRes, productsRes, heroSlides, offerDiscounts] = await Promise.all([
     buildSettingsObject(env.DB),
     env.DB.prepare('SELECT id, op, title, price, validity, cashback FROM bundles ORDER BY created_at DESC').all(),
-    env.DB.prepare('SELECT id, name, category, emoji, image_url, price, stock FROM products ORDER BY created_at DESC').all(),
+    env.DB.prepare('SELECT id, name, category, emoji, image_url, description, price, stock FROM products ORDER BY created_at DESC').all(),
     getHeroSlides(env.DB),
     getOfferDiscounts(env.DB)
   ]);
@@ -48,6 +48,7 @@ export async function onRequest(context) {
     category: p.category || 'Physical Product',
     emoji: p.emoji || '📦',
     imageUrl: p.image_url || '',
+    description: p.description || '',
     price: Number(p.price || 0),
     stock: Number(p.stock || 0)
   }));

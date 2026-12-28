@@ -15,7 +15,10 @@ import {
   extractDeviceSignals,
   hashDeviceSignals,
   findConflictingDeviceLock,
-  bindDeviceToUser
+  bindDeviceToUser,
+  getCookie,
+  REF_COOKIE,
+  recordReferralSignup
 } from '../../../lib/server.js';
 
 const MSG_DEVICE_LOCKED_NEW = 'এই ডিভাইস থেকে ইতিমধ্যেই একটি অ্যাকাউন্ট খোলা আছে! নিরাপত্তার জন্য ১টি ডিভাইসে শুধুমাত্র ১টি অ্যাকাউন্ট ব্যবহার করা যাবে। আপনার আগের অ্যাকাউন্টটি দিয়ে লগইন করুন।';
@@ -127,6 +130,10 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
       const newId = insert.meta?.last_row_id;
       try {
         const bindRes = await bindDeviceToUser(env.DB, newId, signals, hashed);
+        const refCode = String(body.referralCode || getCookie(request, REF_COOKIE) || '').trim();
+        if (refCode) {
+          await recordReferralSignup(env.DB, newId, refCode, gName);
+        }
         userRow = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(newId).first();
         const token = await signToken(userSecret, {
           uid: userRow.id,
@@ -255,6 +262,11 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
         return json({ success: false, deviceLocked: true, message: MSG_DEVICE_LOCKED_NEW }, 403);
       }
       throw err;
+    }
+
+    const refCode = String(body.referralCode || getCookie(request, REF_COOKIE) || '').trim();
+    if (refCode) {
+      await recordReferralSignup(env.DB, userId, refCode, name);
     }
 
     const userRow = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userId).first();
