@@ -10,8 +10,17 @@ import {
   verifyToken,
   normalizeBdPhone,
   sanitizeUser,
-  ensureUserExtendedColumns
+  ensureUserExtendedColumns,
+  buildDeviceLockCookie,
+  extractDeviceSignals,
+  hashDeviceSignals,
+  findConflictingDeviceLock,
+  bindDeviceToUser
 } from '../../../lib/server.js';
+
+const MSG_DEVICE_LOCKED_NEW = 'এই ডিভাইস থেকে ইতিমধ্যেই একটি অ্যাকাউন্ট খোলা আছে! নিরাপত্তার জন্য ১টি ডিভাইসে শুধুমাত্র ১টি অ্যাকাউন্ট ব্যবহার করা যাবে। আপনার আগের অ্যাকাউন্টটি দিয়ে লগইন করুন।';
+const MSG_DEVICE_LOCKED_LOGIN = 'এই ডিভাইসটি ইতিমধ্যেই অন্য একটি অ্যাকাউন্টের সাথে যুক্ত আছে! ১টি ডিভাইসে শুধুমাত্র ১টি অ্যাকাউন্ট ব্যবহার করা যাবে।';
+const MSG_DEVICE_VERIFY_REQUIRED = 'ডিভাইস ভেরিফিকেশন সম্পন্ন হয়নি। অনুগ্রহ করে পেজটি রিলোড করে আবার চেষ্টা করুন।';
 
 export async function onRequest(context) {
   const { request, env, params } = context;
@@ -83,9 +92,26 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
     }
 
     await ensureUserExtendedColumns(env.DB);
+    const signals = extractDeviceSignals(request, body);
+    const hashed = await hashDeviceSignals(env.ADMIN_SESSION_SECRET, signals);
+    const hasSignal = Boolean(signals.cookieDid || signals.clientDid || signals.deviceFp);
+
     let userRow = await env.DB.prepare('SELECT * FROM users WHERE LOWER(email) = ? LIMIT 1').bind(email).first();
 
     if (!userRow) {
+      if (!hasSignal) {
+        return json({ success: false, deviceVerifyRequired: true, message: MSG_DEVICE_VERIFY_REQUIRED }, 400);
+      }
+      const conflict = await findConflictingDeviceLock(env.DB, hashed, signals.ip, null);
+      if (conflict) {
+        return json({
+          success: false,
+          deviceLocked: true,
+          reason: conflict.reason,
+          message: MSG_DEVICE_LOCKED_NEW
+        }, 403);
+      }
+
       const placeholderPhone = `G-${sub.slice(-14)}`;
       // Ensure placeholder uniqueness even in extreme edge cases
       const phoneTaken = await env.DB.prepare('SELECT id FROM users WHERE phone = ?').bind(placeholderPhone).first();
@@ -99,9 +125,55 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
       ).bind(userCode, gName, finalPhone, email, salt, hash, 'Retailer', 'active').run();
 
       const newId = insert.meta?.last_row_id;
-      userRow = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(newId).first();
+      try {
+        const bindRes = await bindDeviceToUser(env.DB, newId, signals, hashed);
+        userRow = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(newId).first();
+        const token = await signToken(userSecret, {
+          uid: userRow.id,
+          phone: userRow.phone,
+          email: userRow.email || email,
+          iat: nowSec,
+          exp: nowSec + USER_TTL_SEC
+        });
+        const userCookie = `${USER_COOKIE}=${encodeURIComponent(token)}; Path=/; Max-Age=${USER_TTL_SEC}; HttpOnly; Secure; SameSite=Lax`;
+        const devCookie = buildDeviceLockCookie(bindRes.rawToken);
+        return json({
+          success: true,
+          authenticated: true,
+          deviceId: bindRes.rawToken,
+          message: 'Google অ্যাকাউন্ট দিয়ে সফলভাবে লগইন হয়েছে!',
+          user: sanitizeUser(userRow)
+        }, 200, {}, [userCookie, devCookie]);
+      } catch (err) {
+        if (err && err.code === 'DEVICE_LOCK_CONFLICT') {
+          await env.DB.prepare('DELETE FROM users WHERE id = ?').bind(newId).run();
+          return json({ success: false, deviceLocked: true, message: MSG_DEVICE_LOCKED_NEW }, 403);
+        }
+        throw err;
+      }
     } else if (userRow.status === 'blocked') {
       return json({ success: false, message: 'আপনার অ্যাকাউন্টটি স্থগিত করা হয়েছে। সাপোর্টে যোগাযোগ করুন।' }, 403);
+    }
+
+    // Existing Google user — prevent logging into a 2nd account on a device locked to someone else
+    const existingConflict = await findConflictingDeviceLock(env.DB, hashed, signals.ip, userRow.id);
+    if (existingConflict) {
+      return json({
+        success: false,
+        deviceLocked: true,
+        reason: existingConflict.reason,
+        message: MSG_DEVICE_LOCKED_LOGIN
+      }, 403);
+    }
+
+    let bindRes = null;
+    try {
+      bindRes = await bindDeviceToUser(env.DB, userRow.id, signals, hashed);
+    } catch (err) {
+      if (err && err.code === 'DEVICE_LOCK_CONFLICT') {
+        return json({ success: false, deviceLocked: true, message: MSG_DEVICE_LOCKED_LOGIN }, 403);
+      }
+      throw err;
     }
 
     const token = await signToken(userSecret, {
@@ -112,13 +184,15 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
       exp: nowSec + USER_TTL_SEC
     });
 
-    const cookie = `${USER_COOKIE}=${encodeURIComponent(token)}; Path=/; Max-Age=${USER_TTL_SEC}; HttpOnly; Secure; SameSite=Lax`;
+    const userCookie = `${USER_COOKIE}=${encodeURIComponent(token)}; Path=/; Max-Age=${USER_TTL_SEC}; HttpOnly; Secure; SameSite=Lax`;
+    const devCookie = buildDeviceLockCookie(bindRes.rawToken);
     return json({
       success: true,
       authenticated: true,
+      deviceId: bindRes.rawToken,
       message: 'Google অ্যাকাউন্ট দিয়ে সফলভাবে লগইন হয়েছে!',
       user: sanitizeUser(userRow)
-    }, 200, { 'Set-Cookie': cookie });
+    }, 200, {}, [userCookie, devCookie]);
   }
 
   // POST /api/auth/register
@@ -141,6 +215,23 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
       return json({ success: false, message: 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।' }, 400);
     }
 
+    const signals = extractDeviceSignals(request, body);
+    const hashed = await hashDeviceSignals(env.ADMIN_SESSION_SECRET, signals);
+    const hasSignal = Boolean(signals.cookieDid || signals.clientDid || signals.deviceFp);
+    if (!hasSignal) {
+      return json({ success: false, deviceVerifyRequired: true, message: MSG_DEVICE_VERIFY_REQUIRED }, 400);
+    }
+
+    const conflict = await findConflictingDeviceLock(env.DB, hashed, signals.ip, null);
+    if (conflict) {
+      return json({
+        success: false,
+        deviceLocked: true,
+        reason: conflict.reason,
+        message: MSG_DEVICE_LOCKED_NEW
+      }, 403);
+    }
+
     const existing = await env.DB.prepare('SELECT id FROM users WHERE phone = ?').bind(phone).first();
     if (existing) {
       return json({ success: false, message: 'এই মোবাইল নম্বর দিয়ে আগেই অ্যাকাউন্ট খোলা আছে! লগইন করুন।' }, 409);
@@ -155,6 +246,17 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
     ).bind(userCode, name, phone, email, salt, hash, 'Retailer', 'active').run();
 
     const userId = insert.meta?.last_row_id;
+    let bindRes = null;
+    try {
+      bindRes = await bindDeviceToUser(env.DB, userId, signals, hashed);
+    } catch (err) {
+      if (err && err.code === 'DEVICE_LOCK_CONFLICT') {
+        await env.DB.prepare('DELETE FROM users WHERE id = ?').bind(userId).run();
+        return json({ success: false, deviceLocked: true, message: MSG_DEVICE_LOCKED_NEW }, 403);
+      }
+      throw err;
+    }
+
     const userRow = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userId).first();
     const nowSec = Math.floor(Date.now() / 1000);
     const token = await signToken(userSecret, {
@@ -164,13 +266,15 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
       exp: nowSec + USER_TTL_SEC
     });
 
-    const cookie = `${USER_COOKIE}=${encodeURIComponent(token)}; Path=/; Max-Age=${USER_TTL_SEC}; HttpOnly; Secure; SameSite=Lax`;
+    const userCookie = `${USER_COOKIE}=${encodeURIComponent(token)}; Path=/; Max-Age=${USER_TTL_SEC}; HttpOnly; Secure; SameSite=Lax`;
+    const devCookie = buildDeviceLockCookie(bindRes.rawToken);
     return json({
       success: true,
       authenticated: true,
+      deviceId: bindRes.rawToken,
       message: 'অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে!',
       user: sanitizeUser(userRow)
-    }, 201, { 'Set-Cookie': cookie });
+    }, 201, {}, [userCookie, devCookie]);
   }
 
   // POST /api/auth/login
@@ -197,6 +301,28 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
       return json({ success: false, message: 'ভুল মোবাইল নম্বর বা পাসওয়ার্ড!' }, 401);
     }
 
+    const signals = extractDeviceSignals(request, body);
+    const hashed = await hashDeviceSignals(env.ADMIN_SESSION_SECRET, signals);
+    const loginConflict = await findConflictingDeviceLock(env.DB, hashed, signals.ip, userRow.id);
+    if (loginConflict) {
+      return json({
+        success: false,
+        deviceLocked: true,
+        reason: loginConflict.reason,
+        message: MSG_DEVICE_LOCKED_LOGIN
+      }, 403);
+    }
+
+    let bindRes = null;
+    try {
+      bindRes = await bindDeviceToUser(env.DB, userRow.id, signals, hashed);
+    } catch (err) {
+      if (err && err.code === 'DEVICE_LOCK_CONFLICT') {
+        return json({ success: false, deviceLocked: true, message: MSG_DEVICE_LOCKED_LOGIN }, 403);
+      }
+      throw err;
+    }
+
     const nowSec = Math.floor(Date.now() / 1000);
     const token = await signToken(userSecret, {
       uid: userRow.id,
@@ -205,13 +331,49 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
       exp: nowSec + USER_TTL_SEC
     });
 
-    const cookie = `${USER_COOKIE}=${encodeURIComponent(token)}; Path=/; Max-Age=${USER_TTL_SEC}; HttpOnly; Secure; SameSite=Lax`;
+    const userCookie = `${USER_COOKIE}=${encodeURIComponent(token)}; Path=/; Max-Age=${USER_TTL_SEC}; HttpOnly; Secure; SameSite=Lax`;
+    const devCookie = buildDeviceLockCookie(bindRes.rawToken);
     return json({
       success: true,
       authenticated: true,
+      deviceId: bindRes.rawToken,
       message: 'সফলভাবে লগইন হয়েছে!',
       user: sanitizeUser(userRow)
-    }, 200, { 'Set-Cookie': cookie });
+    }, 200, {}, [userCookie, devCookie]);
+  }
+
+  // POST /api/auth/bind-device — Retroactively lock already-logged-in sessions to their device
+  if (method === 'POST' && action === 'bind-device') {
+    const payload = await verifyToken(request, USER_COOKIE, userSecret, false);
+    if (!payload?.uid) {
+      return json({ success: false, authenticated: false }, 401);
+    }
+    const userRow = await env.DB.prepare('SELECT id, status FROM users WHERE id = ?').bind(payload.uid).first();
+    if (!userRow || userRow.status === 'blocked') {
+      return json({ success: false, authenticated: false }, 401);
+    }
+    let body = {};
+    try { body = await request.json(); } catch { body = {}; }
+    const signals = extractDeviceSignals(request, body);
+    const hashed = await hashDeviceSignals(env.ADMIN_SESSION_SECRET, signals);
+    const conflict = await findConflictingDeviceLock(env.DB, hashed, signals.ip, userRow.id);
+    if (conflict) {
+      return json({
+        success: false,
+        deviceLocked: true,
+        reason: conflict.reason,
+        message: MSG_DEVICE_LOCKED_LOGIN
+      }, 403);
+    }
+    try {
+      const bindRes = await bindDeviceToUser(env.DB, userRow.id, signals, hashed);
+      return json({ success: true, deviceId: bindRes.rawToken }, 200, {}, [buildDeviceLockCookie(bindRes.rawToken)]);
+    } catch (err) {
+      if (err && err.code === 'DEVICE_LOCK_CONFLICT') {
+        return json({ success: false, deviceLocked: true, message: MSG_DEVICE_LOCKED_LOGIN }, 403);
+      }
+      throw err;
+    }
   }
 
   // POST /api/auth/location — Save verified user's GPS location + reverse-geocoded exact address for Admin Panel

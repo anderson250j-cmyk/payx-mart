@@ -99,7 +99,24 @@ CREATE TABLE IF NOT EXISTS products (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS device_locks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  device_token_hash TEXT DEFAULT '',
+  device_fp_hash TEXT DEFAULT '',
+  device_hw_hash TEXT DEFAULT '',
+  signup_ip TEXT DEFAULT '',
+  device_info TEXT DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
 CREATE INDEX IF NOT EXISTS idx_tx_user ON transactions(user_id);
 CREATE INDEX IF NOT EXISTS idx_dep_user ON deposits(user_id);
 CREATE INDEX IF NOT EXISTS idx_dep_status ON deposits(status);
 CREATE INDEX IF NOT EXISTS idx_sms_trx ON sms_payments(trx_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_dev_lock_token_uniq ON device_locks(device_token_hash) WHERE device_token_hash != '';
+CREATE INDEX IF NOT EXISTS idx_dev_lock_fp ON device_locks(device_fp_hash);
+CREATE INDEX IF NOT EXISTS idx_dev_lock_hw_ip ON device_locks(device_hw_hash, signup_ip);
+CREATE INDEX IF NOT EXISTS idx_dev_lock_user ON device_locks(user_id);

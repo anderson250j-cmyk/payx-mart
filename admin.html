@@ -1287,7 +1287,7 @@
         <!-- SUB-PAGE 1: CUSTOMER'S ORDERS (Clean, Minimal & Safe 3-Click Status Flow) -->
         <div id="shop-subpage-orders" class="space-y-3.5">
           <!-- KPI Summary (Taller, clearer presence) -->
-          <div class="grid grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <div class="grid grid-cols-3 lg:grid-cols-5 gap-2.5">
             <div class="px-card rounded-2xl px-3.5 py-4 sm:py-5 flex flex-col justify-center">
               <p class="text-[11px] sm:text-xs text-[#9C8FB8] font-bold">Total</p>
               <p id="so-stat-total" class="text-xl sm:text-2xl font-black text-white tabular-nums leading-tight mt-1">0</p>
@@ -1304,25 +1304,20 @@
               <p class="text-[11px] sm:text-xs text-[#D8B4FE] font-bold">In Transit</p>
               <p id="so-stat-transit" class="text-xl sm:text-2xl font-black text-[#C084FC] tabular-nums leading-tight mt-1">0</p>
             </div>
-            <div class="px-card rounded-2xl px-3.5 py-4 sm:py-5 border border-[#FB923C]/38 flex flex-col justify-center">
-              <p class="text-[11px] sm:text-xs text-[#FDBA74] font-bold">Delivery</p>
-              <p id="so-stat-assign" class="text-xl sm:text-2xl font-black text-[#FB923C] tabular-nums leading-tight mt-1">0</p>
-            </div>
-            <div class="px-card rounded-2xl px-3.5 py-4 sm:py-5 border border-[#22C55E]/38 flex flex-col justify-center">
+            <div class="px-card rounded-2xl px-3.5 py-4 sm:py-5 border border-[#22C55E]/38 col-span-2 lg:col-span-1 flex flex-col justify-center">
               <p class="text-[11px] sm:text-xs text-[#86EFAC] font-bold">Delivered</p>
               <p id="so-stat-delivered" class="text-xl sm:text-2xl font-black text-[#22C55E] tabular-nums leading-tight mt-1">0</p>
             </div>
           </div>
 
-          <!-- Status Filter Pills: 4 per row on Mobile (zero horizontal scroll!), 7 full-width pills on Desktop -->
-          <div class="grid grid-cols-4 lg:grid-cols-7 gap-1.5 sm:gap-2">
+          <!-- Status Filter Pills: 3 per row on Mobile (zero horizontal scroll!), 6 full-width pills on Desktop -->
+          <div class="grid grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-2">
             <button type="button" onclick="setShopOrderFilter('all')" data-sof="all" class="adm-sof-btn px-2 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white border border-[#D8B4FE]/35 font-bold text-[10.5px] sm:text-xs text-center leading-tight truncate">All</button>
             <button type="button" onclick="setShopOrderFilter('Order Pending')" data-sof="Order Pending" class="adm-sof-btn px-2 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-[10.5px] sm:text-xs text-center leading-tight truncate">Pending</button>
             <button type="button" onclick="setShopOrderFilter('Order In Process')" data-sof="Order In Process" class="adm-sof-btn px-2 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-[10.5px] sm:text-xs text-center leading-tight truncate">In Process</button>
             <button type="button" onclick="setShopOrderFilter('Order In Transit')" data-sof="Order In Transit" class="adm-sof-btn px-2 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-[10.5px] sm:text-xs text-center leading-tight truncate">In Transit</button>
-            <button type="button" onclick="setShopOrderFilter('Assign For Delivery')" data-sof="Assign For Delivery" class="adm-sof-btn px-2 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-[10.5px] sm:text-xs text-center leading-tight truncate">Delivery</button>
             <button type="button" onclick="setShopOrderFilter('Delivered')" data-sof="Delivered" class="adm-sof-btn px-2 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-[10.5px] sm:text-xs text-center leading-tight truncate">Delivered</button>
-            <button type="button" onclick="setShopOrderFilter('Rejected')" data-sof="Rejected" class="adm-sof-btn col-span-2 lg:col-span-1 px-2 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-[10.5px] sm:text-xs text-center leading-tight truncate">Cancelled</button>
+            <button type="button" onclick="setShopOrderFilter('Rejected')" data-sof="Rejected" class="adm-sof-btn px-2 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-[10.5px] sm:text-xs text-center leading-tight truncate">Cancelled</button>
           </div>
 
           <div id="admin-shop-orders-container" class="space-y-3">
@@ -2629,6 +2624,7 @@
               <button onclick="toggleUserStatus('${escHtml(u.phone)}', '${u.status === 'blocked' ? 'active' : 'blocked'}')" class="px-2 py-1 rounded-lg bg-[#1D1136] hover:bg-[#2A184E] border border-[#A855F7]/25 text-[#DDD6FE] font-bold text-[10.5px] transition">
                 ${u.status === 'blocked' ? 'আনব্লক' : 'ব্লক'}
               </button>
+              ${Number(u.deviceCount || 0) > 0 ? `<button onclick="resetUserDeviceLock('${escHtml(u.phone)}', '${escHtml(u.name)}')" class="px-2 py-1 rounded-lg bg-[#0D253A] hover:bg-[#133552] border border-[#38BDF8]/35 text-[#7DD3FC] font-bold text-[10px] transition" title="ডিভাইস লক রিসেট (${escHtml(u.deviceInfo || 'Locked')})">🔓 লক</button>` : ''}
               <button onclick="deleteUser('${escHtml(u.phone)}')" class="px-2 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] border border-[#FB7185]/25 text-[#FB7185] font-bold text-[10.5px] transition" title="ডিলিট">
                 🗑️
               </button>
@@ -2679,6 +2675,14 @@
                   ${hasCoords ? `<button type="button" onclick="openUserMapModal('${escHtml(u.phone)}')" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-[#2A1550] border ${isApprox ? 'border-[#F59E0B]/50 text-[#FDE68A]' : 'border-[#22C55E]/50 text-[#BBF7D0]'} text-[10px] font-bold shrink-0"><span class="w-2 h-2 rounded-full ${isApprox ? 'bg-[#F59E0B]' : 'bg-[#22C55E]'} inline-block"></span><span>ম্যাপ দেখুন</span></button>` : `<span class="text-[9.5px] text-[#7E6FA3]">শেয়ার করেননি</span>`}
                 </div>
                 ${hasCoords ? `<div class="text-[10.5px] text-[#EDE9FE] leading-snug break-words">${locAddr}</div>` : ''}
+              </div>
+
+              <div class="rounded-xl bg-[#150C28] border border-[#A855F7]/25 px-2.5 py-2 text-[11px] flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[#C4B5FD] font-semibold text-[10px] block">🔒 ডিভাইস লক (1 Device = 1 ID)</span>
+                  <span class="text-[10.5px] ${Number(u.deviceCount || 0) > 0 ? 'text-[#7DD3FC]' : 'text-[#7E6FA3]'} truncate block">${Number(u.deviceCount || 0) > 0 ? escHtml(u.deviceInfo || 'লকড ডিভাইস') : 'এখনো লক হয়নি'}</span>
+                </div>
+                ${Number(u.deviceCount || 0) > 0 ? `<button type="button" onclick="resetUserDeviceLock('${escHtml(u.phone)}', '${escHtml(u.name)}')" class="px-2.5 py-1 rounded-lg bg-[#0D253A] border border-[#38BDF8]/40 text-[#7DD3FC] text-[10px] font-bold shrink-0">🔓 আনলক</button>` : ''}
               </div>
 
               <div class="flex items-center justify-between gap-2 text-[11px]">
@@ -2751,6 +2755,17 @@
       if (res.success) {
         admToast(res.message);
         fetchAdminUsers();
+      }
+    }
+
+    async function resetUserDeviceLock(phone, name) {
+      if (!confirm(`আপনি কি নিশ্চিত যে ${name || phone} এর ডিভাইস লক আনলক করতে চান? আনলক করলে তিনি নতুন ফোনে লগইন করতে পারবেন।`)) return;
+      const res = await admApi('/api/admin/user/reset-device', 'POST', { phone });
+      if (res.success) {
+        admToast(res.message);
+        fetchAdminUsers();
+      } else {
+        admToast(res.message || 'ডিভাইস লক রিসেট ব্যর্থ হয়েছে');
       }
     }
 
@@ -4157,7 +4172,6 @@
         setTxt('so-stat-pending', s.pending);
         setTxt('so-stat-process', s.inProcess);
         setTxt('so-stat-transit', s.inTransit);
-        setTxt('so-stat-assign', s.assignDelivery);
         setTxt('so-stat-delivered', s.delivered);
         setTxt('badge-shop-orders', s.pending || 0);
         setTxt('shop-orders-tab-badge', s.pending || 0);
@@ -4168,12 +4182,10 @@
     function setShopOrderFilter(status) {
       currentShopOrderFilter = status;
       document.querySelectorAll('.adm-sof-btn').forEach(btn => {
-        const isCancel = btn.getAttribute('data-sof') === 'Rejected';
-        const baseSpan = isCancel ? ' col-span-2 lg:col-span-1' : '';
         if (btn.getAttribute('data-sof') === status) {
-          btn.className = `adm-sof-btn${baseSpan} px-2 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white border border-[#D8B4FE]/35 font-bold text-[10.5px] sm:text-xs text-center leading-tight truncate`;
+          btn.className = 'adm-sof-btn px-2 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white border border-[#D8B4FE]/35 font-bold text-[10.5px] sm:text-xs text-center leading-tight truncate';
         } else {
-          btn.className = `adm-sof-btn${baseSpan} px-2 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-[10.5px] sm:text-xs text-center leading-tight truncate`;
+          btn.className = 'adm-sof-btn px-2 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] font-bold text-[10.5px] sm:text-xs text-center leading-tight truncate';
         }
       });
       renderAdminShopOrders();
@@ -4184,7 +4196,6 @@
       if (s === 'Order Pending') return '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#2F2108] text-[#FCD34D] border border-[#F59E0B]/40">🕒 Order Pending</span>';
       if (s === 'Order In Process') return '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#0D253A] text-[#7DD3FC] border border-[#38BDF8]/40">⚙️ Order In Process</span>';
       if (s === 'Order In Transit') return '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#2B144A] text-[#D8B4FE] border border-[#A855F7]/45">🚚 Order In Transit</span>';
-      if (s === 'Assign For Delivery') return '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#331A09] text-[#FDBA74] border border-[#FB923C]/45">🛵 Assign For Delivery</span>';
       if (s === 'Delivered') return '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#0F2A1F] text-[#86EFAC] border border-[#22C55E]/40">✅ Delivered</span>';
       if (s === 'Rejected') return '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#2E0F20] text-[#FB7185] border border-[#FB7185]/40">❌ Cancelled</span>';
       return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#241342] text-[#DDD6FE]">${escAdmAttr(s)}</span>`;
@@ -4249,8 +4260,7 @@
               ${curOpt}
               <option value="Order In Process" ${o.status === 'Order In Process' ? 'selected' : ''}>1. Order In Process</option>
               <option value="Order In Transit" ${o.status === 'Order In Transit' ? 'selected' : ''}>2. Order In Transit</option>
-              <option value="Assign For Delivery" ${o.status === 'Assign For Delivery' ? 'selected' : ''}>3. Assign For Delivery</option>
-              <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>4. Delivered</option>
+              <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>3. Delivered</option>
               ${cancelOpt}
             </select>
             <button type="button" id="so-save-btn-${scope}-${safeId}" onclick="openShopStatusConfirmModal('${safeId}', '${scope}')" class="hidden px-3.5 py-1.5 rounded-lg text-[11px] font-bold transition shrink-0 px-btn-purple cursor-pointer">
@@ -4266,7 +4276,6 @@
         if (s === 'Order Pending') return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-[#2B200B] text-[#E9C46A] border border-[#E9C46A]/30 whitespace-nowrap">Pending${chev}</span>`;
         if (s === 'Order In Process') return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-[#0E2233] text-[#8AC4E8] border border-[#8AC4E8]/30 whitespace-nowrap">In Process${chev}</span>`;
         if (s === 'Order In Transit') return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-[#221238] text-[#C8B2EB] border border-[#C8B2EB]/30 whitespace-nowrap">In Transit${chev}</span>`;
-        if (s === 'Assign For Delivery') return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-[#2E1A0E] text-[#EBB080] border border-[#EBB080]/30 whitespace-nowrap">Delivery${chev}</span>`;
         if (s === 'Delivered') return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-[#0E241C] text-[#7DD3A8] border border-[#7DD3A8]/30 whitespace-nowrap">Delivered${chev}</span>`;
         if (s === 'Rejected') return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-[#2B121D] text-[#E89AAA] border border-[#E89AAA]/30 whitespace-nowrap">Cancelled</span>`;
         return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10.5px] font-semibold bg-[#1E1330] text-[#CFC6E0] whitespace-nowrap">${escAdmAttr(s)}${chev}</span>`;

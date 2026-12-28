@@ -8148,6 +8148,313 @@
       } catch (e) {}
     }
 
+    // =========================================================
+    // 1 DEVICE = 1 ACCOUNT — Multi-Layer Persistent Device Lock
+    // (localStorage + IndexedDB + High-Entropy Fingerprint + HttpOnly Server Cookie)
+    // =========================================================
+    const PAYX_DID_KEY = 'payx_device_id_v1';
+    const PAYX_DID_DB = 'payx_device_db';
+    const PAYX_DID_STORE = 'meta';
+    let __payxDevicePayloadCache = null;
+
+    function _pxRandomHex(bytes = 24) {
+      const arr = new Uint8Array(bytes);
+      if (window.crypto && crypto.getRandomValues) {
+        crypto.getRandomValues(arr);
+      } else {
+        for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+      }
+      return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function _pxReadIdbDeviceId() {
+      return new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) return resolve('');
+          const req = indexedDB.open(PAYX_DID_DB, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(PAYX_DID_STORE)) db.createObjectStore(PAYX_DID_STORE);
+          };
+          req.onsuccess = () => {
+            try {
+              const db = req.result;
+              const tx = db.transaction(PAYX_DID_STORE, 'readonly');
+              const getReq = tx.objectStore(PAYX_DID_STORE).get(PAYX_DID_KEY);
+              getReq.onsuccess = () => { resolve(String(getReq.result || '')); db.close(); };
+              getReq.onerror = () => { resolve(''); db.close(); };
+            } catch { resolve(''); }
+          };
+          req.onerror = () => resolve('');
+        } catch { resolve(''); }
+      });
+    }
+
+    function _pxWriteIdbDeviceId(val) {
+      return new Promise((resolve) => {
+        try {
+          if (!window.indexedDB || !val) return resolve(false);
+          const req = indexedDB.open(PAYX_DID_DB, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(PAYX_DID_STORE)) db.createObjectStore(PAYX_DID_STORE);
+          };
+          req.onsuccess = () => {
+            try {
+              const db = req.result;
+              const tx = db.transaction(PAYX_DID_STORE, 'readwrite');
+              tx.objectStore(PAYX_DID_STORE).put(val, PAYX_DID_KEY);
+              tx.oncomplete = () => { resolve(true); db.close(); };
+              tx.onerror = () => { resolve(false); db.close(); };
+            } catch { resolve(false); }
+          };
+          req.onerror = () => resolve(false);
+        } catch { resolve(false); }
+      });
+    }
+
+    function savePayxDeviceId(rawId) {
+      const id = String(rawId || '').trim();
+      if (!/^[A-Za-z0-9_-]{16,128}$/.test(id)) return;
+      try { localStorage.setItem(PAYX_DID_KEY, id); } catch (e) {}
+      try { document.cookie = `${PAYX_DID_KEY}=${encodeURIComponent(id)}; Path=/; Max-Age=34560000; SameSite=Lax`; } catch (e) {}
+      _pxWriteIdbDeviceId(id);
+      if (__payxDevicePayloadCache) __payxDevicePayloadCache.deviceId = id;
+    }
+
+    function _pxReadCookie(name) {
+      try {
+        const parts = (document.cookie || '').split(';');
+        for (const p of parts) {
+          const [k, ...v] = p.trim().split('=');
+          if (k === name) return decodeURIComponent(v.join('='));
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    async function getPayxDeviceId() {
+      let ls = '';
+      try { ls = String(localStorage.getItem(PAYX_DID_KEY) || '').trim(); } catch (e) {}
+      const ck = String(_pxReadCookie(PAYX_DID_KEY) || '').trim();
+      const idb = String(await _pxReadIdbDeviceId() || '').trim();
+      const valid = [ls, idb, ck].find(v => /^[A-Za-z0-9_-]{16,128}$/.test(v));
+      const finalId = valid || _pxRandomHex(24);
+      // Self-heal all persistent stores
+      savePayxDeviceId(finalId);
+      return finalId;
+    }
+
+    async function _pxSha256Hex(str) {
+      const text = String(str || '');
+      try {
+        if (window.crypto && crypto.subtle) {
+          const buf = new TextEncoder().encode(text);
+          const digest = await crypto.subtle.digest('SHA-256', buf);
+          return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      // Deterministic fallback hash if subtle crypto unavailable
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0') +
+        ((h1 ^ h2) >>> 0).toString(16).padStart(8, '0') + ((h1 + h2) >>> 0).toString(16).padStart(8, '0');
+    }
+
+    function _pxGetWebglInfo() {
+      try {
+        const c = document.createElement('canvas');
+        const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+        if (!gl) return { vendor: '', renderer: '' };
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        const vendor = ext ? String(gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) || '') : String(gl.getParameter(gl.VENDOR) || '');
+        const renderer = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '') : String(gl.getParameter(gl.RENDERER) || '');
+        return { vendor: vendor.slice(0, 80), renderer: renderer.slice(0, 120) };
+      } catch {
+        return { vendor: '', renderer: '' };
+      }
+    }
+
+    function _pxGetCanvasSig() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 240;
+        c.height = 60;
+        const ctx = c.getContext('2d');
+        if (!ctx) return '';
+        ctx.textBaseline = 'top';
+        ctx.font = '14px Arial, sans-serif';
+        ctx.fillStyle = '#f60';
+        ctx.fillRect(10, 5, 100, 25);
+        ctx.fillStyle = '#069';
+        ctx.fillText('PayX.Market_dev_sig_v1', 12, 10);
+        ctx.fillStyle = 'rgba(102, 204, 0, 0.7)';
+        ctx.fillText('BD-Device-Lock', 16, 30);
+        ctx.beginPath();
+        ctx.arc(190, 30, 18, 0, Math.PI * 2, true);
+        ctx.strokeStyle = '#700b26';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        return c.toDataURL();
+      } catch {
+        return '';
+      }
+    }
+
+    function _pxGetAudioSig() {
+      return new Promise((resolve) => {
+        const timer = setTimeout(() => resolve(''), 350);
+        try {
+          const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+          if (!OAC) { clearTimeout(timer); return resolve(''); }
+          const ctx = new OAC(1, 4410, 44100);
+          const osc = ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1000, ctx.currentTime);
+          const comp = ctx.createDynamicsCompressor();
+          comp.threshold.setValueAtTime(-50, ctx.currentTime);
+          comp.knee.setValueAtTime(40, ctx.currentTime);
+          comp.ratio.setValueAtTime(12, ctx.currentTime);
+          osc.connect(comp);
+          comp.connect(ctx.destination);
+          osc.start(0);
+          ctx.oncomplete = (ev) => {
+            clearTimeout(timer);
+            try {
+              const data = ev.renderedBuffer.getChannelData(0);
+              let sum = 0;
+              for (let i = 450; i < Math.min(data.length, 2000); i++) sum += Math.abs(data[i]);
+              resolve(sum.toFixed(6));
+            } catch { resolve(''); }
+          };
+          ctx.startRendering();
+        } catch {
+          clearTimeout(timer);
+          resolve('');
+        }
+      });
+    }
+
+    async function getPayxDevicePayload(forceRefresh = false) {
+      if (__payxDevicePayloadCache && !forceRefresh) return __payxDevicePayloadCache;
+      const [deviceId, audioSig] = await Promise.all([getPayxDeviceId(), _pxGetAudioSig()]);
+
+      let uaModel = '', uaPlatform = '', uaPlatVer = '', uaArch = '', uaBrands = '';
+      try {
+        if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+          const hi = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion', 'architecture', 'bitness']);
+          uaModel = String(hi.model || '');
+          uaPlatform = String(hi.platform || '');
+          uaPlatVer = String(hi.platformVersion || '');
+          uaArch = `${hi.architecture || ''}:${hi.bitness || ''}`;
+          uaBrands = (navigator.userAgentData.brands || []).map(b => `${b.brand}/${b.version}`).join(',');
+        }
+      } catch (e) {}
+
+      const sw = Number(screen?.width || 0);
+      const sh = Number(screen?.height || 0);
+      const sMin = Math.min(sw, sh);
+      const sMax = Math.max(sw, sh);
+      const aw = Number(screen?.availWidth || 0);
+      const ah = Number(screen?.availHeight || 0);
+      const aMin = Math.min(aw, ah);
+      const aMax = Math.max(aw, ah);
+      const colorDepth = Number(screen?.colorDepth || 0);
+      const dpr = Number(window.devicePixelRatio || 1).toFixed(2);
+      const cores = Number(navigator.hardwareConcurrency || 0);
+      const mem = Number(navigator.deviceMemory || 0);
+      const touch = Number(navigator.maxTouchPoints || 0);
+      const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } })();
+      const langs = (navigator.languages && navigator.languages.length ? navigator.languages.join(',') : (navigator.language || ''));
+      const webgl = _pxGetWebglInfo();
+      const canvasSig = _pxGetCanvasSig();
+
+      const hwRaw = [
+        `scr:${sMin}x${sMax}x${colorDepth}@${dpr}`,
+        `cpu:${cores}`,
+        `mem:${mem}`,
+        `tch:${touch}`,
+        `tz:${tz}`,
+        `mdl:${uaModel}`,
+        `pv:${uaPlatVer}`,
+        `gpu:${webgl.vendor}|${webgl.renderer}`
+      ].join('||');
+
+      const fpRaw = [
+        hwRaw,
+        `avl:${aMin}x${aMax}`,
+        `plt:${uaPlatform || navigator.platform || ''}`,
+        `arc:${uaArch}`,
+        `brd:${uaBrands}`,
+        `lng:${langs}`,
+        `aud:${audioSig}`,
+        `cnv:${canvasSig}`
+      ].join('||');
+
+      const [deviceHw, deviceFp] = await Promise.all([_pxSha256Hex(hwRaw), _pxSha256Hex(fpRaw)]);
+
+      const ua = navigator.userAgent || '';
+      const osLbl = uaPlatform
+        ? `${uaPlatform}${uaPlatVer ? ' ' + uaPlatVer.split('.')[0] : ''}`
+        : (/Android/i.test(ua) ? 'Android' : /iPhone|iPad/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : 'Web');
+      const brLbl = /Edg/i.test(ua) ? 'Edge' : /OPR|Opera/i.test(ua) ? 'Opera' : /SamsungBrowser/i.test(ua) ? 'Samsung' : /Firefox/i.test(ua) ? 'Firefox' : /Chrome/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) ? 'Safari' : 'Browser';
+      const deviceInfo = [osLbl, uaModel || '', brLbl].filter(Boolean).join(' • ').slice(0, 80);
+
+      __payxDevicePayloadCache = { deviceId, deviceFp, deviceHw, deviceInfo };
+      return __payxDevicePayloadCache;
+    }
+
+    function showDeviceLockedAlert(msg) {
+      const text = msg || 'এই ডিভাইস থেকে ইতিমধ্যেই একটি অ্যাকাউন্ট খোলা আছে! নিরাপত্তার জন্য ১টি ডিভাইসে শুধুমাত্র ১টি অ্যাকাউন্ট ব্যবহার করা যাবে।';
+      let modal = document.getElementById('px-device-lock-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'px-device-lock-modal';
+        modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(8,0,4,0.86);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;';
+        modal.innerHTML = `
+          <div style="width:100%;max-width:360px;background:linear-gradient(160deg,#2D0312 0%,#140008 100%);border:1.5px solid rgba(251,113,133,0.65);border-radius:22px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.65);font-family:var(--font-body,system-ui);">
+            <div style="width:56px;height:56px;border-radius:999px;background:rgba(251,113,133,0.16);border:1.5px solid rgba(251,113,133,0.55);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:26px;">🔒</div>
+            <h3 style="margin:0 0 8px;font-size:17px;font-weight:800;color:#FFE4E6;line-height:1.3;">১ ডিভাইস = ১ অ্যাকাউন্ট</h3>
+            <p id="px-device-lock-msg" style="margin:0 0 18px;font-size:13px;color:#F2DDE2;line-height:1.55;"></p>
+            <button type="button" onclick="document.getElementById('px-device-lock-modal').style.display='none'" style="width:100%;padding:12px 16px;border-radius:14px;border:none;background:linear-gradient(135deg,#D99B00 0%,#B47B00 100%);color:#160108;font-size:13.5px;font-weight:800;cursor:pointer;">ঠিক আছে</button>
+          </div>
+        `;
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+        document.body.appendChild(modal);
+      }
+      const msgEl = document.getElementById('px-device-lock-msg');
+      if (msgEl) msgEl.textContent = text;
+      modal.style.display = 'flex';
+    }
+
+    let __pxDeviceBindAttempted = false;
+    async function syncDeviceLockForCurrentSession() {
+      if (__pxDeviceBindAttempted || !cloudUserAuthed) return;
+      __pxDeviceBindAttempted = true;
+      try {
+        const dev = await getPayxDevicePayload();
+        const res = await fetch('/api/auth/bind-device', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(dev)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data && data.deviceId) {
+          savePayxDeviceId(data.deviceId);
+        }
+      } catch (e) {}
+    }
+
+    // Pre-warm device fingerprint early so Google Sign-In stays instant
+    setTimeout(() => { getPayxDevicePayload().catch(() => {}); }, 250);
+
     async function handleGoogleCredentialResponse(response) {
       const credential = response && response.credential;
       if (!credential) {
@@ -8156,18 +8463,25 @@
       }
       showAuthLoadingOverlay();
       try {
+        const devPayload = await getPayxDevicePayload();
         const res = await fetch('/api/auth/google', {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ credential })
+          body: JSON.stringify({ credential, ...devPayload })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.success || !data.user) {
           hideAuthLoadingOverlay();
-          showToast(data.message || 'Google লগইন ব্যর্থ হয়েছে।', 'error');
+          if (data.deviceLocked) {
+            showDeviceLockedAlert(data.message);
+          } else {
+            showToast(data.message || 'Google লগইন ব্যর্থ হয়েছে।', 'error');
+          }
           return;
         }
+        if (data.deviceId) savePayxDeviceId(data.deviceId);
+        __pxDeviceBindAttempted = true;
         applyServerUser(data.user);
         captureAndSaveUserLocation(true);
         if (typeof closeModal === 'function') {
@@ -8256,6 +8570,7 @@
         mePromise.then(meRes => {
           if (meRes.ok && meRes.data && meRes.data.success && meRes.data.authenticated && meRes.data.user) {
             applyServerUser(meRes.data.user);
+            syncDeviceLockForCurrentSession();
             refreshCloudOrders();
           } else if (!meRes.networkError) {
             authSessionChecked = true;
@@ -13156,21 +13471,22 @@
           }
         } catch (e) {}
         const list = type === 'orders' ? ledger.filter(t => t.type !== 'credit') : ledger;
-        const shopSteps = ['Order Pending', 'Order In Process', 'Order In Transit', 'Assign For Delivery', 'Delivered'];
+        const shopSteps = ['Order Pending', 'Order In Process', 'Order In Transit', 'Delivered'];
         if (!list.length) {
           bodyEl.innerHTML = `<div style="text-align:center;padding:24px 8px;color:#C7B7BC;font-size:13px;">No records found yet.</div>`;
         } else {
           bodyEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;max-height:52dvh;overflow-y:auto;">` +
             list.slice(0, 25).map(t => {
               const isShopOrd = t.isShop || t.category === 'shop';
-              const stepIdx = shopSteps.indexOf(t.status === 'Pending' ? 'Order Pending' : (t.status === 'Completed' ? 'Delivered' : t.status));
+              const normSt = t.status === 'Pending' ? 'Order Pending' : ((t.status === 'Completed' || t.status === 'Assign For Delivery') ? 'Delivered' : t.status);
+              const stepIdx = shopSteps.indexOf(normSt);
               const trackerHtml = isShopOrd && t.status !== 'Rejected' ? `
-                <div style="margin-top:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;">
+                <div style="margin-top:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;">
                   ${shopSteps.map((st, idx) => {
                     const done = stepIdx >= idx;
                     return `<div style="text-align:center;">
                       <div style="height:4px;border-radius:999px;background:${done ? '#FFD84D' : 'rgba(255,255,255,0.16)'};margin-bottom:3px;"></div>
-                      <span style="font-size:8.2px;line-height:1.15;display:block;color:${done ? '#FFD84D' : '#9B858C'};font-weight:${done ? '800' : '600'};">${st.replace('Order ', '').replace('Assign For ', 'Assign ')}</span>
+                      <span style="font-size:8.5px;line-height:1.15;display:block;color:${done ? '#FFD84D' : '#9B858C'};font-weight:${done ? '800' : '600'};">${st.replace('Order ', '')}</span>
                     </div>`;
                   }).join('')}
                 </div>
@@ -13180,7 +13496,7 @@
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
                   <div style="min-width:0;">
                     <div style="font-size:12.5px;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.title || t.id}</div>
-                    <div style="font-size:10.5px;color:#C7B7BC;margin-top:2px;">${t.time || ''} • <span style="color:${t.status === 'Delivered' ? '#2ECC71' : (t.status === 'Rejected' ? '#FB7185' : '#FFD84D')};font-weight:700;">${t.status || 'Completed'}</span></div>
+                    <div style="font-size:10.5px;color:#C7B7BC;margin-top:2px;">${t.time || ''} • <span style="color:${normSt === 'Delivered' ? '#2ECC71' : (t.status === 'Rejected' ? '#FB7185' : '#FFD84D')};font-weight:700;">${normSt || 'Completed'}</span></div>
                   </div>
                   <strong style="font-size:13.5px;color:#D99B00;white-space:nowrap;">${t.type === 'credit' ? '+' : '-'}৳${Number(t.amount || 0).toLocaleString('en-IN')}</strong>
                 </div>

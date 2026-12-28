@@ -21,7 +21,8 @@ import {
   buildShopNotificationContent,
   getHeroSlides,
   getOfferDiscounts,
-  isUserVipActive
+  isUserVipActive,
+  ensureDeviceLocksTable
 } from '../../../lib/server.js';
 
 const MAX_ATTEMPTS = 5;
@@ -180,8 +181,15 @@ export async function onRequest(context) {
   // GET /api/admin/users
   if (method === 'GET' && actionPath === 'users') {
     await ensureUserAvatarColumn(env.DB);
+    await ensureDeviceLocksTable(env.DB);
     const { results } = await env.DB.prepare(
-      'SELECT id, user_code, name, phone, email, role, wallet_balance, drive_balance, avatar_url, is_vip, vip_expires_at, location_lat, location_lng, location_address, location_updated_at, status, created_at FROM users ORDER BY id DESC'
+      `SELECT u.id, u.user_code, u.name, u.phone, u.email, u.role, u.wallet_balance, u.drive_balance, u.avatar_url,
+              u.is_vip, u.vip_expires_at, u.location_lat, u.location_lng, u.location_address, u.location_updated_at,
+              u.status, u.created_at,
+              (SELECT COUNT(*) FROM device_locks dl WHERE dl.user_id = u.id) AS device_count,
+              (SELECT dl.device_info FROM device_locks dl WHERE dl.user_id = u.id ORDER BY dl.updated_at DESC LIMIT 1) AS device_info
+       FROM users u
+       ORDER BY u.id DESC`
     ).all();
     const users = (results || []).map(u => ({
       id: u.user_code || u.id,
@@ -198,6 +206,8 @@ export async function onRequest(context) {
       locationLng: u.location_lng !== null && u.location_lng !== undefined ? Number(u.location_lng) : null,
       locationAddress: u.location_address || '',
       locationUpdatedAt: u.location_updated_at || '',
+      deviceCount: Number(u.device_count || 0),
+      deviceInfo: u.device_info || '',
       status: u.status,
       createdAt: u.created_at
     }));
@@ -263,9 +273,26 @@ export async function onRequest(context) {
     return json({ success: true, message: `ইউজার স্ট্যাটাস "${body.status === 'blocked' ? 'ব্লকড' : 'সক্রিয়'}" করা হয়েছে!` });
   }
 
+  // POST /api/admin/user/reset-device — Unlock device binding for a user (e.g., switched phones)
+  if (method === 'POST' && actionPath === 'user/reset-device') {
+    await ensureDeviceLocksTable(env.DB);
+    const body = await request.json().catch(() => ({}));
+    const phone = String(body.phone || '').trim();
+    if (!phone) return json({ success: false, message: 'ফোন/আইডি পাওয়া যায়নি।' }, 400);
+    const u = await env.DB.prepare('SELECT id, name FROM users WHERE phone = ?').bind(phone).first();
+    if (!u) return json({ success: false, message: 'ইউজার পাওয়া যায়নি।' }, 404);
+    await env.DB.prepare('DELETE FROM device_locks WHERE user_id = ?').bind(u.id).run();
+    return json({ success: true, message: `${u.name} এর ডিভাইস লক রিসেট করা হয়েছে!` });
+  }
+
   // POST /api/admin/user/delete
   if (method === 'POST' && actionPath === 'user/delete') {
+    await ensureDeviceLocksTable(env.DB);
     const body = await request.json().catch(() => ({}));
+    const u = await env.DB.prepare('SELECT id FROM users WHERE phone = ?').bind(body.phone).first();
+    if (u) {
+      await env.DB.prepare('DELETE FROM device_locks WHERE user_id = ?').bind(u.id).run();
+    }
     await env.DB.prepare('DELETE FROM users WHERE phone = ?').bind(body.phone).run();
     return json({ success: true, message: `ইউজার (${body.phone}) মুছে ফেলা হয়েছে!` });
   }
@@ -923,7 +950,9 @@ export async function onRequest(context) {
     const orders = (results || []).map(t => {
       const meta = safeParseJson(t.api_response) || {};
       const isCod = t.operator === 'Shop-COD' || meta.payMethod === 'COD';
-      const normStatus = t.status === 'Pending' ? 'Order Pending' : (t.status === 'Completed' ? 'Delivered' : t.status);
+      const normStatus = t.status === 'Pending'
+        ? 'Order Pending'
+        : ((t.status === 'Completed' || t.status === 'Assign For Delivery') ? 'Delivered' : t.status);
       // Recover VIP discount & clean product info from title if legacy row JSON was truncated
       let discAmt = Number(meta.discountAmount || 0);
       if (!discAmt && t.title) {
@@ -978,20 +1007,19 @@ export async function onRequest(context) {
       pending: orders.filter(o => o.status === 'Order Pending').length,
       inProcess: orders.filter(o => o.status === 'Order In Process').length,
       inTransit: orders.filter(o => o.status === 'Order In Transit').length,
-      assignDelivery: orders.filter(o => o.status === 'Assign For Delivery').length,
       delivered: orders.filter(o => o.status === 'Delivered').length,
       rejected: orders.filter(o => o.status === 'Rejected').length
     };
     return json({ success: true, orders, summary });
   }
 
-  // POST /api/admin/shop-order/status — Update shop order status (4 stages + cancel) & push real user notification!
+  // POST /api/admin/shop-order/status — Update shop order status (3 stages + cancel) & push real user notification!
   if (method === 'POST' && actionPath === 'shop-order/status') {
     const body = await request.json().catch(() => ({}));
     const trxId = String(body.id || '').trim();
     const newStatus = String(body.status || '').trim();
     const note = String(body.note || '').trim().slice(0, 180);
-    const allowed = ['Order In Process', 'Order In Transit', 'Assign For Delivery', 'Delivered', 'Rejected'];
+    const allowed = ['Order In Process', 'Order In Transit', 'Delivered', 'Rejected'];
     if (!trxId || !allowed.includes(newStatus)) {
       return json({ success: false, message: 'সঠিক অর্ডার আইডি ও স্ট্যাটাস নির্বাচন করুন।' }, 400);
     }
