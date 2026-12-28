@@ -3873,16 +3873,12 @@
         <span class="flex items-center gap-2.5"><span>💸</span> উইথড্র</span>
         <span class="drawer-chevron text-[#6E675C]">›</span>
       </button>
-      <button type="button" onclick="openChangePasswordModal()" class="drawer-item">
-        <span class="flex items-center gap-2.5"><span>🔑</span> পাসওয়ার্ড পরিবর্তন</span>
+      <button type="button" onclick="openAccSectionModal('transactions')" class="drawer-item">
+        <span class="flex items-center gap-2.5"><span>📜</span> লেনদেনের ইতিহাস / অর্ডার</span>
         <span class="drawer-chevron text-[#6E675C]">›</span>
       </button>
 
-      <div class="drawer-section">Help &amp; Settings</div>
-      <button type="button" onclick="openSupportModal()" class="drawer-item">
-        <span class="flex items-center gap-2.5"><span>🎧</span> সাপোর্ট</span>
-        <span class="drawer-chevron text-[#6E675C]">›</span>
-      </button>
+      <div class="drawer-section">Settings &amp; Security</div>
       <div onclick="toggleAppTheme(event)" class="drawer-item">
         <span class="flex items-center gap-2.5"><span>🌙</span> ডার্ক মোড</span>
         <div id="dt-drawer-theme-toggle" class="w-[38px] h-[20px] rounded-full bg-[#D99B00] p-[2px] flex items-center justify-end cursor-pointer transition-colors duration-200 select-none">
@@ -3891,6 +3887,16 @@
       </div>
       <button type="button" onclick="openLanguageModal()" class="drawer-item">
         <span class="flex items-center gap-2.5"><span>🌐</span> ভাষা পরিবর্তন</span>
+        <span class="drawer-chevron text-[#6E675C]">›</span>
+      </button>
+      <button type="button" onclick="openChangePasswordModal()" class="drawer-item">
+        <span class="flex items-center gap-2.5"><span>🔑</span> পাসওয়ার্ড পরিবর্তন</span>
+        <span class="drawer-chevron text-[#6E675C]">›</span>
+      </button>
+
+      <div class="drawer-section">Help &amp; Legal</div>
+      <button type="button" onclick="openSupportModal()" class="drawer-item">
+        <span class="flex items-center gap-2.5"><span>🎧</span> সাপোর্ট</span>
         <span class="drawer-chevron text-[#6E675C]">›</span>
       </button>
       <button type="button" onclick="openTermsModal()" class="drawer-item">
@@ -7045,16 +7051,12 @@
           <span class="flex items-center gap-2.5"><span>💸</span> উইথড্র</span>
           <span class="drawer-chevron text-[#6E675C]">›</span>
         </button>
-        <button type="button" onclick="closeQuickDrawer(); openChangePasswordModal();" class="drawer-item">
-          <span class="flex items-center gap-2.5"><span>🔑</span> পাসওয়ার্ড পরিবর্তন</span>
+        <button type="button" onclick="closeQuickDrawer(); openAccSectionModal('transactions');" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>📜</span> লেনদেনের ইতিহাস / অর্ডার</span>
           <span class="drawer-chevron text-[#6E675C]">›</span>
         </button>
 
-        <div class="drawer-section">Help &amp; Settings</div>
-        <button type="button" onclick="closeQuickDrawer(); openSupportModal();" class="drawer-item">
-          <span class="flex items-center gap-2.5"><span>🎧</span> সাপোর্ট</span>
-          <span class="drawer-chevron text-[#6E675C]">›</span>
-        </button>
+        <div class="drawer-section">Settings &amp; Security</div>
         <div onclick="toggleAppTheme(event)" class="drawer-item">
           <span class="flex items-center gap-2.5"><span>🌙</span> ডার্ক মোড</span>
           <div id="drawer-theme-toggle" class="w-[38px] h-[20px] rounded-full bg-[#D99B00] p-[2px] flex items-center justify-end cursor-pointer transition-colors duration-200 select-none">
@@ -7063,6 +7065,16 @@
         </div>
         <button type="button" onclick="closeQuickDrawer(); openLanguageModal();" class="drawer-item">
           <span class="flex items-center gap-2.5"><span>🌐</span> ভাষা পরিবর্তন</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
+        <button type="button" onclick="closeQuickDrawer(); openChangePasswordModal();" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>🔑</span> পাসওয়ার্ড পরিবর্তন</span>
+          <span class="drawer-chevron text-[#6E675C]">›</span>
+        </button>
+
+        <div class="drawer-section">Help &amp; Legal</div>
+        <button type="button" onclick="closeQuickDrawer(); openSupportModal();" class="drawer-item">
+          <span class="flex items-center gap-2.5"><span>🎧</span> সাপোর্ট</span>
           <span class="drawer-chevron text-[#6E675C]">›</span>
         </button>
         <button type="button" onclick="closeQuickDrawer(); openTermsModal();" class="drawer-item">
@@ -11459,6 +11471,7 @@
       ['ব্যালেন্স যোগ করুন', 'Add Balance'],
       ['ব্যালেন্স কর্তন করুন', 'Deduct Balance'],
       ['অর্ডার কনফার্ম করুন', 'Confirm Order'],
+      ['লেনদেনের ইতিহাস / অর্ডার', 'Transaction History / Orders'],
       ['পাসওয়ার্ড পরিবর্তন', 'Change Password'],
       ['ভাষা পরিবর্তন', 'Change Language'],
       ['ভাষা নির্বাচন', 'Select Language'],
@@ -11777,6 +11790,9 @@
       'Main Menu': 'মূল মেনু',
       'Wallet & Account': 'ওয়ালেট ও অ্যাকাউন্ট',
       'Help & Settings': 'হেল্প ও সেটিংস',
+      'Settings & Security': 'সেটিংস ও নিরাপত্তা',
+      'Help & Legal': 'সাহায্য ও শর্তাবলী',
+      'Transaction History / Orders': 'লেনদেনের ইতিহাস / অর্ডার',
       'Refer & Earn': 'রেফার ও ইনকাম',
       'Refer Now →': 'রেফার করুন →',
       'Processing...': 'প্রসেসিং...'
