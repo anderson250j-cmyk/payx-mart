@@ -6,7 +6,8 @@ import {
   timingSafeEqual,
   verifyToken,
   getSettingsMap,
-  sanitizeUser
+  sanitizeUser,
+  pushAdminNotification
 } from '../../../lib/server.js';
 
 function parsePaymentSms(raw) {
@@ -54,6 +55,18 @@ async function creditUserForDeposit(db, depositRow, verifiedBy) {
     `Auto Add Money (${depositRow.method}) — ${depositRow.trx_id}`,
     depositRow.amount
   ).run();
+
+  await pushAdminNotification(db, {
+    eventType: 'deposit',
+    severity: 'success',
+    title: `✅ অটো পেমেন্ট অনুমোদিত (${depositRow.method})`,
+    message: `${depositRow.user_name || 'গ্রাহক'} (${depositRow.user_phone || ''}) • ৳${depositRow.amount} • TrxID: ${depositRow.trx_id} (${verifiedBy})`,
+    trxId: depositRow.trx_id,
+    userName: depositRow.user_name || '',
+    userPhone: depositRow.user_phone || '',
+    amount: Number(depositRow.amount || 0),
+    targetTab: 'deposits'
+  });
 }
 
 export async function onRequest(context) {
@@ -203,6 +216,18 @@ export async function onRequest(context) {
         });
       }
     }
+
+    await pushAdminNotification(env.DB, {
+      eventType: 'deposit',
+      severity: 'warning',
+      title: `💰 নতুন অ্যাড মানি রিকোয়েস্ট (${payMethod})`,
+      message: `${userRow.name} (${userRow.phone}) • ৳${amount} • TrxID: ${trxId} (অনুমোদন পেন্ডিং)`,
+      trxId,
+      userName: userRow.name,
+      userPhone: userRow.phone,
+      amount,
+      targetTab: 'deposits'
+    });
 
     return json({
       success: true,

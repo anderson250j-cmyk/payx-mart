@@ -476,10 +476,71 @@
             <svg class="w-3.5 h-3.5 text-[#C084FC]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
             <span id="admin-live-clock">—</span>
           </div>
-          <button onclick="switchAdminTab('deposits')" class="relative w-9 h-9 rounded-full bg-[#150C28] hover:bg-[#22133F] border border-[#A855F7]/30 text-[#EDE9FE] flex items-center justify-center transition" title="Pending Deposits">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-            <span class="w-2 h-2 rounded-full bg-[#A855F7] absolute top-1.5 right-1.5 ring-2 ring-[#0B0516]"></span>
-          </button>
+          <!-- Admin Real-Time Notification Bell & Center -->
+          <div class="relative">
+            <button type="button" id="admin-notif-btn" onclick="toggleAdminNotifMenu(event)" class="relative w-9 h-9 rounded-full bg-[#150C28] hover:bg-[#22133F] border border-[#A855F7]/30 text-[#EDE9FE] flex items-center justify-center transition cursor-pointer" title="Notifications" aria-haspopup="menu" aria-expanded="false">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+              <span id="admin-notif-dot" class="hidden w-2 h-2 rounded-full bg-[#A855F7] absolute top-1.5 right-1.5 ring-2 ring-[#0B0516]"></span>
+              <span id="admin-notif-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-[#F43F5E] text-white text-[9.5px] font-black flex items-center justify-center absolute -top-1 -right-1 ring-2 ring-[#0B0516] tabular-nums">0</span>
+            </button>
+
+            <div id="admin-notif-menu" class="hidden fixed left-3 right-3 top-[66px] sm:absolute sm:left-auto sm:right-0 sm:top-[calc(100%+10px)] sm:w-[400px] max-h-[82vh] flex flex-col rounded-2xl bg-[#110822] border border-[#A855F7]/40 shadow-2xl shadow-black/85 overflow-hidden z-50" role="menu">
+              <!-- Header -->
+              <div class="px-3.5 py-2.5 border-b border-[#A855F7]/20 flex items-center justify-between gap-2 shrink-0" style="background: linear-gradient(135deg, rgba(124,58,237,0.24), rgba(17,8,34,0.98));">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-sm">🔔</span>
+                  <div class="min-w-0 leading-tight">
+                    <div class="text-xs font-extrabold text-white">অ্যাডমিন নোটিফিকেশন</div>
+                    <div id="adm-notif-sub" class="text-[9.5px] text-[#C4B5FD]">লাইভ অর্ডার, রিচার্জ, পেমেন্ট ও অ্যালার্ট</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="markAllAdminNotifsRead()" class="px-2 py-1 rounded-lg bg-[#1F123B] hover:bg-[#2E1B56] border border-[#A855F7]/30 text-[9.5px] font-bold text-[#DDD6FE] transition cursor-pointer">সব পড়া</button>
+                  <button type="button" onclick="fetchAdminNotifications(false)" id="adm-notif-refresh-btn" class="w-7 h-7 rounded-lg bg-[#1F123B] hover:bg-[#2E1B56] border border-[#A855F7]/30 text-[#DDD6FE] flex items-center justify-center text-xs font-bold transition cursor-pointer" title="রিফ্রেশ">↻</button>
+                </div>
+              </div>
+
+              <!-- Live Pending / Failed Summary Pills -->
+              <div class="grid grid-cols-4 gap-1.5 px-2.5 py-2 border-b border-[#A855F7]/15 bg-[#0D061A] shrink-0">
+                <button type="button" onclick="jumpFromNotif('transactions')" class="rounded-xl px-1.5 py-1.5 bg-[#1B1206] border border-[#F59E0B]/30 text-center hover:brightness-110 transition cursor-pointer">
+                  <div id="an-live-pending" class="text-xs font-black text-[#FBBF24] tabular-nums leading-none">0</div>
+                  <div class="text-[8.5px] text-[#FCD34D] font-bold mt-1 truncate">পেন্ডিং</div>
+                </button>
+                <button type="button" onclick="jumpFromNotif('shop')" class="rounded-xl px-1.5 py-1.5 bg-[#120D28] border border-[#A855F7]/35 text-center hover:brightness-110 transition cursor-pointer">
+                  <div id="an-live-shop" class="text-xs font-black text-[#C084FC] tabular-nums leading-none">0</div>
+                  <div class="text-[8.5px] text-[#D8B4FE] font-bold mt-1 truncate">শপ অর্ডার</div>
+                </button>
+                <button type="button" onclick="jumpFromNotif('transactions')" class="rounded-xl px-1.5 py-1.5 bg-[#240B16] border border-[#FB7185]/35 text-center hover:brightness-110 transition cursor-pointer">
+                  <div id="an-live-failed" class="text-xs font-black text-[#FB7185] tabular-nums leading-none">0</div>
+                  <div class="text-[8.5px] text-[#FDA4AF] font-bold mt-1 truncate">ফেইল্ড</div>
+                </button>
+                <button type="button" onclick="jumpFromNotif('deposits')" class="rounded-xl px-1.5 py-1.5 bg-[#0A1F18] border border-[#22C55E]/35 text-center hover:brightness-110 transition cursor-pointer">
+                  <div id="an-live-deposit" class="text-xs font-black text-[#4ADE80] tabular-nums leading-none">0</div>
+                  <div class="text-[8.5px] text-[#86EFAC] font-bold mt-1 truncate">ডিপোজিট</div>
+                </button>
+              </div>
+
+              <!-- Filter Tabs -->
+              <div class="flex items-center gap-1 px-2.5 py-2 border-b border-[#A855F7]/15 bg-[#100720] overflow-x-auto no-scrollbar shrink-0">
+                <button type="button" data-anf="all" onclick="setAdminNotifFilter('all')" class="adm-nf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white cursor-pointer">সব</button>
+                <button type="button" data-anf="order" onclick="setAdminNotifFilter('order')" class="adm-nf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap bg-[#180E2E] text-[#C4B5FD] border border-[#A855F7]/25 cursor-pointer">অর্ডার</button>
+                <button type="button" data-anf="recharge" onclick="setAdminNotifFilter('recharge')" class="adm-nf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap bg-[#180E2E] text-[#C4B5FD] border border-[#A855F7]/25 cursor-pointer">রিচার্জ</button>
+                <button type="button" data-anf="admin" onclick="setAdminNotifFilter('admin')" class="adm-nf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap bg-[#180E2E] text-[#C4B5FD] border border-[#A855F7]/25 cursor-pointer">অ্যাডমিন</button>
+                <button type="button" data-anf="alert" onclick="setAdminNotifFilter('alert')" class="adm-nf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap bg-[#180E2E] text-[#C4B5FD] border border-[#A855F7]/25 cursor-pointer">পেন্ডিং/ফেইল্ড</button>
+              </div>
+
+              <!-- Notification Feed List -->
+              <div id="admin-notif-list" class="flex-1 overflow-y-auto divide-y divide-[#A855F7]/12 min-h-[120px] max-h-[52vh]">
+                <p class="text-center text-[11px] text-[#9C8FB8] py-8 font-semibold">নোটিফিকেশন লোড হচ্ছে...</p>
+              </div>
+
+              <!-- Footer -->
+              <div class="px-3 py-2 border-t border-[#A855F7]/15 bg-[#0D061A] flex items-center justify-between gap-2 shrink-0">
+                <button type="button" onclick="clearReadAdminNotifs()" class="text-[10px] font-bold text-[#9C8FB8] hover:text-[#FB7185] transition cursor-pointer">পড়াগুলো মুছুন</button>
+                <button type="button" onclick="jumpFromNotif('transactions')" class="text-[10px] font-bold text-[#C084FC] hover:text-white transition cursor-pointer">সব লেনদেন দেখুন →</button>
+              </div>
+            </div>
+          </div>
           <!-- Admin Profile & Settings Dropdown -->
           <div class="relative lg:pl-2.5 lg:border-l lg:border-[#A855F7]/20">
             <button type="button" id="admin-profile-btn" onclick="toggleAdminProfileMenu(event)" class="flex items-center gap-2 rounded-xl p-1 pr-1.5 lg:pr-2 hover:bg-[#1A1030] border border-transparent hover:border-[#A855F7]/30 transition cursor-pointer" aria-haspopup="menu" aria-expanded="false">
@@ -2199,6 +2260,7 @@
 
     function toggleAdminProfileMenu(e) {
       if (e) e.stopPropagation();
+      closeAdminNotifMenu();
       const menu = document.getElementById('admin-profile-menu');
       const btn = document.getElementById('admin-profile-btn');
       if (!menu) return;
@@ -2207,6 +2269,201 @@
       if (!isHidden) {
         fetchAdminApiBalance(false);
       }
+    }
+
+    // ==================== ADMIN NOTIFICATION CENTER ====================
+    let adminNotifs = [];
+    let adminNotifFilter = 'all';
+    let lastAdminNotifId = 0;
+    let adminNotifPollTimer = null;
+
+    function toggleAdminNotifMenu(e) {
+      if (e) e.stopPropagation();
+      closeAdminProfileMenu();
+      const menu = document.getElementById('admin-notif-menu');
+      const btn = document.getElementById('admin-notif-btn');
+      if (!menu) return;
+      const isHidden = menu.classList.toggle('hidden');
+      if (btn) btn.setAttribute('aria-expanded', String(!isHidden));
+      if (!isHidden) {
+        fetchAdminNotifications(false);
+      }
+    }
+
+    function closeAdminNotifMenu() {
+      const menu = document.getElementById('admin-notif-menu');
+      const btn = document.getElementById('admin-notif-btn');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function jumpFromNotif(tab) {
+      closeAdminNotifMenu();
+      if (tab === 'shop') {
+        switchAdminTab('shop');
+        if (typeof switchShopSubPage === 'function') switchShopSubPage('orders');
+      } else {
+        switchAdminTab(tab || 'transactions');
+      }
+    }
+
+    function setAdminNotifFilter(f) {
+      adminNotifFilter = f || 'all';
+      document.querySelectorAll('.adm-nf-btn').forEach(btn => {
+        if (btn.getAttribute('data-anf') === adminNotifFilter) {
+          btn.className = 'adm-nf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white cursor-pointer';
+        } else {
+          btn.className = 'adm-nf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap bg-[#180E2E] text-[#C4B5FD] border border-[#A855F7]/25 cursor-pointer';
+        }
+      });
+      renderAdminNotifList();
+    }
+
+    function formatNotifAgo(dateStr) {
+      if (!dateStr) return '';
+      const iso = String(dateStr).includes('T') ? String(dateStr) : String(dateStr).replace(' ', 'T') + 'Z';
+      const ts = Date.parse(iso);
+      if (isNaN(ts)) return String(dateStr).slice(0, 16);
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 60) return 'এইমাত্র';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin} মি. আগে`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr} ঘ. আগে`;
+      const diffDay = Math.floor(diffHr / 24);
+      return `${diffDay} দিন আগে`;
+    }
+
+    function updateAdminNotifBadge(unreadCount, liveAlerts) {
+      const badge = document.getElementById('admin-notif-badge');
+      const dot = document.getElementById('admin-notif-dot');
+      const la = liveAlerts || {};
+      const liveTotal = Number(la.pendingOrders || 0) + Number(la.pendingShopOrders || 0) + Number(la.pendingDeposits || 0);
+      const cnt = Number(unreadCount || 0);
+      if (badge) {
+        if (cnt > 0) {
+          badge.innerText = cnt > 99 ? '99+' : String(cnt);
+          badge.classList.remove('hidden');
+          badge.classList.add('flex');
+          if (dot) dot.classList.add('hidden');
+        } else {
+          badge.classList.add('hidden');
+          badge.classList.remove('flex');
+          if (dot) dot.classList.toggle('hidden', liveTotal <= 0);
+        }
+      }
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = Number(v || 0); };
+      if (liveAlerts) {
+        setTxt('an-live-pending', la.pendingOrders);
+        setTxt('an-live-shop', la.pendingShopOrders);
+        setTxt('an-live-failed', la.failedTxCount);
+        setTxt('an-live-deposit', la.pendingDeposits);
+      }
+      const sub = document.getElementById('adm-notif-sub');
+      if (sub) sub.innerText = cnt > 0 ? `${cnt}টি অপঠিত নোটিফিকেশন` : 'সব নোটিফিকেশন পড়া হয়েছে';
+    }
+
+    function renderAdminNotifList() {
+      const box = document.getElementById('admin-notif-list');
+      if (!box) return;
+      const filtered = adminNotifs.filter(n => {
+        const et = String(n.event_type || '');
+        if (adminNotifFilter === 'all') return true;
+        if (adminNotifFilter === 'order') return et === 'shop_order' || et === 'order';
+        if (adminNotifFilter === 'recharge') return et === 'recharge';
+        if (adminNotifFilter === 'admin') return et === 'admin_balance';
+        if (adminNotifFilter === 'alert') return et === 'tx_pending' || et === 'tx_failed' || et === 'deposit' || n.severity === 'danger' || n.severity === 'warning';
+        return true;
+      });
+      if (!filtered.length) {
+        box.innerHTML = '<div class="py-10 px-4 text-center text-[11px] text-[#9C8FB8] font-semibold">এই ক্যাটাগরিতে কোনো নোটিফিকেশন নেই।</div>';
+        return;
+      }
+      box.innerHTML = filtered.map(n => {
+        const unread = Number(n.is_read || 0) === 0;
+        const sev = String(n.severity || 'info');
+        const dotColor = sev === 'danger' ? 'bg-[#FB7185]' : sev === 'warning' ? 'bg-[#FBBF24]' : sev === 'success' ? 'bg-[#22C55E]' : 'bg-[#A855F7]';
+        const amtNum = Number(n.amount || 0);
+        const amtBadge = amtNum > 0
+          ? `<span class="px-1.5 py-0.5 rounded-md text-[9.5px] font-extrabold bg-[#1F1238] border border-[#A855F7]/25 text-[#E9D5FF] tabular-nums shrink-0">৳${amtNum.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>`
+          : '';
+        return `
+          <button type="button" onclick="openAdminNotifItem(${Number(n.id)}, '${escHtml(n.target_tab || 'transactions')}')" class="w-full px-3 py-2.5 text-left flex items-start gap-2.5 hover:bg-[#1B0F34] transition cursor-pointer ${unread ? 'bg-[#170C2E]' : 'bg-transparent opacity-80'}">
+            <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${dotColor} ${unread ? 'ring-2 ring-white/20' : 'opacity-40'}"></span>
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-[11px] ${unread ? 'font-extrabold text-white' : 'font-semibold text-[#CFC6E0]'} leading-snug">${escHtml(n.title || 'নোটিফিকেশন')}</span>
+                ${amtBadge}
+              </div>
+              <p class="text-[10.5px] text-[#B8A9D4] leading-snug break-words">${escHtml(n.message || '')}</p>
+              <div class="flex items-center justify-between gap-2 pt-0.5 text-[9.5px] text-[#8E7FB0]">
+                <span>${escHtml(formatNotifAgo(n.created_at))}</span>
+                <span class="text-[#A78BFA] font-semibold">${unread ? '● নতুন' : 'দেখুন →'}</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function fetchAdminNotifications(summaryOnly = false) {
+      const btn = document.getElementById('adm-notif-refresh-btn');
+      if (btn && !summaryOnly) btn.disabled = true;
+      const res = await admApi(`/api/admin/notifications${summaryOnly ? '?summary=1' : ''}`);
+      if (btn && !summaryOnly) btn.disabled = false;
+      if (!res || !res.success) return;
+
+      const newLatestId = Number(res.latestId || 0);
+      if (lastAdminNotifId > 0 && newLatestId > lastAdminNotifId) {
+        const latestMsg = res.latest?.title || (res.notifications && res.notifications[0]?.title) || 'নতুন নোটিফিকেশন এসেছে!';
+        admToast(`🔔 ${latestMsg}`);
+      }
+      if (newLatestId > 0) lastAdminNotifId = Math.max(lastAdminNotifId, newLatestId);
+
+      updateAdminNotifBadge(res.unreadCount || 0, res.liveAlerts || null);
+      if (!summaryOnly && Array.isArray(res.notifications)) {
+        adminNotifs = res.notifications;
+        renderAdminNotifList();
+      }
+    }
+
+    async function openAdminNotifItem(id, targetTab) {
+      const item = adminNotifs.find(n => Number(n.id) === Number(id));
+      if (item && Number(item.is_read || 0) === 0) {
+        item.is_read = 1;
+        renderAdminNotifList();
+        const res = await admApi('/api/admin/notifications/read', 'POST', { id });
+        if (res && res.success) updateAdminNotifBadge(res.unreadCount || 0, null);
+      }
+      jumpFromNotif(targetTab || 'transactions');
+    }
+
+    async function markAllAdminNotifsRead() {
+      const res = await admApi('/api/admin/notifications/read', 'POST', {});
+      if (res && res.success) {
+        adminNotifs.forEach(n => { n.is_read = 1; });
+        renderAdminNotifList();
+        updateAdminNotifBadge(0, null);
+        admToast('সব নোটিফিকেশন পড়া হয়েছে!');
+      }
+    }
+
+    async function clearReadAdminNotifs() {
+      const res = await admApi('/api/admin/notifications/clear', 'POST', { all: false });
+      if (res && res.success) {
+        admToast(res.message || 'পড়া নোটিফিকেশন মুছে ফেলা হয়েছে');
+        fetchAdminNotifications(false);
+      }
+    }
+
+    function startAdminNotifPolling() {
+      if (adminNotifPollTimer) return;
+      adminNotifPollTimer = setInterval(() => {
+        if (!document.hidden && !document.getElementById('admin-workspace-view')?.classList.contains('hidden')) {
+          const menuOpen = !document.getElementById('admin-notif-menu')?.classList.contains('hidden');
+          fetchAdminNotifications(!menuOpen);
+        }
+      }, 25000);
     }
 
     let lastApiBalFetchAt = 0;
@@ -2262,14 +2519,21 @@
     document.addEventListener('click', (e) => {
       const menu = document.getElementById('admin-profile-menu');
       const btn = document.getElementById('admin-profile-btn');
-      if (!menu || menu.classList.contains('hidden')) return;
-      if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+      if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
         closeAdminProfileMenu();
+      }
+      const nMenu = document.getElementById('admin-notif-menu');
+      const nBtn = document.getElementById('admin-notif-btn');
+      if (nMenu && !nMenu.classList.contains('hidden') && !nMenu.contains(e.target) && (!nBtn || !nBtn.contains(e.target))) {
+        closeAdminNotifMenu();
       }
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeAdminProfileMenu();
+      if (e.key === 'Escape') {
+        closeAdminProfileMenu();
+        closeAdminNotifMenu();
+      }
     });
 
     function updateAdminClock() {
@@ -2364,8 +2628,10 @@
         admApi('/api/admin/settings'),
         fetchAdminUsers(true),
         fetchAdminTransactions(true),
-        fetchAdminShopOrders(true)
+        fetchAdminShopOrders(true),
+        fetchAdminNotifications(false)
       ]);
+      startAdminNotifPolling();
       if (statsRes && statsRes.success && statsRes.stats) {
         const s = statsRes.stats;
         const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };

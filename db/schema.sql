@@ -112,10 +112,26 @@ CREATE TABLE IF NOT EXISTS device_locks (
   FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
+CREATE TABLE IF NOT EXISTS admin_notifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_type TEXT NOT NULL,
+  severity TEXT NOT NULL DEFAULT 'info',
+  title TEXT NOT NULL,
+  message TEXT NOT NULL,
+  trx_id TEXT DEFAULT '',
+  user_name TEXT DEFAULT '',
+  user_phone TEXT DEFAULT '',
+  amount REAL DEFAULT 0,
+  target_tab TEXT DEFAULT 'transactions',
+  is_read INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX IF NOT EXISTS idx_tx_user ON transactions(user_id);
 CREATE INDEX IF NOT EXISTS idx_dep_user ON deposits(user_id);
 CREATE INDEX IF NOT EXISTS idx_dep_status ON deposits(status);
 CREATE INDEX IF NOT EXISTS idx_sms_trx ON sms_payments(trx_id);
+CREATE INDEX IF NOT EXISTS idx_adm_notif_read ON admin_notifications(is_read, id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_dev_lock_token_uniq ON device_locks(device_token_hash) WHERE device_token_hash != '';
 CREATE INDEX IF NOT EXISTS idx_dev_lock_fp ON device_locks(device_fp_hash);
 CREATE INDEX IF NOT EXISTS idx_dev_lock_hw_ip ON device_locks(device_hw_hash, signup_ip);

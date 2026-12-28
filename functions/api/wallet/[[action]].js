@@ -7,7 +7,8 @@ import {
   getSettingsMap,
   sanitizeUser,
   isUserVipActive,
-  ensureUserExtendedColumns
+  ensureUserExtendedColumns,
+  pushAdminNotification
 } from '../../../lib/server.js';
 
 export async function onRequest(context) {
@@ -61,6 +62,18 @@ export async function onRequest(context) {
       `INSERT INTO transactions (trx_id, user_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status)
        VALUES (?, ?, ?, ?, ?, 'Reward', 'reward', ?, 'credit', ?, 'Completed')`
     ).bind(trxId, userRow.id, userRow.name, userRow.phone, userRow.phone, `Reward Coins Redeemed (${coins} coins)`, creditAmount).run();
+
+    await pushAdminNotification(env.DB, {
+      eventType: 'admin_balance',
+      severity: 'info',
+      title: '🪙 কয়েন রিডিম সম্পন্ন',
+      message: `${userRow.name} (${userRow.phone}) • ${coins} কয়েন → ৳${creditAmount} ওয়ালেটে যোগ হয়েছে`,
+      trxId,
+      userName: userRow.name,
+      userPhone: userRow.phone,
+      amount: creditAmount,
+      targetTab: 'transactions'
+    });
 
     const updatedUser = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userRow.id).first();
     return json({
@@ -124,6 +137,18 @@ export async function onRequest(context) {
       `INSERT INTO transactions (trx_id, user_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status)
        VALUES (?, ?, ?, ?, ?, 'VIP', 'membership', ?, 'debit', ?, 'Completed')`
     ).bind(trxId, userRow.id, userRow.name, userRow.phone, userRow.phone, `Premium Membership (${vipDurationDays} days, ${vipDiscountPercent}% off)`, vipPrice).run();
+
+    await pushAdminNotification(env.DB, {
+      eventType: 'order',
+      severity: 'success',
+      title: '👑 নতুন VIP মেম্বারশিপ বিক্রি',
+      message: `${userRow.name} (${userRow.phone}) • ৳${vipPrice} • ${vipDurationDays} দিন (${vipDiscountPercent}% ছাড়)`,
+      trxId,
+      userName: userRow.name,
+      userPhone: userRow.phone,
+      amount: vipPrice,
+      targetTab: 'users'
+    });
 
     const updatedUser = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userRow.id).first();
     return json({

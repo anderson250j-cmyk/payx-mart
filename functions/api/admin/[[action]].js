@@ -22,7 +22,9 @@ import {
   getHeroSlides,
   getOfferDiscounts,
   isUserVipActive,
-  ensureDeviceLocksTable
+  ensureDeviceLocksTable,
+  ensureAdminNotificationsTable,
+  pushAdminNotification
 } from '../../../lib/server.js';
 
 const MAX_ATTEMPTS = 5;
@@ -119,6 +121,124 @@ export async function onRequest(context) {
   // If D1 isn't bound yet, fall back cleanly
   if (!env.DB) {
     return json({ success: false, authorized: true, staticMode: true, message: 'D1 not bound' }, 200);
+  }
+
+  // GET /api/admin/notifications — Real-time Admin Notification Center (Orders, Recharges, Admin Balance, Failed/Pending, Deposits)
+  if (method === 'GET' && actionPath === 'notifications') {
+    await ensureAdminNotificationsTable(env.DB);
+    const urlObj = new URL(request.url);
+    const summaryOnly = urlObj.searchParams.get('summary') === '1';
+
+    // One-time backfill of recent existing transactions & pending deposits so bell isn't empty on first open
+    const seededFlag = await env.DB.prepare("SELECT value FROM settings WHERE key = 'adm_notif_seeded_v1'").first();
+    if (!seededFlag) {
+      const cntRow = await env.DB.prepare('SELECT COUNT(*) AS cnt FROM admin_notifications').first();
+      if (Number(cntRow?.cnt || 0) === 0) {
+        const recentTx = await env.DB.prepare(
+          'SELECT trx_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status, created_at FROM transactions ORDER BY id DESC LIMIT 20'
+        ).all();
+        for (const t of (recentTx.results || []).slice().reverse()) {
+          const st = String(t.status || '');
+          const isFailed = /fail|reject/i.test(st);
+          const isPending = /pending/i.test(st);
+          const isShop = t.category === 'shop';
+          const isAdj = t.category === 'adjustment';
+          const isRech = t.category === 'recharge' || t.category === 'ip-recharge';
+          let eventType = isShop ? 'shop_order' : isAdj ? 'admin_balance' : isRech ? 'recharge' : 'order';
+          let severity = 'info';
+          let title = t.title || t.category || 'লেনদেন';
+          if (isFailed) { eventType = 'tx_failed'; severity = 'danger'; title = `❌ ফেইল্ড/বাতিল (${t.category || 'tx'})`; }
+          else if (isPending) { eventType = 'tx_pending'; severity = 'warning'; title = `⏳ পেন্ডিং (${isShop ? 'শপ অর্ডার' : (t.category || 'tx')})`; }
+          else if (isShop) { title = '🛒 শপ অর্ডার'; severity = 'info'; }
+          else if (isAdj) { title = t.tx_type === 'debit' ? '💸 অ্যাডমিন ব্যালেন্স কর্তন' : '💳 অ্যাডমিন ব্যালেন্স রিচার্জ'; severity = t.tx_type === 'debit' ? 'warning' : 'success'; }
+          else if (isRech) { title = '📱 মোবাইল রিচার্জ সফল'; severity = 'success'; }
+          const targetTab = isShop ? 'shop' : (isAdj ? 'users' : (t.category === 'deposit' ? 'deposits' : 'transactions'));
+          await env.DB.prepare(
+            `INSERT INTO admin_notifications (event_type, severity, title, message, trx_id, user_name, user_phone, amount, target_tab, is_read, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          ).bind(
+            eventType,
+            severity,
+            String(title).slice(0, 120),
+            `${t.user_name || 'গ্রাহক'} (${t.user_phone || ''}) • ${t.target_number ? t.target_number + ' • ' : ''}৳${Number(t.amount || 0)} • ${st} • ID: ${t.trx_id}`.slice(0, 320),
+            String(t.trx_id || ''),
+            String(t.user_name || ''),
+            String(t.user_phone || ''),
+            Number(t.amount || 0),
+            targetTab,
+            (isPending || isFailed) ? 0 : 1,
+            t.created_at || new Date().toISOString()
+          ).run();
+        }
+      }
+      await env.DB.prepare(
+        "INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES ('adm_notif_seeded_v1', '1', datetime('now'))"
+      ).run();
+    }
+
+    const [unreadRow, latestRow, pendTxRow, pendShopRow, failTxRow, pendDepRow] = await Promise.all([
+      env.DB.prepare('SELECT COUNT(*) AS cnt FROM admin_notifications WHERE is_read = 0').first(),
+      env.DB.prepare('SELECT id, title, message, severity, event_type FROM admin_notifications ORDER BY id DESC LIMIT 1').first(),
+      env.DB.prepare("SELECT COUNT(*) AS cnt FROM transactions WHERE category != 'shop' AND status = 'Pending'").first(),
+      env.DB.prepare("SELECT COUNT(*) AS cnt FROM transactions WHERE category = 'shop' AND status IN ('Pending', 'Order Pending')").first(),
+      env.DB.prepare("SELECT COUNT(*) AS cnt FROM transactions WHERE status IN ('Failed', 'Failed (Refunded)', 'Rejected')").first(),
+      env.DB.prepare("SELECT COUNT(*) AS cnt FROM deposits WHERE status = 'Pending'").first()
+    ]);
+
+    const liveAlerts = {
+      pendingOrders: Number(pendTxRow?.cnt || 0),
+      pendingShopOrders: Number(pendShopRow?.cnt || 0),
+      failedTxCount: Number(failTxRow?.cnt || 0),
+      pendingDeposits: Number(pendDepRow?.cnt || 0)
+    };
+
+    if (summaryOnly) {
+      return json({
+        success: true,
+        unreadCount: Number(unreadRow?.cnt || 0),
+        latestId: Number(latestRow?.id || 0),
+        latest: latestRow || null,
+        liveAlerts
+      });
+    }
+
+    const { results } = await env.DB.prepare(
+      'SELECT id, event_type, severity, title, message, trx_id, user_name, user_phone, amount, target_tab, is_read, created_at FROM admin_notifications ORDER BY id DESC LIMIT 60'
+    ).all();
+
+    return json({
+      success: true,
+      notifications: results || [],
+      unreadCount: Number(unreadRow?.cnt || 0),
+      latestId: Number(latestRow?.id || 0),
+      liveAlerts
+    });
+  }
+
+  // POST /api/admin/notifications/read — Mark one or all admin notifications as read
+  if (method === 'POST' && actionPath === 'notifications/read') {
+    await ensureAdminNotificationsTable(env.DB);
+    const body = await request.json().catch(() => ({}));
+    if (body.id) {
+      await env.DB.prepare('UPDATE admin_notifications SET is_read = 1 WHERE id = ?').bind(Number(body.id)).run();
+    } else {
+      await env.DB.prepare('UPDATE admin_notifications SET is_read = 1 WHERE is_read = 0').run();
+    }
+    const unreadRow = await env.DB.prepare('SELECT COUNT(*) AS cnt FROM admin_notifications WHERE is_read = 0').first();
+    return json({ success: true, unreadCount: Number(unreadRow?.cnt || 0) });
+  }
+
+  // POST /api/admin/notifications/clear — Delete read or all notifications
+  if (method === 'POST' && actionPath === 'notifications/clear') {
+    await ensureAdminNotificationsTable(env.DB);
+    const body = await request.json().catch(() => ({}));
+    if (body.all === true) {
+      await env.DB.prepare('DELETE FROM admin_notifications').run();
+    } else {
+      await env.DB.prepare('DELETE FROM admin_notifications WHERE is_read = 1').run();
+    }
+    const unreadRow = await env.DB.prepare('SELECT COUNT(*) AS cnt FROM admin_notifications WHERE is_read = 0').first();
+    return json({ success: true, unreadCount: Number(unreadRow?.cnt || 0), message: 'নোটিফিকেশন ক্লিয়ার করা হয়েছে।' });
   }
 
   // GET /api/admin/stats — 100% real Cloudflare D1 metrics & charts
@@ -255,6 +375,18 @@ export async function onRequest(context) {
       `INSERT INTO transactions (trx_id, user_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status)
        VALUES (?, ?, ?, ?, ?, 'Admin', 'adjustment', ?, ?, ?, 'Completed')`
     ).bind(trxId, user.id, user.name, user.phone, user.phone, `Admin ${isDeduct ? 'Deduct' : 'Add'} (${body.type || 'main'})`, isDeduct ? 'debit' : 'credit', amount).run();
+
+    await pushAdminNotification(env.DB, {
+      eventType: 'admin_balance',
+      severity: isDeduct ? 'warning' : 'success',
+      title: isDeduct ? '💸 অ্যাডমিন ব্যালেন্স কর্তন' : '💳 অ্যাডমিন ব্যালেন্স রিচার্জ',
+      message: `${user.name} (${user.phone}) • ${isDeduct ? '-' : '+'}৳${amount.toFixed(2)} (${body.type === 'drive' ? 'Drive' : 'Main'}) • বর্তমান ব্যালেন্স: ৳${newVal.toFixed(2)}`,
+      trxId,
+      userName: user.name,
+      userPhone: user.phone,
+      amount,
+      targetTab: 'users'
+    });
 
     return json({ success: true, message: `${user.name} এর ব্যালেন্স আপডেট হয়েছে! বর্তমান: ৳${newVal.toFixed(2)}` });
   }
@@ -463,6 +595,17 @@ export async function onRequest(context) {
       };
       await env.DB.prepare('UPDATE transactions SET api_response = ? WHERE trx_id = ? AND status = \'Pending\'')
         .bind(JSON.stringify(updatedMeta).slice(0, 950), trxId).run();
+      await pushAdminNotification(env.DB, {
+        eventType: 'tx_failed',
+        severity: 'danger',
+        title: '❌ ম্যানুয়াল ডিসপ্যাচ ব্যর্থ',
+        message: `${row.user_name || 'গ্রাহক'} → ${row.target_number || ''} • ৳${Number(row.amount || 0)} • কারণ: ${String(apiData.message || 'API error').slice(0, 120)} • ID: ${trxId}`,
+        trxId,
+        userName: row.user_name || '',
+        userPhone: row.user_phone || '',
+        amount: Number(row.amount || 0),
+        targetTab: 'transactions'
+      });
       return json({
         success: false,
         message: apiData.message || 'SuccessTopUp API অর্ডারটি গ্রহণ করেনি। ব্যালেন্স চেক করে আবার চেষ্টা করুন অথবা রিফান্ড করুন।'
@@ -481,6 +624,18 @@ export async function onRequest(context) {
         'UPDATE users SET lifetime_spend = lifetime_spend + ?, reward_coins = reward_coins + ? WHERE id = ?'
       ).bind(amount, coinAdd, row.user_id).run();
     }
+
+    await pushAdminNotification(env.DB, {
+      eventType: row.category === 'recharge' ? 'recharge' : 'order',
+      severity: 'success',
+      title: '✅ ম্যানুয়াল ডিসপ্যাচ সফল',
+      message: `${row.user_name || 'গ্রাহক'} → ${row.target_number || ''} • ৳${Number(row.amount || 0)} • ID: ${trxId}`,
+      trxId,
+      userName: row.user_name || '',
+      userPhone: row.user_phone || '',
+      amount: Number(row.amount || 0),
+      targetTab: 'transactions'
+    });
 
     return json({
       success: true,
@@ -518,8 +673,30 @@ export async function onRequest(context) {
       if (!isCodShop && row.user_id) {
         await env.DB.prepare('UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?')
           .bind(Number(row.amount || 0), row.user_id).run();
+        await pushAdminNotification(env.DB, {
+          eventType: 'tx_failed',
+          severity: 'danger',
+          title: '❌ অর্ডার বাতিল ও রিফান্ড',
+          message: `${row.user_name || 'গ্রাহক'} • ৳${Number(row.amount || 0)} রিফান্ড হয়েছে • ID: ${trxId}`,
+          trxId,
+          userName: row.user_name || '',
+          userPhone: row.user_phone || '',
+          amount: Number(row.amount || 0),
+          targetTab: 'transactions'
+        });
         return json({ success: true, refunded: true, message: `অর্ডার বাতিল করা হয়েছে এবং ৳${Number(row.amount || 0)} ইউজারের ওয়ালেটে রিফান্ড করা হয়েছে!` });
       }
+      await pushAdminNotification(env.DB, {
+        eventType: 'tx_failed',
+        severity: 'danger',
+        title: '❌ COD শপ অর্ডার বাতিল',
+        message: `${row.user_name || 'গ্রাহক'} • ৳${Number(row.amount || 0)} • ID: ${trxId}`,
+        trxId,
+        userName: row.user_name || '',
+        userPhone: row.user_phone || '',
+        amount: Number(row.amount || 0),
+        targetTab: 'shop'
+      });
       return json({ success: true, refunded: false, message: `COD শপ অর্ডার (${trxId}) বাতিল করা হয়েছে!` });
     }
 
@@ -537,6 +714,17 @@ export async function onRequest(context) {
           'UPDATE users SET lifetime_spend = lifetime_spend + ?, reward_coins = reward_coins + ? WHERE id = ?'
         ).bind(amount, coinAdd, row.user_id).run();
       }
+      await pushAdminNotification(env.DB, {
+        eventType: row.category === 'shop' ? 'shop_order' : (row.category === 'recharge' ? 'recharge' : 'order'),
+        severity: 'success',
+        title: '✅ অর্ডার ম্যানুয়ালি সফল করা হয়েছে',
+        message: `${row.user_name || 'গ্রাহক'} • ৳${Number(row.amount || 0)} • ID: ${trxId}`,
+        trxId,
+        userName: row.user_name || '',
+        userPhone: row.user_phone || '',
+        amount: Number(row.amount || 0),
+        targetTab: row.category === 'shop' ? 'shop' : 'transactions'
+      });
       return json({ success: true, message: row.category === 'shop' ? `শপ অর্ডার (${trxId}) সফলভাবে সম্পন্ন করা হয়েছে!` : `অর্ডার ম্যানুয়ালি "সফল" হিসেবে সম্পন্ন করা হয়েছে!` });
     }
 
@@ -579,9 +767,31 @@ export async function onRequest(context) {
         `INSERT OR IGNORE INTO transactions (trx_id, user_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status)
          VALUES (?, ?, ?, ?, ?, ?, 'deposit', ?, 'credit', ?, 'Completed')`
       ).bind(`DEP-${dep.trx_id}`, dep.user_id, dep.user_name, dep.user_phone, dep.sender_number || '', dep.method, `Deposit Approved (${dep.method}) — ${dep.trx_id}`, dep.amount).run();
+      await pushAdminNotification(env.DB, {
+        eventType: 'admin_balance',
+        severity: 'success',
+        title: `✅ ডিপোজিট অনুমোদিত (${dep.method})`,
+        message: `${dep.user_name || 'গ্রাহক'} (${dep.user_phone || ''}) • ৳${dep.amount} • TrxID: ${dep.trx_id}`,
+        trxId: dep.trx_id,
+        userName: dep.user_name || '',
+        userPhone: dep.user_phone || '',
+        amount: Number(dep.amount || 0),
+        targetTab: 'deposits'
+      });
       return json({ success: true, message: 'ডিপোজিট অনুমোদিত এবং ইউজার ব্যালেন্সে যোগ করা হয়েছে!' });
     } else {
       await env.DB.prepare("UPDATE deposits SET status = 'Rejected', verified_by = 'Admin-Manual', updated_at = datetime('now') WHERE id = ?").bind(dep.id).run();
+      await pushAdminNotification(env.DB, {
+        eventType: 'tx_failed',
+        severity: 'danger',
+        title: `❌ ডিপোজিট বাতিল (${dep.method})`,
+        message: `${dep.user_name || 'গ্রাহক'} (${dep.user_phone || ''}) • ৳${dep.amount} • TrxID: ${dep.trx_id}`,
+        trxId: dep.trx_id,
+        userName: dep.user_name || '',
+        userPhone: dep.user_phone || '',
+        amount: Number(dep.amount || 0),
+        targetTab: 'deposits'
+      });
       return json({ success: true, message: 'ডিপোজিট বাতিল করা হয়েছে!' });
     }
   }
@@ -1077,6 +1287,18 @@ export async function onRequest(context) {
       ).bind(row.user_id, trxId, newStatus, notif.title, notif.message).run();
       notified = true;
     }
+
+    await pushAdminNotification(env.DB, {
+      eventType: newStatus === 'Rejected' ? 'tx_failed' : 'shop_order',
+      severity: newStatus === 'Rejected' ? 'danger' : (newStatus === 'Delivered' ? 'success' : 'info'),
+      title: newStatus === 'Rejected' ? '❌ শপ অর্ডার বাতিল' : `📦 শপ অর্ডার: ${newStatus}`,
+      message: `${row.user_name || 'Customer'} • ৳${Number(row.amount || 0)}${refunded ? ' (রিফান্ড হয়েছে)' : ''} • ID: ${trxId}`,
+      trxId,
+      userName: row.user_name || '',
+      userPhone: row.user_phone || '',
+      amount: Number(row.amount || 0),
+      targetTab: 'shop'
+    });
 
     return json({
       success: true,

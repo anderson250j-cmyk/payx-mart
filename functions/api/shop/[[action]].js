@@ -10,7 +10,8 @@ import {
   calcVipDiscount,
   ensureUserExtendedColumns,
   ensureNotificationsTable,
-  buildShopNotificationContent
+  buildShopNotificationContent,
+  pushAdminNotification
 } from '../../../lib/server.js';
 
 export async function onRequest(context) {
@@ -142,6 +143,19 @@ export async function onRequest(context) {
     await env.DB.prepare(
       'INSERT INTO user_notifications (user_id, trx_id, status_label, title, message, is_read) VALUES (?, ?, ?, ?, ?, 0)'
     ).bind(userRow.id, trxId, 'Order Pending', initNotif.title, initNotif.message).run().catch(() => {});
+
+    // Notify Admin Panel bell!
+    await pushAdminNotification(env.DB, {
+      eventType: 'shop_order',
+      severity: 'info',
+      title: `🛒 নতুন শপ অর্ডার (${payMethod})`,
+      message: `${custName} (${altPhone}) • ${itemSummary} • ৳${payableTotal}${discNote} • ID: ${trxId}`,
+      trxId,
+      userName: custName,
+      userPhone: altPhone,
+      amount: payableTotal,
+      targetTab: 'shop'
+    });
 
     const [updatedUser, productsRes] = await Promise.all([
       env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userRow.id).first(),

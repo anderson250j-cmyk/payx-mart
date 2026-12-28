@@ -16,7 +16,8 @@ import {
   getOfferDiscounts,
   safeParseJson,
   ensureNotificationsTable,
-  ensureUserExtendedColumns
+  ensureUserExtendedColumns,
+  pushAdminNotification
 } from '../../../lib/server.js';
 
 function inferOp(raw, phone = '') {
@@ -277,6 +278,18 @@ export async function onRequest(context) {
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'debit', ?, 'Pending', ?)`
         ).bind(trxId, userRow.id, userRow.name, userRow.phone, targetNumber, operatorCode, kind, `${title} (${targetNumber})${discountNote}`, payableAmount, JSON.stringify(queueMeta).slice(0, 950)).run();
 
+        await pushAdminNotification(env.DB, {
+          eventType: 'tx_pending',
+          severity: 'warning',
+          title: `⏳ ${kind === 'recharge' ? 'মোবাইল রিচার্জ' : 'অর্ডার'} পেন্ডিং`,
+          message: `${userRow.name} (${userRow.phone}) → ${targetNumber} (${operatorCode}) • ৳${payableAmount} • API ব্যালেন্স কম/কিউতে রাখা হয়েছে • ID: ${trxId}`,
+          trxId,
+          userName: userRow.name,
+          userPhone: userRow.phone,
+          amount: payableAmount,
+          targetTab: 'transactions'
+        });
+
         const updatedUser = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userRow.id).first();
         return json({
           success: true,
@@ -300,6 +313,18 @@ export async function onRequest(context) {
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'debit', ?, 'Failed (Refunded)', ?)`
       ).bind(trxId, userRow.id, userRow.name, userRow.phone, targetNumber, operatorCode, kind, `${title} (${targetNumber})${discountNote}`, payableAmount, JSON.stringify(apiData).slice(0, 400)).run();
 
+      await pushAdminNotification(env.DB, {
+        eventType: 'tx_failed',
+        severity: 'danger',
+        title: `❌ ট্রানজ্যাকশন ফেইল্ড (${kind})`,
+        message: `${userRow.name} (${userRow.phone}) → ${targetNumber} (${operatorCode}) • ৳${payableAmount} • কারণ: ${String(apiData.message || 'API error').slice(0, 120)} (রিফান্ড হয়েছে) • ID: ${trxId}`,
+        trxId,
+        userName: userRow.name,
+        userPhone: userRow.phone,
+        amount: payableAmount,
+        targetTab: 'transactions'
+      });
+
       const freshUser = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userRow.id).first();
       return json({
         success: false,
@@ -320,6 +345,19 @@ export async function onRequest(context) {
       `INSERT INTO transactions (trx_id, user_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status, api_response)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'debit', ?, 'Completed', ?)`
     ).bind(trxId, userRow.id, userRow.name, userRow.phone, targetNumber, operatorCode, kind, `${title} (${targetNumber})${discountNote}`, payableAmount, JSON.stringify(apiData).slice(0, 400)).run();
+
+    const isRechargeKind = kind === 'recharge' || kind === 'ip-recharge';
+    await pushAdminNotification(env.DB, {
+      eventType: isRechargeKind ? 'recharge' : 'order',
+      severity: 'success',
+      title: isRechargeKind ? '📱 নতুন মোবাইল রিচার্জ সফল' : `📦 নতুন অর্ডার সফল (${kind})`,
+      message: `${userRow.name} (${userRow.phone}) → ${targetNumber} (${operatorCode}) • ৳${payableAmount} • ID: ${trxId}`,
+      trxId,
+      userName: userRow.name,
+      userPhone: userRow.phone,
+      amount: payableAmount,
+      targetTab: 'transactions'
+    });
 
     const updatedUser = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userRow.id).first();
     return json({
