@@ -6777,47 +6777,45 @@
     </div>
   </div>
 
-  <!-- 6. TUTORIAL MODAL (ভিডিও টিউটোরিয়াল) -->
-  <div id="modal-tutorial" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#151517] border border-[#2B2B30] rounded-3xl w-full max-w-md p-5 flex flex-col gap-3.5 shadow-2xl">
-      <div class="flex items-center justify-between pb-2 border-b border-[#2B2B30]">
+  <!-- 6. TUTORIAL MODAL (লাইভ ভিডিও টিউটোরিয়াল) -->
+  <div id="modal-tutorial" class="hidden fixed inset-0 z-50 bg-black/84 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this)closeTutorialModal()">
+    <div class="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5 shadow-2xl" style="background:linear-gradient(165deg,#330613 0%,#160108 100%);border:1.5px solid rgba(217,155,0,0.42);">
+      <div class="flex items-center justify-between pb-2.5 border-b border-[#6A162B]">
         <div class="flex items-center gap-2">
-          <span class="text-xl">▶️</span>
-          <h3 class="font-extrabold text-base text-white">অ্যাপ ব্যবহার টিউটোরিয়াল</h3>
+          <span class="text-xl">🎬</span>
+          <div>
+            <h3 class="font-extrabold text-base text-white leading-tight">অ্যাপ ব্যবহার টিউটোরিয়াল</h3>
+            <p class="text-[10.5px] text-[#C8AEB4]">Add Money, Refer ও বিস্তারিত ভিডিও গাইড</p>
+          </div>
         </div>
-        <button onclick="closeModal('modal-tutorial')" class="w-8 h-8 rounded-full bg-[#1A0D0E] text-[#A89894] hover:text-white flex items-center justify-center font-bold">✕</button>
+        <button type="button" onclick="closeTutorialModal()" class="w-8 h-8 rounded-full bg-[#2A0812] border border-[#6A162B] text-[#E6CDD3] hover:text-white flex items-center justify-center font-bold cursor-pointer">✕</button>
       </div>
-      <div class="space-y-2.5 text-xs">
-        <div class="card-2 p-3 flex items-center justify-between gap-3 cursor-pointer hover:border-[#D4980E] transition">
-          <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-xl bg-[#E11D48] text-white flex items-center justify-center text-sm font-bold">১</span>
-            <div>
-              <h5 class="font-bold text-white">অটো ব্যালেন্স অ্যাড মানি নিয়ম</h5>
-              <p class="text-[11px] text-[#A89894]">বিকাশ ও নগদ অটো পেমেন্ট ৫ সেকেন্ডে</p>
-            </div>
+
+      <!-- Inline Video Player -->
+      <div id="tut-player-box" class="hidden space-y-2">
+        <div id="tut-player-frame" class="w-full aspect-video rounded-2xl overflow-hidden bg-black border border-[#D99B00]/40"></div>
+        <div class="flex items-start justify-between gap-2 px-1">
+          <div class="min-w-0">
+            <h4 id="tut-player-title" class="text-xs font-extrabold text-white"></h4>
+            <p id="tut-player-desc" class="text-[11px] text-[#C8AEB4] mt-0.5"></p>
           </div>
-          <span class="text-[#D4980E] font-bold">দেখুন ▶</span>
+          <button type="button" onclick="stopTutorialPlayer()" class="px-2.5 py-1 rounded-lg bg-[#2A0812] border border-[#6A162B] text-[10px] font-bold text-[#FFD84D] shrink-0 cursor-pointer">বন্ধ করুন</button>
         </div>
-        <div class="card-2 p-3 flex items-center justify-between gap-3 cursor-pointer hover:border-[#D4980E] transition">
-          <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-xl bg-[#3B82F6] text-white flex items-center justify-center text-sm font-bold">২</span>
-            <div>
-              <h5 class="font-bold text-white">ড্রাইভ প্যাক কিনার নিয়ম</h5>
-              <p class="text-[11px] text-[#A89894]">ক্যাশব্যাক ও অফার অ্যাক্টিভেশন</p>
-            </div>
-          </div>
-          <span class="text-[#D4980E] font-bold">দেখুন ▶</span>
-        </div>
-        <div class="card-2 p-3 flex items-center justify-between gap-3 cursor-pointer hover:border-[#D4980E] transition">
-          <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-xl bg-[#2ECC71] text-[#0B0B0C] flex items-center justify-center text-sm font-bold">৩</span>
-            <div>
-              <h5 class="font-bold text-white">সিম মডেম অটো রিচার্জ কনফিগ</h5>
-              <p class="text-[11px] text-[#A89894]">সার্ভার থেকে সরাসরি রিচার্জ চালু করা</p>
-            </div>
-          </div>
-          <span class="text-[#D4980E] font-bold">দেখুন ▶</span>
-        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        <button type="button" onclick="filterUserTutorials('all')" data-utcat="all" class="utut-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-[#D4980E] text-[#17120A] whitespace-nowrap cursor-pointer">সব</button>
+        <button type="button" onclick="filterUserTutorials('add_money')" data-utcat="add_money" class="utut-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-[#240B13] border border-[#6A162B] text-[#E6CDD3] whitespace-nowrap cursor-pointer">💰 Add Money</button>
+        <button type="button" onclick="filterUserTutorials('refer')" data-utcat="refer" class="utut-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-[#240B13] border border-[#6A162B] text-[#E6CDD3] whitespace-nowrap cursor-pointer">🎁 Refer</button>
+        <button type="button" onclick="filterUserTutorials('recharge')" data-utcat="recharge" class="utut-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-[#240B13] border border-[#6A162B] text-[#E6CDD3] whitespace-nowrap cursor-pointer">📱 Recharge</button>
+        <button type="button" onclick="filterUserTutorials('shop')" data-utcat="shop" class="utut-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-[#240B13] border border-[#6A162B] text-[#E6CDD3] whitespace-nowrap cursor-pointer">🛍️ Shop</button>
+        <button type="button" onclick="filterUserTutorials('general')" data-utcat="general" class="utut-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-[#240B13] border border-[#6A162B] text-[#E6CDD3] whitespace-nowrap cursor-pointer">💡 অন্যান্য</button>
+      </div>
+
+      <!-- Dynamic Tutorials List -->
+      <div id="user-tutorials-list" class="space-y-2.5 text-xs">
+        <p class="text-center text-[11px] text-[#C8AEB4] py-6">টিউটোরিয়াল ভিডিও লোড হচ্ছে...</p>
       </div>
     </div>
   </div>
@@ -7657,6 +7655,7 @@
           if (typeof renderBundles === 'function') renderBundles();
         }
         if (Array.isArray(data.products)) appState.products = data.products;
+        if (Array.isArray(data.tutorials)) appState.tutorials = data.tutorials;
         if (Array.isArray(data.shopCategories)) appState.shopCategories = data.shopCategories;
         if (Array.isArray(data.heroSlides) && data.heroSlides.length) {
           appState.heroSlides = data.heroSlides;
@@ -10721,7 +10720,113 @@
     // MODAL OPENERS & HELPERS (SCREENSHOT 2 SERVICES)
     // =========================================================
     function openTalikhataModal() { document.getElementById('modal-talikhata')?.classList.remove('hidden'); }
-    function openTutorialModal() { document.getElementById('modal-tutorial')?.classList.remove('hidden'); }
+    let currentUserTutCat = 'all';
+    const USER_TUT_CAT_LABEL = {
+      add_money: '💰 Add Money',
+      refer: '🎁 Refer',
+      recharge: '📱 Recharge & Drive',
+      shop: '🛍️ Shop',
+      general: '💡 অন্যান্য'
+    };
+
+    function buildTutorialEmbedHtml(url) {
+      const s = String(url || '').trim();
+      if (!s) return '';
+      if (s.startsWith('data:video/')) {
+        return `<video src="${s}" controls autoplay playsinline style="width:100%;height:100%;background:#000;"></video>`;
+      }
+      // YouTube / Shorts
+      const ytMatch = s.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([A-Za-z0-9_-]{6,20})/i);
+      if (ytMatch) {
+        return `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0" style="width:100%;height:100%;border:0;" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+      }
+      // Google Drive
+      const gdMatch = s.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,60})/i);
+      if (gdMatch) {
+        return `<iframe src="https://drive.google.com/file/d/${gdMatch[1]}/preview" style="width:100%;height:100%;border:0;" allow="autoplay" allowfullscreen></iframe>`;
+      }
+      // Vimeo
+      const vmMatch = s.match(/vimeo\.com\/(\d{6,14})/i);
+      if (vmMatch) {
+        return `<iframe src="https://player.vimeo.com/video/${vmMatch[1]}?autoplay=1" style="width:100%;height:100%;border:0;" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+      }
+      // Direct MP4 / WebM / video URL
+      if (/^https?:\/\//i.test(s)) {
+        return `<video src="${s.replace(/"/g, '&quot;')}" controls autoplay playsinline style="width:100%;height:100%;background:#000;"></video>`;
+      }
+      return '';
+    }
+
+    function openTutorialModal(defaultCat = 'all') {
+      currentUserTutCat = defaultCat || 'all';
+      filterUserTutorials(currentUserTutCat);
+      document.getElementById('modal-tutorial')?.classList.remove('hidden');
+    }
+
+    function closeTutorialModal() {
+      stopTutorialPlayer();
+      document.getElementById('modal-tutorial')?.classList.add('hidden');
+    }
+
+    function stopTutorialPlayer() {
+      const box = document.getElementById('tut-player-box');
+      const frame = document.getElementById('tut-player-frame');
+      if (frame) frame.innerHTML = '';
+      if (box) box.classList.add('hidden');
+    }
+
+    function filterUserTutorials(cat) {
+      currentUserTutCat = cat || 'all';
+      document.querySelectorAll('.utut-cat-btn').forEach(btn => {
+        const active = btn.getAttribute('data-utcat') === currentUserTutCat;
+        btn.className = `utut-cat-btn px-2.5 py-1 rounded-xl text-[11px] whitespace-nowrap cursor-pointer ${active ? 'font-bold bg-[#D4980E] text-[#17120A]' : 'font-semibold bg-[#240B13] border border-[#6A162B] text-[#E6CDD3]'}`;
+      });
+      renderUserTutorials();
+    }
+
+    function playUserTutorial(id) {
+      const list = Array.isArray(appState.tutorials) ? appState.tutorials : [];
+      const item = list.find(t => String(t.id) === String(id));
+      if (!item) return;
+      const html = buildTutorialEmbedHtml(item.videoUrl);
+      if (!html) {
+        showToast('ভিডিওটি প্লে করা যাচ্ছে না।', 'error');
+        return;
+      }
+      const box = document.getElementById('tut-player-box');
+      const frame = document.getElementById('tut-player-frame');
+      const titleEl = document.getElementById('tut-player-title');
+      const descEl = document.getElementById('tut-player-desc');
+      if (frame) frame.innerHTML = html;
+      if (titleEl) titleEl.textContent = item.title || '';
+      if (descEl) descEl.textContent = item.description || '';
+      if (box) box.classList.remove('hidden');
+    }
+
+    function renderUserTutorials() {
+      const box = document.getElementById('user-tutorials-list');
+      if (!box) return;
+      const all = Array.isArray(appState.tutorials) ? appState.tutorials : [];
+      const list = currentUserTutCat === 'all' ? all : all.filter(t => t.category === currentUserTutCat);
+      if (!list.length) {
+        box.innerHTML = `<div class="rounded-2xl p-5 text-center text-[11.5px] text-[#C8AEB4]" style="background:rgba(16,1,6,0.65);border:1px solid rgba(169,27,60,0.4);">এই ক্যাটাগরিতে এখনো কোনো টিউটোরিয়াল ভিডিও যোগ করা হয়নি।</div>`;
+        return;
+      }
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&#39;');
+      box.innerHTML = list.map((t, i) => `
+        <div onclick="playUserTutorial('${esc(t.id)}')" class="p-3 rounded-2xl flex items-center justify-between gap-3 cursor-pointer hover:border-[#D4980E] transition" style="background:rgba(16,1,6,0.72);border:1px solid rgba(169,27,60,0.45);">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-[#D99B00]/20 border border-[#D99B00]/45 text-[#FFD84D] flex items-center justify-center text-sm font-black shrink-0">${i + 1}</span>
+            <div class="min-w-0">
+              <span class="text-[9.5px] font-bold text-[#FFD84D]">${USER_TUT_CAT_LABEL[t.category] || '💡 অন্যান্য'}</span>
+              <h5 class="font-bold text-white leading-snug truncate">${esc(t.title)}</h5>
+              ${t.description ? `<p class="text-[10.5px] text-[#C8AEB4] line-clamp-1">${esc(t.description)}</p>` : ''}
+            </div>
+          </div>
+          <span class="px-2.5 py-1.5 rounded-xl bg-[#D99B00] text-[#17120A] text-[10.5px] font-extrabold shrink-0">দেখুন ▶</span>
+        </div>
+      `).join('');
+    }
     function openSupportModal() { document.getElementById('modal-support')?.classList.remove('hidden'); }
     function openReferModal() {
       document.getElementById('modal-refer')?.classList.remove('hidden');

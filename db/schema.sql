@@ -154,6 +154,17 @@ CREATE TABLE IF NOT EXISTS referral_rewards_log (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS tutorials (
+  id TEXT PRIMARY KEY,
+  category TEXT NOT NULL DEFAULT 'general',
+  title TEXT NOT NULL,
+  description TEXT DEFAULT '',
+  video_url TEXT NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX IF NOT EXISTS idx_tx_user ON transactions(user_id);
 CREATE INDEX IF NOT EXISTS idx_dep_user ON deposits(user_id);
 CREATE INDEX IF NOT EXISTS idx_dep_status ON deposits(status);

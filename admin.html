@@ -416,6 +416,10 @@
           <span class="flex items-center gap-2.5"><span>👑</span> Membership (VIP)</span>
           <span class="sidebar-chevron text-[#7E6FA3]">›</span>
         </button>
+        <button onclick="switchAdminTab('tutorials')" id="tab-btn-tutorials" class="sidebar-item">
+          <span class="flex items-center gap-2.5"><span>🎬</span> Tutorial Videos</span>
+          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
+        </button>
         <button type="button" onclick="admToast('🎮 Game & AR Hub শীঘ্রই আসছে — বর্তমানে Coming Soon মোডে রয়েছে।');" class="sidebar-item opacity-80">
           <span class="flex items-center gap-2.5"><span>🎮</span> Game &amp; AR Hub</span>
           <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#241342] text-[#C084FC] border border-[#A855F7]/30">Soon</span>
@@ -957,6 +961,35 @@
           </div>
         </div>
 
+      </section>
+
+      <!-- ==================== TAB: TUTORIAL VIDEOS MANAGER ==================== -->
+      <section id="tab-content-tutorials" class="admin-tab-content hidden space-y-4">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-display font-extrabold text-white flex items-center gap-2">
+              <span class="text-[#C084FC]">🎬</span> টিউটোরিয়াল ভিডিও ম্যানেজমেন্ট
+            </h3>
+            <p class="text-xs text-[#9C8FB8]">Add Money, Refer ও বিস্তারিত ব্যবহারের ভিডিও যোগ, এডিট ও ডিলিট করুন</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openTutorialAdmModal()" class="px-btn-purple px-4 py-2.5 rounded-xl text-xs font-bold">+ নতুন ভিডিও</button>
+            <button type="button" onclick="fetchAdminTutorials()" class="px-3.5 py-2.5 rounded-xl bg-[#21123D] hover:bg-[#2E1954] text-xs font-bold text-[#C4B5FD] border border-[#A855F7]/35">রিফ্রেশ</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+          <button type="button" onclick="filterAdminTutorials('all')" data-tcat="all" class="adm-tut-filter px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white border border-[#D8B4FE]/35 text-xs font-bold whitespace-nowrap cursor-pointer">সব</button>
+          <button type="button" onclick="filterAdminTutorials('add_money')" data-tcat="add_money" class="adm-tut-filter px-3 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] text-xs font-bold whitespace-nowrap cursor-pointer">💰 Add Money</button>
+          <button type="button" onclick="filterAdminTutorials('refer')" data-tcat="refer" class="adm-tut-filter px-3 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] text-xs font-bold whitespace-nowrap cursor-pointer">🎁 Refer</button>
+          <button type="button" onclick="filterAdminTutorials('recharge')" data-tcat="recharge" class="adm-tut-filter px-3 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] text-xs font-bold whitespace-nowrap cursor-pointer">📱 Recharge &amp; Drive</button>
+          <button type="button" onclick="filterAdminTutorials('shop')" data-tcat="shop" class="adm-tut-filter px-3 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] text-xs font-bold whitespace-nowrap cursor-pointer">🛍️ Shop</button>
+          <button type="button" onclick="filterAdminTutorials('general')" data-tcat="general" class="adm-tut-filter px-3 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] text-xs font-bold whitespace-nowrap cursor-pointer">💡 অন্যান্য</button>
+        </div>
+
+        <div id="admin-tutorials-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <p class="col-span-full text-center text-[#9C8FB8] py-8 text-xs font-semibold">টিউটোরিয়াল লোড হচ্ছে...</p>
+        </div>
       </section>
 
       <!-- ==================== TAB: MEMBERSHIP (VIP) CONTROL ==================== -->
@@ -1632,6 +1665,65 @@
     </div>
   </div>
 
+  <!-- 9. TUTORIAL VIDEO MODAL -->
+  <div id="modal-tutorial-adm" class="fixed inset-0 z-50 bg-black/82 hidden flex items-center justify-center p-4" onclick="if(event.target===this)closeTutorialAdmModal()">
+    <div class="px-card max-w-md w-full max-h-[92dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between pb-2.5 border-b border-[#A855F7]/20">
+        <h4 id="tut-modal-title" class="text-sm font-bold text-white flex items-center gap-2">
+          <span class="text-[#C084FC]">🎬</span> নতুন টিউটোরিয়াল ভিডিও
+        </h4>
+        <button type="button" onclick="closeTutorialAdmModal()" class="w-8 h-8 rounded-full bg-[#1C1034] border border-[#A855F7]/30 text-[#C4B5FD] hover:text-white flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="handleSaveTutorial(event)" class="space-y-3.5">
+        <input type="hidden" id="tut-id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">বিষয় / ক্যাটাগরি</label>
+            <select id="tut-cat" required class="px-input w-full rounded-xl px-3.5 py-2.5 text-xs">
+              <option value="add_money">💰 Add Money Tutorial</option>
+              <option value="refer">🎁 Refer Tutorial</option>
+              <option value="recharge">📱 Recharge &amp; Drive</option>
+              <option value="shop">🛍️ Shop Order</option>
+              <option value="general">💡 টিপস ও বিস্তারিত</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">ক্রম নম্বর (Order)</label>
+            <input type="number" id="tut-order" value="0" min="0" max="999" class="px-input w-full rounded-xl px-3.5 py-2.5 text-xs">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#EDE9FE] mb-1">ভিডিও শিরোনাম</label>
+          <input type="text" id="tut-title" required maxlength="140" placeholder="যেমন: বিকাশ/নগদ দিয়ে অ্যাড মানি করার নিয়ম" class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#EDE9FE] mb-1">সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)</label>
+          <textarea id="tut-desc" rows="2" maxlength="600" placeholder="ভিডিওতে কী দেখানো হয়েছে সংক্ষেপে লিখুন..." class="px-input w-full rounded-xl px-3.5 py-2 text-xs resize-y"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#EDE9FE] mb-1">🔗 ভিডিও লিংক (YouTube / Shorts / Google Drive / Vimeo / MP4)</label>
+          <input type="url" id="tut-url" placeholder="https://youtu.be/... বা Google Drive / MP4 লিংক" class="px-input w-full rounded-xl px-3.5 py-2.5 text-xs">
+        </div>
+        <div class="rounded-2xl bg-[#160B2B] border border-[#A855F7]/30 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[#EDE9FE]">📤 অথবা ছোট ভিডিও ফাইল আপলোড (≤ 850KB)</span>
+            <button type="button" id="tut-file-clear-btn" onclick="clearTutorialFileUpload()" class="hidden px-2 py-0.5 rounded-lg bg-[#2E0F20] border border-[#FB7185]/35 text-[#FDA4AF] text-[10px] font-bold">মুছুন</button>
+          </div>
+          <input type="hidden" id="tut-video-data" value="">
+          <input type="file" id="tut-video-file" accept="video/mp4,video/webm,video/ogg" onchange="handleTutorialFileUpload(event)" class="block w-full text-[11px] text-[#C4B5FD] file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-[#2A1550] file:text-white hover:file:bg-[#3A1E6D] cursor-pointer">
+          <p id="tut-file-status" class="text-[10px] text-[#9C8FB8] leading-snug">বড়/লম্বা ভিডিওর জন্য YouTube (Unlisted) অথবা Google Drive লিংক উপরে পেস্ট করলে ফাস্ট প্লে হবে ও কোনো সাইজ লিমিট থাকবে না।</p>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-[#EDE9FE] font-semibold cursor-pointer">
+          <input type="checkbox" id="tut-active" checked class="accent-[#A855F7] w-4 h-4">
+          <span>ইউজার প্যানেলে দেখান (Active)</span>
+        </label>
+        <button type="submit" class="px-btn-purple w-full py-3 rounded-xl text-xs font-bold transition">
+          টিউটোরিয়াল ভিডিও সংরক্ষণ করুন
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- 5. HERO SLIDE MODAL -->
   <div id="modal-slide" class="fixed inset-0 z-50 bg-black/82 hidden flex items-center justify-center p-4">
     <div class="px-card max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4">
@@ -2281,6 +2373,7 @@
       notice: 'Notice Board',
       slider: 'Auto Slider',
       membership: 'Membership (VIP)',
+      tutorials: 'Tutorial Videos',
       settings: 'Settings',
       offers: 'Live Offers & Discounts',
       bundles: 'Mobile & Bundles',
@@ -2663,6 +2756,7 @@
       }
       if (tabName === 'deposits') fetchAdminDeposits();
       if (tabName === 'membership') fetchAdminMembershipTab();
+      if (tabName === 'tutorials') fetchAdminTutorials();
       if (tabName === 'settings') {
         switchSettingsSubTab(settingsSub || 'general');
       }
@@ -3437,6 +3531,172 @@
       });
       if (res && res.success) admToast(res.message);
       else admToast((res && res.message) || 'সেটিংস সংরক্ষণ ব্যর্থ হয়েছে');
+    }
+
+    // ==================== TUTORIAL VIDEOS MANAGEMENT ====================
+    let adminTutorials = [];
+    let currentTutCatFilter = 'all';
+    const TUT_CAT_LABELS = {
+      add_money: '💰 Add Money',
+      refer: '🎁 Refer',
+      recharge: '📱 Recharge & Drive',
+      shop: '🛍️ Shop',
+      general: '💡 অন্যান্য'
+    };
+
+    function detectTutSourceLabel(url) {
+      const s = String(url || '');
+      if (s.startsWith('data:video/')) return '📁 Uploaded';
+      if (/youtu\.be|youtube\.com/i.test(s)) return '▶️ YouTube';
+      if (/drive\.google\.com/i.test(s)) return '☁️ Google Drive';
+      if (/vimeo\.com/i.test(s)) return '🎬 Vimeo';
+      return '🔗 Direct Video';
+    }
+
+    async function fetchAdminTutorials() {
+      const res = await admApi('/api/admin/tutorials');
+      if (res && res.success) {
+        adminTutorials = Array.isArray(res.tutorials) ? res.tutorials : [];
+        renderAdminTutorials();
+      }
+    }
+
+    function filterAdminTutorials(cat) {
+      currentTutCatFilter = cat || 'all';
+      document.querySelectorAll('.adm-tut-filter').forEach(btn => {
+        if (btn.getAttribute('data-tcat') === currentTutCatFilter) {
+          btn.className = 'adm-tut-filter px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white border border-[#D8B4FE]/35 text-xs font-bold whitespace-nowrap cursor-pointer';
+        } else {
+          btn.className = 'adm-tut-filter px-3 py-1.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] text-xs font-bold whitespace-nowrap cursor-pointer';
+        }
+      });
+      renderAdminTutorials();
+    }
+
+    function renderAdminTutorials() {
+      const box = document.getElementById('admin-tutorials-container');
+      if (!box) return;
+      const list = currentTutCatFilter === 'all'
+        ? adminTutorials
+        : adminTutorials.filter(t => t.category === currentTutCatFilter);
+      if (!list.length) {
+        box.innerHTML = '<div class="col-span-full px-card rounded-2xl py-10 text-center text-[#9C8FB8] text-xs font-semibold">এই ক্যাটাগরিতে এখনো কোনো টিউটোরিয়াল ভিডিও নেই। "+ নতুন ভিডিও" বাটনে ক্লিক করে যোগ করুন।</div>';
+        return;
+      }
+      box.innerHTML = list.map(t => `
+        <div class="px-card rounded-2xl p-4 space-y-2.5 flex flex-col justify-between ${t.active ? '' : 'opacity-60'}">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-[10px]">
+              <span class="px-2 py-0.5 rounded-full bg-[#241342] border border-[#A855F7]/35 text-[#E9D5FF] font-bold">${TUT_CAT_LABELS[t.category] || '💡 অন্যান্য'}</span>
+              <span class="px-2 py-0.5 rounded-full ${t.active ? 'bg-[#0F2A1F] text-[#86EFAC] border border-[#22C55E]/35' : 'bg-[#2E0F20] text-[#FDA4AF] border border-[#FB7185]/35'} font-bold">${t.active ? 'Active' : 'Hidden'}</span>
+            </div>
+            <h4 class="text-xs font-bold text-white leading-snug">${escHtml(t.title)}</h4>
+            ${t.description ? `<p class="text-[11px] text-[#B8A9D4] line-clamp-2">${escHtml(t.description)}</p>` : ''}
+            <div class="text-[10px] text-[#9C8FB8] flex items-center justify-between gap-2 pt-0.5">
+              <span>${detectTutSourceLabel(t.videoUrl)}</span>
+              <span>ক্রম: ${Number(t.sortOrder || 0)}</span>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-[#A855F7]/18 flex items-center justify-end gap-1.5">
+            <button type="button" onclick="editAdminTutorial('${escHtml(t.id)}')" class="px-2.5 py-1 rounded-lg bg-[#241342] hover:bg-[#331B5E] text-[#DDD6FE] border border-[#A855F7]/40 text-[11px] font-bold cursor-pointer">এডিট</button>
+            <button type="button" onclick="deleteAdminTutorial('${escHtml(t.id)}')" class="px-2.5 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] text-[#FB7185] border border-[#FB7185]/35 text-[11px] font-bold cursor-pointer">মুছুন</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openTutorialAdmModal(tut = null) {
+      document.getElementById('tut-id').value = tut ? tut.id : '';
+      document.getElementById('tut-cat').value = tut ? (tut.category || 'general') : 'add_money';
+      document.getElementById('tut-order').value = tut ? (tut.sortOrder ?? 0) : 0;
+      document.getElementById('tut-title').value = tut ? (tut.title || '') : '';
+      document.getElementById('tut-desc').value = tut ? (tut.description || '') : '';
+      const isUploaded = tut && String(tut.videoUrl || '').startsWith('data:video/');
+      document.getElementById('tut-url').value = (tut && !isUploaded) ? (tut.videoUrl || '') : '';
+      document.getElementById('tut-video-data').value = isUploaded ? tut.videoUrl : '';
+      const f = document.getElementById('tut-video-file'); if (f) f.value = '';
+      document.getElementById('tut-file-clear-btn')?.classList.toggle('hidden', !isUploaded);
+      const st = document.getElementById('tut-file-status');
+      if (st) st.textContent = isUploaded ? '✅ আপলোড করা ভিডিও সংরক্ষিত আছে।' : 'বড়/লম্বা ভিডিওর জন্য YouTube (Unlisted) অথবা Google Drive লিংক উপরে পেস্ট করলে ফাস্ট প্লে হবে ও কোনো সাইজ লিমিট থাকবে না।';
+      document.getElementById('tut-active').checked = tut ? (tut.active !== false) : true;
+      document.getElementById('tut-modal-title').innerHTML = tut ? '<span class="text-[#C084FC]">🎬</span> টিউটোরিয়াল সম্পাদনা' : '<span class="text-[#C084FC]">🎬</span> নতুন টিউটোরিয়াল ভিডিও';
+      document.getElementById('modal-tutorial-adm').classList.remove('hidden');
+    }
+
+    function closeTutorialAdmModal() {
+      document.getElementById('modal-tutorial-adm').classList.add('hidden');
+    }
+
+    function editAdminTutorial(id) {
+      const t = adminTutorials.find(x => x.id === id);
+      if (t) openTutorialAdmModal(t);
+    }
+
+    function clearTutorialFileUpload() {
+      document.getElementById('tut-video-data').value = '';
+      const f = document.getElementById('tut-video-file'); if (f) f.value = '';
+      document.getElementById('tut-file-clear-btn')?.classList.add('hidden');
+      const st = document.getElementById('tut-file-status');
+      if (st) st.textContent = 'বড়/লম্বা ভিডিওর জন্য YouTube (Unlisted) অথবা Google Drive লিংক উপরে পেস্ট করলে ফাস্ট প্লে হবে ও কোনো সাইজ লিমিট থাকবে না।';
+    }
+
+    function handleTutorialFileUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 870000) {
+        admToast('ফাইলটি ৮৫০KB-এর বেশি বড়! বড় ভিডিওর জন্য YouTube (Unlisted) বা Google Drive লিংক দিন।');
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || '');
+        if (!/^data:video\/(mp4|webm|ogg);base64,/.test(res)) {
+          admToast('শুধুমাত্র MP4, WebM বা OGG ভিডিও সমর্থিত।');
+          return;
+        }
+        document.getElementById('tut-video-data').value = res;
+        document.getElementById('tut-url').value = '';
+        document.getElementById('tut-file-clear-btn')?.classList.remove('hidden');
+        const st = document.getElementById('tut-file-status');
+        if (st) st.textContent = `✅ "${file.name}" (${Math.round(file.size / 1024)} KB) প্রস্তুত!`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function handleSaveTutorial(e) {
+      e.preventDefault();
+      const id = document.getElementById('tut-id').value;
+      const category = document.getElementById('tut-cat').value;
+      const sortOrder = parseInt(document.getElementById('tut-order').value || 0, 10);
+      const title = document.getElementById('tut-title').value.trim();
+      const description = document.getElementById('tut-desc').value.trim();
+      const uploadedData = document.getElementById('tut-video-data').value.trim();
+      const linkUrl = document.getElementById('tut-url').value.trim();
+      const videoUrl = uploadedData || linkUrl;
+      const active = document.getElementById('tut-active').checked;
+
+      if (!videoUrl) {
+        admToast('ভিডিও লিংক দিন অথবা একটি ছোট ভিডিও ফাইল আপলোড করুন!');
+        return;
+      }
+      const res = await admApi('/api/admin/tutorial/save', 'POST', { id, category, sortOrder, title, description, videoUrl, active });
+      if (res && res.success) {
+        closeTutorialAdmModal();
+        admToast(res.message);
+        fetchAdminTutorials();
+      } else {
+        admToast((res && res.message) || 'সংরক্ষণ ব্যর্থ হয়েছে');
+      }
+    }
+
+    async function deleteAdminTutorial(id) {
+      if (!confirm('আপনি কি নিশ্চিত যে এই টিউটোরিয়াল ভিডিওটি মুছে ফেলতে চান?')) return;
+      const res = await admApi('/api/admin/tutorial/delete', 'POST', { id });
+      if (res && res.success) {
+        admToast(res.message);
+        fetchAdminTutorials();
+      }
     }
 
     // ==================== BUNDLES MANAGEMENT ====================

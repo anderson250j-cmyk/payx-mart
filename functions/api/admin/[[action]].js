@@ -26,7 +26,9 @@ import {
   ensureAdminNotificationsTable,
   pushAdminNotification,
   recordReferralDeposit,
-  recordReferralRechargeSuccess
+  recordReferralRechargeSuccess,
+  ensureTutorialsTable,
+  isValidTutorialVideoUrl
 } from '../../../lib/server.js';
 
 const MAX_ATTEMPTS = 5;
@@ -1376,6 +1378,69 @@ export async function onRequest(context) {
     if (!id) return json({ success: false, message: 'প্রোডাক্ট আইডি পাওয়া যায়নি।' }, 400);
     await env.DB.prepare('DELETE FROM products WHERE id = ?').bind(id).run();
     return json({ success: true, message: 'প্রোডাক্ট লাইভ ডাটাবেস থেকে মুছে ফেলা হয়েছে!' });
+  }
+
+  // GET /api/admin/tutorials — List all tutorial videos
+  if (method === 'GET' && actionPath === 'tutorials') {
+    await ensureTutorialsTable(env.DB);
+    const { results } = await env.DB.prepare(
+      'SELECT id, category, title, description, video_url, sort_order, active, created_at FROM tutorials ORDER BY sort_order ASC, created_at DESC'
+    ).all();
+    return json({
+      success: true,
+      tutorials: (results || []).map(t => ({
+        id: t.id,
+        category: t.category || 'general',
+        title: t.title || '',
+        description: t.description || '',
+        videoUrl: t.video_url || '',
+        sortOrder: Number(t.sort_order || 0),
+        active: Number(t.active ?? 1) === 1,
+        createdAt: t.created_at
+      }))
+    });
+  }
+
+  // POST /api/admin/tutorial/save — Create or update tutorial video (YouTube/Drive/Vimeo/MP4 URL or small upload)
+  if (method === 'POST' && actionPath === 'tutorial/save') {
+    await ensureTutorialsTable(env.DB);
+    const body = await request.json().catch(() => ({}));
+    const title = String(body.title || '').trim().slice(0, 140);
+    const videoUrl = String(body.videoUrl || '').trim();
+    const description = String(body.description || '').trim().slice(0, 600);
+    const allowedCats = ['add_money', 'refer', 'recharge', 'shop', 'general'];
+    const category = allowedCats.includes(String(body.category || '')) ? String(body.category) : 'general';
+    const sortOrder = Math.max(0, Math.min(999, parseInt(body.sortOrder ?? 0, 10) || 0));
+    const active = body.active === false ? 0 : 1;
+
+    if (!title) {
+      return json({ success: false, message: 'টিউটোরিয়ালের শিরোনাম লিখুন!' }, 400);
+    }
+    if (!isValidTutorialVideoUrl(videoUrl)) {
+      return json({
+        success: false,
+        message: 'সঠিক ভিডিও লিংক (YouTube / Google Drive / MP4 URL) দিন অথবা ছোট ভিডিও ফাইল (সর্বোচ্চ ~850KB) আপলোড করুন।'
+      }, 400);
+    }
+
+    const id = String(body.id || '').trim() || `tut_${Date.now().toString(36)}`;
+    await env.DB.prepare(
+      `INSERT INTO tutorials (id, category, title, description, video_url, sort_order, active)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET category = excluded.category, title = excluded.title, description = excluded.description, video_url = excluded.video_url, sort_order = excluded.sort_order, active = excluded.active`
+    ).bind(id, category, title, description, videoUrl, sortOrder, active).run();
+
+    return json({ success: true, id, message: 'টিউটোরিয়াল ভিডিও সফলভাবে সংরক্ষিত হয়েছে!' });
+  }
+
+  // POST /api/admin/tutorial/delete — Delete tutorial video
+  if (method === 'POST' && actionPath === 'tutorial/delete') {
+    await ensureTutorialsTable(env.DB);
+    const body = await request.json().catch(() => ({}));
+    const id = String(body.id || '').trim();
+    if (!id) return json({ success: false, message: 'টিউটোরিয়াল আইডি পাওয়া যায়নি।' }, 400);
+    await env.DB.prepare('DELETE FROM tutorials WHERE id = ?').bind(id).run();
+    return json({ success: true, message: 'টিউটোরিয়াল ভিডিও মুছে ফেলা হয়েছে!' });
   }
 
   // GET /api/admin/webhook-info

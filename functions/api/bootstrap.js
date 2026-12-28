@@ -6,7 +6,8 @@ import {
   buildSettingsObject,
   getHeroSlides,
   getOfferDiscounts,
-  throttledAutoRetry
+  throttledAutoRetry,
+  ensureTutorialsTable
 } from '../../lib/server.js';
 
 export async function onRequest(context) {
@@ -25,10 +26,12 @@ export async function onRequest(context) {
 
   await ensureCatalogSeeded(env.DB);
   await ensureProductImageColumn(env.DB);
-  const [settings, bundlesRes, productsRes, heroSlides, offerDiscounts] = await Promise.all([
+  await ensureTutorialsTable(env.DB);
+  const [settings, bundlesRes, productsRes, tutorialsRes, heroSlides, offerDiscounts] = await Promise.all([
     buildSettingsObject(env.DB),
     env.DB.prepare('SELECT id, op, title, price, validity, cashback FROM bundles ORDER BY created_at DESC').all(),
     env.DB.prepare('SELECT id, name, category, emoji, image_url, description, price, stock FROM products ORDER BY created_at DESC').all(),
+    env.DB.prepare('SELECT id, category, title, description, video_url, sort_order FROM tutorials WHERE active = 1 ORDER BY sort_order ASC, created_at DESC').all(),
     getHeroSlides(env.DB),
     getOfferDiscounts(env.DB)
   ]);
@@ -53,6 +56,15 @@ export async function onRequest(context) {
     stock: Number(p.stock || 0)
   }));
 
+  const tutorials = (tutorialsRes.results || []).map(t => ({
+    id: t.id,
+    category: t.category || 'general',
+    title: t.title || '',
+    description: t.description || '',
+    videoUrl: t.video_url || '',
+    sortOrder: Number(t.sort_order || 0)
+  }));
+
   const shopCategories = ['All', 'Physical Product', 'Digital Product'];
 
   return json({
@@ -67,6 +79,7 @@ export async function onRequest(context) {
     },
     bundles,
     products,
+    tutorials,
     shopCategories,
     heroSlides: heroSlides.filter(s => s && s.active !== false),
     offerDiscounts
