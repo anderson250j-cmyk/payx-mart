@@ -7288,7 +7288,7 @@
         </div>
         <button onclick="closeModal('modal-terms')" class="w-8 h-8 rounded-full bg-[#241513] text-[#A89894] hover:text-white flex items-center justify-center font-bold">✕</button>
       </div>
-      <div class="text-xs text-[#E9DDD3] leading-relaxed space-y-2.5">
+      <div id="terms-modal-body" class="text-xs text-[#E9DDD3] leading-relaxed space-y-2.5">
         <p><strong>১. রিচার্জ ও সার্ভিস পলিসি:</strong> PayX.Market-এ প্রদত্ত সকল মোবাইল রিচার্জ ও ইন্টারনেট প্যাক স্বয়ংক্রিয়ভাবে সিম মডেম ও এপিআই গেটওয়ের মাধ্যমে ৫ থেকে ৬০ সেকেন্ডের মধ্যে সম্পন্ন হয়।</p>
         <p><strong>২. রিওয়ার্ড কয়েন ও ক্যাশব্যাক:</strong> প্রতিটি সফল লেনদেনে অর্জিত রিওয়ার্ড কয়েন ১ কয়েন = ৳১ মূল্যে সরাসরি মূল ওয়ালেটে রিডিম করা যায়।</p>
         <p><strong>৩. ব্যালেন্স ও ওয়ালেট নিরাপত্তা:</strong> আপনার পিন ও পাসওয়ার্ড কাউকে প্রদান করবেন না। যেকোনো সমস্যায় হেল্পলাইন ও সাপোর্ট অপশনে সরাসরি যোগাযোগ করুন।</p>
@@ -11706,7 +11706,25 @@
       applyAppLanguage(savedLang === 'en' ? 'en' : 'bn', false);
     } catch {}
 
+    function renderTermsContent() {
+      const box = document.getElementById('terms-modal-body');
+      const raw = String(appState.settings?.termsText || '').trim();
+      if (!box || !raw) return;
+      const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const paras = raw.split(/\n{2,}|\r?\n/).map(p => p.trim()).filter(Boolean);
+      if (!paras.length) return;
+      box.innerHTML = paras.map(line => {
+        const safe = esc(line);
+        const colonIdx = safe.indexOf(':');
+        if (colonIdx > 0 && colonIdx <= 48) {
+          return `<p><strong>${safe.slice(0, colonIdx + 1)}</strong>${safe.slice(colonIdx + 1)}</p>`;
+        }
+        return `<p>${safe}</p>`;
+      }).join('');
+    }
+
     function openTermsModal() {
+      renderTermsContent();
       document.getElementById('modal-terms')?.classList.remove('hidden');
     }
 

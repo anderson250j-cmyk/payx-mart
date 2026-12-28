@@ -412,14 +412,6 @@
           <span class="flex items-center gap-2.5"><span>🛍️</span> Shop</span>
           <span id="badge-shop-orders" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#241342] text-[#C084FC]">0</span>
         </button>
-        <button onclick="switchAdminTab('notice')" id="tab-btn-notice" class="sidebar-item">
-          <span class="flex items-center gap-2.5"><span>📢</span> Notice Board</span>
-          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
-        </button>
-        <button onclick="switchAdminTab('slider')" id="tab-btn-slider" class="sidebar-item">
-          <span class="flex items-center gap-2.5"><span>🎞️</span> Auto Slider</span>
-          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
-        </button>
         <button onclick="switchAdminTab('membership')" id="tab-btn-membership" class="sidebar-item">
           <span class="flex items-center gap-2.5"><span>👑</span> Membership (VIP)</span>
           <span class="sidebar-chevron text-[#7E6FA3]">›</span>
@@ -439,7 +431,7 @@
       <!-- Sidebar Footer Actions -->
       <div class="p-3 border-t border-[#A855F7]/20 space-y-2 shrink-0">
         <a href="./" target="_blank" class="w-full py-2.5 px-3 rounded-xl bg-[#1A1030] hover:bg-[#241642] border border-[#A855F7]/30 text-xs font-bold text-[#C4B5FD] flex items-center justify-center gap-2 transition">
-          <span>🌐</span> View Main Site
+          <span>🌐</span> View User Panel
         </a>
         <button onclick="handleAdminLogout()" class="w-full py-2.5 px-3 rounded-xl bg-[#240B1A] hover:bg-[#331024] border border-[#FB7185]/35 text-xs font-bold text-[#FB7185] flex items-center justify-center gap-2 transition">
           Logout
@@ -967,64 +959,6 @@
 
       </section>
 
-      <!-- ==================== TAB 5: NOTICE BOARD EDITOR ==================== -->
-      <section id="tab-content-notice" class="admin-tab-content hidden space-y-4">
-
-        <div class="px-card rounded-3xl p-5 sm:p-6 max-w-2xl mx-auto space-y-4">
-          <div class="border-b border-[#A855F7]/20 pb-3">
-            <h3 class="text-base font-display font-extrabold text-white flex items-center gap-2">
-              <span class="text-[#C084FC]">📢</span> অ্যাপ পপআপ ও স্ক্রল নোটিশ কন্ট্রোল
-            </h3>
-            <p class="text-xs text-[#9C8FB8]">PayX.Market-এর হেডার নোটিশ ও পপআপ মেসেজ পরিবর্তন করুন</p>
-          </div>
-
-          <form onsubmit="handleSaveNotice(event)" class="space-y-4">
-            <div>
-              <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">নোটিশ শিরোনাম (Ticker Title)</label>
-              <input type="text" id="adm-notice-title" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">ব্যানার হেডিং (Banner Text)</label>
-              <input type="text" id="adm-notice-banner" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">বিস্তারিত নোটিশ মেসেজ</label>
-              <textarea id="adm-notice-details" rows="4" class="px-input w-full rounded-xl px-4 py-2.5 text-xs"></textarea>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">হোয়াটসঅ্যাপ সাপোর্ট নম্বর</label>
-              <input type="tel" id="adm-notice-whatsapp" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
-            </div>
-
-            <button type="submit" class="px-btn-purple w-full py-3 rounded-xl text-sm transition">
-              নোটিশ আপডেট সংরক্ষণ করুন
-            </button>
-          </form>
-        </div>
-
-      </section>
-
-      <!-- ==================== TAB: AUTO SLIDER CONTROL ==================== -->
-      <section id="tab-content-slider" class="admin-tab-content hidden space-y-4">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div>
-            <h3 class="text-base sm:text-lg font-display font-extrabold text-white flex items-center gap-2">
-              <span class="text-[#C084FC]">🎞️</span> হিরো অটো স্লাইডার কন্ট্রোল
-            </h3>
-            <p class="text-xs text-[#9C8FB8]">মূল সাইটের ব্যানার স্লাইডার কার্ড যোগ, এডিট, ক্রম পরিবর্তন, হাইড ও ডিলিট করুন</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="openSlideModal()" class="px-btn-purple px-4 py-2.5 rounded-xl text-xs font-bold">+ নতুন স্লাইড</button>
-            <button type="button" onclick="fetchAdminSlides()" class="px-3.5 py-2.5 rounded-xl bg-[#21123D] hover:bg-[#2E1954] text-xs font-bold text-[#C4B5FD] border border-[#A855F7]/35">রিফ্রেশ</button>
-          </div>
-        </div>
-
-        <div id="admin-slides-container" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
-      </section>
-
       <!-- ==================== TAB: MEMBERSHIP (VIP) CONTROL ==================== -->
       <section id="tab-content-membership" class="admin-tab-content hidden space-y-4">
         <div>
@@ -1083,9 +1017,27 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 6: SETTINGS & MODEMS ==================== -->
+      <!-- ==================== TAB 6: SETTINGS (General + Notice Board + Auto Slider + Terms) ==================== -->
       <section id="tab-content-settings" class="admin-tab-content hidden space-y-4">
 
+        <!-- Settings Sub-Navigation Pills -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button type="button" onclick="switchSettingsSubTab('general')" id="set-sub-btn-general" class="adm-set-sub-btn px-3 py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white border border-[#D8B4FE]/35 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition">
+            <span>⚙️</span> General Settings
+          </button>
+          <button type="button" onclick="switchSettingsSubTab('notice')" id="set-sub-btn-notice" class="adm-set-sub-btn px-3 py-2.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition">
+            <span>📢</span> Notice Board
+          </button>
+          <button type="button" onclick="switchSettingsSubTab('slider')" id="set-sub-btn-slider" class="adm-set-sub-btn px-3 py-2.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition">
+            <span>🎞️</span> Auto Slider
+          </button>
+          <button type="button" onclick="switchSettingsSubTab('terms')" id="set-sub-btn-terms" class="adm-set-sub-btn px-3 py-2.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition">
+            <span>📄</span> Terms &amp; Conditions
+          </button>
+        </div>
+
+        <!-- SETTINGS SUB 1: GENERAL & GATEWAY -->
+        <div id="settings-sub-general" class="adm-set-sub-panel">
         <div class="px-card rounded-3xl p-5 sm:p-6 max-w-2xl mx-auto space-y-4">
           <div class="border-b border-[#A855F7]/20 pb-3">
             <h3 class="text-base font-display font-extrabold text-white flex items-center gap-2">
@@ -1172,6 +1124,86 @@
               সার্ভার কনফিগারেশন সংরক্ষণ করুন
             </button>
           </form>
+        </div>
+        </div>
+
+        <!-- SETTINGS SUB 2: NOTICE BOARD -->
+        <div id="settings-sub-notice" class="adm-set-sub-panel hidden">
+          <div class="px-card rounded-3xl p-5 sm:p-6 max-w-2xl mx-auto space-y-4">
+            <div class="border-b border-[#A855F7]/20 pb-3">
+              <h3 class="text-base font-display font-extrabold text-white flex items-center gap-2">
+                <span class="text-[#C084FC]">📢</span> অ্যাপ পপআপ ও স্ক্রল নোটিশ কন্ট্রোল
+              </h3>
+              <p class="text-xs text-[#9C8FB8]">PayX.Market-এর হেডার নোটিশ ও পপআপ মেসেজ পরিবর্তন করুন</p>
+            </div>
+
+            <form onsubmit="handleSaveNotice(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">নোটিশ শিরোনাম (Ticker Title)</label>
+                <input type="text" id="adm-notice-title" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">ব্যানার হেডিং (Banner Text)</label>
+                <input type="text" id="adm-notice-banner" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">বিস্তারিত নোটিশ মেসেজ</label>
+                <textarea id="adm-notice-details" rows="4" class="px-input w-full rounded-xl px-4 py-2.5 text-xs"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">হোয়াটসঅ্যাপ সাপোর্ট নম্বর</label>
+                <input type="tel" id="adm-notice-whatsapp" class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
+              </div>
+
+              <button type="submit" class="px-btn-purple w-full py-3 rounded-xl text-sm transition">
+                নোটিশ আপডেট সংরক্ষণ করুন
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- SETTINGS SUB 3: AUTO SLIDER -->
+        <div id="settings-sub-slider" class="adm-set-sub-panel hidden space-y-4">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-display font-extrabold text-white flex items-center gap-2">
+                <span class="text-[#C084FC]">🎞️</span> হিরো অটো স্লাইডার কন্ট্রোল
+              </h3>
+              <p class="text-xs text-[#9C8FB8]">মূল সাইটের ব্যানার স্লাইডার কার্ড যোগ, এডিট, ক্রম পরিবর্তন, হাইড ও ডিলিট করুন</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openSlideModal()" class="px-btn-purple px-4 py-2.5 rounded-xl text-xs font-bold">+ নতুন স্লাইড</button>
+              <button type="button" onclick="fetchAdminSlides()" class="px-3.5 py-2.5 rounded-xl bg-[#21123D] hover:bg-[#2E1954] text-xs font-bold text-[#C4B5FD] border border-[#A855F7]/35">রিফ্রেশ</button>
+            </div>
+          </div>
+
+          <div id="admin-slides-container" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <!-- SETTINGS SUB 4: TERMS & CONDITIONS EDITOR -->
+        <div id="settings-sub-terms" class="adm-set-sub-panel hidden">
+          <div class="px-card rounded-3xl p-5 sm:p-6 max-w-2xl mx-auto space-y-4">
+            <div class="border-b border-[#A855F7]/20 pb-3">
+              <h3 class="text-base font-display font-extrabold text-white flex items-center gap-2">
+                <span class="text-[#C084FC]">📄</span> Terms &amp; Conditions এডিটর
+              </h3>
+              <p class="text-xs text-[#9C8FB8]">ইউজার প্যানেলের "নিয়ম ও শর্তাবলী (Terms &amp; Conditions)" এখান থেকে সরাসরি এডিট করুন।</p>
+            </div>
+
+            <form onsubmit="handleSaveTerms(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">নিয়ম ও শর্তাবলী কনটেন্ট</label>
+                <textarea id="adm-terms-content" rows="10" placeholder="প্রতিটি শর্ত আলাদা লাইনে লিখুন..." class="px-input w-full rounded-xl px-4 py-3 text-xs leading-relaxed resize-y"></textarea>
+                <p class="text-[10.5px] text-[#9C8FB8] mt-1.5">টিপস: প্রতিটি অনুচ্ছেদ আলাদা লাইনে লিখুন এবং শিরোনামের পর কোলন (<code class="text-[#C4B5FD]">:</code>) দিলে তা অটোমেটিক বোল্ড দেখাবে।</p>
+              </div>
+              <button type="submit" class="px-btn-purple w-full py-3 rounded-xl text-sm transition">
+                Terms &amp; Conditions সংরক্ষণ করুন
+              </button>
+            </form>
+          </div>
         </div>
 
       </section>
@@ -2564,8 +2596,31 @@
       fetchAdminApiBalance(true);
     }
 
+    function switchSettingsSubTab(sub = 'general') {
+      const target = ['general', 'notice', 'slider', 'terms'].includes(sub) ? sub : 'general';
+      document.querySelectorAll('.adm-set-sub-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`settings-sub-${target}`)?.classList.remove('hidden');
+      document.querySelectorAll('.adm-set-sub-btn').forEach(b => {
+        b.className = 'adm-set-sub-btn px-3 py-2.5 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition';
+      });
+      const activeBtn = document.getElementById(`set-sub-btn-${target}`);
+      if (activeBtn) {
+        activeBtn.className = 'adm-set-sub-btn px-3 py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white border border-[#D8B4FE]/35 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition';
+      }
+      if (target === 'notice') fetchAdminNotice();
+      if (target === 'slider') fetchAdminSlides();
+      if (target === 'general' || target === 'terms') fetchAdminSettings();
+    }
+
     function switchAdminTab(tabName) {
       closeAdminProfileMenu();
+      if (tabName === 'transactions') tabName = 'recharges';
+      // Notice Board & Auto Slider now live inside Settings
+      let settingsSub = null;
+      if (tabName === 'notice' || tabName === 'slider') {
+        settingsSub = tabName;
+        tabName = 'settings';
+      }
       adminState.currentTab = tabName;
       document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
       document.querySelectorAll('.sidebar-item').forEach(btn => btn.classList.remove('active'));
@@ -2607,10 +2662,10 @@
         fetchAdminTransactions();
       }
       if (tabName === 'deposits') fetchAdminDeposits();
-      if (tabName === 'notice') fetchAdminNotice();
-      if (tabName === 'slider') fetchAdminSlides();
       if (tabName === 'membership') fetchAdminMembershipTab();
-      if (tabName === 'settings') fetchAdminSettings();
+      if (tabName === 'settings') {
+        switchSettingsSubTab(settingsSub || 'general');
+      }
       if (tabName === 'offers') {
         if (adminLiveOffers.length) renderAdminLiveOffers();
         fetchAdminLiveOffers(false);
@@ -3332,6 +3387,22 @@
         const vp = document.getElementById('adm-set-vipprice'); if (vp) vp.value = s.vipPrice ?? 161;
         const vd = document.getElementById('adm-set-vipdiscount'); if (vd) vd.value = s.vipDiscountPercent ?? 5;
         const vdays = document.getElementById('adm-set-vipdays'); if (vdays) vdays.value = s.vipDurationDays ?? 30;
+        const termsEl = document.getElementById('adm-terms-content'); if (termsEl) termsEl.value = s.termsText || '';
+      }
+    }
+
+    async function handleSaveTerms(e) {
+      e.preventDefault();
+      const termsText = (document.getElementById('adm-terms-content')?.value || '').trim();
+      if (!termsText) {
+        admToast('Terms & Conditions খালি রাখা যাবে না!');
+        return;
+      }
+      const res = await admApi('/api/admin/settings', 'POST', { termsText });
+      if (res && res.success) {
+        admToast('Terms & Conditions সফলভাবে সংরক্ষিত হয়েছে!');
+      } else {
+        admToast((res && res.message) || 'সংরক্ষণ ব্যর্থ হয়েছে');
       }
     }
 
