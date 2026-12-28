@@ -5409,6 +5409,16 @@
             <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#A89894] text-xs">🔍</span>
           </div>
 
+          <!-- Drive Price Filter & Sort (Min -> Max / Max -> Min + Range) -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="setDrivePriceSort('asc')" data-dsort="asc" class="drive-sort-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-[#241214] border border-[#3A1B1E] text-[#E6CDD3] cursor-pointer transition">↑ Min → Max</button>
+            <button type="button" onclick="setDrivePriceSort('desc')" data-dsort="desc" class="drive-sort-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-[#241214] border border-[#3A1B1E] text-[#E6CDD3] cursor-pointer transition">↓ Max → Min</button>
+            <input type="number" id="drive-min-price" oninput="setDrivePriceRange()" placeholder="Min ৳" min="0" class="w-[74px] px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-white placeholder-[#A89894] bg-[#241214] border border-[#3A1B1E] outline-none focus:border-[#D4980E]" />
+            <span class="text-[#A89894] text-[11px] font-bold">–</span>
+            <input type="number" id="drive-max-price" oninput="setDrivePriceRange()" placeholder="Max ৳" min="0" class="w-[74px] px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-white placeholder-[#A89894] bg-[#241214] border border-[#3A1B1E] outline-none focus:border-[#D4980E]" />
+            <button type="button" id="drive-filter-reset" onclick="resetDrivePriceFilter()" class="hidden px-2 py-1.5 rounded-xl text-[11px] font-bold bg-[#3B0D18] border border-[#FB7185]/40 text-[#FDA4AF] cursor-pointer">✕</button>
+          </div>
+
           <div class="flex flex-col gap-2.5" id="drive-packs-list">
             <!-- Populated dynamically via JS -->
           </div>
@@ -5424,11 +5434,37 @@
             <span class="payx-rc-badge">সকল সিমে সক্রিয়</span>
           </div>
 
+          <!-- Operator Filter Pills (Same as Drive Offers) -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+            <button type="button" onclick="filterRegularByOp('all')" class="reg-op-filter active inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-[#D4980E] text-[#17120A]" data-rop="all">সকল</button>
+            <button type="button" onclick="filterRegularByOp('GP')" class="reg-op-filter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-rop="GP"><img src="./assets/icons/gp.png" alt="GP" class="px-real-icon px-real-icon-pill" />GP</button>
+            <button type="button" onclick="filterRegularByOp('Robi')" class="reg-op-filter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-rop="Robi"><img src="./assets/icons/robi.png" alt="Robi" class="px-real-icon px-real-icon-pill" />Robi</button>
+            <button type="button" onclick="filterRegularByOp('BL')" class="reg-op-filter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-rop="BL"><img src="./assets/icons/bl.png?v=2" alt="Banglalink" class="px-real-icon px-real-icon-pill" />Banglalink</button>
+            <button type="button" onclick="filterRegularByOp('Airtel')" class="reg-op-filter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-rop="Airtel"><img src="./assets/icons/airtel.png" alt="Airtel" class="px-real-icon px-real-icon-pill" />Airtel</button>
+            <button type="button" onclick="filterRegularByOp('TT')" class="reg-op-filter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-rop="TT"><img src="./assets/icons/teletalk.png" alt="Teletalk" class="px-real-icon px-real-icon-pill" />Teletalk</button>
+          </div>
+
           <!-- Category filter -->
-          <div class="flex items-center gap-1.5 py-1">
+          <div class="flex items-center gap-1.5 py-0.5">
             <button type="button" onclick="filterRegularPacks('all')" class="reg-filter-btn active px-3 py-1 rounded-xl text-xs font-bold bg-[#D4980E] text-[#17120A]" data-reg="all">সকল</button>
             <button type="button" onclick="filterRegularPacks('net')" class="reg-filter-btn px-3 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-reg="net">ইন্টারনেট</button>
             <button type="button" onclick="filterRegularPacks('min')" class="reg-filter-btn px-3 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]" data-reg="min">মিনিট</button>
+          </div>
+
+          <!-- Regular Search -->
+          <div class="relative">
+            <input type="text" id="reg-search-input" oninput="searchRegularPacks(this.value)" placeholder="প্যাক খুঁজুন (যেমন: 10GB বা 500 মিনিট)..." class="input-field text-xs py-2 pl-8" />
+            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#A89894] text-xs">🔍</span>
+          </div>
+
+          <!-- Regular Price Filter & Sort (Min -> Max / Max -> Min + Range) -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="setRegPriceSort('asc')" data-rsort="asc" class="reg-sort-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-[#241214] border border-[#3A1B1E] text-[#E6CDD3] cursor-pointer transition">↑ Min → Max</button>
+            <button type="button" onclick="setRegPriceSort('desc')" data-rsort="desc" class="reg-sort-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-[#241214] border border-[#3A1B1E] text-[#E6CDD3] cursor-pointer transition">↓ Max → Min</button>
+            <input type="number" id="reg-min-price" oninput="setRegPriceRange()" placeholder="Min ৳" min="0" class="w-[74px] px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-white placeholder-[#A89894] bg-[#241214] border border-[#3A1B1E] outline-none focus:border-[#D4980E]" />
+            <span class="text-[#A89894] text-[11px] font-bold">–</span>
+            <input type="number" id="reg-max-price" oninput="setRegPriceRange()" placeholder="Max ৳" min="0" class="w-[74px] px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-white placeholder-[#A89894] bg-[#241214] border border-[#3A1B1E] outline-none focus:border-[#D4980E]" />
+            <button type="button" id="reg-filter-reset" onclick="resetRegPriceFilter()" class="hidden px-2 py-1.5 rounded-xl text-[11px] font-bold bg-[#3B0D18] border border-[#FB7185]/40 text-[#FDA4AF] cursor-pointer">✕</button>
           </div>
 
           <div class="flex flex-col gap-2.5" id="regular-packs-list">
@@ -10006,6 +10042,60 @@
       renderDrivePacks();
     }
 
+    let drivePriceSort = 'default';
+    let driveMinPrice = null;
+    let driveMaxPrice = null;
+
+    function normalizePackOpKey(raw) {
+      const s = String(raw || '').trim().toUpperCase();
+      if (s === 'GP' || s === 'GRAMEENPHONE' || s === 'SK' || s === 'SKITTO') return 'GP';
+      if (s === 'RB' || s === 'ROBI') return 'Robi';
+      if (s === 'BL' || s === 'BANGLALINK') return 'BL';
+      if (s === 'AT' || s === 'AIRTEL') return 'Airtel';
+      if (s === 'TT' || s === 'TELETALK') return 'TT';
+      return String(raw || '').trim();
+    }
+
+    function _syncSortResetUI(scope, sortVal, minVal, maxVal) {
+      const btnCls = scope === 'drive' ? '.drive-sort-btn' : '.reg-sort-btn';
+      const attr = scope === 'drive' ? 'data-dsort' : 'data-rsort';
+      document.querySelectorAll(btnCls).forEach(btn => {
+        const active = btn.getAttribute(attr) === sortVal;
+        btn.className = `${btnCls.slice(1)} px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition ${active ? 'bg-[#D4980E] text-[#17120A] border border-[#D4980E]' : 'bg-[#241214] border border-[#3A1B1E] text-[#E6CDD3]'}`;
+      });
+      const resetBtn = document.getElementById(scope === 'drive' ? 'drive-filter-reset' : 'reg-filter-reset');
+      if (resetBtn) {
+        resetBtn.classList.toggle('hidden', sortVal === 'default' && minVal === null && maxVal === null);
+      }
+    }
+
+    function setDrivePriceSort(dir) {
+      drivePriceSort = (drivePriceSort === dir) ? 'default' : dir;
+      _syncSortResetUI('drive', drivePriceSort, driveMinPrice, driveMaxPrice);
+      renderDrivePacks();
+    }
+
+    function setDrivePriceRange() {
+      const minRaw = document.getElementById('drive-min-price')?.value;
+      const maxRaw = document.getElementById('drive-max-price')?.value;
+      driveMinPrice = (minRaw !== '' && minRaw !== undefined && !isNaN(Number(minRaw))) ? Number(minRaw) : null;
+      driveMaxPrice = (maxRaw !== '' && maxRaw !== undefined && !isNaN(Number(maxRaw))) ? Number(maxRaw) : null;
+      _syncSortResetUI('drive', drivePriceSort, driveMinPrice, driveMaxPrice);
+      renderDrivePacks();
+    }
+
+    function resetDrivePriceFilter() {
+      drivePriceSort = 'default';
+      driveMinPrice = null;
+      driveMaxPrice = null;
+      const minEl = document.getElementById('drive-min-price');
+      const maxEl = document.getElementById('drive-max-price');
+      if (minEl) minEl.value = '';
+      if (maxEl) maxEl.value = '';
+      _syncSortResetUI('drive', drivePriceSort, driveMinPrice, driveMaxPrice);
+      renderDrivePacks();
+    }
+
     function searchDrivePacks(val) {
       driveSearchQuery = (val || '').trim().toLowerCase();
       renderDrivePacks();
@@ -10044,14 +10134,25 @@
     function renderDrivePacks() {
       const container = document.getElementById('drive-packs-list');
       if (!container) return;
-      let filtered = drivePacksData;
+      let filtered = drivePacksData.slice();
       if (selectedDriveOp !== 'all') {
-        filtered = filtered.filter(p => p.op.toLowerCase() === selectedDriveOp.toLowerCase());
+        filtered = filtered.filter(p => normalizePackOpKey(p.op).toLowerCase() === selectedDriveOp.toLowerCase());
       }
       if (driveSearchQuery) {
-        filtered = filtered.filter(p => p.title.toLowerCase().includes(driveSearchQuery) || p.op.toLowerCase().includes(driveSearchQuery));
+        filtered = filtered.filter(p => String(p.title || '').toLowerCase().includes(driveSearchQuery) || String(p.op || '').toLowerCase().includes(driveSearchQuery));
       }
-      if (selectedDriveOp === 'all') {
+      const getDriveFinal = (item) => getLiveOfferPricing(`drive:${item.id}`, item.offerPrice).finalPrice;
+      if (driveMinPrice !== null) {
+        filtered = filtered.filter(p => getDriveFinal(p) >= driveMinPrice);
+      }
+      if (driveMaxPrice !== null) {
+        filtered = filtered.filter(p => getDriveFinal(p) <= driveMaxPrice);
+      }
+      if (drivePriceSort === 'asc') {
+        filtered.sort((a, b) => getDriveFinal(a) - getDriveFinal(b));
+      } else if (drivePriceSort === 'desc') {
+        filtered.sort((a, b) => getDriveFinal(b) - getDriveFinal(a));
+      } else if (selectedDriveOp === 'all') {
         filtered = interleaveByOperator(filtered);
       }
       if (filtered.length === 0) {
@@ -10137,6 +10238,56 @@
       { id: 'rp7', type: 'min', title: 'এয়ারটেল 550 মিনিট টকটাইম', validity: '৩০ দিন', price: 307, op: 'Airtel' }
     ];
     let selectedRegFilter = 'all';
+    let selectedRegOp = 'all';
+    let regSearchQuery = '';
+    let regPriceSort = 'default';
+    let regMinPrice = null;
+    let regMaxPrice = null;
+
+    function filterRegularByOp(op) {
+      selectedRegOp = op;
+      document.querySelectorAll('.reg-op-filter').forEach(btn => {
+        const rop = btn.getAttribute('data-rop');
+        if (rop === op) {
+          btn.className = 'reg-op-filter active inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-[#D4980E] text-[#17120A]';
+        } else {
+          btn.className = 'reg-op-filter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#241214] border border-[#3A1B1E] text-[#A89894]';
+        }
+      });
+      renderRegularPacks();
+    }
+
+    function searchRegularPacks(val) {
+      regSearchQuery = (val || '').trim().toLowerCase();
+      renderRegularPacks();
+    }
+
+    function setRegPriceSort(dir) {
+      regPriceSort = (regPriceSort === dir) ? 'default' : dir;
+      _syncSortResetUI('reg', regPriceSort, regMinPrice, regMaxPrice);
+      renderRegularPacks();
+    }
+
+    function setRegPriceRange() {
+      const minRaw = document.getElementById('reg-min-price')?.value;
+      const maxRaw = document.getElementById('reg-max-price')?.value;
+      regMinPrice = (minRaw !== '' && minRaw !== undefined && !isNaN(Number(minRaw))) ? Number(minRaw) : null;
+      regMaxPrice = (maxRaw !== '' && maxRaw !== undefined && !isNaN(Number(maxRaw))) ? Number(maxRaw) : null;
+      _syncSortResetUI('reg', regPriceSort, regMinPrice, regMaxPrice);
+      renderRegularPacks();
+    }
+
+    function resetRegPriceFilter() {
+      regPriceSort = 'default';
+      regMinPrice = null;
+      regMaxPrice = null;
+      const minEl = document.getElementById('reg-min-price');
+      const maxEl = document.getElementById('reg-max-price');
+      if (minEl) minEl.value = '';
+      if (maxEl) maxEl.value = '';
+      _syncSortResetUI('reg', regPriceSort, regMinPrice, regMaxPrice);
+      renderRegularPacks();
+    }
 
     function filterRegularPacks(type) {
       selectedRegFilter = type;
@@ -10154,11 +10305,34 @@
     function renderRegularPacks() {
       const container = document.getElementById('regular-packs-list');
       if (!container) return;
-      let filtered = regularPacksData;
+      let filtered = regularPacksData.slice();
+      if (selectedRegOp !== 'all') {
+        filtered = filtered.filter(p => normalizePackOpKey(p.op).toLowerCase() === selectedRegOp.toLowerCase());
+      }
       if (selectedRegFilter !== 'all') {
         filtered = filtered.filter(p => p.type === selectedRegFilter);
       }
-      filtered = interleaveByOperator(filtered);
+      if (regSearchQuery) {
+        filtered = filtered.filter(p => String(p.title || '').toLowerCase().includes(regSearchQuery) || String(p.op || '').toLowerCase().includes(regSearchQuery));
+      }
+      const getRegFinal = (item) => getLiveOfferPricing(`regular:${item.id}`, item.price).finalPrice;
+      if (regMinPrice !== null) {
+        filtered = filtered.filter(p => getRegFinal(p) >= regMinPrice);
+      }
+      if (regMaxPrice !== null) {
+        filtered = filtered.filter(p => getRegFinal(p) <= regMaxPrice);
+      }
+      if (regPriceSort === 'asc') {
+        filtered.sort((a, b) => getRegFinal(a) - getRegFinal(b));
+      } else if (regPriceSort === 'desc') {
+        filtered.sort((a, b) => getRegFinal(b) - getRegFinal(a));
+      } else if (selectedRegOp === 'all') {
+        filtered = interleaveByOperator(filtered);
+      }
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-4 text-center text-xs text-[#A89894] bg-[#241214] rounded-2xl border border-[#3A1B1E]">কোনো রেগুলার প্যাক পাওয়া যায়নি</div>`;
+        return;
+      }
       container.innerHTML = filtered.map(item => {
         const offerKey = `regular:${item.id}`;
         const p = getLiveOfferPricing(offerKey, item.price);
