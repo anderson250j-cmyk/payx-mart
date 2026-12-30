@@ -3,8 +3,8 @@
 > এই ফাইলে প্রজেক্টের GitHub, ডোমেইন, এবং Firebase সংক্রান্ত সকল তথ্য সংরক্ষণ করা হয়েছে, যাতে ভবিষ্যতে যেকোনো সেশনে প্রজেক্টটি বিশ্লেষণ ও আপডেট করা সহজ হয়।
 
 ## 1. Project Identity
-- **Project Name:** PayX.Market (PayX.Mart)
-- **Workspace Path:** `/storage/emulated/0/Antigravity/lucceass-topup`
+- **Project Name:** PayXGroup.com (`playxgroup.com`, previously `PayX.Market` / `payxmarket.cyou`)
+- **Workspace Path:** `/storage/emulated/0/Abir project`
 - **Architecture:**
   - `index.html`: মূল ফ্রন্টএন্ড SPA (Tailwind CSS CDN + ইনলাইন JS, স্ট্যাটিক হোস্টিং ফলব্যাকসহ)
   - `admin.html`: পূর্ণাঙ্গ অ্যাডমিন প্যানেল (Node API + স্ট্যাটিক `localStorage` ফলব্যাক `payx_admin_db_v1`)
