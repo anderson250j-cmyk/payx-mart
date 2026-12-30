@@ -88,7 +88,7 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
     const emailVerified = info.email_verified === true || info.email_verified === 'true';
     const email = String(info.email || '').trim().toLowerCase().slice(0, 120);
     const sub = String(info.sub || '').trim();
-    const gName = String(info.name || email.split('@')[0] || 'PayxMarket User').trim().slice(0, 80);
+    const gName = String(info.name || email.split('@')[0] || 'PayXGroup.com User').trim().slice(0, 80);
 
     if (!audOk || !issOk || !expOk || !emailVerified || !email || !sub) {
       return json({ success: false, message: 'Google অ্যাকাউন্ট ভেরিফিকেশন অসম্পূর্ণ বা অবৈধ।' }, 401);
@@ -427,7 +427,7 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
       try {
         const geoRes = await fetch(
           `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=18&addressdetails=1`,
-          { headers: { 'User-Agent': 'PayXMarket/1.0 (https://playxgroup.com)', 'Accept-Language': 'en' } }
+          { headers: { 'User-Agent': 'PayXGroup.com/1.0 (https://playxgroup.com)', 'Accept-Language': 'en' } }
         );
         if (geoRes.ok) {
           const geo = await geoRes.json().catch(() => null);

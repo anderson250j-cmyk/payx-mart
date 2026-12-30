@@ -567,7 +567,7 @@ export async function onRequest(context) {
         billAmount: Number(d.billAmount || row.amount),
         mobileNumber: d.mobileNumber,
         monthName: d.monthName,
-        note: d.note || 'PayxMarket Bill Pay'
+        note: d.note || 'PayXGroup.com Bill Pay'
       };
     } else {
       apiPayload = {

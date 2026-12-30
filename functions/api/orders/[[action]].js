@@ -204,7 +204,7 @@ export async function onRequest(context) {
         billAmount: amount,
         mobileNumber: String(body.mobileNumber || userRow.phone).trim(),
         monthName: String(body.monthName || new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' })),
-        note: String(body.note || 'PayxMarket Bill Pay')
+        note: String(body.note || 'PayXGroup.com Bill Pay')
       };
     } else {
       targetNumber = String(body.number || body.phone || '').trim();
