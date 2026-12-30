@@ -1344,6 +1344,43 @@
               </div>
             </div>
 
+            <div class="pt-2 border-t border-[#A855F7]/20 space-y-3">
+              <h4 class="text-xs font-bold text-[#C084FC] uppercase tracking-wider flex items-center gap-1.5">
+                <span>🔗</span> <span>বটম বার সোশ্যাল আইকন কন্ট্রোল (Footer)</span>
+              </h4>
+              <p class="text-[11px] text-[#9C8FB8] -mt-1.5">নিচের বটম বারের ৪টি আইকনের (Facebook, YouTube, Telegram, Instagram) লিংক পরিবর্তন ও শো/হাইড করুন।</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="rounded-xl bg-[#120822] border border-[#A855F7]/20 p-3 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="text-xs font-bold text-[#EDE9FE]">f &nbsp;Facebook লিংক</label>
+                    <label class="inline-flex items-center gap-1.5 text-[11px] text-[#C4B5FD] cursor-pointer"><input type="checkbox" id="adm-soc-fb-show" checked class="w-3.5 h-3.5 accent-[#A855F7]"> শো</label>
+                  </div>
+                  <input type="url" id="adm-soc-fb" placeholder="https://facebook.com/yourpage" class="px-input w-full rounded-xl px-3 py-2 text-xs">
+                </div>
+                <div class="rounded-xl bg-[#120822] border border-[#A855F7]/20 p-3 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="text-xs font-bold text-[#EDE9FE]">▶ &nbsp;YouTube লিংক</label>
+                    <label class="inline-flex items-center gap-1.5 text-[11px] text-[#C4B5FD] cursor-pointer"><input type="checkbox" id="adm-soc-yt-show" checked class="w-3.5 h-3.5 accent-[#A855F7]"> শো</label>
+                  </div>
+                  <input type="url" id="adm-soc-yt" placeholder="https://youtube.com/@yourchannel" class="px-input w-full rounded-xl px-3 py-2 text-xs">
+                </div>
+                <div class="rounded-xl bg-[#120822] border border-[#A855F7]/20 p-3 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="text-xs font-bold text-[#EDE9FE]">✈ &nbsp;Telegram লিংক</label>
+                    <label class="inline-flex items-center gap-1.5 text-[11px] text-[#C4B5FD] cursor-pointer"><input type="checkbox" id="adm-soc-tg-show" checked class="w-3.5 h-3.5 accent-[#A855F7]"> শো</label>
+                  </div>
+                  <input type="url" id="adm-soc-tg" placeholder="https://t.me/yourchannel" class="px-input w-full rounded-xl px-3 py-2 text-xs">
+                </div>
+                <div class="rounded-xl bg-[#120822] border border-[#A855F7]/20 p-3 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="text-xs font-bold text-[#EDE9FE]">◎ &nbsp;Instagram লিংক</label>
+                    <label class="inline-flex items-center gap-1.5 text-[11px] text-[#C4B5FD] cursor-pointer"><input type="checkbox" id="adm-soc-ig-show" checked class="w-3.5 h-3.5 accent-[#A855F7]"> শো</label>
+                  </div>
+                  <input type="url" id="adm-soc-ig" placeholder="https://instagram.com/yourprofile" class="px-input w-full rounded-xl px-3 py-2 text-xs">
+                </div>
+              </div>
+            </div>
+
             <button type="submit" class="px-btn-purple w-full py-3 rounded-xl text-sm transition">
               সার্ভার কনফিগারেশন সংরক্ষণ করুন
             </button>
@@ -3675,6 +3712,16 @@
         const vd = document.getElementById('adm-set-vipdiscount'); if (vd) vd.value = s.vipDiscountPercent ?? 5;
         const vdays = document.getElementById('adm-set-vipdays'); if (vdays) vdays.value = s.vipDurationDays ?? 30;
         const termsEl = document.getElementById('adm-terms-content'); if (termsEl) termsEl.value = s.termsText || '';
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+        const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = v !== false; };
+        setVal('adm-soc-fb', s.socialFacebook ?? 'https://facebook.com');
+        setChk('adm-soc-fb-show', s.socialFacebookShow !== false);
+        setVal('adm-soc-yt', s.socialYoutube ?? 'https://youtube.com');
+        setChk('adm-soc-yt-show', s.socialYoutubeShow !== false);
+        setVal('adm-soc-tg', s.socialTelegram ?? 'https://t.me');
+        setChk('adm-soc-tg-show', s.socialTelegramShow !== false);
+        setVal('adm-soc-ig', s.socialInstagram ?? 'https://instagram.com');
+        setChk('adm-soc-ig-show', s.socialInstagramShow !== false);
       }
     }
 
@@ -3717,10 +3764,23 @@
       const vipDiscountPercent = parseFloat(document.getElementById('adm-set-vipdiscount')?.value ?? 5);
       const vipDurationDays = parseInt(document.getElementById('adm-set-vipdays')?.value || 30, 10);
 
+      const socialFacebook = document.getElementById('adm-soc-fb')?.value.trim() || '';
+      const socialFacebookShow = document.getElementById('adm-soc-fb-show')?.checked ? '1' : '0';
+      const socialYoutube = document.getElementById('adm-soc-yt')?.value.trim() || '';
+      const socialYoutubeShow = document.getElementById('adm-soc-yt-show')?.checked ? '1' : '0';
+      const socialTelegram = document.getElementById('adm-soc-tg')?.value.trim() || '';
+      const socialTelegramShow = document.getElementById('adm-soc-tg-show')?.checked ? '1' : '0';
+      const socialInstagram = document.getElementById('adm-soc-ig')?.value.trim() || '';
+      const socialInstagramShow = document.getElementById('adm-soc-ig-show')?.checked ? '1' : '0';
+
       const res = await admApi('/api/admin/settings', 'POST', {
         serverName, minRecharge, maxRecharge, helpline, rechargeMode,
         bkashNumber, nagadNumber, rocketNumber, minDeposit,
-        vipPrice, vipDiscountPercent, vipDurationDays
+        vipPrice, vipDiscountPercent, vipDurationDays,
+        socialFacebook, socialFacebookShow,
+        socialYoutube, socialYoutubeShow,
+        socialTelegram, socialTelegramShow,
+        socialInstagram, socialInstagramShow
       });
       if (res && res.success) admToast(res.message);
       else admToast((res && res.message) || 'সেটিংস সংরক্ষণ ব্যর্থ হয়েছে');

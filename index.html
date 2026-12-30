@@ -4414,10 +4414,10 @@
       <div>PayXGroup.com Digital Ecosystem · <span style="color:#16C784;font-weight:700;">🔒 SSL Secured</span></div>
       <div>A Concern of: <span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#D69802;color:#160108;font-weight:900;font-size:11px;margin:0 4px;">AR</span><strong style="color:#D69802;">Group Of Companies</strong></div>
       <div class="dt-socials">
-        <a href="https://facebook.com" target="_blank" aria-label="Facebook">f</a>
-        <a href="https://youtube.com" target="_blank" aria-label="YouTube">▶</a>
-        <a href="https://t.me" target="_blank" aria-label="Telegram">✈</a>
-        <a href="https://instagram.com" target="_blank" aria-label="Instagram">◎</a>
+        <a id="dt-soc-fb" href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
+        <a id="dt-soc-yt" href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube">▶</a>
+        <a id="dt-soc-tg" href="https://t.me" target="_blank" rel="noopener noreferrer" aria-label="Telegram">✈</a>
+        <a id="dt-soc-ig" href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram">◎</a>
       </div>
     </footer>
 
@@ -7812,6 +7812,9 @@
           const waBtn = document.querySelector('.whatsapp-fab');
           if (waBtn && cleanWa) waBtn.href = `https://wa.me/${waHref}?text=Hello%20PayXGroup.com%20Support!`;
         }
+
+        // Sync live footer social icon links & visibility from Admin Panel
+        if (typeof applyFooterSocialLinks === 'function') applyFooterSocialLinks(appState.settings);
 
         // Update Notice Modal content live if elements exist
         if (data.notice) {
@@ -12218,6 +12221,31 @@
         }
         return `<p>${safe}</p>`;
       }).join('');
+    }
+
+    function applyFooterSocialLinks(s) {
+      if (!s || typeof s !== 'object') return;
+      const safeUrl = (u) => {
+        const raw = String(u || '').trim();
+        return /^https?:\/\//i.test(raw) ? raw : '';
+      };
+      const items = [
+        ['dt-soc-fb', s.socialFacebook, s.socialFacebookShow !== false],
+        ['dt-soc-yt', s.socialYoutube, s.socialYoutubeShow !== false],
+        ['dt-soc-tg', s.socialTelegram, s.socialTelegramShow !== false],
+        ['dt-soc-ig', s.socialInstagram, s.socialInstagramShow !== false]
+      ];
+      items.forEach(([id, url, show]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const clean = safeUrl(url);
+        if (show && clean) {
+          el.href = clean;
+          el.style.display = 'inline-flex';
+        } else {
+          el.style.display = 'none';
+        }
+      });
     }
 
     function openTermsModal() {
