@@ -24,7 +24,8 @@
 - **Admin Portal URL:** `https://playxgroup.com/admin` (অথবা `/admin.html`)
 - **Cloudflare Account Gmail:** `foisalmia1020@gmail.com`
 - **Cloudflare Account ID:** `3fceba1a8af2593ada32cfb8631927cd`
-- **Cloudflare Zone ID:** `59d7b9a8fd3c1127f974f4aa72dc0ff8`
+- **Cloudflare Zone ID:** `34def11cb88459b2c334d2c258a8d5fa` (`playxgroup.com`) · Previous (`payxmarket.cyou`): `59d7b9a8fd3c1127f974f4aa72dc0ff8`
+- **Cloudflare Nameservers (`playxgroup.com`):** `kyle.ns.cloudflare.com`, `robin.ns.cloudflare.com`
 - **Cloudflare Pages Project:** `payxmarket` (`payxmarket.pages.dev`)
 - **DNS Records:** `CNAME @ -> payxmarket.pages.dev`, `CNAME www -> payxmarket.pages.dev` (Proxied)
 - **Auto-Deploy:** GitHub Actions (`.github/workflows/deploy-cloudflare.yml`) — `main` ব্রাঞ্চে পুশ করলেই `CLOUDFLARE_API_TOKEN` ও `CLOUDFLARE_ACCOUNT_ID` সিক্রেট ব্যবহার করে স্বয়ংক্রিয়ভাবে `playxgroup.com` / `payxmarket.pages.dev`-এ ডিপ্লয় হয়।
