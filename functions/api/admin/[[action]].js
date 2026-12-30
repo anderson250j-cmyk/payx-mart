@@ -1506,9 +1506,10 @@ export async function onRequest(context) {
 
   // GET /api/admin/webhook-info
   if (method === 'GET' && actionPath === 'webhook-info') {
+    const origin = new URL(request.url).origin || 'https://playxgroup.com';
     return json({
       success: true,
-      webhookUrl: 'https://payxmarket.cyou/api/payment/webhook',
+      webhookUrl: `${origin}/api/payment/webhook`,
       configured: Boolean(env.PAYMENT_WEBHOOK_SECRET)
     });
   }

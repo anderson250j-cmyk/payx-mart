@@ -427,7 +427,7 @@ const DEFAULT_GOOGLE_CLIENT_ID = '1034528179190-f7e3ar6fokgjibtfhum8btam3tgvf6of
       try {
         const geoRes = await fetch(
           `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=18&addressdetails=1`,
-          { headers: { 'User-Agent': 'PayXMarket/1.0 (https://payxmarket.cyou)', 'Accept-Language': 'en' } }
+          { headers: { 'User-Agent': 'PayXMarket/1.0 (https://playxgroup.com)', 'Accept-Language': 'en' } }
         );
         if (geoRes.ok) {
           const geo = await geoRes.json().catch(() => null);

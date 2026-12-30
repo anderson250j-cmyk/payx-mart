@@ -34,7 +34,7 @@ export async function onRequest(context) {
     const me = await env.DB.prepare('SELECT id, user_code, reward_coins FROM users WHERE id = ?').bind(payload.uid).first();
     if (!me) return json({ success: false, message: 'ইউজার পাওয়া যায়নি।' }, 404);
 
-    const origin = new URL(request.url).origin || 'https://payxmarket.cyou';
+    const origin = new URL(request.url).origin || 'https://playxgroup.com';
     const refCode = me.user_code;
     const referralLink = `${origin}/?ref=${encodeURIComponent(refCode)}`;
 
