@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>PayXGroup.com — One Platform. Endless Possibilities.</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/payxgroup-favicon.png?v=1">
+  <link rel="shortcut icon" type="image/png" href="/assets/payxgroup-favicon.png?v=1">
+  <link rel="apple-touch-icon" sizes="192x192" href="/assets/payxgroup-icon-192.png?v=1">
+  <meta property="og:image" content="https://playxgroup.com/assets/payxgroup-logo.png">
   
   <!-- Google Fonts: Anek Bangla & Hind Siliguri -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2887,12 +2891,14 @@
       .dt-burger:hover { background: rgba(255,255,255,0.09); color: #D99B00; }
       .dt-divider { width: 1px; height: 28px; background: rgba(255,255,255,0.14); }
       .dt-logo-box {
-        width: 38px; height: 38px; border-radius: 11px;
-        background: linear-gradient(135deg, #D9A008 0%, #D69802 60%, #C28A00 100%);
-        color: #160108; font-weight: 900; font-size: 18px;
+        width: 40px; height: 40px; border-radius: 50%;
+        background: transparent; overflow: hidden;
         display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 0 18px rgba(217,155,0,0.28);
+        box-shadow: 0 0 14px rgba(255,180,0,0.28);
         flex-shrink: 0;
+      }
+      .dt-logo-box img, .mh-logo img {
+        width: 100%; height: 100%; object-fit: cover; display: block;
       }
       .dt-brand-name { font-size: 19px; font-weight: 800; line-height: 1.05; color: #F7F5F4; display: flex; align-items: center; gap: 5px; }
       .dt-brand-name span { color: #D69802; }
@@ -3460,11 +3466,10 @@
       }
       .mh-sep { width: 1px; height: 22px; background: rgba(255,255,255,0.16); flex-shrink: 0; }
       .mh-logo {
-        width: 34px; height: 34px; border-radius: 10px;
-        background: linear-gradient(135deg, #D9A008 0%, #D69802 60%, #C28A00 100%);
-        color: #160108; font-weight: 900; font-size: 15px;
+        width: 36px; height: 36px; border-radius: 50%;
+        background: transparent; overflow: hidden;
         display: flex; align-items: center; justify-content: center;
-        flex-shrink: 0; box-shadow: 0 0 12px rgba(217,155,0,0.28);
+        flex-shrink: 0; box-shadow: 0 0 12px rgba(255,180,0,0.28);
       }
       .mh-brand { min-width: 0; flex: 1; overflow: hidden; }
       .mh-brand-row { display: flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 800; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -4038,7 +4043,7 @@
           <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         <div class="dt-divider"></div>
-        <div class="dt-logo-box">AR</div>
+        <div class="dt-logo-box"><img src="/assets/payxgroup-logo.png?v=1" alt="PayXGroup Logo"></div>
         <div>
           <div class="dt-brand-name">PayX<span>Group</span> <span class="dt-verified">✓</span></div>
           <div class="dt-tagline">One Platform. Endless Services.</div>
@@ -4431,7 +4436,7 @@
           <svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         <div class="mh-sep"></div>
-        <div class="mh-logo">AR</div>
+        <div class="mh-logo"><img src="/assets/payxgroup-logo.png?v=1" alt="PayXGroup Logo"></div>
         <div class="mh-brand">
           <div class="mh-brand-row">PayX<span>Group</span><span class="mh-verified">✓</span></div>
           <div class="mh-tagline">One Platform. Endless Services.</div>
@@ -4783,9 +4788,9 @@
           <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
 
-        <!-- AR Yellow Rounded Logo (32x32px, bg #D99B00, text black 17px bold) -->
-        <div class="w-[32px] h-[32px] lg:w-[36px] lg:h-[36px] rounded-[10px] bg-[#D99B00] text-black flex items-center justify-center font-display font-black text-[17px] lg:text-[18px] shadow-sm shrink-0">
-          AR
+        <!-- PayXGroup Logo -->
+        <div class="w-[34px] h-[34px] lg:w-[38px] lg:h-[38px] rounded-full overflow-hidden shrink-0" style="box-shadow: 0 0 12px rgba(255,180,0,0.28);">
+          <img src="/assets/payxgroup-logo.png?v=1" alt="PayXGroup Logo" class="w-full h-full object-cover block">
         </div>
 
         <!-- Brand Name & Tagline -->
@@ -7146,8 +7151,8 @@
       <!-- Brand Logo Header (Matches Admin Sidebar) -->
       <div class="h-16 px-4 flex items-center justify-between border-b border-[#A51C40]/40 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-[#D99B00] flex items-center justify-center text-[#0A0806] font-black text-base tracking-tighter shadow-md shadow-[#D99B00]/20 shrink-0">
-            AR
+          <div class="w-9 h-9 rounded-full overflow-hidden shrink-0" style="box-shadow: 0 0 12px rgba(255,180,0,0.28);">
+            <img src="/assets/payxgroup-logo.png?v=1" alt="PayXGroup Logo" class="w-full h-full object-cover block">
           </div>
           <div class="leading-tight min-w-0">
             <div style="display:flex;align-items:center;gap:4px;font-size:16px;font-weight:800;line-height:1.1;color:#F7F5F4;white-space:nowrap;">
