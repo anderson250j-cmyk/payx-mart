@@ -11,18 +11,20 @@ import {
   recordReferralDeposit
 } from '../../../lib/server.js';
 
-function parsePaymentSms(raw) {
+function parsePaymentSms(raw, senderHint = '') {
   const text = String(raw || '');
+  const hint = `${text} ${senderHint}`;
   let method = 'bKash';
-  if (/nagad|নগদ/i.test(text)) method = 'Nagad';
-  else if (/rocket|dbbl|রকেট/i.test(text)) method = 'Rocket';
+  if (/nagad|16167|নগদ/i.test(hint)) method = 'Nagad';
+  else if (/rocket|dbbl|16216|রকেট/i.test(hint)) method = 'Rocket';
 
-  // Extract amount (e.g., "Tk 500.00", "Tk500", "Amount: 500.00", "৳500")
-  const amtMatch = text.match(/(?:Tk|BDT|Amount|৳)\.?\s*([0-9,]+(?:\.[0-9]{1,2})?)/i);
+  // Extract amount (e.g., "Tk 500.00", "Tk500", "Amount: Tk 500.00", "Amount: 500.00", "৳500")
+  const amtMatch = text.match(/(?:Amount[:\s]*)?(?:Tk|BDT|৳)\.?\s*([0-9,]+(?:\.[0-9]{1,2})?)/i)
+    || text.match(/Amount[:\s]+([0-9,]+(?:\.[0-9]{1,2})?)/i);
   const amount = amtMatch ? parseFloat(amtMatch[1].replace(/,/g, '')) : 0;
 
   // Extract TrxID (bKash: TrxID XXXXXXXX, Nagad: TxnID: XXXXXXXX, Rocket: TxnId XXXXXXXX)
-  const trxMatch = text.match(/(?:TrxID|TxnID|TxnId|TRX|TXN)[:\s#-]*([A-Z0-9]{6,20})/i);
+  const trxMatch = text.match(/(?:TrxID|TxnID|TxnId|Trx\s*ID|Txn\s*ID|TRX|TXN)[:\s#-]*([A-Z0-9]{6,20})/i);
   const trxId = trxMatch ? trxMatch[1].toUpperCase() : '';
 
   // Extract sender number (01XXXXXXXXX)
@@ -103,11 +105,20 @@ export async function onRequest(context) {
       return json({ success: false, message: 'Webhook secret not configured' }, 503);
     }
 
+    let rawBodyText = '';
+    try { rawBodyText = await request.text(); } catch { rawBodyText = ''; }
     let body = {};
-    try { body = await request.json(); } catch { body = {}; }
+    try {
+      body = rawBodyText ? JSON.parse(rawBodyText) : {};
+    } catch {
+      // Fallback for SMS Forwarder apps sending unescaped newlines inside JSON "text"
+      const escaped = rawBodyText.replace(/\r?\n/g, '\\n');
+      try { body = JSON.parse(escaped); } catch { body = { text: rawBodyText }; }
+    }
 
     const provided =
       request.headers.get('X-Webhook-Secret') ||
+      request.headers.get('x-webhook-secret') ||
       url.searchParams.get('secret') ||
       String(body.secret || '');
 
@@ -115,8 +126,9 @@ export async function onRequest(context) {
       return json({ success: false, message: 'Invalid webhook secret' }, 401);
     }
 
-    const rawSms = String(body.message || body.sms || body.text || '');
-    const parsed = rawSms ? parsePaymentSms(rawSms) : {};
+    const rawSms = String(body.message || body.sms || body.text || rawBodyText || '');
+    const fromHint = String(body.sender || body.from || '').trim();
+    const parsed = rawSms ? parsePaymentSms(rawSms, fromHint) : {};
 
     const payMethod = String(body.method || parsed.method || 'bKash').trim();
     const trxId = String(body.trxId || body.trxid || body.trx_id || parsed.trxId || '').trim().toUpperCase();

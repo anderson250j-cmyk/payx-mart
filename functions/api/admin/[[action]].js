@@ -1770,6 +1770,14 @@ export async function onRequest(context) {
     });
   }
 
+  // GET /api/admin/sms-payments — Diagnostic view of recent SMS webhooks received in D1
+  if (method === 'GET' && actionPath === 'sms-payments') {
+    const { results } = await env.DB.prepare(
+      'SELECT id, method, sender_number, trx_id, amount, raw_sms, used, used_by_deposit, received_at FROM sms_payments ORDER BY id DESC LIMIT 20'
+    ).all();
+    return json({ success: true, count: (results || []).length, smsPayments: results || [] });
+  }
+
   // GET /api/admin/webhook-info
   if (method === 'GET' && actionPath === 'webhook-info') {
     const origin = new URL(request.url).origin || 'https://playxgroup.com';
