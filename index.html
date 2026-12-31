@@ -1958,7 +1958,7 @@
     .px-dep-topbar-inner {
       max-width: 960px;
       margin: 0 auto;
-      padding: 10px 14px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1997,10 +1997,10 @@
     .px-dep-container {
       max-width: 960px;
       margin: 0 auto;
-      padding: 14px 14px calc(32px + env(safe-area-inset-bottom));
+      padding: 10px 12px calc(24px + env(safe-area-inset-bottom));
       display: grid;
       grid-template-columns: 1fr;
-      gap: 14px;
+      gap: 10px;
     }
     @media (min-width: 900px) {
       .px-dep-container {
@@ -2013,8 +2013,8 @@
     .px-dep-card {
       background: linear-gradient(165deg, rgba(48, 6, 20, 0.94) 0%, rgba(24, 3, 10, 0.96) 100%);
       border: 1px solid rgba(217, 155, 0, 0.3);
-      border-radius: 18px;
-      padding: 14px;
+      border-radius: 16px;
+      padding: 11px 12px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
     }
     @media (min-width: 640px) {
@@ -2023,29 +2023,29 @@
     .px-dep-summary {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 6px;
+      margin-bottom: 8px;
     }
     .px-dep-stat {
       background: rgba(12, 1, 5, 0.56);
       border: 1px solid rgba(217, 155, 0, 0.18);
-      border-radius: 12px;
-      padding: 8px 10px;
+      border-radius: 10px;
+      padding: 6px 8px;
       min-width: 0;
     }
     .px-dep-stat-lbl {
       display: block;
-      font-size: 10px;
+      font-size: 9.5px;
       color: #B9A3AA;
-      line-height: 1.25;
-      margin-bottom: 2px;
+      line-height: 1.2;
+      margin-bottom: 1px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .px-dep-stat-val {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       color: #F7F5F4;
       line-height: 1.2;
@@ -2055,22 +2055,22 @@
     .px-dep-shortfall {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 9px 11px;
-      border-radius: 12px;
-      margin-bottom: 12px;
-      background: rgba(217, 155, 0, 0.13);
+      gap: 6px;
+      padding: 5.5px 9px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: rgba(217, 155, 0, 0.14);
       border: 1px solid rgba(217, 155, 0, 0.48);
       color: #FFE08A;
-      font-size: 12px;
-      line-height: 1.35;
+      font-size: 10.5px;
+      line-height: 1.25;
     }
     .px-dep-shortfall.hidden { display: none !important; }
     .px-dep-step-lbl {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: #D8B467;
-      margin-bottom: 7px;
+      margin-bottom: 5px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -2079,16 +2079,16 @@
     .px-dep-gw-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
+      gap: 7px;
     }
     .px-dep-gw-btn {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      padding: 9px 8px;
-      border-radius: 13px;
+      gap: 6px;
+      padding: 7px 6px;
+      border-radius: 12px;
       border: 1.5px solid rgba(255, 255, 255, 0.1);
       background: rgba(14, 2, 6, 0.72);
       color: #C7B7BC;
@@ -2135,18 +2135,18 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 12px;
-      border-radius: 13px;
+      padding: 7px 10px;
+      border-radius: 12px;
       background: rgba(9, 1, 4, 0.72);
       border: 1px solid rgba(217, 155, 0, 0.32);
     }
     .px-dep-copy-btn {
-      padding: 7px 12px;
-      border-radius: 10px;
+      padding: 6px 11px;
+      border-radius: 9px;
       border: 1px solid rgba(217, 155, 0, 0.55);
       background: rgba(217, 155, 0, 0.16);
       color: #FFD15C;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -2161,16 +2161,16 @@
     .px-dep-presets {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
-      margin-top: 7px;
+      gap: 5px;
+      margin-top: 5px;
     }
     .px-dep-preset {
-      padding: 6px 2px;
-      border-radius: 9px;
+      padding: 4.5px 2px;
+      border-radius: 8px;
       border: 1px solid rgba(217, 155, 0, 0.24);
       background: rgba(14, 2, 6, 0.62);
       color: #E2D5D9;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -2185,13 +2185,13 @@
     }
     .px-dep-input {
       width: 100%;
-      height: 40px;
-      padding: 0 12px;
-      border-radius: 11px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
       border: 1px solid rgba(217, 155, 0, 0.26);
       background: rgba(10, 1, 4, 0.78);
       color: #F7F5F4;
-      font-size: 13px;
+      font-size: 12.5px;
       outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -2202,12 +2202,12 @@
     }
     .px-dep-submit {
       width: 100%;
-      height: 44px;
-      border-radius: 13px;
+      height: 41px;
+      border-radius: 12px;
       border: none;
       background: linear-gradient(135deg, #E5A90A 0%, #C98E00 100%);
       color: #160108;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -6039,7 +6039,7 @@
 
           <!-- Drive Search -->
           <div class="relative">
-            <input type="text" id="drive-search-input" oninput="searchDrivePacks(this.value)" placeholder="প্যাক খুঁজুন (যেমন: 35GB বা 550 মিনিট)..." class="input-field text-xs py-2 pl-8" />
+            <input type="text" id="drive-search-input" oninput="searchDrivePacks(this.value)" placeholder="প্যাক খুঁজুন (যেমন: 35GB বা 550 মিনিট)..." class="input-field text-xs py-2" style="padding-left:34px;" />
             <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#A89894] text-xs">🔍</span>
           </div>
 
@@ -6087,7 +6087,7 @@
 
           <!-- Regular Search -->
           <div class="relative">
-            <input type="text" id="reg-search-input" oninput="searchRegularPacks(this.value)" placeholder="প্যাক খুঁজুন (যেমন: 10GB বা 500 মিনিট)..." class="input-field text-xs py-2 pl-8" />
+            <input type="text" id="reg-search-input" oninput="searchRegularPacks(this.value)" placeholder="প্যাক খুঁজুন (যেমন: 10GB বা 500 মিনিট)..." class="input-field text-xs py-2" style="padding-left:34px;" />
             <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#A89894] text-xs">🔍</span>
           </div>
 
@@ -7277,7 +7277,7 @@
         </div>
 
         <!-- Step 1: Gateway Selector -->
-        <div class="mb-3.5">
+        <div class="mb-2.5">
           <div class="px-dep-step-lbl">
             <span>১. পেমেন্ট মাধ্যম নির্বাচন করুন</span>
             <span class="text-[10px] text-[#B9A3AA] font-normal">Send Money</span>
@@ -7299,7 +7299,7 @@
         </div>
 
         <!-- Step 2: Receiving Number -->
-        <div class="mb-3.5">
+        <div class="mb-2.5">
           <div class="px-dep-step-lbl">
             <span>২. নিচের নম্বরে টাকা পাঠান</span>
             <span id="gw-type-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-[#D99B00]/15 text-[#FFD15C] border border-[#D99B00]/30">Personal</span>
@@ -7314,11 +7314,11 @@
         </div>
 
         <!-- Step 3: Amount + Presets -->
-        <div class="mb-3.5">
+        <div class="mb-2.5">
           <div class="px-dep-step-lbl">
             <span>৩. পরিমাণ ও ট্রানজ্যাকশন তথ্য দিন</span>
           </div>
-          <label for="add-money-amount" class="text-[11px] text-[#C7B7BC] block mb-1">পরিমাণ (৳ BDT)</label>
+          <label for="add-money-amount" class="text-[10.5px] text-[#C7B7BC] block mb-0.5">পরিমাণ (৳ BDT)</label>
           <input type="number" id="add-money-amount" value="500" min="20" inputmode="numeric" oninput="syncDepositPresetHighlight()" class="px-dep-input font-bold" placeholder="পরিমাণ লিখুন" />
           <div class="px-dep-presets" role="group" aria-label="দ্রুত পরিমাণ নির্বাচন">
             <button type="button" class="px-dep-preset" data-amt="50" onclick="setDepositPreset(50)">৳50</button>
@@ -7330,13 +7330,13 @@
         </div>
 
         <!-- Sender & TrxID -->
-        <div class="px-dep-field-grid mb-4">
+        <div class="px-dep-field-grid mb-3" style="gap:8px;">
           <div>
-            <label for="add-money-sender" class="text-[11px] text-[#C7B7BC] block mb-1">যে নম্বর থেকে পাঠিয়েছেন</label>
+            <label for="add-money-sender" class="text-[10.5px] text-[#C7B7BC] block mb-0.5">যে নম্বর থেকে পাঠিয়েছেন</label>
             <input type="tel" id="add-money-sender" placeholder="01XXXXXXXXX" inputmode="tel" class="px-dep-input font-mono" />
           </div>
           <div>
-            <label for="add-money-trxid" class="text-[11px] text-[#C7B7BC] block mb-1">Transaction ID (TrxID)</label>
+            <label for="add-money-trxid" class="text-[10.5px] text-[#C7B7BC] block mb-0.5">Transaction ID (TrxID)</label>
             <div class="relative flex items-center">
               <input type="text" id="add-money-trxid" placeholder="যেমন: BI72XYZ123" autocapitalize="characters" class="px-dep-input font-mono font-bold uppercase pr-14" />
               <button type="button" onclick="pasteDepositTrxId()" class="absolute right-1.5 px-2 py-1 rounded-lg bg-[#D99B00]/18 border border-[#D99B00]/40 text-[#FFD15C] text-[10px] font-bold hover:bg-[#D99B00]/30">Paste</button>
@@ -13781,7 +13781,7 @@
       if (req > 0 && req > bal) {
         const diff = Math.max(minDep, Math.ceil(req - bal));
         if (amtInput) amtInput.value = String(diff);
-        if (shortfallText) shortfallText.innerHTML = `এই অর্ডারের জন্য মোট <strong>৳${req.toLocaleString('en-IN')}</strong> প্রয়োজন। আরও <strong style="color:#FFD15C;">৳${Math.ceil(req - bal).toLocaleString('en-IN')}</strong> অ্যাড মানি করুন।`;
+        if (shortfallText) shortfallText.innerHTML = `মোট <strong>৳${req.toLocaleString('en-IN')}</strong> • আরও <strong style="color:#FFD15C;">৳${Math.ceil(req - bal).toLocaleString('en-IN')}</strong> অ্যাড মানি করুন`;
         if (shortfallBox) shortfallBox.classList.remove('hidden');
       } else {
         if (shortfallBox) shortfallBox.classList.add('hidden');
