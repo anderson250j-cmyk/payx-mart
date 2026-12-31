@@ -883,8 +883,8 @@
 
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div>
-            <h3 class="text-base sm:text-lg font-display font-extrabold text-white">রিটেইলার ও ইউজার ম্যানেজমেন্ট</h3>
-            <p class="text-xs text-[#9C8FB8]">নিবন্ধিত গ্রাহকদের ব্যালেন্স লোড, রোল পরিবর্তন ও কন্ট্রোল করুন</p>
+            <h3 class="text-base sm:text-lg font-display font-extrabold text-white">ইউজার ম্যানেজমেন্ট</h3>
+            <p class="text-xs text-[#9C8FB8]">নিবন্ধিত গ্রাহকদের ব্যালেন্স লোড, লেভেল পরিবর্তন ও কন্ট্রোল করুন</p>
           </div>
           <div class="flex items-center gap-2">
             <input type="text" id="user-search-input" onkeyup="filterUsersTable()" placeholder="নাম বা নম্বর দিয়ে সার্চ..." class="px-input flex-1 sm:w-56 rounded-xl px-3.5 py-2.5 text-xs placeholder-[#7E6FA3]">
@@ -903,10 +903,10 @@
             <table class="adm-table w-full text-left text-xs min-w-[760px]">
               <thead class="bg-[#1B0F34] text-[#C4B5FD] uppercase text-[10px] tracking-wider border-b border-[#A855F7]/25">
                 <tr>
-                  <th class="px-4 py-3.5">ইউজার / রিটেইলার</th>
+                  <th class="px-4 py-3.5">ইউজার</th>
                   <th class="px-4 py-3.5">মোবাইল নম্বর</th>
                   <th class="px-4 py-3.5">লোকেশন (Map)</th>
-                  <th class="px-4 py-3.5">লেভেল (রোল)</th>
+                  <th class="px-4 py-3.5">ইউজার লেভেল</th>
                   <th class="px-4 py-3.5">রিচার্জ ব্যালেন্স</th>
                   <th class="px-4 py-3.5">ড্রাইভ ব্যালেন্স</th>
                   <th class="px-4 py-3.5">স্ট্যাটাস</th>
@@ -918,6 +918,13 @@
               </tbody>
             </table>
           </div>
+        </div>
+
+        <!-- View All / Show Less button when users > 10 -->
+        <div id="users-view-all-wrap" class="hidden flex items-center justify-center pt-1 pb-2">
+          <button type="button" id="users-view-all-btn" onclick="toggleShowAllAdminUsers()" class="px-5 py-2.5 rounded-xl bg-[#21123D] hover:bg-[#2F1956] border border-[#A855F7]/40 text-xs font-bold text-[#DDD6FE] transition flex items-center gap-1.5">
+            <span>সব দেখুন</span>
+          </button>
         </div>
 
       </section>
@@ -3415,15 +3422,41 @@
       return `<span class="${sizeCls} bg-[#241342] border border-[#A855F7]/35 text-[#C084FC] flex items-center justify-center ${textCls} font-bold shrink-0">👤</span>`;
     }
 
+    let showAllAdminUsers = false;
+    function toggleShowAllAdminUsers() {
+      showAllAdminUsers = !showAllAdminUsers;
+      filterUsersTable();
+    }
+
     function renderUsersRows(users) {
       const tbody = document.getElementById('users-table-body');
       const mobList = document.getElementById('users-mobile-list');
+      const viewAllWrap = document.getElementById('users-view-all-wrap');
+      const viewAllBtn = document.getElementById('users-view-all-btn');
 
       if (!users || users.length === 0) {
         if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-[#9C8FB8]">কোনো ইউজার পাওয়া যায়নি। গ্রাহকরা সাইট থেকে রেজিস্ট্রেশন করলে এখানে দেখা যাবে।</td></tr>`;
         if (mobList) mobList.innerHTML = `<div class="px-card rounded-2xl p-6 text-center text-xs text-[#9C8FB8]">কোনো ইউজার পাওয়া যায়নি।</div>`;
+        if (viewAllWrap) viewAllWrap.classList.add('hidden');
         return;
       }
+
+      const searchQ = (document.getElementById('user-search-input')?.value || '').trim();
+      const totalUsersCount = users.length;
+      const shouldLimit = !showAllAdminUsers && !searchQ && totalUsersCount > 10;
+      const visibleUsers = shouldLimit ? users.slice(0, 10) : users;
+
+      if (viewAllWrap && viewAllBtn) {
+        if (!searchQ && totalUsersCount > 10) {
+          viewAllWrap.classList.remove('hidden');
+          viewAllBtn.innerHTML = showAllAdminUsers
+            ? `<span>কম দেখুন (প্রথম ১০টি)</span> <span>↑</span>`
+            : `<span>সব দেখুন (${totalUsersCount} জন)</span> <span>↓</span>`;
+        } else {
+          viewAllWrap.classList.add('hidden');
+        }
+      }
+      users = visibleUsers;
 
       const locCell = (u) => {
         const hasCoords = u.locationLat !== null && u.locationLat !== undefined && u.locationLng !== null && u.locationLng !== undefined;
