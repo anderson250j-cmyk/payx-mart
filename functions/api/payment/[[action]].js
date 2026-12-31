@@ -135,8 +135,27 @@ export async function onRequest(context) {
     const amount = Number(body.amount || parsed.amount || 0);
     const sender = String(body.sender || body.from || parsed.sender || '').trim();
 
+    // Always record the latest authenticated webhook hit in settings for instant live diagnostics
+    await env.DB.prepare(
+      "INSERT INTO settings (key, value, updated_at) VALUES ('last_webhook_hit', ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')"
+    ).bind(JSON.stringify({
+      at: new Date().toISOString(),
+      from: fromHint.slice(0, 60),
+      method: payMethod,
+      trxId,
+      amount,
+      preview: rawSms.slice(0, 200)
+    })).run().catch(() => null);
+
+    // Return 200 OK for connectivity TEST pings (so SMS Forwarder shows green Success, not generic 'error')
     if (!trxId || amount <= 0) {
-      return json({ success: false, message: 'TrxID or amount missing/unparsed', parsed }, 400);
+      return json({
+        success: true,
+        ignored: true,
+        testOk: true,
+        message: 'Webhook connected! Waiting for payment SMS with TrxID & amount.',
+        parsed
+      }, 200);
     }
 
     // Store SMS payment (IGNORE duplicate TrxID so it can never be credited twice)
