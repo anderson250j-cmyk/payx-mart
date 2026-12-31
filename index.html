@@ -2756,6 +2756,15 @@
       outline: none !important;
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
+    #drive-search-input,
+    #reg-search-input,
+    .mh-service-slot #drive-search-input,
+    .dt-service-slot #drive-search-input,
+    .mh-service-slot #reg-search-input,
+    .dt-service-slot #reg-search-input {
+      padding-left: 40px !important;
+      padding-right: 14px !important;
+    }
     .mh-service-slot select option,
     .dt-service-slot select option {
       background: #24030C;
@@ -6030,8 +6039,8 @@
 
           <!-- Drive Search -->
           <div class="relative">
-            <input type="text" id="drive-search-input" oninput="searchDrivePacks(this.value)" placeholder="প্যাক খুঁজুন (যেমন: 35GB বা 550 মিনিট)..." class="input-field text-xs py-2" style="padding-left:34px;" />
-            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#A89894] text-xs">🔍</span>
+            <input type="text" id="drive-search-input" oninput="searchDrivePacks(this.value)" placeholder="প্যাক খুঁজুন (যেমন: 35GB বা 550 মিনিট)..." class="input-field text-xs py-2" style="padding-left:40px !important;" />
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#C7B7BC] text-xs pointer-events-none" style="left:13px;">🔍</span>
           </div>
 
           <!-- Drive Price Filter & Sort (Clean 2-row on Mobile, 1-row on Desktop) -->
@@ -6082,8 +6091,8 @@
 
           <!-- Regular Search -->
           <div class="relative">
-            <input type="text" id="reg-search-input" oninput="searchRegularPacks(this.value)" placeholder="প্যাক খুঁজুন (যেমন: 10GB বা 500 মিনিট)..." class="input-field text-xs py-2" style="padding-left:34px;" />
-            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#A89894] text-xs">🔍</span>
+            <input type="text" id="reg-search-input" oninput="searchRegularPacks(this.value)" placeholder="প্যাক খুঁজুন (যেমন: 10GB বা 500 মিনিট)..." class="input-field text-xs py-2" style="padding-left:40px !important;" />
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#C7B7BC] text-xs pointer-events-none" style="left:13px;">🔍</span>
           </div>
 
           <!-- Regular Price Filter & Sort (Clean 2-row on Mobile, 1-row on Desktop) -->
