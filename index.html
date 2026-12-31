@@ -2250,6 +2250,217 @@
     @media (min-width: 520px) {
       .px-dep-field-grid { grid-template-columns: 1fr 1fr; }
     }
+
+    /* 3-Tap Recharge Confirmation & Digital Receipt Modal */
+    .px-rc-bd {
+      position: fixed;
+      inset: 0;
+      z-index: 340;
+      background: rgba(8, 1, 4, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .px-rc-bd.hidden { display: none !important; }
+    .px-rc-card {
+      width: 100%;
+      max-width: 396px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      border-radius: 22px;
+      border: 1.5px solid rgba(217, 155, 0, 0.45);
+      background: linear-gradient(165deg, #320614 0%, #18020A 58%, #0E0106 100%);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), 0 0 28px rgba(217, 155, 0, 0.1);
+      padding: 16px 16px 18px;
+      color: #F7F5F4;
+      animation: csPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .px-rc-steps {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+    .px-rc-step {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #8E767E;
+      white-space: nowrap;
+    }
+    .px-rc-step-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.04);
+      color: #A58E96;
+    }
+    .px-rc-step.active { color: #FFD15C; }
+    .px-rc-step.active .px-rc-step-dot {
+      border-color: #D99B00;
+      background: rgba(217, 155, 0, 0.2);
+      color: #FFD15C;
+      box-shadow: 0 0 0 3px rgba(217, 155, 0, 0.14);
+    }
+    .px-rc-step.done { color: #6EE7B7; }
+    .px-rc-step.done .px-rc-step-dot {
+      border-color: #10B981;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6EE7B7;
+    }
+    .px-rc-step-line {
+      flex: 1;
+      height: 1.5px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 2px;
+    }
+    .px-rc-step-line.done { background: rgba(16, 185, 129, 0.55); }
+    .px-rc-hero {
+      text-align: center;
+      padding: 12px 10px;
+      border-radius: 15px;
+      background: rgba(10, 1, 4, 0.56);
+      border: 1px solid rgba(217, 155, 0, 0.22);
+      margin-bottom: 12px;
+    }
+    .px-rc-op-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .px-rc-phone {
+      font-size: 20px;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.04em;
+      color: #FFFFFF;
+      line-height: 1.25;
+    }
+    .px-rc-amt {
+      font-size: 26px;
+      font-weight: 900;
+      color: #FFD15C;
+      line-height: 1.2;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .px-rc-rows {
+      border-radius: 14px;
+      background: rgba(10, 1, 4, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 4px 12px;
+      margin-bottom: 12px;
+    }
+    .px-rc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7.5px 0;
+      font-size: 12px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+    .px-rc-row:last-child { border-bottom: none; }
+    .px-rc-row-lbl { color: #B9A3AA; }
+    .px-rc-row-val { color: #F7F5F4; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+    .px-rc-note {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: rgba(245, 158, 11, 0.11);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      color: #FDE68A;
+      font-size: 11px;
+      line-height: 1.35;
+      margin-bottom: 13px;
+    }
+    .px-rc-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.45fr;
+      gap: 8px;
+    }
+    .px-rc-btn-sec {
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: #E4D7DC;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .px-rc-btn-sec:hover { background: rgba(255, 255, 255, 0.1); }
+    .px-rc-btn-pri {
+      height: 42px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #E5A90A 0%, #C98E00 100%);
+      color: #160108;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 8px 20px rgba(217, 155, 0, 0.28);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .px-rc-btn-pri:hover { filter: brightness(1.06); }
+    .px-rc-btn-pri:active { transform: scale(0.98); }
+    .px-rc-btn-confirm {
+      background: linear-gradient(135deg, #16C784 0%, #0E9F6E 100%);
+      color: #031F14;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.28);
+    }
+    .px-rc-spinner {
+      width: 50px;
+      height: 50px;
+      border-radius: 999px;
+      border: 4px solid rgba(217, 155, 0, 0.18);
+      border-top-color: #FFD15C;
+      animation: pxRcSpin 0.8s linear infinite;
+      margin: 8px auto 12px;
+    }
+    @keyframes pxRcSpin { to { transform: rotate(360deg); } }
+    .px-rc-badge-ico {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      margin: 4px auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 900;
+    }
+    .px-rc-badge-ico.ok { background: rgba(16, 185, 129, 0.16); border: 2px solid #10B981; color: #6EE7B7; }
+    .px-rc-badge-ico.pending { background: rgba(245, 158, 11, 0.16); border: 2px solid #F59E0B; color: #FCD34D; }
+    .px-rc-badge-ico.err { background: rgba(239, 68, 68, 0.16); border: 2px solid #EF4444; color: #FCA5A5; }
+    .px-rc-badge-ico.warn { background: rgba(217, 155, 0, 0.16); border: 2px solid #D99B00; color: #FFD15C; }
     @media (max-width: 375px) {
       .px-acc-avatar { width: 70px; height: 70px; }
       .px-acc-name { font-size: 18px; }
@@ -7013,6 +7224,11 @@
        MODALS (Add Money, Shop Checkout, Role Switcher)
        ========================================================= -->
 
+  <!-- 1b. 3-Tap Recharge Confirmation & Digital Receipt Modal -->
+  <div id="px-rc-modal" class="px-rc-bd hidden" role="dialog" aria-modal="true" aria-label="রিচার্জ নিশ্চিতকরণ" onclick="if(event.target===this) closeRechargeConfirmModal();">
+    <div class="px-rc-card" id="px-rc-modal-body"></div>
+  </div>
+
   <!-- 1. Dedicated Full-Screen Add Money / Deposit Page (bKash / Nagad / Rocket Auto SMS Verify via Cloudflare D1) -->
   <div id="add-money-modal" class="px-dep-page hidden" role="dialog" aria-modal="true" aria-label="অ্যাড মানি / ডিপোজিট">
     <div class="px-dep-topbar">
@@ -10338,17 +10554,274 @@
       saveState();
     }
 
+    let _rcPending = null;
+    let _rcPhase = 'idle'; // 'review' | 'confirm' | 'processing' | 'success' | 'pending' | 'error'
+    let _rcLastReceipt = null;
+
+    function _rcOpColor(op) {
+      const k = String(op || '').toLowerCase();
+      if (k.includes('gp') || k.includes('grameen')) return { bg: 'rgba(0,152,218,0.16)', bd: 'rgba(0,152,218,0.45)', fg: '#60D0FF' };
+      if (k.includes('robi')) return { bg: 'rgba(227,6,19,0.16)', bd: 'rgba(227,6,19,0.45)', fg: '#FF7D85' };
+      if (k.includes('airtel')) return { bg: 'rgba(237,28,36,0.16)', bd: 'rgba(237,28,36,0.45)', fg: '#FF868B' };
+      if (k.includes('banglalink') || k === 'bl') return { bg: 'rgba(243,112,33,0.16)', bd: 'rgba(243,112,33,0.45)', fg: '#FFB07A' };
+      if (k.includes('teletalk')) return { bg: 'rgba(76,175,80,0.16)', bd: 'rgba(76,175,80,0.45)', fg: '#86E28A' };
+      if (k.includes('brilliant')) return { bg: 'rgba(217,155,0,0.16)', bd: 'rgba(217,155,0,0.45)', fg: '#FFD15C' };
+      if (k.includes('alap')) return { bg: 'rgba(59,130,246,0.16)', bd: 'rgba(59,130,246,0.45)', fg: '#93C5FD' };
+      return { bg: 'rgba(217,155,0,0.16)', bd: 'rgba(217,155,0,0.4)', fg: '#FFD15C' };
+    }
+
+    function _rcStepsHtml(activeIdx) {
+      const s = (n, lbl) => {
+        const cls = n < activeIdx ? 'done' : (n === activeIdx ? 'active' : '');
+        const ico = n < activeIdx ? '✓' : String(n);
+        return `<div class="px-rc-step ${cls}"><span class="px-rc-step-dot">${ico}</span><span>${lbl}</span></div>`;
+      };
+      return `
+        <div class="px-rc-steps">
+          ${s(1, 'যাচাই')}
+          <span class="px-rc-step-line ${activeIdx > 1 ? 'done' : ''}"></span>
+          ${s(2, 'নিশ্চিত')}
+          <span class="px-rc-step-line ${activeIdx > 2 ? 'done' : ''}"></span>
+          ${s(3, 'সম্পন্ন')}
+        </div>`;
+    }
+
+    function _rcEscape(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function renderRechargeConfirmModal(extraMsg = '') {
+      const body = document.getElementById('px-rc-modal-body');
+      const ctx = _rcPending;
+      if (!body || !ctx) return;
+
+      const c = _rcOpColor(ctx.apiOp);
+      const typeLabel = ctx.simType === 'postpaid' ? 'Postpaid' : 'Prepaid';
+      const curBal = Number(appState.walletBalance || 0);
+      const afterBal = Math.max(0, curBal - ctx.amount);
+
+      if (_rcPhase === 'review') {
+        body.innerHTML = `
+          ${_rcStepsHtml(1)}
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-[14.5px] font-extrabold text-[#F7F5F4]">রিচার্জ তথ্য যাচাই করুন</h3>
+            <button type="button" onclick="closeRechargeConfirmModal()" class="w-7 h-7 rounded-lg bg-white/5 border border-white/10 text-[#C7B7BC] hover:text-white text-xs font-bold">✕</button>
+          </div>
+          <div class="px-rc-hero">
+            <span class="px-rc-op-pill" style="background:${c.bg};border-color:${c.bd};color:${c.fg};">${_rcEscape(ctx.apiOp)} • ${typeLabel}</span>
+            <div class="px-rc-phone">${_rcEscape(ctx.phone)}</div>
+            <div class="px-rc-amt">৳${ctx.amount.toLocaleString('en-IN')}</div>
+          </div>
+          <div class="px-rc-rows">
+            <div class="px-rc-row"><span class="px-rc-row-lbl">রিচার্জ টাইপ</span><span class="px-rc-row-val">${typeLabel}</span></div>
+            <div class="px-rc-row"><span class="px-rc-row-lbl">সার্ভিস চার্জ</span><span class="px-rc-row-val" style="color:#6EE7B7;">৳0.00 (ফ্রি)</span></div>
+            <div class="px-rc-row"><span class="px-rc-row-lbl">বর্তমান ব্যালেন্স</span><span class="px-rc-row-val">৳${curBal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+            <div class="px-rc-row"><span class="px-rc-row-lbl">রিচার্জের পর ব্যালেন্স</span><span class="px-rc-row-val" style="color:#FFD15C;">৳${afterBal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+          </div>
+          <div class="px-rc-note">
+            <span>ℹ️</span>
+            <span>নম্বর ও পরিমাণ ভালোভাবে মিলিয়ে নিন। সঠিক হলে পরবর্তী ধাপে যান।</span>
+          </div>
+          <div class="px-rc-actions">
+            <button type="button" class="px-rc-btn-sec" onclick="closeRechargeConfirmModal()">বাতিল</button>
+            <button type="button" class="px-rc-btn-pri" onclick="advanceRechargeConfirmStep()">পরবর্তী ধাপ →</button>
+          </div>`;
+        return;
+      }
+
+      if (_rcPhase === 'confirm') {
+        body.innerHTML = `
+          ${_rcStepsHtml(2)}
+          <div class="text-center mb-3">
+            <div class="px-rc-badge-ico warn">🛡️</div>
+            <h3 class="text-[15.5px] font-extrabold text-[#F7F5F4]">চূড়ান্ত নিশ্চিতকরণ</h3>
+            <p class="text-[11.5px] text-[#C7B7BC] mt-0.5">আপনি কি নিশ্চিতভাবে এই রিচার্জটি করতে চান?</p>
+          </div>
+          <div class="px-rc-hero">
+            <span class="px-rc-op-pill" style="background:${c.bg};border-color:${c.bd};color:${c.fg};">${_rcEscape(ctx.apiOp)} • ${typeLabel}</span>
+            <div class="px-rc-phone">${_rcEscape(ctx.phone)}</div>
+            <div class="px-rc-amt">৳${ctx.amount.toLocaleString('en-IN')}</div>
+          </div>
+          <div class="px-rc-note">
+            <span>⚠️</span>
+            <span>রিচার্জ সম্পন্ন হলে তা আর পরিবর্তন বা ফেরত নেওয়া যাবে না।</span>
+          </div>
+          <div class="px-rc-actions">
+            <button type="button" class="px-rc-btn-sec" onclick="backRechargeConfirmStep()">← ফিরে যান</button>
+            <button type="button" class="px-rc-btn-pri px-rc-btn-confirm" onclick="executeConfirmedRecharge()">✓ নিশ্চিত ও রিচার্জ করুন</button>
+          </div>`;
+        return;
+      }
+
+      if (_rcPhase === 'processing') {
+        body.innerHTML = `
+          ${_rcStepsHtml(2)}
+          <div class="text-center py-4">
+            <div class="px-rc-spinner"></div>
+            <h3 class="text-[15.5px] font-extrabold text-[#FFD15C]">রিচার্জ প্রসেস হচ্ছে...</h3>
+            <p class="text-[11.5px] text-[#C7B7BC] mt-1">${_rcEscape(ctx.phone)} নম্বরে ৳${ctx.amount.toLocaleString('en-IN')} (${_rcEscape(ctx.apiOp)}) পাঠানো হচ্ছে</p>
+            <p class="text-[10.5px] text-[#9E8A90] mt-3">অনুগ্রহ করে এই পেজটি বন্ধ বা রিলোড করবেন না।</p>
+          </div>`;
+        return;
+      }
+
+      if (_rcPhase === 'success' || _rcPhase === 'pending') {
+        const isPending = _rcPhase === 'pending';
+        const rec = _rcLastReceipt || {};
+        body.innerHTML = `
+          ${_rcStepsHtml(4)}
+          <div class="text-center mb-3">
+            <div class="px-rc-badge-ico ${isPending ? 'pending' : 'ok'}">${isPending ? '⏳' : '✓'}</div>
+            <h3 class="text-[16px] font-extrabold ${isPending ? 'text-[#FCD34D]' : 'text-[#6EE7B7]'}">${isPending ? 'রিচার্জ পেন্ডিং রয়েছে' : 'রিচার্জ সফল হয়েছে!'}</h3>
+            <p class="text-[11px] text-[#C7B7BC] mt-1 leading-snug">${_rcEscape(extraMsg || '')}</p>
+          </div>
+          <div class="px-rc-rows">
+            <div class="px-rc-row"><span class="px-rc-row-lbl">মোবাইল নম্বর</span><span class="px-rc-row-val font-mono">${_rcEscape(rec.phone || ctx.phone)}</span></div>
+            <div class="px-rc-row"><span class="px-rc-row-lbl">অপারেটর / টাইপ</span><span class="px-rc-row-val">${_rcEscape(rec.operator || ctx.apiOp)} • ${typeLabel}</span></div>
+            <div class="px-rc-row"><span class="px-rc-row-lbl">পরিমাণ</span><span class="px-rc-row-val" style="color:#FFD15C;">৳${Number(rec.amount || ctx.amount).toLocaleString('en-IN')}</span></div>
+            <div class="px-rc-row">
+              <span class="px-rc-row-lbl">TrxID</span>
+              <button type="button" onclick="copyRechargeReceiptTrx()" class="px-rc-row-val font-mono text-[11px] hover:underline" style="color:#FFD15C;">${_rcEscape(rec.trxId || '')} ⧉</button>
+            </div>
+            <div class="px-rc-row"><span class="px-rc-row-lbl">নতুন ব্যালেন্স</span><span class="px-rc-row-val">৳${Number(appState.walletBalance || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+            <div class="px-rc-row"><span class="px-rc-row-lbl">সময়</span><span class="px-rc-row-val text-[11px]">${_rcEscape(rec.time || '')}</span></div>
+          </div>
+          <div class="px-rc-actions">
+            <button type="button" class="px-rc-btn-sec" onclick="copyRechargeReceipt()">রসিদ কপি</button>
+            <button type="button" class="px-rc-btn-pri" onclick="closeRechargeConfirmModal()">সম্পন্ন ✓</button>
+          </div>`;
+        return;
+      }
+
+      // Error state
+      body.innerHTML = `
+        ${_rcStepsHtml(2)}
+        <div class="text-center mb-3">
+          <div class="px-rc-badge-ico err">✕</div>
+          <h3 class="text-[15.5px] font-extrabold text-[#FCA5A5]">রিচার্জ ব্যর্থ হয়েছে</h3>
+          <p class="text-[11.5px] text-[#E2CFD5] mt-1.5 leading-snug">${_rcEscape(extraMsg || 'সার্ভার থেকে রিচার্জ সম্পন্ন করা যায়নি।')}</p>
+        </div>
+        <div class="px-rc-actions">
+          <button type="button" class="px-rc-btn-sec" onclick="closeRechargeConfirmModal()">বন্ধ করুন</button>
+          <button type="button" class="px-rc-btn-pri" onclick="retryRechargeConfirm()">আবার চেষ্টা করুন</button>
+        </div>`;
+    }
+
+    function openRechargeConfirmModal(ctx) {
+      _rcPending = ctx;
+      _rcPhase = 'review';
+      _rcLastReceipt = null;
+      renderRechargeConfirmModal();
+      document.getElementById('px-rc-modal')?.classList.remove('hidden');
+      document.body.classList.add('px-dep-open');
+    }
+
+    function advanceRechargeConfirmStep() {
+      if (!_rcPending || _rcPhase !== 'review') return;
+      _rcPhase = 'confirm';
+      renderRechargeConfirmModal();
+    }
+
+    function backRechargeConfirmStep() {
+      if (!_rcPending || _rcPhase !== 'confirm') return;
+      _rcPhase = 'review';
+      renderRechargeConfirmModal();
+    }
+
+    function retryRechargeConfirm() {
+      if (!_rcPending) return;
+      _rcPhase = 'review';
+      renderRechargeConfirmModal();
+    }
+
+    function closeRechargeConfirmModal() {
+      if (_rcPhase === 'processing') return;
+      document.getElementById('px-rc-modal')?.classList.add('hidden');
+      if (document.getElementById('add-money-modal')?.classList.contains('hidden')) {
+        document.body.classList.remove('px-dep-open');
+      }
+      _rcPhase = 'idle';
+      _rcPending = null;
+    }
+
+    function copyRechargeReceiptTrx() {
+      const trx = _rcLastReceipt?.trxId;
+      if (!trx) return;
+      navigator.clipboard?.writeText(trx).then(() => showToast(`TrxID কপি হয়েছে: ${trx}`, 'success')).catch(() => showToast(trx, 'info'));
+    }
+
+    function copyRechargeReceipt() {
+      const r = _rcLastReceipt;
+      if (!r) return;
+      const text = `PayXGroup Recharge Receipt\nStatus: ${r.status}\nNumber: ${r.phone}\nOperator: ${r.operator} (${r.type})\nAmount: ৳${r.amount}\nTrxID: ${r.trxId}\nTime: ${r.time}`;
+      navigator.clipboard?.writeText(text).then(() => showToast('রসিদ কপি হয়েছে!', 'success')).catch(() => showToast(r.trxId, 'info'));
+    }
+
+    async function executeConfirmedRecharge() {
+      if (!_rcPending || _rcPhase !== 'confirm') return;
+      const ctx = _rcPending;
+      const trxid = `PAYX-REC-${Date.now()}`;
+      _rcPhase = 'processing';
+      renderRechargeConfirmModal();
+
+      const apiRes = await executeStuApiOrder('recharge', {
+        kind: 'recharge',
+        title: `${ctx.apiOp} Recharge`,
+        number: ctx.phone,
+        type: ctx.simType,
+        operator: ctx.apiOp,
+        amount: ctx.amount,
+        trxid
+      });
+
+      if (apiRes.ok) {
+        const finalTrx = apiRes.data?.trxId || trxid;
+        deductUserWalletAfterApi(ctx.amount, `${ctx.apiOp} Recharge (${ctx.phone})`, finalTrx);
+        const legAmt = document.getElementById('recharge-amount');
+        if (legAmt) legAmt.value = '';
+        if (typeof dtSyncFromState === 'function') dtSyncFromState();
+        if (typeof mhSyncFromState === 'function') mhSyncFromState();
+        const nowStr = new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+        _rcLastReceipt = {
+          status: apiRes.pending ? 'Pending' : 'Completed',
+          phone: ctx.phone,
+          operator: ctx.apiOp,
+          type: ctx.simType === 'postpaid' ? 'Postpaid' : 'Prepaid',
+          amount: ctx.amount,
+          trxId: finalTrx,
+          time: nowStr
+        };
+        _rcPhase = apiRes.pending ? 'pending' : 'success';
+        renderRechargeConfirmModal(apiRes.message);
+      } else {
+        if (apiRes.data?.insufficientBalance) {
+          _rcPhase = 'idle';
+          closeRechargeConfirmModal();
+          openAddMoneyModal(ctx.amount);
+          return;
+        }
+        _rcPhase = 'error';
+        renderRechargeConfirmModal(apiRes.message);
+      }
+    }
+
     async function processMobileRecharge() {
       if (!requireUserAuth()) return;
-      const phone = document.getElementById('recharge-phone').value.trim();
-      const amount = Number(document.getElementById('recharge-amount').value);
+      const phone = (document.getElementById('recharge-phone')?.value || '').trim();
+      const amount = Number(document.getElementById('recharge-amount')?.value || 0);
+      const minRec = Number(appState.settings.minRecharge || 10);
+      const maxRec = Number(appState.settings.maxRecharge || 5000);
 
-      if (phone.length < 10) {
+      if (!/^01[3-9]\d{8}$/.test(phone) && phone.length < 10) {
         showToast('সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।', 'error');
         return;
       }
-      if (!amount || amount < (appState.settings.minRecharge || 10)) {
-        showToast(`সর্বনিম্ন রিচার্জ পরিমাণ ৳${appState.settings.minRecharge || 10}।`, 'error');
+      if (!amount || amount < minRec) {
+        showToast(`সর্বনিম্ন রিচার্জ পরিমাণ ৳${minRec}।`, 'error');
+        return;
+      }
+      if (amount > maxRec) {
+        showToast(`সর্বোচ্চ রিচার্জ পরিমাণ ৳${maxRec}।`, 'error');
         return;
       }
       if (appState.walletBalance < amount) {
@@ -10358,27 +10831,12 @@
       }
 
       const apiOp = toStuApiOperator(appState.selectedOperator, phone);
-      const trxid = `PAYX-REC-${Date.now()}`;
-      showToast('API দিয়ে রিচার্জ প্রসেস হচ্ছে...', 'info');
-
-      const apiRes = await executeStuApiOrder('recharge', {
-        kind: 'recharge',
-        title: `${apiOp} Recharge`,
-        number: phone,
-        type: String(appState.simType || 'prepaid').toLowerCase(),
-        operator: apiOp,
+      openRechargeConfirmModal({
+        phone,
         amount,
-        trxid
+        apiOp,
+        simType: String(appState.simType || 'prepaid').toLowerCase()
       });
-
-      if (apiRes.ok) {
-        const finalTrx = apiRes.data?.trxId || trxid;
-        deductUserWalletAfterApi(amount, `${apiOp} Recharge (${phone})`, finalTrx);
-        document.getElementById('recharge-amount').value = '';
-        showToast(`✅ ${apiRes.message}`, 'success');
-      } else {
-        showToast(`❌ ${apiRes.message}`, 'error');
-      }
     }
 
     async function buyBundle(bundleId, title, price, op = '', offerKey = '') {
@@ -12170,6 +12628,20 @@
       ['যে নম্বর থেকে পাঠিয়েছেন', 'Sender Number'],
       ['পরিমাণ (৳ BDT)', 'Amount (৳ BDT)'],
       ['রিফ্রেশ', 'Refresh'],
+      ['রিচার্জ তথ্য যাচাই করুন', 'Verify Recharge Details'],
+      ['চূড়ান্ত নিশ্চিতকরণ', 'Final Confirmation'],
+      ['রিচার্জ প্রসেস হচ্ছে...', 'Processing Recharge...'],
+      ['রিচার্জ সফল হয়েছে!', 'Recharge Successful!'],
+      ['রিচার্জ পেন্ডিং রয়েছে', 'Recharge Pending'],
+      ['রিচার্জ ব্যর্থ হয়েছে', 'Recharge Failed'],
+      ['রিচার্জের পর ব্যালেন্স', 'Balance After Recharge'],
+      ['সার্ভিস চার্জ', 'Service Charge'],
+      ['পরবর্তী ধাপ →', 'Next Step →'],
+      ['← ফিরে যান', '← Back'],
+      ['✓ নিশ্চিত ও রিচার্জ করুন', '✓ Confirm & Recharge'],
+      ['রসিদ কপি', 'Copy Receipt'],
+      ['আবার চেষ্টা করুন', 'Try Again'],
+      ['নতুন ব্যালেন্স', 'New Balance'],
       ['দ্রুত অ্যাক্সেস', 'Quick Access'],
       ['সকল সেবা', 'All Services'],
       ['আমার পুরস্কার', 'My Rewards'],
@@ -13408,8 +13880,12 @@
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && document.body.classList.contains('px-dep-open')) {
-        closeAddMoneyPage();
+      if (e.key === 'Escape') {
+        if (!document.getElementById('px-rc-modal')?.classList.contains('hidden')) {
+          closeRechargeConfirmModal();
+        } else if (document.body.classList.contains('px-dep-open')) {
+          closeAddMoneyPage();
+        }
       }
     });
 
