@@ -4860,8 +4860,10 @@
             <div class="payx-rc-label">📱 মোবাইল নম্বর দিন</div>
             <div class="dt-input-wrap">
               <svg width="20" height="20" fill="none" stroke="#BFA9A9" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-              <input type="tel" id="dt-recharge-phone" placeholder="018XXXXXXXX" maxlength="14" oninput="dtSyncPhone(this.value)" />
-              <svg width="18" height="18" fill="none" stroke="#BFA9A9" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input type="tel" id="dt-recharge-phone" placeholder="017XXXXXXXX" maxlength="14" oninput="dtSyncPhone(this.value)" />
+              <button type="button" onclick="pickDeviceContact('dt-recharge-phone')" aria-label="কন্টাক্ট লিস্ট থেকে নম্বর নিন" title="কন্টাক্ট থেকে নম্বর নিন" style="background:rgba(217,155,0,0.14);border:1px solid rgba(217,155,0,0.38);color:#FFD15C;width:32px;height:32px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .15s;">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </button>
             </div>
 
             <div class="payx-rc-label">⚡ রিচার্জ টাইপ নির্বাচন করুন</div>
@@ -5207,8 +5209,10 @@
         <div class="payx-rc-label" style="font-size:11.5px;">📱 মোবাইল নম্বর দিন</div>
         <div class="mh-input">
           <svg width="19" height="19" fill="none" stroke="#BFA9A9" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-          <input type="tel" id="mh-recharge-phone" placeholder="018XXXXXXXX" maxlength="14" oninput="dtSyncPhone(this.value)" />
-          <svg width="18" height="18" fill="none" stroke="#BFA9A9" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input type="tel" id="mh-recharge-phone" placeholder="017XXXXXXXX" maxlength="14" oninput="dtSyncPhone(this.value)" />
+          <button type="button" onclick="pickDeviceContact('mh-recharge-phone')" aria-label="কন্টাক্ট লিস্ট থেকে নম্বর নিন" title="কন্টাক্ট থেকে নম্বর নিন" style="background:rgba(217,155,0,0.14);border:1px solid rgba(217,155,0,0.38);color:#FFD15C;width:32px;height:32px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .15s;">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </button>
         </div>
 
         <div class="payx-rc-label" style="font-size:11.5px;">⚡ রিচার্জ টাইপ নির্বাচন করুন</div>
@@ -10395,6 +10399,46 @@
         const el = document.getElementById(id);
         if (el) el.placeholder = ph;
       });
+    }
+
+    function normalizePickedPhone(raw) {
+      let digits = String(raw || '').replace(/\D/g, '');
+      if (digits.startsWith('00880')) digits = '0' + digits.slice(5);
+      else if (digits.startsWith('880') && digits.length >= 12) digits = '0' + digits.slice(3);
+      else if (digits.length === 10 && digits.startsWith('1')) digits = '0' + digits;
+      return digits.slice(0, 14);
+    }
+
+    async function pickDeviceContact(targetInputId) {
+      const targetEl = document.getElementById(targetInputId);
+      const supported = Boolean(navigator.contacts && typeof navigator.contacts.select === 'function');
+      if (!supported) {
+        showToast('এই ব্রাউজারে ফোনের কন্টাক্ট পিকার সাপোর্ট নেই (Android Chrome-এ কাজ করে)। অনুগ্রহ করে নম্বরটি টাইপ করুন।', 'info');
+        targetEl?.focus();
+        return;
+      }
+      try {
+        const picked = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+        if (!picked || !picked.length) return;
+        const c = picked[0];
+        const rawTel = Array.isArray(c.tel) && c.tel.length ? c.tel[0] : '';
+        const clean = normalizePickedPhone(rawTel);
+        if (!clean) {
+          showToast('এই কন্টাক্টে কোনো সঠিক ফোন নম্বর পাওয়া যায়নি।', 'error');
+          return;
+        }
+        ['recharge-phone', 'dt-recharge-phone', 'mh-recharge-phone'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = clean;
+        });
+        if (typeof dtSyncPhone === 'function') dtSyncPhone(clean);
+        const cname = Array.isArray(c.name) && c.name[0] ? String(c.name[0]).trim() : '';
+        showToast(cname ? `${cname} — ${clean}` : `নম্বর নেওয়া হয়েছে: ${clean}`, 'success');
+      } catch (err) {
+        // User simply cancelled the contact picker
+        if (err && (err.name === 'AbortError' || err.name === 'InvalidStateError')) return;
+        showToast('কন্টাক্ট লিস্ট খোলা যায়নি। আবার চেষ্টা করুন।', 'error');
+      }
     }
 
     function detectOperatorFromPhone(val) {
