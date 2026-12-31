@@ -637,7 +637,7 @@ export async function onRequest(context) {
         bucket: r.bucket || 'Main',
         kind: r.source === 'manual' ? 'manual' : 'external',
         trxId: r.trx_id || `EXT-${r.id}`,
-        title: r.note || `SuccessTopUp সরাসরি খরচ (${r.bucket || 'Main'})`,
+        title: r.note || `API Account সরাসরি খরচ (${r.bucket || 'Main'})`,
         operator: r.source === 'manual' ? 'Manual' : 'API Direct',
         targetNumber: '—',
         userName: 'Super Admin',
@@ -796,7 +796,7 @@ export async function onRequest(context) {
     const key = env.SUCCESSTOPUP_KEY || '';
     const secret = env.SUCCESSTOPUP_SECRET || '';
     if (!key || !secret || key.length < 8 || secret.length < 8) {
-      return json({ success: false, message: 'SuccessTopUp API Key / Secret কনফিগার করা হয়নি।' }, 503);
+      return json({ success: false, message: 'API Account Key / Secret কনফিগার করা হয়নি।' }, 503);
     }
 
     const body = await request.json().catch(() => ({}));
@@ -880,7 +880,7 @@ export async function onRequest(context) {
       });
       return json({
         success: false,
-        message: apiData.message || 'SuccessTopUp API অর্ডারটি গ্রহণ করেনি। ব্যালেন্স চেক করে আবার চেষ্টা করুন অথবা রিফান্ড করুন।'
+        message: apiData.message || 'API Account অর্ডারটি গ্রহণ করেনি। ব্যালেন্স চেক করে আবার চেষ্টা করুন অথবা রিফান্ড করুন।'
       }, 400);
     }
 
@@ -1188,7 +1188,7 @@ export async function onRequest(context) {
       return '৩০ দিন';
     };
     const fetchStuOffers = async (type) => {
-      if (!env.SUCCESSTOPUP_KEY || !env.SUCCESSTOPUP_SECRET) return { ok: false, items: [], error: 'SuccessTopUp API সেট করা হয়নি' };
+      if (!env.SUCCESSTOPUP_KEY || !env.SUCCESSTOPUP_SECRET) return { ok: false, items: [], error: 'API Account সেট করা হয়নি' };
       const upstream = await fetch(`${STU_BASE_URL}/drives`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

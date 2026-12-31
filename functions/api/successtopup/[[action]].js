@@ -37,7 +37,7 @@ export async function onRequest(context) {
     return json({
       result: false,
       configured: false,
-      message: 'Success TopUp full API key & secret not configured in Cloudflare Pages environment variables (SUCCESSTOPUP_KEY, SUCCESSTOPUP_SECRET).'
+      message: 'API Account key & secret not configured in Cloudflare Pages environment variables.'
     }, 503);
   }
 

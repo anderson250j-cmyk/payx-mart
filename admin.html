@@ -590,7 +590,7 @@
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[10px] font-bold uppercase tracking-wider text-[#C4B5FD] flex items-center gap-1.5">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#A855F7]"></span>
-                    API Balance (SuccessTopUp)
+                    API Balance (API Account)
                   </span>
                   <div class="flex items-center gap-1.5">
                     <span id="adm-api-bal-status" class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#261442] text-[#C4B5FD] border border-[#A855F7]/30">Loading</span>
@@ -972,7 +972,7 @@
               <span>📒</span>
               <span>Admin Balance History</span>
             </h3>
-            <p class="text-[11px] text-[#9C8FB8] mt-0.5">SuccessTopUp API ব্যালেন্স ডিপোজিট এবং কোথায় কখন কত খরচ হয়েছে তার সম্পূর্ণ হিসাব</p>
+            <p class="text-[11px] text-[#9C8FB8] mt-0.5">API Account ব্যালেন্স ডিপোজিট এবং কোথায় কখন কত খরচ হয়েছে তার সম্পূর্ণ হিসাব</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button type="button" onclick="fetchAdminBalanceHistory(true)" class="px-3 py-2 rounded-xl bg-[#1D1136] hover:bg-[#2A184E] border border-[#A855F7]/30 text-[11.5px] font-bold text-[#DDD6FE] transition">↻ সিঙ্ক করুন</button>
@@ -1857,7 +1857,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h4 class="font-display font-extrabold text-sm text-white">ম্যানুয়াল ব্যালেন্স এন্ট্রি</h4>
-          <p class="text-[10.5px] text-[#9C8FB8]">পূর্বের SuccessTopUp ডিপোজিট বা খরচের হিসাব লিখে রাখুন</p>
+          <p class="text-[10.5px] text-[#9C8FB8]">পূর্বের API Account ডিপোজিট বা খরচের হিসাব লিখে রাখুন</p>
         </div>
         <button type="button" onclick="closeAdminBalEntryModal()" class="w-8 h-8 rounded-lg bg-[#1D1136] text-[#C4B5FD] font-bold">✕</button>
       </div>
@@ -1891,7 +1891,7 @@
         </div>
         <div>
           <label class="text-[10.5px] text-[#C4B5FD] font-semibold block mb-1">বিবরণ / নোট</label>
-          <input type="text" id="abh-entry-note" placeholder="যেমন: SuccessTopUp bKash Add Money" class="w-full px-3 py-2 rounded-xl bg-[#0D0619] border border-[#A855F7]/30 text-xs text-white outline-none" />
+          <input type="text" id="abh-entry-note" placeholder="যেমন: API Account bKash Add Money" class="w-full px-3 py-2 rounded-xl bg-[#0D0619] border border-[#A855F7]/30 text-xs text-white outline-none" />
         </div>
         <div class="flex items-center justify-end gap-2 pt-1">
           <button type="button" onclick="closeAdminBalEntryModal()" class="px-4 py-2 rounded-xl bg-[#1D1136] text-[#DDD6FE] text-xs font-bold">বাতিল</button>
@@ -3612,7 +3612,7 @@
       setTxt('abh-sum-spend', fmt(res.summary?.totalSpend));
       setTxt('abh-cnt-dep', String(res.summary?.depositCount ?? _abhData.deposits.length));
       setTxt('abh-cnt-tx', String(res.summary?.txCount ?? _abhData.transactions.length));
-      if (doSync) admToast('SuccessTopUp ব্যালেন্স ও হিস্ট্রি সিঙ্ক হয়েছে!');
+      if (doSync) admToast('API Account ব্যালেন্স ও হিস্ট্রি সিঙ্ক হয়েছে!');
       renderAbhDeposits();
       renderAbhTransactions();
     }
@@ -3622,7 +3622,7 @@
       const mob = document.getElementById('abh-dep-mob');
       const list = _abhData.deposits || [];
       if (!list.length) {
-        const emptyMsg = 'এখনো কোনো ডিপোজিট রেকর্ড নেই। পরবর্তীতে SuccessTopUp-এ ব্যালেন্স বাড়লে স্বয়ংক্রিয়ভাবে এখানে জমা হবে, অথবা উপরের "+ ম্যানুয়াল এন্ট্রি" থেকে যোগ করুন।';
+        const emptyMsg = 'এখনো কোনো ডিপোজিট রেকর্ড নেই। পরবর্তীতে API Account-এ ব্যালেন্স বাড়লে স্বয়ংক্রিয়ভাবে এখানে জমা হবে, অথবা উপরের "+ ম্যানুয়াল এন্ট্রি" থেকে যোগ করুন।';
         if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-[#9C8FB8]">${emptyMsg}</td></tr>`;
         if (mob) mob.innerHTML = `<p class="text-[11.5px] text-[#9C8FB8] text-center py-6 leading-relaxed">${emptyMsg}</p>`;
         return;
@@ -3961,7 +3961,7 @@
                 <div class="space-y-2 pt-0.5">
                   ${canDispatch ? `
                     <button type="button" onclick="dispatchTransaction('${safeId}', this)" class="w-full py-2.5 rounded-xl px-btn-purple font-bold text-[12px]">
-                      🚀 API দিয়ে পাঠান (SuccessTopUp)
+                      🚀 API দিয়ে পাঠান (API Account)
                     </button>
                   ` : ''}
                   <div class="grid grid-cols-2 gap-2">
@@ -3985,7 +3985,7 @@
     }
 
     async function dispatchTransaction(id, btnEl) {
-      if (!confirm(`আপনি কি নিশ্চিতভাবে "${id}" অর্ডারটি SuccessTopUp API দিয়ে পাঠাতে চান?`)) return;
+      if (!confirm(`আপনি কি নিশ্চিতভাবে "${id}" অর্ডারটি API Account দিয়ে পাঠাতে চান?`)) return;
       const origText = btnEl ? btnEl.innerHTML : '';
       if (btnEl) {
         btnEl.disabled = true;
@@ -4974,7 +4974,7 @@
       const warnEl = document.getElementById('offers-warning-banner');
       if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳</span> লোড হচ্ছে...'; }
       if (container && adminLiveOffers.length === 0) {
-        container.innerHTML = '<p class="col-span-full text-center text-[#C4B5FD] py-10 text-xs font-semibold">SuccessTopUp ও ডাটাবেস থেকে লাইভ অফার আনা হচ্ছে...</p>';
+        container.innerHTML = '<p class="col-span-full text-center text-[#C4B5FD] py-10 text-xs font-semibold">API Account ও ডাটাবেস থেকে লাইভ অফার আনা হচ্ছে...</p>';
       }
 
       const res = await admApi('/api/admin/live-offers');
