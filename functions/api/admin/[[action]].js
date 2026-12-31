@@ -250,7 +250,8 @@ export async function onRequest(context) {
   // GET /api/admin/stats — 100% real Cloudflare D1 metrics & charts (excludes admin adjustments)
   if (method === 'GET' && actionPath === 'stats') {
     await ensureCatalogSeeded(env.DB);
-    const rangeParam = String(url.searchParams.get('range') || 'month').toLowerCase();
+    const reqUrl = new URL(request.url);
+    const rangeParam = String(reqUrl.searchParams.get('range') || 'today').toLowerCase();
     const range = (rangeParam === 'today' || rangeParam === 'all') ? rangeParam : 'month';
 
     // Current date in Asia/Dhaka (UTC+6)
