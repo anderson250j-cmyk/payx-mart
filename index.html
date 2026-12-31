@@ -1928,6 +1928,328 @@
       gap: 12px;
       animation: csPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    /* Dedicated Full-Screen Add Money / Deposit Page */
+    body.px-dep-open {
+      overflow: hidden !important;
+    }
+    .px-dep-page {
+      position: fixed;
+      inset: 0;
+      z-index: 320;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(122, 18, 48, 0.48) 0%, transparent 45%),
+        radial-gradient(circle at 92% 8%, rgba(217, 155, 0, 0.14) 0%, transparent 40%),
+        linear-gradient(180deg, #1E030C 0%, #120207 52%, #0C0105 100%);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      color: #F7F5F4;
+    }
+    .px-dep-page.hidden { display: none !important; }
+    .px-dep-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: rgba(24, 3, 10, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(217, 155, 0, 0.28);
+    }
+    .px-dep-topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .px-dep-back-btn {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      border: 1px solid rgba(217, 155, 0, 0.38);
+      background: rgba(255, 255, 255, 0.05);
+      color: #F7F5F4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .px-dep-back-btn:hover { background: rgba(217, 155, 0, 0.14); }
+    .px-dep-back-btn:active { transform: scale(0.94); }
+    .px-dep-bal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(217, 155, 0, 0.13);
+      border: 1px solid rgba(217, 155, 0, 0.42);
+      color: #FFD15C;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .px-dep-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 14px calc(32px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 900px) {
+      .px-dep-container {
+        padding: 22px 20px 44px;
+        grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.92fr);
+        align-items: start;
+        gap: 18px;
+      }
+    }
+    .px-dep-card {
+      background: linear-gradient(165deg, rgba(48, 6, 20, 0.94) 0%, rgba(24, 3, 10, 0.96) 100%);
+      border: 1px solid rgba(217, 155, 0, 0.3);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+    }
+    @media (min-width: 640px) {
+      .px-dep-card { padding: 18px; border-radius: 20px; }
+    }
+    .px-dep-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .px-dep-stat {
+      background: rgba(12, 1, 5, 0.56);
+      border: 1px solid rgba(217, 155, 0, 0.18);
+      border-radius: 12px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+    .px-dep-stat-lbl {
+      display: block;
+      font-size: 10px;
+      color: #B9A3AA;
+      line-height: 1.25;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .px-dep-stat-val {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: #F7F5F4;
+      line-height: 1.2;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .px-dep-shortfall {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      background: rgba(217, 155, 0, 0.13);
+      border: 1px solid rgba(217, 155, 0, 0.48);
+      color: #FFE08A;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .px-dep-shortfall.hidden { display: none !important; }
+    .px-dep-step-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: #D8B467;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .px-dep-gw-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .px-dep-gw-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 8px;
+      border-radius: 13px;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      background: rgba(14, 2, 6, 0.72);
+      color: #C7B7BC;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .px-dep-gw-btn:hover { border-color: rgba(217, 155, 0, 0.45); color: #fff; }
+    .px-dep-gw-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .px-dep-gw-btn[data-gw="bKash"] .px-dep-gw-icon { background: #E2136E; }
+    .px-dep-gw-btn[data-gw="Nagad"] .px-dep-gw-icon { background: #F7941D; color: #1C0A00; }
+    .px-dep-gw-btn[data-gw="Rocket"] .px-dep-gw-icon { background: #8C3494; }
+    .px-dep-gw-btn.active {
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+    .px-dep-gw-btn.active[data-gw="bKash"] {
+      border-color: #E2136E;
+      background: linear-gradient(145deg, rgba(226, 19, 110, 0.24) 0%, rgba(28, 3, 12, 0.9) 100%);
+      box-shadow: 0 0 0 1px rgba(226, 19, 110, 0.35), 0 6px 16px rgba(226, 19, 110, 0.2);
+    }
+    .px-dep-gw-btn.active[data-gw="Nagad"] {
+      border-color: #F7941D;
+      background: linear-gradient(145deg, rgba(247, 148, 29, 0.24) 0%, rgba(28, 12, 3, 0.9) 100%);
+      box-shadow: 0 0 0 1px rgba(247, 148, 29, 0.35), 0 6px 16px rgba(247, 148, 29, 0.2);
+    }
+    .px-dep-gw-btn.active[data-gw="Rocket"] {
+      border-color: #B654C0;
+      background: linear-gradient(145deg, rgba(140, 52, 148, 0.3) 0%, rgba(24, 5, 28, 0.9) 100%);
+      box-shadow: 0 0 0 1px rgba(182, 84, 192, 0.35), 0 6px 16px rgba(140, 52, 148, 0.22);
+    }
+    .px-dep-num-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(9, 1, 4, 0.72);
+      border: 1px solid rgba(217, 155, 0, 0.32);
+    }
+    .px-dep-copy-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(217, 155, 0, 0.55);
+      background: rgba(217, 155, 0, 0.16);
+      color: #FFD15C;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .px-dep-copy-btn:hover { background: rgba(217, 155, 0, 0.28); }
+    .px-dep-copy-btn.copied {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.6);
+      color: #6EE7B7;
+    }
+    .px-dep-presets {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .px-dep-preset {
+      padding: 6px 2px;
+      border-radius: 9px;
+      border: 1px solid rgba(217, 155, 0, 0.24);
+      background: rgba(14, 2, 6, 0.62);
+      color: #E2D5D9;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.14s ease;
+      font-variant-numeric: tabular-nums;
+    }
+    .px-dep-preset:hover { border-color: rgba(217, 155, 0, 0.6); color: #FFD15C; }
+    .px-dep-preset.active {
+      background: rgba(217, 155, 0, 0.24);
+      border-color: #D99B00;
+      color: #FFD15C;
+    }
+    .px-dep-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(217, 155, 0, 0.26);
+      background: rgba(10, 1, 4, 0.78);
+      color: #F7F5F4;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .px-dep-input::placeholder { color: #7C666E; }
+    .px-dep-input:focus {
+      border-color: #D99B00;
+      box-shadow: 0 0 0 2px rgba(217, 155, 0, 0.16);
+    }
+    .px-dep-submit {
+      width: 100%;
+      height: 44px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(135deg, #E5A90A 0%, #C98E00 100%);
+      color: #160108;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(217, 155, 0, 0.28);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .px-dep-submit:hover { filter: brightness(1.06); }
+    .px-dep-submit:active { transform: scale(0.985); }
+    .px-dep-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+    .px-dep-hist-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(10, 1, 4, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .px-dep-status {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .px-dep-status.approved { background: rgba(16, 185, 129, 0.16); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.36); }
+    .px-dep-status.pending  { background: rgba(245, 158, 11, 0.16); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.36); }
+    .px-dep-status.rejected { background: rgba(239, 68, 68, 0.16); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.36); }
+    .px-dep-field-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 520px) {
+      .px-dep-field-grid { grid-template-columns: 1fr 1fr; }
+    }
     @media (max-width: 375px) {
       .px-acc-avatar { width: 70px; height: 70px; }
       .px-acc-name { font-size: 18px; }
@@ -2537,7 +2859,7 @@
       top: 16px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 100;
+      z-index: 10050;
       width: 92%;
       max-width: 480px;
       display: flex;
@@ -6691,50 +7013,167 @@
        MODALS (Add Money, Shop Checkout, Role Switcher)
        ========================================================= -->
 
-  <!-- 1. Add Money Modal (bKash / Nagad / Rocket Auto SMS Verify via Cloudflare D1) -->
-  <div id="add-money-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="bg-[#14110D] border border-[#2A2218] rounded-2xl w-full max-w-md p-5 flex flex-col gap-3.5 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="font-display font-extrabold text-base text-[#F5F2EF]">ওয়ালেটে অ্যাড মানি (Auto Verify)</h3>
-          <p class="text-[11px] text-[#9E9488]">bKash / Nagad / Rocket দিয়ে Send Money করুন</p>
+  <!-- 1. Dedicated Full-Screen Add Money / Deposit Page (bKash / Nagad / Rocket Auto SMS Verify via Cloudflare D1) -->
+  <div id="add-money-modal" class="px-dep-page hidden" role="dialog" aria-modal="true" aria-label="অ্যাড মানি / ডিপোজিট">
+    <div class="px-dep-topbar">
+      <div class="px-dep-topbar-inner">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="closeAddMoneyPage()" class="px-dep-back-btn" aria-label="ফিরে যান">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <div class="min-w-0">
+            <h2 class="font-display font-extrabold text-[15px] leading-tight text-[#F7F5F4] truncate">অ্যাড মানি / ডিপোজিট</h2>
+            <p class="text-[10.5px] text-[#C7B7BC] leading-tight truncate">bKash / Nagad / Rocket • Auto Verify</p>
+          </div>
         </div>
-        <button onclick="closeModal('add-money-modal')" class="w-8 h-8 rounded-lg bg-[#1C1712] text-[#9E9488] hover:text-white font-bold">✕</button>
-      </div>
-
-      <div class="grid grid-cols-3 gap-2">
-        <button type="button" onclick="selectGateway('bKash')" id="gw-bkash" class="gw-btn p-2.5 rounded-xl border border-[#D99B00] bg-[#2E2308] text-xs font-bold text-[#D99B00]">bKash</button>
-        <button type="button" onclick="selectGateway('Nagad')" id="gw-nagad" class="gw-btn p-2.5 rounded-xl border border-[#2A2218] bg-[#1A1510] text-xs font-bold text-[#9E9488]">Nagad</button>
-        <button type="button" onclick="selectGateway('Rocket')" id="gw-rocket" class="gw-btn p-2.5 rounded-xl border border-[#2A2218] bg-[#1A1510] text-xs font-bold text-[#9E9488]">Rocket</button>
-      </div>
-
-      <div class="p-3 rounded-xl bg-[#0F0C08] border border-[#2A2218] flex items-center justify-between gap-2">
-        <div>
-          <span id="gw-number-label" class="text-[10px] text-[#9E9488] block">bKash Personal Number (Send Money)</span>
-          <strong id="gw-receive-number" class="text-sm font-mono text-[#D99B00]">01934109081</strong>
-        </div>
-        <button type="button" onclick="copyGatewayNumber()" class="px-2.5 py-1.5 rounded-lg bg-[#2E2308] border border-[#D99B00]/40 text-[#D99B00] text-[11px] font-bold">Copy</button>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2.5">
-        <div>
-          <label class="text-[11px] text-[#9E9488] block mb-1">পরিমাণ (৳ BDT)</label>
-          <input type="number" id="add-money-amount" value="500" min="20" class="input-field font-bold text-sm" />
-        </div>
-        <div>
-          <label class="text-[11px] text-[#9E9488] block mb-1">যে নম্বর থেকে পাঠিয়েছেন</label>
-          <input type="tel" id="add-money-sender" placeholder="01XXXXXXXXX" class="input-field font-mono text-xs" />
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="px-dep-bal-pill">
+            <span>ওয়ালেট:</span>
+            <span id="dep-top-balance">৳0</span>
+          </span>
         </div>
       </div>
+    </div>
 
-      <div>
-        <label class="text-[11px] text-[#9E9488] block mb-1">Transaction ID (TrxID)</label>
-        <input type="text" id="add-money-trxid" placeholder="যেমন: BI72XYZ123" class="input-field font-mono font-bold text-sm uppercase" />
-      </div>
+    <div class="px-dep-container">
+      <!-- Left Column: Deposit Form -->
+      <section class="px-dep-card">
+        <!-- Balance & Min Deposit Strip -->
+        <div class="px-dep-summary">
+          <div class="px-dep-stat">
+            <span class="px-dep-stat-lbl">বর্তমান ব্যালেন্স</span>
+            <strong id="dep-card-balance" class="px-dep-stat-val" style="color:#FFD15C;">৳0.00</strong>
+          </div>
+          <div class="px-dep-stat">
+            <span class="px-dep-stat-lbl">সর্বনিম্ন ডিপোজিট</span>
+            <strong id="dep-min-amount" class="px-dep-stat-val">৳20</strong>
+          </div>
+          <div class="px-dep-stat">
+            <span class="px-dep-stat-lbl">ভেরিফিকেশন</span>
+            <strong class="px-dep-stat-val" style="color:#6EE7B7;">Auto ✓</strong>
+          </div>
+        </div>
 
-      <button type="button" onclick="confirmAddMoney()" class="btn-primary w-full text-sm">
-        অটো পেমেন্ট ভেরিফাই করুন ✓
-      </button>
+        <!-- Contextual Shortfall Banner (shown when redirected from low balance) -->
+        <div id="dep-shortfall-banner" class="px-dep-shortfall hidden">
+          <span style="font-size:15px;line-height:1;">💡</span>
+          <span id="dep-shortfall-text" class="flex-1"></span>
+        </div>
+
+        <!-- Step 1: Gateway Selector -->
+        <div class="mb-3.5">
+          <div class="px-dep-step-lbl">
+            <span>১. পেমেন্ট মাধ্যম নির্বাচন করুন</span>
+            <span class="text-[10px] text-[#B9A3AA] font-normal">Send Money</span>
+          </div>
+          <div class="px-dep-gw-grid">
+            <button type="button" onclick="selectGateway('bKash')" id="gw-bkash" data-gw="bKash" class="gw-btn px-dep-gw-btn active">
+              <span class="px-dep-gw-icon">b</span>
+              <span class="text-[12.5px] font-extrabold">bKash</span>
+            </button>
+            <button type="button" onclick="selectGateway('Nagad')" id="gw-nagad" data-gw="Nagad" class="gw-btn px-dep-gw-btn">
+              <span class="px-dep-gw-icon">N</span>
+              <span class="text-[12.5px] font-extrabold">Nagad</span>
+            </button>
+            <button type="button" onclick="selectGateway('Rocket')" id="gw-rocket" data-gw="Rocket" class="gw-btn px-dep-gw-btn">
+              <span class="px-dep-gw-icon">R</span>
+              <span class="text-[12.5px] font-extrabold">Rocket</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Receiving Number -->
+        <div class="mb-3.5">
+          <div class="px-dep-step-lbl">
+            <span>২. নিচের নম্বরে টাকা পাঠান</span>
+            <span id="gw-type-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-[#D99B00]/15 text-[#FFD15C] border border-[#D99B00]/30">Personal</span>
+          </div>
+          <div class="px-dep-num-box">
+            <div class="min-w-0">
+              <span id="gw-number-label" class="text-[10.5px] text-[#C7B7BC] block truncate">bKash Personal Number (Send Money)</span>
+              <strong id="gw-receive-number" class="text-[17px] font-mono font-extrabold tracking-wide text-[#FFD15C] select-all">01934109081</strong>
+            </div>
+            <button type="button" id="gw-copy-btn" onclick="copyGatewayNumber()" class="px-dep-copy-btn">কপি করুন</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Amount + Presets -->
+        <div class="mb-3.5">
+          <div class="px-dep-step-lbl">
+            <span>৩. পরিমাণ ও ট্রানজ্যাকশন তথ্য দিন</span>
+          </div>
+          <label for="add-money-amount" class="text-[11px] text-[#C7B7BC] block mb-1">পরিমাণ (৳ BDT)</label>
+          <input type="number" id="add-money-amount" value="500" min="20" inputmode="numeric" oninput="syncDepositPresetHighlight()" class="px-dep-input font-bold" placeholder="পরিমাণ লিখুন" />
+          <div class="px-dep-presets" role="group" aria-label="দ্রুত পরিমাণ নির্বাচন">
+            <button type="button" class="px-dep-preset" data-amt="50" onclick="setDepositPreset(50)">৳50</button>
+            <button type="button" class="px-dep-preset" data-amt="100" onclick="setDepositPreset(100)">৳100</button>
+            <button type="button" class="px-dep-preset" data-amt="200" onclick="setDepositPreset(200)">৳200</button>
+            <button type="button" class="px-dep-preset active" data-amt="500" onclick="setDepositPreset(500)">৳500</button>
+            <button type="button" class="px-dep-preset" data-amt="1000" onclick="setDepositPreset(1000)">৳1,000</button>
+          </div>
+        </div>
+
+        <!-- Sender & TrxID -->
+        <div class="px-dep-field-grid mb-4">
+          <div>
+            <label for="add-money-sender" class="text-[11px] text-[#C7B7BC] block mb-1">যে নম্বর থেকে পাঠিয়েছেন</label>
+            <input type="tel" id="add-money-sender" placeholder="01XXXXXXXXX" inputmode="tel" class="px-dep-input font-mono" />
+          </div>
+          <div>
+            <label for="add-money-trxid" class="text-[11px] text-[#C7B7BC] block mb-1">Transaction ID (TrxID)</label>
+            <div class="relative flex items-center">
+              <input type="text" id="add-money-trxid" placeholder="যেমন: BI72XYZ123" autocapitalize="characters" class="px-dep-input font-mono font-bold uppercase pr-14" />
+              <button type="button" onclick="pasteDepositTrxId()" class="absolute right-1.5 px-2 py-1 rounded-lg bg-[#D99B00]/18 border border-[#D99B00]/40 text-[#FFD15C] text-[10px] font-bold hover:bg-[#D99B00]/30">Paste</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="dep-submit-btn" onclick="confirmAddMoney()" class="px-dep-submit">
+          <span>অটো পেমেন্ট ভেরিফাই করুন</span>
+          <span>✓</span>
+        </button>
+
+        <p class="text-[10.5px] text-[#A89299] text-center mt-2.5 leading-relaxed">
+          সঠিক TrxID সাবমিট করলে SMS ভেরিফিকেশনের মাধ্যমে স্বয়ংক্রিয়ভাবে অথবা অ্যাডমিন অনুমোদনে ব্যালেন্স যোগ হবে।
+        </p>
+      </section>
+
+      <!-- Right Column (Desktop) / Bottom (Mobile): Guide + Live Deposit History -->
+      <aside class="flex flex-col gap-3.5">
+        <div class="px-dep-card">
+          <h3 class="text-[12.5px] font-extrabold text-[#FFD15C] mb-2.5 flex items-center gap-1.5">
+            <span>⚡</span>
+            <span>দ্রুত অ্যাড মানি নিয়ম</span>
+          </h3>
+          <ol class="flex flex-col gap-2 text-[11.5px] text-[#D8CBD0] leading-snug">
+            <li class="flex items-start gap-2">
+              <span class="w-4.5 h-4.5 min-w-[18px] rounded-full bg-[#D99B00]/20 border border-[#D99B00]/45 text-[#FFD15C] text-[10px] font-bold flex items-center justify-center mt-0.5">1</span>
+              <span>উপর থেকে <strong class="text-white">bKash / Nagad / Rocket</strong> সিলেক্ট করে নম্বরটি কপি করুন।</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="w-4.5 h-4.5 min-w-[18px] rounded-full bg-[#D99B00]/20 border border-[#D99B00]/45 text-[#FFD15C] text-[10px] font-bold flex items-center justify-center mt-0.5">2</span>
+              <span>অ্যাপ বা USSD থেকে উক্ত Personal নম্বরে <strong class="text-white">Send Money</strong> করুন।</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="w-4.5 h-4.5 min-w-[18px] rounded-full bg-[#D99B00]/20 border border-[#D99B00]/45 text-[#FFD15C] text-[10px] font-bold flex items-center justify-center mt-0.5">3</span>
+              <span>SMS-এর <strong class="text-white">TrxID</strong> ও পরিমাণ বসিয়ে ভেরিফাই বাটনে ক্লিক করুন।</span>
+            </li>
+          </ol>
+        </div>
+
+        <div class="px-dep-card">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="text-[12.5px] font-extrabold text-[#F7F5F4] flex items-center gap-1.5">
+              <span>🧾</span>
+              <span>সাম্প্রতিক ডিপোজিট</span>
+            </h3>
+            <button type="button" onclick="loadDepositHistory(true)" class="text-[10.5px] font-bold px-2.5 py-1 rounded-lg bg-white/5 border border-[#D99B00]/28 text-[#FFD15C] hover:bg-[#D99B00]/15">↻ রিফ্রেশ</button>
+          </div>
+          <div id="dep-history-list" class="flex flex-col gap-2">
+            <p class="text-[11px] text-[#9E8A90] text-center py-3">লোড হচ্ছে...</p>
+          </div>
+        </div>
+      </aside>
     </div>
   </div>
 
@@ -9914,7 +10353,7 @@
       }
       if (appState.walletBalance < amount) {
         showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! আগে অ্যাড মানি করুন।', 'error');
-        openAddMoneyModal();
+        openAddMoneyModal(amount);
         return;
       }
 
@@ -9954,7 +10393,7 @@
       const pricing = getLiveOfferPricing(resolvedKey, numPrice);
       if (appState.walletBalance < pricing.finalPrice) {
         showToast('বান্ডেল কিনতে ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! আগে অ্যাড মানি করুন।', 'error');
-        openAddMoneyModal();
+        openAddMoneyModal(pricing.finalPrice);
         return;
       }
 
@@ -10329,7 +10768,7 @@
       const pricing = getLiveOfferPricing(resolvedKey, numPrice);
       if (appState.walletBalance < pricing.finalPrice) {
         showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! আগে অ্যাড মানি করুন।', 'error');
-        openAddMoneyModal();
+        openAddMoneyModal(pricing.finalPrice);
         return;
       }
       const priceHint = pricing.hasAnyDiscount ? `৳${pricing.finalPrice} (পূর্বে ৳${numPrice})` : `৳${numPrice}`;
@@ -10499,7 +10938,7 @@
       const pricing = getLiveOfferPricing(resolvedKey, numPrice);
       if (appState.walletBalance < pricing.finalPrice) {
         showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! আগে অ্যাড মানি করুন।', 'error');
-        openAddMoneyModal();
+        openAddMoneyModal(pricing.finalPrice);
         return;
       }
       const priceHint = pricing.hasAnyDiscount ? `৳${pricing.finalPrice} (পূর্বে ৳${numPrice})` : `৳${numPrice}`;
@@ -10589,7 +11028,7 @@
       }
       if (appState.walletBalance < selectedIntlBdt) {
         showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! অ্যাড মানি করুন।', 'error');
-        openAddMoneyModal();
+        openAddMoneyModal(selectedIntlBdt);
         return;
       }
 
@@ -10679,7 +11118,7 @@
       }
       if (appState.walletBalance < amount) {
         showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! আগে অ্যাড মানি করুন।', 'error');
-        openAddMoneyModal();
+        openAddMoneyModal(amount);
         return;
       }
 
@@ -10766,7 +11205,7 @@
       }
       if (appState.walletBalance < amount) {
         showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! অ্যাড মানি করুন।', 'error');
-        openAddMoneyModal();
+        openAddMoneyModal(amount);
         return;
       }
 
@@ -10827,7 +11266,7 @@
       }
       if (appState.walletBalance < amount) {
         showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! অ্যাড মানি করুন।', 'error');
-        openAddMoneyModal();
+        openAddMoneyModal(amount);
         return;
       }
 
@@ -11715,7 +12154,22 @@
       ['ব্যালেন্স দেখুন', 'Tap for Balance'],
       ['ওয়ালেট ব্যালেন্স', 'Wallet Balance'],
       ['ওয়ালেটে অ্যাড মানি', 'Add Money to Wallet'],
+      ['অ্যাড মানি / ডিপোজিট', 'Add Money / Deposit'],
       ['অ্যাড মানি', 'Add Money'],
+      ['বর্তমান ব্যালেন্স', 'Current Balance'],
+      ['সর্বনিম্ন ডিপোজিট', 'Min Deposit'],
+      ['ভেরিফিকেশন', 'Verification'],
+      ['১. পেমেন্ট মাধ্যম নির্বাচন করুন', '1. Choose Payment Method'],
+      ['২. নিচের নম্বরে টাকা পাঠান', '2. Send Money to This Number'],
+      ['৩. পরিমাণ ও ট্রানজ্যাকশন তথ্য দিন', '3. Enter Amount & Transaction Info'],
+      ['দ্রুত অ্যাড মানি নিয়ম', 'Quick Deposit Guide'],
+      ['সাম্প্রতিক ডিপোজিট', 'Recent Deposits'],
+      ['✓ কপি হয়েছে', '✓ Copied'],
+      ['ভেরিফাই হচ্ছে...', 'Verifying...'],
+      ['এখনো কোনো ডিপোজিট নেই।', 'No deposits yet.'],
+      ['যে নম্বর থেকে পাঠিয়েছেন', 'Sender Number'],
+      ['পরিমাণ (৳ BDT)', 'Amount (৳ BDT)'],
+      ['রিফ্রেশ', 'Refresh'],
       ['দ্রুত অ্যাক্সেস', 'Quick Access'],
       ['সকল সেবা', 'All Services'],
       ['আমার পুরস্কার', 'My Rewards'],
@@ -12653,7 +13107,7 @@
       const total = appState.cart.reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || 1), 0);
       if (payMethod === 'Wallet' && appState.walletBalance < total) {
         showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! COD বা অ্যাড মানি ব্যবহার করুন।', 'error');
-        openAddMoneyModal();
+        openAddMoneyModal(total);
         return;
       }
 
@@ -12700,44 +13154,199 @@
       }
     }
 
-    // Modal & Payment Helpers (Real Cloudflare D1 + SMS Auto-Verify)
+    // Modal & Payment Helpers (Dedicated Full-Screen Add Money Page + Real Cloudflare D1)
+    let _depCopyTimer = null;
+    let _depSubmitting = false;
+
     function updateGatewayNumberUI() {
       const gw = appState.selectedGateway || 'bKash';
       const label = document.getElementById('gw-number-label');
       const numEl = document.getElementById('gw-receive-number');
+      const minEl = document.getElementById('dep-min-amount');
+      const amtInput = document.getElementById('add-money-amount');
       let num = paymentGatewayInfo.bkashNumber;
       if (gw === 'Nagad') num = paymentGatewayInfo.nagadNumber;
       if (gw === 'Rocket') num = paymentGatewayInfo.rocketNumber;
       if (label) label.textContent = `${gw} Personal Number (Send Money)`;
       if (numEl) numEl.textContent = num || '01934109081';
+      const minDep = Number(paymentGatewayInfo.minDeposit || 20);
+      if (minEl) minEl.textContent = `৳${minDep}`;
+      if (amtInput) amtInput.min = String(minDep);
+      syncDepositBalanceUI();
+    }
+
+    function syncDepositBalanceUI() {
+      const bal = Number(appState.walletBalance || 0);
+      const topBal = document.getElementById('dep-top-balance');
+      const cardBal = document.getElementById('dep-card-balance');
+      if (topBal) topBal.textContent = `৳${bal.toLocaleString('en-IN')}`;
+      if (cardBal) cardBal.textContent = `৳${bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function syncDepositPresetHighlight() {
+      const cur = Number(document.getElementById('add-money-amount')?.value || 0);
+      document.querySelectorAll('.px-dep-preset').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.getAttribute('data-amt')) === cur);
+      });
+    }
+
+    function setDepositPreset(val) {
+      const inp = document.getElementById('add-money-amount');
+      if (!inp) return;
+      inp.value = String(val);
+      syncDepositPresetHighlight();
+    }
+
+    function pasteDepositTrxId() {
+      const inp = document.getElementById('add-money-trxid');
+      if (!inp) return;
+      if (!navigator.clipboard?.readText) {
+        inp.focus();
+        showToast('TrxID ঘরে চেপে ধরে Paste করুন।', 'info');
+        return;
+      }
+      navigator.clipboard.readText().then(txt => {
+        const cleaned = String(txt || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24);
+        if (!cleaned) {
+          showToast('ক্লিপবোর্ডে কোনো TrxID পাওয়া যায়নি।', 'info');
+          return;
+        }
+        inp.value = cleaned;
+        showToast(`TrxID পেস্ট হয়েছে: ${cleaned}`, 'success');
+      }).catch(() => {
+        inp.focus();
+        showToast('TrxID ঘরে চেপে ধরে Paste করুন।', 'info');
+      });
     }
 
     function copyGatewayNumber() {
       const num = document.getElementById('gw-receive-number')?.textContent?.trim();
       if (!num) return;
-      navigator.clipboard?.writeText(num).then(() => showToast(`নম্বর কপি হয়েছে: ${num}`, 'success')).catch(() => showToast(num, 'info'));
+      const btn = document.getElementById('gw-copy-btn');
+      const markCopied = () => {
+        if (!btn) return;
+        btn.classList.add('copied');
+        btn.textContent = '✓ কপি হয়েছে';
+        clearTimeout(_depCopyTimer);
+        _depCopyTimer = setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.textContent = 'কপি করুন';
+        }, 1800);
+      };
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(num).then(() => {
+          markCopied();
+          showToast(`নম্বর কপি হয়েছে: ${num}`, 'success');
+        }).catch(() => showToast(num, 'info'));
+      } else {
+        showToast(num, 'info');
+      }
     }
 
-    function openAddMoneyModal() {
+    function formatDepDate(raw) {
+      if (!raw) return '';
+      const d = new Date(String(raw).includes('T') ? raw : `${String(raw).replace(' ', 'T')}Z`);
+      if (isNaN(d.getTime())) return String(raw);
+      return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true });
+    }
+
+    async function loadDepositHistory(isManual = false) {
+      const box = document.getElementById('dep-history-list');
+      if (!box) return;
+      if (isManual) {
+        box.innerHTML = `<p class="text-[11px] text-[#C7B7BC] text-center py-3">রিফ্রেশ হচ্ছে...</p>`;
+      }
+      try {
+        const res = await fetch('/api/payment/my', { credentials: 'same-origin' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          box.innerHTML = `<p class="text-[11px] text-[#9E8A90] text-center py-3">ডিপোজিট হিস্ট্রি লোড করা যায়নি।</p>`;
+          return;
+        }
+        const list = Array.isArray(data.deposits) ? data.deposits.slice(0, 8) : [];
+        if (!list.length) {
+          box.innerHTML = `<p class="text-[11px] text-[#9E8A90] text-center py-3">এখনো কোনো ডিপোজিট নেই।</p>`;
+          return;
+        }
+        box.innerHTML = list.map(d => {
+          const st = String(d.status || 'Pending');
+          const stCls = st === 'Approved' ? 'approved' : st === 'Rejected' ? 'rejected' : 'pending';
+          const safeMethod = String(d.method || 'bKash').replace(/[<>&"]/g, '');
+          const safeTrx = String(d.trx_id || '').replace(/[<>&"]/g, '');
+          const mColor = safeMethod === 'Nagad' ? '#F7941D' : safeMethod === 'Rocket' ? '#C06CE0' : '#F25CA2';
+          return `
+            <div class="px-dep-hist-row">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-extrabold" style="color:${mColor};">${safeMethod}</span>
+                  <span class="text-[11px] font-mono text-[#E8DCE0] truncate">${safeTrx}</span>
+                </div>
+                <div class="text-[10px] text-[#9E8A90] mt-0.5">${formatDepDate(d.created_at)}</div>
+              </div>
+              <div class="text-right shrink-0 flex flex-col items-end gap-1">
+                <strong class="text-[12.5px] font-extrabold text-[#FFD15C]">৳${Number(d.amount || 0).toLocaleString('en-IN')}</strong>
+                <span class="px-dep-status ${stCls}">${st}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch {
+        box.innerHTML = `<p class="text-[11px] text-[#9E8A90] text-center py-3">সার্ভার সংযোগ পাওয়া যায়নি।</p>`;
+      }
+    }
+
+    function openAddMoneyModal(requiredAmount = 0) {
       if (!requireUserAuth()) return;
-      updateGatewayNumberUI();
-      document.getElementById('add-money-modal').classList.remove('hidden');
+      if (!appState.selectedGateway) appState.selectedGateway = 'bKash';
+      selectGateway(appState.selectedGateway);
+      const minDep = Number(paymentGatewayInfo.minDeposit || 20);
+      const amtInput = document.getElementById('add-money-amount');
+      const shortfallBox = document.getElementById('dep-shortfall-banner');
+      const shortfallText = document.getElementById('dep-shortfall-text');
+      const req = Number(requiredAmount || 0);
+      const bal = Number(appState.walletBalance || 0);
+
+      if (req > 0 && req > bal) {
+        const diff = Math.max(minDep, Math.ceil(req - bal));
+        if (amtInput) amtInput.value = String(diff);
+        if (shortfallText) shortfallText.innerHTML = `এই অর্ডারের জন্য মোট <strong>৳${req.toLocaleString('en-IN')}</strong> প্রয়োজন। আরও <strong style="color:#FFD15C;">৳${Math.ceil(req - bal).toLocaleString('en-IN')}</strong> অ্যাড মানি করুন।`;
+        if (shortfallBox) shortfallBox.classList.remove('hidden');
+      } else {
+        if (shortfallBox) shortfallBox.classList.add('hidden');
+      }
+      syncDepositPresetHighlight();
+
+      const senderInput = document.getElementById('add-money-sender');
+      if (senderInput && !senderInput.value && appState.userProfile?.phone) {
+        const p = String(appState.userProfile.phone).replace(/\D/g, '');
+        if (/^01[3-9]\d{8}$/.test(p)) senderInput.value = p;
+      }
+
+      const page = document.getElementById('add-money-modal');
+      if (page) {
+        page.classList.remove('hidden');
+        page.scrollTop = 0;
+      }
+      document.body.classList.add('px-dep-open');
+      loadDepositHistory(false);
+    }
+
+    function closeAddMoneyPage() {
+      const page = document.getElementById('add-money-modal');
+      if (page) page.classList.add('hidden');
+      document.body.classList.remove('px-dep-open');
     }
 
     function selectGateway(gw) {
       appState.selectedGateway = gw;
       document.querySelectorAll('.gw-btn').forEach(btn => {
-        btn.className = 'gw-btn p-2.5 rounded-xl border border-[#2A2218] bg-[#1A1510] text-xs font-bold text-[#9E9488]';
+        btn.classList.toggle('active', btn.getAttribute('data-gw') === gw);
       });
-      const selectedBtn = document.getElementById(`gw-${gw.toLowerCase()}`);
-      if (selectedBtn) {
-        selectedBtn.className = 'gw-btn p-2.5 rounded-xl border border-[#D99B00] bg-[#2E2308] text-xs font-bold text-[#D99B00]';
-      }
       updateGatewayNumberUI();
     }
 
     async function confirmAddMoney() {
-      if (!requireUserAuth()) return;
+      if (!requireUserAuth() || _depSubmitting) return;
       const amt = Number(document.getElementById('add-money-amount')?.value || 0);
       const sender = (document.getElementById('add-money-sender')?.value || '').trim();
       const trxId = (document.getElementById('add-money-trxid')?.value || '').trim().toUpperCase();
@@ -12749,7 +13358,16 @@
       }
       if (!trxId || trxId.length < 6) {
         showToast('সঠিক TrxID দিন (কমপক্ষে ৬ অক্ষর)।', 'error');
+        document.getElementById('add-money-trxid')?.focus();
         return;
+      }
+
+      const btn = document.getElementById('dep-submit-btn');
+      const oldHtml = btn ? btn.innerHTML : '';
+      _depSubmitting = true;
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span>ভেরিফাই হচ্ছে...</span>`;
       }
 
       try {
@@ -12770,14 +13388,30 @@
           return;
         }
         if (data.user) applyServerUser(data.user);
+        syncDepositBalanceUI();
         refreshCloudOrders();
+        loadDepositHistory(false);
         if (document.getElementById('add-money-trxid')) document.getElementById('add-money-trxid').value = '';
-        closeModal('add-money-modal');
         showToast(data.message, 'success');
+        if (data.autoApproved) {
+          setTimeout(() => closeAddMoneyPage(), 900);
+        }
       } catch {
         showToast('সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।', 'error');
+      } finally {
+        _depSubmitting = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = oldHtml;
+        }
       }
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.body.classList.contains('px-dep-open')) {
+        closeAddMoneyPage();
+      }
+    });
 
     async function redeemRewardCoins() {
       if (!requireUserAuth()) return;
@@ -12821,7 +13455,7 @@
       if (appState.walletBalance < vipPrice) {
         closeModal('modal-vip-membership');
         showToast(`ভিআইপি মেম্বারশিপ কিনতে ওয়ালেটে ৳${vipPrice} প্রয়োজন! আগে অ্যাড মানি করুন।`, 'error');
-        openAddMoneyModal();
+        openAddMoneyModal(vipPrice);
         return;
       }
 
@@ -13266,7 +13900,8 @@
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
+      document.getElementById(id)?.classList.add('hidden');
+      if (id === 'add-money-modal') document.body.classList.remove('px-dep-open');
     }
 
     // Auth & Onboarding Logic
