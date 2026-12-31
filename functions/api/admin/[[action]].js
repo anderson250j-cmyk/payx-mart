@@ -247,20 +247,66 @@ export async function onRequest(context) {
     return json({ success: true, unreadCount: Number(unreadRow?.cnt || 0), message: 'নোটিফিকেশন ক্লিয়ার করা হয়েছে।' });
   }
 
-  // GET /api/admin/stats — 100% real Cloudflare D1 metrics & charts
+  // GET /api/admin/stats — 100% real Cloudflare D1 metrics & charts (excludes admin adjustments)
   if (method === 'GET' && actionPath === 'stats') {
     await ensureCatalogSeeded(env.DB);
-    const [uRow, aRow, txAgg, txFail, txDone, depRow, bRow, pRow, topOps, dailyTx] = await Promise.all([
-      env.DB.prepare('SELECT COUNT(*) AS cnt, COALESCE(SUM(wallet_balance), 0) AS bal, COALESCE(SUM(drive_balance), 0) AS dbal FROM users').first(),
-      env.DB.prepare("SELECT COUNT(*) AS cnt FROM users WHERE role IN ('Dealer', 'DGM', 'Sub-Admin')").first(),
-      env.DB.prepare("SELECT COUNT(*) AS cnt, COALESCE(SUM(CASE WHEN tx_type = 'debit' AND status = 'Completed' THEN amount ELSE 0 END), 0) AS rev FROM transactions").first(),
-      env.DB.prepare("SELECT COUNT(*) AS cnt FROM transactions WHERE status IN ('Failed', 'Rejected')").first(),
-      env.DB.prepare("SELECT COUNT(*) AS cnt FROM transactions WHERE status = 'Completed'").first(),
+    const rangeParam = String(url.searchParams.get('range') || 'month').toLowerCase();
+    const range = (rangeParam === 'today' || rangeParam === 'all') ? rangeParam : 'month';
+
+    // Current date in Asia/Dhaka (UTC+6)
+    const nowUtc = Date.now();
+    const dhakaNow = new Date(nowUtc + 6 * 3600 * 1000);
+    const todayStr = dhakaNow.toISOString().slice(0, 10);
+    const dhakaYest = new Date(nowUtc + 6 * 3600 * 1000 - 24 * 3600 * 1000);
+    const yestStr = dhakaYest.toISOString().slice(0, 10);
+    const monthStr = todayStr.slice(0, 7);
+
+    // Filter transactions strictly by Asia/Dhaka local day/month
+    let dateCond = '';
+    if (range === 'today') {
+      dateCond = `AND substr(datetime(created_at, '+6 hours'), 1, 10) = '${todayStr}'`;
+    } else if (range === 'month') {
+      dateCond = `AND substr(datetime(created_at, '+6 hours'), 1, 7) = '${monthStr}'`;
+    }
+
+    const realSaleCond = `tx_type = 'debit' AND COALESCE(category, '') != 'adjustment' AND ((COALESCE(category, '') != 'shop' AND status = 'Completed') OR (category = 'shop' AND status = 'Delivered'))`;
+    const nonAdjCond = `COALESCE(category, '') != 'adjustment'`;
+
+    const [uRow, aRow, txAgg, todayAgg, yestAgg, txFail, txDone, depRow, bRow, pRow, topOps, dailyTx] = await Promise.all([
+      env.DB.prepare(`SELECT
+        COUNT(*) AS cnt,
+        COALESCE(SUM(wallet_balance), 0) AS bal,
+        COALESCE(SUM(drive_balance), 0) AS dbal,
+        COALESCE(SUM(CASE WHEN substr(datetime(created_at, '+6 hours'), 1, 10) = '${todayStr}' THEN 1 ELSE 0 END), 0) AS today_users
+      FROM users`).first(),
+      env.DB.prepare(`SELECT
+        COUNT(*) AS cnt,
+        COALESCE(SUM(CASE WHEN substr(datetime(created_at, '+6 hours'), 1, 10) = '${todayStr}' THEN 1 ELSE 0 END), 0) AS today_agents
+      FROM users WHERE role IN ('Dealer', 'DGM', 'Sub-Admin')`).first(),
+      env.DB.prepare(`SELECT
+        COUNT(*) AS cnt,
+        COALESCE(SUM(CASE WHEN ${realSaleCond} THEN amount ELSE 0 END), 0) AS rev,
+        COALESCE(SUM(CASE WHEN ${realSaleCond} AND COALESCE(category, '') != 'shop' THEN amount ELSE 0 END), 0) AS rec_rev,
+        COALESCE(SUM(CASE WHEN category = 'shop' AND status = 'Delivered' THEN amount ELSE 0 END), 0) AS shop_rev
+      FROM transactions WHERE 1=1 ${dateCond}`).first(),
+      env.DB.prepare(`SELECT
+        COUNT(*) AS cnt,
+        COALESCE(SUM(CASE WHEN ${realSaleCond} THEN amount ELSE 0 END), 0) AS rev
+      FROM transactions WHERE substr(datetime(created_at, '+6 hours'), 1, 10) = '${todayStr}'`).first(),
+      env.DB.prepare(`SELECT
+        COUNT(*) AS cnt,
+        COALESCE(SUM(CASE WHEN ${realSaleCond} THEN amount ELSE 0 END), 0) AS rev
+      FROM transactions WHERE substr(datetime(created_at, '+6 hours'), 1, 10) = '${yestStr}'`).first(),
+      env.DB.prepare(`SELECT COUNT(*) AS cnt FROM transactions WHERE status IN ('Failed', 'Rejected') ${dateCond}`).first(),
+      env.DB.prepare(`SELECT COUNT(*) AS cnt FROM transactions WHERE status IN ('Completed', 'Delivered') AND ${nonAdjCond} ${dateCond}`).first(),
       env.DB.prepare("SELECT COUNT(*) AS cnt FROM deposits WHERE status = 'Pending'").first(),
       env.DB.prepare('SELECT COUNT(*) AS cnt FROM bundles').first(),
       env.DB.prepare('SELECT COUNT(*) AS cnt FROM products').first(),
-      env.DB.prepare("SELECT COALESCE(NULLIF(operator, ''), 'Other') AS op, COUNT(*) AS cnt, COALESCE(SUM(amount), 0) AS total FROM transactions WHERE status = 'Completed' GROUP BY op ORDER BY total DESC LIMIT 5").all(),
-      env.DB.prepare("SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS cnt, COALESCE(SUM(CASE WHEN tx_type = 'debit' AND status = 'Completed' THEN amount ELSE 0 END), 0) AS rev FROM transactions GROUP BY day ORDER BY day DESC LIMIT 7").all()
+      env.DB.prepare(`SELECT COALESCE(NULLIF(operator, ''), 'Other') AS op, COUNT(*) AS cnt, COALESCE(SUM(amount), 0) AS total
+        FROM transactions WHERE ${realSaleCond} ${dateCond} GROUP BY op ORDER BY total DESC LIMIT 5`).all(),
+      env.DB.prepare(`SELECT substr(datetime(created_at, '+6 hours'), 1, 10) AS day, COUNT(*) AS cnt,
+        COALESCE(SUM(CASE WHEN ${realSaleCond} THEN amount ELSE 0 END), 0) AS rev
+        FROM transactions WHERE ${nonAdjCond} GROUP BY day ORDER BY day DESC LIMIT 7`).all()
     ]);
 
     const completedCount = Number(txDone?.cnt || 0);
@@ -283,15 +329,37 @@ export async function onRequest(context) {
       rev: Number(r.rev || 0)
     }));
 
+    const todayRev = Number(todayAgg?.rev || 0);
+    const yestRev = Number(yestAgg?.rev || 0);
+    const revDeltaPct = yestRev > 0
+      ? Number((((todayRev - yestRev) / yestRev) * 100).toFixed(1))
+      : (todayRev > 0 ? 100 : 0);
+
+    const todayTx = Number(todayAgg?.cnt || 0);
+    const yestTx = Number(yestAgg?.cnt || 0);
+    const txDeltaPct = yestTx > 0
+      ? Number((((todayTx - yestTx) / yestTx) * 100).toFixed(1))
+      : (todayTx > 0 ? 100 : 0);
+
     return json({
       success: true,
       stats: {
+        range,
         totalUsers: Number(uRow?.cnt || 0),
+        todayNewUsers: Number(uRow?.today_users || 0),
         totalAgents: Number(aRow?.cnt || 0),
+        todayNewAgents: Number(aRow?.today_agents || 0),
         totalUserBalance: Number(uRow?.bal || 0),
         totalDriveBalance: Number(uRow?.dbal || 0),
         todayRechargeTotal: Number(txAgg?.rev || 0),
+        rechargeRevenue: Number(txAgg?.rec_rev || 0),
+        shopRevenue: Number(txAgg?.shop_rev || 0),
+        todayRevenueOnly: todayRev,
+        yesterdayRevenue: yestRev,
+        revDeltaPct,
         todayRechargeCount: Number(txAgg?.cnt || 0),
+        todayTxCount: todayTx,
+        txDeltaPct,
         completedCount,
         failedCount,
         successRate,
