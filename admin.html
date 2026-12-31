@@ -669,13 +669,13 @@
               </div>
             </div>
 
-            <!-- Total Agents -->
+            <!-- VIP Users -->
             <div class="px-card rounded-2xl p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3">
               <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#271247] border border-[#C084FC]/40 flex items-center justify-center shrink-0">
-                <svg class="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#C084FC]" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v2h20v-2c0-3.3-6.7-5-10-5z"/></svg>
+                <svg class="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#C084FC]" fill="currentColor" viewBox="0 0 24 24"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
               </div>
               <div class="min-w-0 flex-1">
-                <p class="text-[10.5px] sm:text-[11px] text-[#C4B5FD] font-medium leading-tight truncate">Total Agents</p>
+                <p class="text-[10.5px] sm:text-[11px] text-[#C4B5FD] font-medium leading-tight truncate">VIP Users</p>
                 <h3 id="stat-total-agents" class="text-[18px] sm:text-xl font-display font-extrabold text-white tabular-nums leading-tight mt-0.5">0</h3>
                 <p id="stat-agents-meta" class="text-[9.5px] sm:text-[10px] text-[#9C8FB8] leading-tight mt-0.5 whitespace-nowrap"><span class="text-[#22C55E] font-bold">+0</span> today</p>
               </div>
@@ -2238,7 +2238,7 @@
       }
       return {
         settings: { siteName: 'PayXGroup.com', whatsapp: '8801934109081', minRecharge: 10, maxRecharge: 5000, marqueeText: '' },
-        users: [{ id: 'USR-1001', name: 'Foisal Ahamed', phone: '01934109081', role: 'Retailer', walletBalance: 1450, rechargeBalance: 1450, driveBalance: 0, status: 'active' }],
+        users: [{ id: 'USR-1001', name: 'Foisal Ahamed', phone: '01934109081', role: 'Normal User', walletBalance: 1450, rechargeBalance: 1450, driveBalance: 0, status: 'active' }],
         ledger: [],
         deposits: [],
         bundles: [],
@@ -2263,7 +2263,7 @@
           id: 'USR-' + Math.floor(1000 + Math.random() * 9000),
           name: 'গ্রাহক (' + (phone || 'New') + ')',
           phone: phone || '01700000000',
-          role: 'Retailer',
+          role: 'Normal User',
           walletBalance: 0,
           rechargeBalance: 0,
           driveBalance: 0,
@@ -2335,7 +2335,7 @@
           id: u.id,
           name: u.name,
           phone: u.phone,
-          role: u.role || 'Retailer',
+          role: u.role || 'Normal User',
           rechargeBalance: (u.rechargeBalance !== undefined ? u.rechargeBalance : u.walletBalance) || 0,
           driveBalance: u.driveBalance || 0,
           status: u.status || 'active'
@@ -2369,9 +2369,10 @@
 
       if (method === 'POST' && endpoint === '/api/admin/user/role') {
         const user = getOrCreateStaticUser(db, body.phone);
-        user.role = body.role || 'Retailer';
+        user.role = body.role === 'VIP User' ? 'VIP User' : 'Normal User';
+        user.isVipMember = user.role === 'VIP User';
         saveStaticDb(db);
-        return { success: true, message: `ইউজার রোল "${user.role}" হিসেবে নির্ধারণ করা হয়েছে!` };
+        return { success: true, message: `ইউজার লেভেল "${user.role}" হিসেবে নির্ধারণ করা হয়েছে!` };
       }
 
       if (method === 'POST' && endpoint === '/api/admin/user/status') {
@@ -3296,11 +3297,9 @@
             <td class="px-4 py-3 font-mono text-[#C4B5FD] font-semibold">${escHtml(u.phone)}</td>
             <td class="px-4 py-3">${locCell(u)}</td>
             <td class="px-4 py-3">
-              <select onchange="updateUserRole('${escHtml(u.phone)}', this.value)" class="bg-[#180E2E] border border-[#A855F7]/30 rounded-lg px-2.5 py-1 text-[11px] text-[#E9D5FF] font-semibold outline-none focus:border-[#A855F7]">
-                <option value="Retailer" ${u.role === 'Retailer' ? 'selected' : ''}>Retailer</option>
-                <option value="Dealer" ${u.role === 'Dealer' ? 'selected' : ''}>Dealer</option>
-                <option value="DGM" ${u.role === 'DGM' ? 'selected' : ''}>DGM</option>
-                <option value="Sub-Admin" ${u.role === 'Sub-Admin' ? 'selected' : ''}>Sub-Admin</option>
+              <select onchange="updateUserRole('${escHtml(u.phone)}', this.value)" class="bg-[#180E2E] border ${u.isVipMember ? 'border-[#F59E0B]/55 text-[#FDE68A]' : 'border-[#A855F7]/30 text-[#E9D5FF]'} rounded-lg px-2.5 py-1 text-[11px] font-semibold outline-none focus:border-[#A855F7]">
+                <option value="Normal User" ${!u.isVipMember ? 'selected' : ''}>Normal User</option>
+                <option value="VIP User" ${u.isVipMember ? 'selected' : ''}>👑 VIP User</option>
               </select>
             </td>
             <td class="px-4 py-3 font-bold text-[#22C55E]">৳${(u.rechargeBalance || 0).toFixed(2)}</td>
@@ -3382,12 +3381,10 @@
               </div>
 
               <div class="flex items-center justify-between gap-2 text-[11px]">
-                <span class="text-[#C4B5FD] font-semibold">লেভেল (রোল):</span>
-                <select onchange="updateUserRole('${escHtml(u.phone)}', this.value)" class="flex-1 max-w-[160px] bg-[#180E2E] border border-[#A855F7]/30 rounded-xl px-2.5 py-1.5 text-[11px] text-[#E9D5FF] font-semibold outline-none focus:border-[#A855F7]">
-                  <option value="Retailer" ${u.role === 'Retailer' ? 'selected' : ''}>Retailer</option>
-                  <option value="Dealer" ${u.role === 'Dealer' ? 'selected' : ''}>Dealer</option>
-                  <option value="DGM" ${u.role === 'DGM' ? 'selected' : ''}>DGM</option>
-                  <option value="Sub-Admin" ${u.role === 'Sub-Admin' ? 'selected' : ''}>Sub-Admin</option>
+                <span class="text-[#C4B5FD] font-semibold">ইউজার লেভেল:</span>
+                <select onchange="updateUserRole('${escHtml(u.phone)}', this.value)" class="flex-1 max-w-[160px] bg-[#180E2E] border ${u.isVipMember ? 'border-[#F59E0B]/55 text-[#FDE68A]' : 'border-[#A855F7]/30 text-[#E9D5FF]'} rounded-xl px-2.5 py-1.5 text-[11px] font-semibold outline-none focus:border-[#A855F7]">
+                  <option value="Normal User" ${!u.isVipMember ? 'selected' : ''}>Normal User</option>
+                  <option value="VIP User" ${u.isVipMember ? 'selected' : ''}>👑 VIP User</option>
                 </select>
               </div>
 
@@ -3443,7 +3440,13 @@
 
     async function updateUserRole(phone, role) {
       const res = await admApi('/api/admin/user/role', 'POST', { phone, role });
-      if (res.success) admToast(res.message);
+      if (res.success) {
+        admToast(res.message);
+        fetchAdminUsers();
+        refreshAdminData();
+      } else {
+        admToast(res.message || 'ইউজার লেভেল পরিবর্তন ব্যর্থ হয়েছে');
+      }
     }
 
     async function toggleUserStatus(phone, status) {

@@ -283,7 +283,7 @@ export async function onRequest(context) {
       env.DB.prepare(`SELECT
         COUNT(*) AS cnt,
         COALESCE(SUM(CASE WHEN substr(datetime(created_at, '+6 hours'), 1, 10) = '${todayStr}' THEN 1 ELSE 0 END), 0) AS today_agents
-      FROM users WHERE role IN ('Dealer', 'DGM', 'Sub-Admin')`).first(),
+      FROM users WHERE is_vip = 1 AND (COALESCE(vip_expires_at, '') = '' OR datetime(vip_expires_at) > datetime('now'))`).first(),
       env.DB.prepare(`SELECT
         COUNT(*) AS cnt,
         COALESCE(SUM(CASE WHEN ${realSaleCond} THEN amount ELSE 0 END), 0) AS rev,
@@ -386,26 +386,29 @@ export async function onRequest(context) {
        FROM users u
        ORDER BY u.id DESC`
     ).all();
-    const users = (results || []).map(u => ({
-      id: u.user_code || u.id,
-      name: u.name,
-      phone: u.phone,
-      email: u.email,
-      role: u.role,
-      rechargeBalance: Number(u.wallet_balance || 0),
-      driveBalance: Number(u.drive_balance || 0),
-      avatarUrl: u.avatar_url || '',
-      isVipMember: isUserVipActive(u),
-      vipExpiresAt: u.vip_expires_at || '',
-      locationLat: u.location_lat !== null && u.location_lat !== undefined ? Number(u.location_lat) : null,
-      locationLng: u.location_lng !== null && u.location_lng !== undefined ? Number(u.location_lng) : null,
-      locationAddress: u.location_address || '',
-      locationUpdatedAt: u.location_updated_at || '',
-      deviceCount: Number(u.device_count || 0),
-      deviceInfo: u.device_info || '',
-      status: u.status,
-      createdAt: u.created_at
-    }));
+    const users = (results || []).map(u => {
+      const vipActive = isUserVipActive(u);
+      return {
+        id: u.user_code || u.id,
+        name: u.name,
+        phone: u.phone,
+        email: u.email,
+        role: vipActive ? 'VIP User' : 'Normal User',
+        rechargeBalance: Number(u.wallet_balance || 0),
+        driveBalance: Number(u.drive_balance || 0),
+        avatarUrl: u.avatar_url || '',
+        isVipMember: vipActive,
+        vipExpiresAt: u.vip_expires_at || '',
+        locationLat: u.location_lat !== null && u.location_lat !== undefined ? Number(u.location_lat) : null,
+        locationLng: u.location_lng !== null && u.location_lng !== undefined ? Number(u.location_lng) : null,
+        locationAddress: u.location_address || '',
+        locationUpdatedAt: u.location_updated_at || '',
+        deviceCount: Number(u.device_count || 0),
+        deviceInfo: u.device_info || '',
+        status: u.status,
+        createdAt: u.created_at
+      };
+    });
     return json({ success: true, users });
   }
 
@@ -421,11 +424,11 @@ export async function onRequest(context) {
 
     if (enable) {
       const expiresAt = new Date(Date.now() + days * 86400 * 1000).toISOString();
-      await env.DB.prepare('UPDATE users SET is_vip = 1, vip_expires_at = ? WHERE phone = ?').bind(expiresAt, phone).run();
-      return json({ success: true, isVipMember: true, vipExpiresAt: expiresAt, message: `👑 প্রিমিয়াম মেম্বারশিপ সক্রিয় করা হয়েছে (${days} দিন)!` });
+      await env.DB.prepare("UPDATE users SET role = 'VIP User', is_vip = 1, vip_expires_at = ? WHERE phone = ?").bind(expiresAt, phone).run();
+      return json({ success: true, role: 'VIP User', isVipMember: true, vipExpiresAt: expiresAt, message: `👑 ইউজারকে VIP User করা হয়েছে (${days} দিন)!` });
     } else {
-      await env.DB.prepare("UPDATE users SET is_vip = 0, vip_expires_at = '' WHERE phone = ?").bind(phone).run();
-      return json({ success: true, isVipMember: false, message: 'প্রিমিয়াম মেম্বারশিপ বন্ধ করা হয়েছে।' });
+      await env.DB.prepare("UPDATE users SET role = 'Normal User', is_vip = 0, vip_expires_at = '' WHERE phone = ?").bind(phone).run();
+      return json({ success: true, role: 'Normal User', isVipMember: false, message: 'ইউজারকে Normal User করা হয়েছে।' });
     }
   }
 
@@ -466,11 +469,26 @@ export async function onRequest(context) {
     return json({ success: true, message: `${user.name} এর ব্যালেন্স আপডেট হয়েছে! বর্তমান: ৳${newVal.toFixed(2)}` });
   }
 
-  // POST /api/admin/user/role
+  // POST /api/admin/user/role — Unified Normal User / VIP User level
   if (method === 'POST' && actionPath === 'user/role') {
+    await ensureUserAvatarColumn(env.DB);
     const body = await request.json().catch(() => ({}));
-    await env.DB.prepare('UPDATE users SET role = ? WHERE phone = ?').bind(body.role || 'Retailer', body.phone).run();
-    return json({ success: true, message: `ইউজার রোল "${body.role}" করা হয়েছে!` });
+    const phone = String(body.phone || '').trim();
+    const rawLevel = String(body.role || '').trim().toLowerCase();
+    const isVip = rawLevel === 'vip user' || rawLevel === 'vip' || rawLevel === 'premium';
+    const nextRole = isVip ? 'VIP User' : 'Normal User';
+    if (!phone) return json({ success: false, message: 'ফোন/আইডি পাওয়া যায়নি।' }, 400);
+
+    if (isVip) {
+      const s = await getSettingsMap(env.DB);
+      const days = Math.max(1, Number(body.days || s.vipDurationDays || 365));
+      const expiresAt = new Date(Date.now() + days * 86400 * 1000).toISOString();
+      await env.DB.prepare("UPDATE users SET role = 'VIP User', is_vip = 1, vip_expires_at = ? WHERE phone = ?").bind(expiresAt, phone).run();
+      return json({ success: true, role: nextRole, isVipMember: true, vipExpiresAt: expiresAt, message: `👑 ইউজার লেভেল "VIP User" করা হয়েছে (${days} দিন)!` });
+    } else {
+      await env.DB.prepare("UPDATE users SET role = 'Normal User', is_vip = 0, vip_expires_at = '' WHERE phone = ?").bind(phone).run();
+      return json({ success: true, role: nextRole, isVipMember: false, message: 'ইউজার লেভেল "Normal User" করা হয়েছে!' });
+    }
   }
 
   // POST /api/admin/user/status
