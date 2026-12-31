@@ -15,6 +15,8 @@ import {
   safeParseJson,
   fetchStuBalances,
   autoRetryPendingApiOrders,
+  ensureApiBalanceLogsTable,
+  recordApiBalanceSnapshot,
   ensureUserAvatarColumn,
   ensureProductImageColumn,
   ensureNotificationsTable,
@@ -539,6 +541,7 @@ export async function onRequest(context) {
     // Automatically execute any queued orders waiting for API balance!
     const retryRes = await autoRetryPendingApiOrders(env, balRes);
     const finalBal = retryRes.completed > 0 ? await fetchStuBalances(env) : balRes;
+    const snapLog = await recordApiBalanceSnapshot(env.DB, finalBal).catch(() => ({ loggedDeposits: 0, loggedExpenses: 0 }));
 
     return json({
       success: true,
@@ -553,8 +556,184 @@ export async function onRequest(context) {
         failed: retryRes.failed,
         skipped: retryRes.skipped
       },
+      snapLog,
       fetchedAt: new Date().toISOString()
     });
+  }
+
+  // GET /api/admin/balance-history — Admin API Balance Deposit History & Transaction/Spend History
+  if (method === 'GET' && actionPath === 'balance-history') {
+    await ensureApiBalanceLogsTable(env.DB);
+    const reqUrl = new URL(request.url);
+    const doSync = reqUrl.searchParams.get('sync') === '1';
+
+    let current = { main: 0, drive: 0, bank: 0 };
+    if (doSync) {
+      const balRes = await fetchStuBalances(env);
+      if (balRes.ok) {
+        await autoRetryPendingApiOrders(env, balRes).catch(() => null);
+        await recordApiBalanceSnapshot(env.DB, balRes).catch(() => null);
+        current = {
+          main: Number(balRes.balance || 0),
+          drive: Number(balRes.driveBalance || 0),
+          bank: Number(balRes.bankBalance || 0)
+        };
+      }
+    }
+    if (!doSync || (current.main === 0 && current.drive === 0 && current.bank === 0)) {
+      const snapRow = await env.DB.prepare("SELECT value FROM settings WHERE key = 'last_stu_balance_snapshot'").first();
+      const parsedSnap = safeParseJson(snapRow?.value);
+      if (parsedSnap) {
+        current = {
+          main: Number(parsedSnap.Main || 0),
+          drive: Number(parsedSnap.Drive || 0),
+          bank: Number(parsedSnap.Bank || 0)
+        };
+      } else if (!doSync) {
+        const balRes = await fetchStuBalances(env);
+        if (balRes.ok) {
+          await recordApiBalanceSnapshot(env.DB, balRes).catch(() => null);
+          current = {
+            main: Number(balRes.balance || 0),
+            drive: Number(balRes.driveBalance || 0),
+            bank: Number(balRes.bankBalance || 0)
+          };
+        }
+      }
+    }
+
+    const [logsRes, txSpendRes] = await Promise.all([
+      env.DB.prepare('SELECT id, bucket, entry_type, amount, prev_balance, new_balance, source, trx_id, note, created_at FROM api_balance_logs ORDER BY id DESC LIMIT 200').all(),
+      env.DB.prepare(
+        `SELECT trx_id, user_name, user_phone, target_number, operator, category, title, amount, status, created_at
+         FROM transactions
+         WHERE tx_type = 'debit'
+           AND COALESCE(category, '') NOT IN ('adjustment', 'deposit', 'shop')
+           AND status IN ('Completed', 'Pending')
+         ORDER BY id DESC LIMIT 200`
+      ).all()
+    ]);
+
+    const allLogs = logsRes?.results || [];
+    const deposits = allLogs
+      .filter(r => r.entry_type === 'deposit')
+      .map(r => ({
+        id: r.id,
+        bucket: r.bucket || 'Main',
+        amount: Number(r.amount || 0),
+        prevBalance: Number(r.prev_balance || 0),
+        newBalance: Number(r.new_balance || 0),
+        source: r.source || 'auto-sync',
+        trxId: r.trx_id || '',
+        note: r.note || '',
+        createdAt: r.created_at || ''
+      }));
+
+    const extSpends = allLogs
+      .filter(r => r.entry_type === 'expense')
+      .map(r => ({
+        id: `LOG-${r.id}`,
+        logId: r.id,
+        bucket: r.bucket || 'Main',
+        kind: r.source === 'manual' ? 'manual' : 'external',
+        trxId: r.trx_id || `EXT-${r.id}`,
+        title: r.note || `SuccessTopUp সরাসরি খরচ (${r.bucket || 'Main'})`,
+        operator: r.source === 'manual' ? 'Manual' : 'API Direct',
+        targetNumber: '—',
+        userName: 'Super Admin',
+        amount: Number(r.amount || 0),
+        status: 'Completed',
+        createdAt: r.created_at || ''
+      }));
+
+    const orderSpends = (txSpendRes?.results || []).map(t => {
+      const cat = String(t.category || '').toLowerCase();
+      const bucket = cat === 'drive' ? 'Drive' : ((cat === 'bill-pay' || cat === 'mfs') ? 'Bank' : 'Main');
+      return {
+        id: t.trx_id,
+        logId: null,
+        bucket,
+        kind: 'order',
+        trxId: t.trx_id || '',
+        title: t.title || `${t.operator || 'Recharge'} (${t.target_number || ''})`,
+        operator: t.operator || t.category || 'API',
+        targetNumber: t.target_number || '—',
+        userName: t.user_name || t.user_phone || 'User',
+        amount: Number(t.amount || 0),
+        status: t.status || 'Completed',
+        createdAt: t.created_at || ''
+      };
+    });
+
+    const transactions = [...orderSpends, ...extSpends]
+      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
+      .slice(0, 200);
+
+    const totalDeposit = Number(deposits.reduce((s, d) => s + Number(d.amount || 0), 0).toFixed(2));
+    const totalOrderSpend = Number(orderSpends.reduce((s, t) => s + Number(t.amount || 0), 0).toFixed(2));
+    const totalExternalSpend = Number(extSpends.reduce((s, t) => s + Number(t.amount || 0), 0).toFixed(2));
+
+    return json({
+      success: true,
+      current,
+      summary: {
+        totalDeposit,
+        totalOrderSpend,
+        totalExternalSpend,
+        totalSpend: Number((totalOrderSpend + totalExternalSpend).toFixed(2)),
+        depositCount: deposits.length,
+        txCount: transactions.length
+      },
+      deposits,
+      transactions
+    });
+  }
+
+  // POST /api/admin/balance-history/manual — Record a manual deposit/expense note for Admin API Balance
+  if (method === 'POST' && actionPath === 'balance-history/manual') {
+    await ensureApiBalanceLogsTable(env.DB);
+    const body = await request.json().catch(() => ({}));
+    const bucket = ['Main', 'Drive', 'Bank'].includes(body.bucket) ? body.bucket : 'Main';
+    const entryType = body.entryType === 'expense' ? 'expense' : 'deposit';
+    const amount = Number(body.amount || 0);
+    const trxId = String(body.trxId || '').trim().toUpperCase().slice(0, 48);
+    const note = String(body.note || '').trim().slice(0, 180);
+
+    if (!amount || amount <= 0) {
+      return json({ success: false, message: 'সঠিক টাকার পরিমাণ লিখুন।' }, 400);
+    }
+
+    const snapRow = await env.DB.prepare("SELECT value FROM settings WHERE key = 'last_stu_balance_snapshot'").first();
+    const parsedSnap = safeParseJson(snapRow?.value) || {};
+    const curBal = Number(parsedSnap[bucket] || 0);
+
+    await env.DB.prepare(
+      `INSERT INTO api_balance_logs (bucket, entry_type, amount, prev_balance, new_balance, source, trx_id, note)
+       VALUES (?, ?, ?, ?, ?, 'manual', ?, ?)`
+    ).bind(
+      bucket,
+      entryType,
+      amount,
+      curBal,
+      curBal,
+      trxId,
+      note || (entryType === 'deposit' ? `${bucket} Balance ডিপোজিট (Manual)` : `${bucket} Balance খরচ (Manual)`)
+    ).run();
+
+    return json({
+      success: true,
+      message: entryType === 'deposit' ? 'ডিপোজিট এন্ট্রি সফলভাবে সংরক্ষণ হয়েছে!' : 'খরচ এন্ট্রি সফলভাবে সংরক্ষণ হয়েছে!'
+    });
+  }
+
+  // POST /api/admin/balance-history/delete — Remove a manual log entry
+  if (method === 'POST' && actionPath === 'balance-history/delete') {
+    await ensureApiBalanceLogsTable(env.DB);
+    const body = await request.json().catch(() => ({}));
+    const id = Number(body.id || 0);
+    if (!id) return json({ success: false, message: 'অবৈধ আইডি।' }, 400);
+    await env.DB.prepare("DELETE FROM api_balance_logs WHERE id = ? AND source = 'manual'").bind(id).run();
+    return json({ success: true, message: 'ম্যানুয়াল এন্ট্রি মুছে ফেলা হয়েছে।' });
   }
 
   // POST /api/admin/auto-retry — Explicit trigger to retry all queued low-balance orders

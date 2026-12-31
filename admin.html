@@ -429,6 +429,10 @@
           <span class="flex items-center gap-2.5"><span>💳</span> Balance Requests</span>
           <span id="badge-pending-deposits" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#241342] text-[#C084FC]">0</span>
         </button>
+        <button onclick="switchAdminTab('balance-history')" id="tab-btn-balance-history" class="sidebar-item">
+          <span class="flex items-center gap-2.5"><span>📒</span> Admin Balance History</span>
+          <span class="sidebar-chevron text-[#7E6FA3]">›</span>
+        </button>
         <button onclick="switchAdminTab('recharges')" id="tab-btn-recharges-fin" class="sidebar-item">
           <span class="flex items-center gap-2.5"><span>⇄</span> Transactions</span>
           <span class="sidebar-chevron text-[#7E6FA3]">›</span>
@@ -619,6 +623,10 @@
               </div>
 
               <div class="p-1.5 mt-1 space-y-0.5">
+                <button type="button" onclick="closeAdminProfileMenu(); switchAdminTab('balance-history');" class="w-full px-3 py-2 rounded-xl hover:bg-[#22123F] text-xs font-semibold text-[#EDE9FE] flex items-center justify-between gap-2 transition text-left">
+                  <span class="flex items-center gap-2.5"><span>📒</span> Admin Balance History</span>
+                  <span class="text-[#8B7FA3]">›</span>
+                </button>
                 <button type="button" onclick="closeAdminProfileMenu(); switchAdminTab('settings');" class="w-full px-3 py-2 rounded-xl hover:bg-[#22123F] text-xs font-semibold text-[#EDE9FE] flex items-center justify-between gap-2 transition text-left">
                   <span class="flex items-center gap-2.5"><span>⚙️</span> Settings</span>
                   <span class="text-[#8B7FA3]">›</span>
@@ -956,6 +964,109 @@
       </section>
 
       <!-- ==================== TAB 4: DEPOSITS & ADD MONEY APPROVAL ==================== -->
+      <!-- ==================== TAB: ADMIN BALANCE HISTORY ==================== -->
+      <section id="tab-content-balance-history" class="admin-tab-content hidden space-y-3.5 sm:space-y-4">
+        <div class="px-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 class="font-display font-extrabold text-base text-white flex items-center gap-2">
+              <span>📒</span>
+              <span>Admin Balance History</span>
+            </h3>
+            <p class="text-[11px] text-[#9C8FB8] mt-0.5">SuccessTopUp API ব্যালেন্স ডিপোজিট এবং কোথায় কখন কত খরচ হয়েছে তার সম্পূর্ণ হিসাব</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="fetchAdminBalanceHistory(true)" class="px-3 py-2 rounded-xl bg-[#1D1136] hover:bg-[#2A184E] border border-[#A855F7]/30 text-[11.5px] font-bold text-[#DDD6FE] transition">↻ সিঙ্ক করুন</button>
+            <button type="button" onclick="openAdminBalEntryModal()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] hover:brightness-110 text-[11.5px] font-bold text-white transition">+ ম্যানুয়াল এন্ট্রি</button>
+          </div>
+        </div>
+
+        <!-- Live Balances & Totals -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+          <div class="px-card rounded-2xl p-3">
+            <span class="text-[10px] text-[#C4B5FD] block">Main Balance</span>
+            <strong id="abh-cur-main" class="text-lg font-display font-extrabold text-[#FDE047] tabular-nums">৳0</strong>
+          </div>
+          <div class="px-card rounded-2xl p-3">
+            <span class="text-[10px] text-[#C4B5FD] block">Drive Balance</span>
+            <strong id="abh-cur-drive" class="text-lg font-display font-extrabold text-[#7DD3FC] tabular-nums">৳0</strong>
+          </div>
+          <div class="px-card rounded-2xl p-3">
+            <span class="text-[10px] text-[#C4B5FD] block">Bank Balance</span>
+            <strong id="abh-cur-bank" class="text-lg font-display font-extrabold text-[#C084FC] tabular-nums">৳0</strong>
+          </div>
+          <div class="px-card rounded-2xl p-3 border-[#22C55E]/30">
+            <span class="text-[10px] text-[#86EFAC] block">মোট ডিপোজিট</span>
+            <strong id="abh-sum-dep" class="text-lg font-display font-extrabold text-[#22C55E] tabular-nums">৳0</strong>
+          </div>
+          <div class="px-card rounded-2xl p-3 border-[#FB7185]/30 col-span-2 sm:col-span-1">
+            <span class="text-[10px] text-[#FDA4AF] block">মোট খরচ</span>
+            <strong id="abh-sum-spend" class="text-lg font-display font-extrabold text-[#FB7185] tabular-nums">৳0</strong>
+          </div>
+        </div>
+
+        <!-- Sub-tabs: Deposit History & Transaction History -->
+        <div class="flex items-center gap-2">
+          <button type="button" id="abh-sub-deposit" onclick="switchAbhSubTab('deposit')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white border border-[#D8B4FE]/35 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition">
+            <span>💰</span><span>Deposit History</span>
+            <span id="abh-cnt-dep" class="px-1.5 py-0.5 rounded-full text-[10px] bg-black/25">0</span>
+          </button>
+          <button type="button" id="abh-sub-tx" onclick="switchAbhSubTab('tx')" class="px-4 py-2 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition">
+            <span>📤</span><span>Transaction History</span>
+            <span id="abh-cnt-tx" class="px-1.5 py-0.5 rounded-full text-[10px] bg-[#261442] text-[#C4B5FD]">0</span>
+          </button>
+        </div>
+
+        <!-- Sub-panel 1: Deposit History -->
+        <div id="abh-panel-deposit" class="px-card rounded-2xl overflow-hidden">
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-[#120822] text-[#C4B5FD] text-[10.5px] uppercase tracking-wider border-b border-[#A855F7]/20">
+                <tr>
+                  <th class="px-4 py-3">তারিখ ও সময়</th>
+                  <th class="px-4 py-3">ব্যালেন্স টাইপ</th>
+                  <th class="px-4 py-3">উৎস</th>
+                  <th class="px-4 py-3">TrxID / বিবরণ</th>
+                  <th class="px-4 py-3">আগে → পরে</th>
+                  <th class="px-4 py-3 text-right">পরিমাণ</th>
+                  <th class="px-4 py-3 text-right">অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="abh-dep-tbody" class="divide-y divide-[#A855F7]/12">
+                <tr><td colspan="7" class="px-4 py-8 text-center text-[#9C8FB8]">লোড হচ্ছে...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="abh-dep-mob" class="md:hidden p-3 space-y-2.5">
+            <p class="text-xs text-[#9C8FB8] text-center py-6">লোড হচ্ছে...</p>
+          </div>
+        </div>
+
+        <!-- Sub-panel 2: Transaction History (Where Admin Balance Was Spent) -->
+        <div id="abh-panel-tx" class="hidden px-card rounded-2xl overflow-hidden">
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-[#120822] text-[#C4B5FD] text-[10.5px] uppercase tracking-wider border-b border-[#A855F7]/20">
+                <tr>
+                  <th class="px-4 py-3">তারিখ ও সময়</th>
+                  <th class="px-4 py-3">TrxID</th>
+                  <th class="px-4 py-3">ইউজার</th>
+                  <th class="px-4 py-3">বিবরণ / নম্বর</th>
+                  <th class="px-4 py-3">ব্যালেন্স টাইপ</th>
+                  <th class="px-4 py-3">স্ট্যাটাস</th>
+                  <th class="px-4 py-3 text-right">খরচ</th>
+                </tr>
+              </thead>
+              <tbody id="abh-tx-tbody" class="divide-y divide-[#A855F7]/12">
+                <tr><td colspan="7" class="px-4 py-8 text-center text-[#9C8FB8]">লোড হচ্ছে...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="abh-tx-mob" class="md:hidden p-3 space-y-2.5">
+            <p class="text-xs text-[#9C8FB8] text-center py-6">লোড হচ্ছে...</p>
+          </div>
+        </div>
+      </section>
+
       <section id="tab-content-deposits" class="admin-tab-content hidden space-y-3.5">
 
         <div class="flex items-center justify-between gap-3">
@@ -1740,6 +1851,56 @@
   <!-- ==================== MODALS ==================== -->
 
   <!-- 1. ADJUST BALANCE MODAL -->
+  <!-- Manual Admin API Balance Log Modal -->
+  <div id="modal-admin-bal-entry" class="fixed inset-0 z-50 bg-black/82 hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeAdminBalEntryModal();">
+    <div class="px-card rounded-2xl w-full max-w-md p-5 space-y-3.5 border border-[#A855F7]/40">
+      <div class="flex items-center justify-between">
+        <div>
+          <h4 class="font-display font-extrabold text-sm text-white">ম্যানুয়াল ব্যালেন্স এন্ট্রি</h4>
+          <p class="text-[10.5px] text-[#9C8FB8]">পূর্বের SuccessTopUp ডিপোজিট বা খরচের হিসাব লিখে রাখুন</p>
+        </div>
+        <button type="button" onclick="closeAdminBalEntryModal()" class="w-8 h-8 rounded-lg bg-[#1D1136] text-[#C4B5FD] font-bold">✕</button>
+      </div>
+      <form onsubmit="submitAdminBalEntry(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[10.5px] text-[#C4B5FD] font-semibold block mb-1">এন্ট্রির ধরন</label>
+            <select id="abh-entry-type" class="w-full px-3 py-2 rounded-xl bg-[#0D0619] border border-[#A855F7]/30 text-xs text-white outline-none">
+              <option value="deposit">💰 ডিপোজিট (+ যোগ)</option>
+              <option value="expense">📤 খরচ (− কর্তন)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10.5px] text-[#C4B5FD] font-semibold block mb-1">ব্যালেন্স টাইপ</label>
+            <select id="abh-entry-bucket" class="w-full px-3 py-2 rounded-xl bg-[#0D0619] border border-[#A855F7]/30 text-xs text-white outline-none">
+              <option value="Main">Main Balance</option>
+              <option value="Drive">Drive Balance</option>
+              <option value="Bank">Bank Balance</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[10.5px] text-[#C4B5FD] font-semibold block mb-1">পরিমাণ (৳)</label>
+            <input type="number" step="0.01" min="0.01" id="abh-entry-amount" required placeholder="যেমন: 255.5" class="w-full px-3 py-2 rounded-xl bg-[#0D0619] border border-[#A855F7]/30 text-xs text-white outline-none" />
+          </div>
+          <div>
+            <label class="text-[10.5px] text-[#C4B5FD] font-semibold block mb-1">TrxID (ঐচ্ছিক)</label>
+            <input type="text" id="abh-entry-trxid" placeholder="যেমন: BK72XYZ12" class="w-full px-3 py-2 rounded-xl bg-[#0D0619] border border-[#A855F7]/30 text-xs font-mono text-white uppercase outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="text-[10.5px] text-[#C4B5FD] font-semibold block mb-1">বিবরণ / নোট</label>
+          <input type="text" id="abh-entry-note" placeholder="যেমন: SuccessTopUp bKash Add Money" class="w-full px-3 py-2 rounded-xl bg-[#0D0619] border border-[#A855F7]/30 text-xs text-white outline-none" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeAdminBalEntryModal()" class="px-4 py-2 rounded-xl bg-[#1D1136] text-[#DDD6FE] text-xs font-bold">বাতিল</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white text-xs font-bold">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="modal-adjust-balance" class="fixed inset-0 z-50 bg-black/82 hidden flex items-center justify-center p-4">
     <div class="px-card max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4">
       <div class="flex items-center justify-between pb-2.5 border-b border-[#A855F7]/20">
@@ -2608,6 +2769,7 @@
       users: 'User Management',
       recharges: 'Transactions',
       deposits: 'Balance Requests',
+      'balance-history': 'Admin Balance History',
       notice: 'Notice Board',
       slider: 'Auto Slider',
       membership: 'Membership (VIP)',
@@ -2994,6 +3156,7 @@
         fetchAdminTransactions();
       }
       if (tabName === 'deposits') fetchAdminDeposits();
+      if (tabName === 'balance-history') fetchAdminBalanceHistory(false);
       if (tabName === 'membership') fetchAdminMembershipTab();
       if (tabName === 'tutorials') fetchAdminTutorials();
       if (tabName === 'referui') fetchAdminReferConfig();
@@ -3405,6 +3568,188 @@
             </div>
           </div>`;
         }).join('');
+      }
+    }
+
+    // ==================== ADMIN BALANCE HISTORY ====================
+    let _abhData = { deposits: [], transactions: [] };
+    let _abhSubTab = 'deposit';
+
+    function fmtAbhTime(raw) {
+      if (!raw) return '—';
+      const d = new Date(String(raw).includes('T') ? raw : `${String(raw).replace(' ', 'T')}Z`);
+      if (isNaN(d.getTime())) return String(raw);
+      return d.toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true });
+    }
+
+    function switchAbhSubTab(tab) {
+      _abhSubTab = tab === 'tx' ? 'tx' : 'deposit';
+      const pDep = document.getElementById('abh-panel-deposit');
+      const pTx = document.getElementById('abh-panel-tx');
+      const bDep = document.getElementById('abh-sub-deposit');
+      const bTx = document.getElementById('abh-sub-tx');
+      if (pDep) pDep.classList.toggle('hidden', _abhSubTab !== 'deposit');
+      if (pTx) pTx.classList.toggle('hidden', _abhSubTab !== 'tx');
+      const activeCls = 'px-4 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white border border-[#D8B4FE]/35 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition';
+      const idleCls = 'px-4 py-2 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition';
+      if (bDep) bDep.className = _abhSubTab === 'deposit' ? activeCls : idleCls;
+      if (bTx) bTx.className = _abhSubTab === 'tx' ? activeCls : idleCls;
+    }
+
+    async function fetchAdminBalanceHistory(doSync = false) {
+      const res = await admApi(`/api/admin/balance-history${doSync ? '?sync=1' : ''}`);
+      if (!res || !res.success) {
+        admToast(res?.message || 'হিস্ট্রি লোড করা যায়নি');
+        return;
+      }
+      _abhData = { deposits: res.deposits || [], transactions: res.transactions || [] };
+      const fmt = (n) => `৳${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+      setTxt('abh-cur-main', fmt(res.current?.main));
+      setTxt('abh-cur-drive', fmt(res.current?.drive));
+      setTxt('abh-cur-bank', fmt(res.current?.bank));
+      setTxt('abh-sum-dep', fmt(res.summary?.totalDeposit));
+      setTxt('abh-sum-spend', fmt(res.summary?.totalSpend));
+      setTxt('abh-cnt-dep', String(res.summary?.depositCount ?? _abhData.deposits.length));
+      setTxt('abh-cnt-tx', String(res.summary?.txCount ?? _abhData.transactions.length));
+      if (doSync) admToast('SuccessTopUp ব্যালেন্স ও হিস্ট্রি সিঙ্ক হয়েছে!');
+      renderAbhDeposits();
+      renderAbhTransactions();
+    }
+
+    function renderAbhDeposits() {
+      const tbody = document.getElementById('abh-dep-tbody');
+      const mob = document.getElementById('abh-dep-mob');
+      const list = _abhData.deposits || [];
+      if (!list.length) {
+        const emptyMsg = 'এখনো কোনো ডিপোজিট রেকর্ড নেই। পরবর্তীতে SuccessTopUp-এ ব্যালেন্স বাড়লে স্বয়ংক্রিয়ভাবে এখানে জমা হবে, অথবা উপরের "+ ম্যানুয়াল এন্ট্রি" থেকে যোগ করুন।';
+        if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-[#9C8FB8]">${emptyMsg}</td></tr>`;
+        if (mob) mob.innerHTML = `<p class="text-[11.5px] text-[#9C8FB8] text-center py-6 leading-relaxed">${emptyMsg}</p>`;
+        return;
+      }
+      const bucketBadge = (b) => {
+        const cls = b === 'Drive' ? 'bg-[#0D253A] text-[#7DD3FC] border-[#38BDF8]/35'
+          : b === 'Bank' ? 'bg-[#261442] text-[#C084FC] border-[#A855F7]/35'
+          : 'bg-[#2B2006] text-[#FDE047] border-[#FACC15]/35';
+        return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${cls}">${escHtml(b)}</span>`;
+      };
+      if (tbody) {
+        tbody.innerHTML = list.map(d => `
+          <tr class="hover:bg-[#190D2E]/60">
+            <td class="px-4 py-3 text-[#C4B5FD] whitespace-nowrap">${fmtAbhTime(d.createdAt)}</td>
+            <td class="px-4 py-3">${bucketBadge(d.bucket)}</td>
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${d.source === 'manual' ? 'bg-[#2A184E] text-[#DDD6FE]' : 'bg-[#0F2A1F] text-[#22C55E]'}">${d.source === 'manual' ? 'Manual' : 'Auto Sync'}</span>
+            </td>
+            <td class="px-4 py-3">
+              ${d.trxId ? `<div class="font-mono text-[11px] font-bold text-[#FDE047]">${escHtml(d.trxId)}</div>` : ''}
+              <div class="text-[11px] text-[#DDD6FE]">${escHtml(d.note || 'Balance Deposit')}</div>
+            </td>
+            <td class="px-4 py-3 text-[11px] text-[#9C8FB8] tabular-nums whitespace-nowrap">${d.source === 'manual' ? '—' : `৳${d.prevBalance} → ৳${d.newBalance}`}</td>
+            <td class="px-4 py-3 text-right font-extrabold text-[#22C55E] tabular-nums">+৳${Number(d.amount).toLocaleString('en-IN')}</td>
+            <td class="px-4 py-3 text-right">${d.source === 'manual' ? `<button onclick="deleteAdminBalEntry(${Number(d.id)})" class="px-2 py-1 rounded-lg bg-[#2E0F20] text-[#FB7185] text-[10px] font-bold">মুছুন</button>` : '—'}</td>
+          </tr>
+        `).join('');
+      }
+      if (mob) {
+        mob.innerHTML = list.map(d => `
+          <div class="rounded-2xl bg-[#0D0619] border border-[#A855F7]/22 p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">${bucketBadge(d.bucket)} <span class="text-[10px] font-bold text-[#9C8FB8]">${d.source === 'manual' ? 'Manual' : 'Auto Sync'}</span></div>
+              <strong class="text-sm font-extrabold text-[#22C55E] tabular-nums">+৳${Number(d.amount).toLocaleString('en-IN')}</strong>
+            </div>
+            <div class="text-[11.5px] text-[#EDE9FE]">${escHtml(d.note || 'Balance Deposit')}</div>
+            <div class="flex items-center justify-between text-[10px] text-[#9C8FB8]">
+              <span>${fmtAbhTime(d.createdAt)}${d.trxId ? ` • <span class="font-mono text-[#FDE047]">${escHtml(d.trxId)}</span>` : ''}</span>
+              ${d.source === 'manual' ? `<button onclick="deleteAdminBalEntry(${Number(d.id)})" class="text-[#FB7185] font-bold">মুছুন</button>` : `<span>৳${d.prevBalance} → ৳${d.newBalance}</span>`}
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderAbhTransactions() {
+      const tbody = document.getElementById('abh-tx-tbody');
+      const mob = document.getElementById('abh-tx-mob');
+      const list = _abhData.transactions || [];
+      if (!list.length) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-[#9C8FB8]">এখনো কোনো খরচের রেকর্ড নেই।</td></tr>';
+        if (mob) mob.innerHTML = '<p class="text-xs text-[#9C8FB8] text-center py-6">এখনো কোনো খরচের রেকর্ড নেই।</p>';
+        return;
+      }
+      if (tbody) {
+        tbody.innerHTML = list.map(t => `
+          <tr class="hover:bg-[#190D2E]/60">
+            <td class="px-4 py-3 text-[#C4B5FD] whitespace-nowrap">${fmtAbhTime(t.createdAt)}</td>
+            <td class="px-4 py-3 font-mono text-[10.5px] text-[#DDD6FE] whitespace-nowrap">${escHtml(t.trxId)}</td>
+            <td class="px-4 py-3 text-[#EDE9FE] max-w-[140px] truncate">${escHtml(t.userName)}</td>
+            <td class="px-4 py-3">
+              <div class="text-[11.5px] font-semibold text-white">${escHtml(t.title)}</div>
+              <div class="text-[10px] text-[#9C8FB8] font-mono">${escHtml(t.operator)} • ${escHtml(t.targetNumber)}</div>
+            </td>
+            <td class="px-4 py-3 text-[11px] font-bold text-[#C4B5FD]">${escHtml(t.bucket)}</td>
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.status === 'Pending' ? 'bg-[#2B2006] text-[#FDE047]' : 'bg-[#0F2A1F] text-[#22C55E]'}">${escHtml(t.status)}</span>
+            </td>
+            <td class="px-4 py-3 text-right font-extrabold text-[#FB7185] tabular-nums">−৳${Number(t.amount).toLocaleString('en-IN')}</td>
+          </tr>
+        `).join('');
+      }
+      if (mob) {
+        mob.innerHTML = list.map(t => `
+          <div class="rounded-2xl bg-[#0D0619] border border-[#A855F7]/22 p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[12px] font-bold text-white truncate">${escHtml(t.title)}</div>
+                <div class="text-[10px] text-[#9C8FB8] truncate">${escHtml(t.userName)} • ${escHtml(t.bucket)}</div>
+              </div>
+              <strong class="text-sm font-extrabold text-[#FB7185] tabular-nums shrink-0">−৳${Number(t.amount).toLocaleString('en-IN')}</strong>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-[#9C8FB8]">
+              <span class="font-mono truncate">${escHtml(t.trxId)} • ${fmtAbhTime(t.createdAt)}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold shrink-0 ${t.status === 'Pending' ? 'bg-[#2B2006] text-[#FDE047]' : 'bg-[#0F2A1F] text-[#22C55E]'}">${escHtml(t.status)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openAdminBalEntryModal() {
+      document.getElementById('abh-entry-amount').value = '';
+      document.getElementById('abh-entry-trxid').value = '';
+      document.getElementById('abh-entry-note').value = '';
+      document.getElementById('modal-admin-bal-entry')?.classList.remove('hidden');
+    }
+
+    function closeAdminBalEntryModal() {
+      document.getElementById('modal-admin-bal-entry')?.classList.add('hidden');
+    }
+
+    async function submitAdminBalEntry(e) {
+      e.preventDefault();
+      const payload = {
+        entryType: document.getElementById('abh-entry-type').value,
+        bucket: document.getElementById('abh-entry-bucket').value,
+        amount: document.getElementById('abh-entry-amount').value,
+        trxId: document.getElementById('abh-entry-trxid').value,
+        note: document.getElementById('abh-entry-note').value
+      };
+      const res = await admApi('/api/admin/balance-history/manual', 'POST', payload);
+      if (res && res.success) {
+        admToast(res.message);
+        closeAdminBalEntryModal();
+        fetchAdminBalanceHistory(false);
+      } else {
+        admToast(res?.message || 'এন্ট্রি সংরক্ষণ ব্যর্থ হয়েছে');
+      }
+    }
+
+    async function deleteAdminBalEntry(id) {
+      if (!confirm('এই ম্যানুয়াল এন্ট্রিটি মুছে ফেলতে চান?')) return;
+      const res = await admApi('/api/admin/balance-history/delete', 'POST', { id });
+      if (res && res.success) {
+        admToast(res.message);
+        fetchAdminBalanceHistory(false);
       }
     }
 
