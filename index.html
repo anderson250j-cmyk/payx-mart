@@ -8338,6 +8338,7 @@
       operators: [],
       bundles: [],
       offerDiscounts: {},
+      shopProductDiscounts: {},
       products: [],
       shopCategories: ['All'],
       ledger: [],
@@ -8443,6 +8444,9 @@
           if (typeof renderDrivePacks === 'function') renderDrivePacks();
           if (typeof renderRegularPacks === 'function') renderRegularPacks();
           if (typeof renderBundles === 'function') renderBundles();
+        }
+        if (data.shopProductDiscounts && typeof data.shopProductDiscounts === 'object') {
+          appState.shopProductDiscounts = data.shopProductDiscounts;
         }
         if (Array.isArray(data.products)) appState.products = data.products;
         if (Array.isArray(data.tutorials)) appState.tutorials = data.tutorials;
@@ -13528,6 +13532,22 @@
       renderShopProducts();
     }
 
+    function getShopProductPricing(prod) {
+      const rawPrice = Number(prod?.price || 0);
+      const mapPct = Number(appState.shopProductDiscounts?.[String(prod?.id || '')] || 0);
+      const prodPct = Number.isFinite(mapPct) && mapPct > 0
+        ? Math.max(0, Math.min(90, mapPct))
+        : Math.max(0, Math.min(90, Number(prod?.discountPercent || 0)));
+      const afterProd = prodPct > 0
+        ? Math.max(1, Math.round((rawPrice - (rawPrice * prodPct / 100)) * 100) / 100)
+        : rawPrice;
+      const vipPct = appState.isVipMember ? Math.max(0, Math.min(50, Number(appState.settings?.vipDiscountPercent ?? 5))) : 0;
+      const finalPrice = vipPct > 0
+        ? Math.max(1, Math.round((afterProd - (afterProd * vipPct / 100)) * 100) / 100)
+        : afterProd;
+      return { rawPrice, prodPct, afterProd, vipPct, finalPrice, hasAnyDiscount: prodPct > 0 || vipPct > 0 };
+    }
+
     function renderShopProducts() {
       const grid = document.getElementById('shop-products-grid');
       if (!grid) return;
@@ -13544,10 +13564,8 @@
         return;
       }
 
-      const discPct = appState.isVipMember ? Math.max(0, Math.min(50, Number(appState.settings?.vipDiscountPercent ?? 5))) : 0;
       grid.innerHTML = filtered.map(p => {
-        const rawPrice = Number(p.price || 0);
-        const finalPrice = discPct > 0 ? Math.max(1, Math.round(rawPrice * (1 - discPct / 100))) : rawPrice;
+        const sp = getShopProductPricing(p);
         const hasImg = typeof p.imageUrl === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.imageUrl);
         const safeId = String(p.id || '').replace(/'/g, "\\'");
         const mediaHtml = hasImg
@@ -13557,7 +13575,10 @@
         return `
         <div class="px-shop-card" onclick="openProductDetailModal('${safeId}')">
           <div>
-            <div class="px-shop-media" style="${hasImg ? 'padding:5px;overflow:hidden;' : ''}">${mediaHtml}</div>
+            <div class="px-shop-media relative" style="${hasImg ? 'padding:5px;overflow:hidden;' : ''}">
+              ${sp.prodPct > 0 ? `<span style="position:absolute;top:6px;left:6px;z-index:2;padding:2px 6px;border-radius:999px;font-size:9.5px;font-weight:900;background:#16C784;color:#052214;box-shadow:0 2px 8px rgba(0,0,0,0.4);">-${sp.prodPct}%</span>` : ''}
+              ${mediaHtml}
+            </div>
             <div class="px-shop-meta">
               <span class="px-shop-cat">${catLabel}</span>
               <span class="px-shop-stock">স্টক: ${p.stock}</span>
@@ -13567,8 +13588,8 @@
 
           <div class="px-shop-foot">
             <div class="flex flex-col leading-tight">
-              ${discPct > 0 ? `<span style="font-size:10px;color:#BFA9A9;text-decoration:line-through;">৳${rawPrice.toLocaleString()}</span>` : ''}
-              <strong class="px-shop-price">৳${finalPrice.toLocaleString()}${discPct > 0 ? ` <span style="font-size:9px;color:#22C55E;font-weight:800;">VIP</span>` : ''}</strong>
+              ${sp.hasAnyDiscount ? `<span style="font-size:10px;color:#BFA9A9;text-decoration:line-through;">৳${sp.rawPrice.toLocaleString()}</span>` : ''}
+              <strong class="px-shop-price">৳${sp.finalPrice.toLocaleString()}${sp.vipPct > 0 ? ` <span style="font-size:9px;color:#22C55E;font-weight:800;">VIP</span>` : ''}</strong>
             </div>
             <button type="button" onclick="event.stopPropagation(); addToCart('${safeId}')" class="px-shop-add-btn">
               + কার্ট
@@ -13586,9 +13607,7 @@
       __activePdId = prod.id;
       __activePdQty = 1;
 
-      const discPct = appState.isVipMember ? Math.max(0, Math.min(50, Number(appState.settings?.vipDiscountPercent ?? 5))) : 0;
-      const rawPrice = Number(prod.price || 0);
-      const finalPrice = discPct > 0 ? Math.max(1, Math.round(rawPrice * (1 - discPct / 100))) : rawPrice;
+      const sp = getShopProductPricing(prod);
       const hasImg = typeof prod.imageUrl === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(prod.imageUrl);
 
       const mediaEl = document.getElementById('pd-media');
@@ -13601,13 +13620,19 @@
       setTxt('pd-cat', prod.category === 'Digital Product' ? 'Digital Product' : 'Physical Product');
       setTxt('pd-stock', `স্টক: ${Number(prod.stock || 0)}`);
       setTxt('pd-title', prod.name || '');
-      setTxt('pd-price', `৳${finalPrice.toLocaleString()}`);
+      setTxt('pd-price', `৳${sp.finalPrice.toLocaleString()}`);
       setTxt('pd-qty', '1');
       const rawEl = document.getElementById('pd-raw-price');
       const vipEl = document.getElementById('pd-vip-tag');
-      if (discPct > 0) {
-        if (rawEl) { rawEl.textContent = `৳${rawPrice.toLocaleString()}`; rawEl.classList.remove('hidden'); }
-        if (vipEl) { vipEl.textContent = `👑 VIP -${discPct}%`; vipEl.classList.remove('hidden'); }
+      if (sp.hasAnyDiscount) {
+        if (rawEl) { rawEl.textContent = `৳${sp.rawPrice.toLocaleString()}`; rawEl.classList.remove('hidden'); }
+        if (vipEl) {
+          const tags = [];
+          if (sp.prodPct > 0) tags.push(`🔥 -${sp.prodPct}% ছাড়`);
+          if (sp.vipPct > 0) tags.push(`👑 VIP -${sp.vipPct}%`);
+          vipEl.textContent = tags.join(' • ');
+          vipEl.classList.remove('hidden');
+        }
       } else {
         if (rawEl) rawEl.classList.add('hidden');
         if (vipEl) vipEl.classList.add('hidden');
@@ -13670,15 +13695,17 @@
       const summary = document.getElementById('checkout-cart-summary');
       let total = 0;
       summary.innerHTML = appState.cart.map(item => {
-        const sub = item.price * item.qty;
+        const sp = getShopProductPricing(item);
+        const sub = Math.round(sp.finalPrice * item.qty * 100) / 100;
         total += sub;
         return `
-          <div class="flex items-center justify-between">
-            <span>${item.emoji} ${item.name} × ${item.qty}</span>
+          <div class="flex items-center justify-between gap-2">
+            <span>${item.emoji} ${item.name} × ${item.qty}${sp.prodPct > 0 ? ` <span class="text-[10px] text-[#22C55E] font-bold">(-${sp.prodPct}%)</span>` : ''}</span>
             <strong class="text-[#D4980E]">৳${sub.toLocaleString()}</strong>
           </div>
         `;
       }).join('');
+      total = Math.round(total * 100) / 100;
       document.getElementById('checkout-total-btn').textContent = `৳${total.toLocaleString()}`;
       document.getElementById('checkout-modal').classList.remove('hidden');
     }
@@ -13698,7 +13725,7 @@
         return;
       }
 
-      const total = appState.cart.reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || 1), 0);
+      const total = Math.round(appState.cart.reduce((s, i) => s + getShopProductPricing(i).finalPrice * Number(i.qty || 1), 0) * 100) / 100;
       if (payMethod === 'Wallet' && appState.walletBalance < total) {
         showToast('ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই! COD বা অ্যাড মানি ব্যবহার করুন।', 'error');
         openAddMoneyModal(total);

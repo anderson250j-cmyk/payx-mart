@@ -6,6 +6,8 @@ import {
   verifyToken,
   sanitizeUser,
   getSettingsMap,
+  getShopProductDiscounts,
+  calcShopProductPrice,
   isUserVipActive,
   calcVipDiscount,
   ensureUserExtendedColumns,
@@ -58,8 +60,11 @@ export async function onRequest(context) {
       return json({ success: false, message: 'ডেলিভারির জন্য নাম, ঠিকানা এবং মোবাইল নম্বর পূরণ করুন।' }, 400);
     }
 
-    // Re-verify every product price & stock directly from D1 (never trust client price)
+    // Re-verify every product price, manual shop discount & stock directly from D1 (never trust client price)
+    const shopDiscounts = await getShopProductDiscounts(env.DB);
+    let rawSubtotal = 0;
     let total = 0;
+    let shopDiscountTotal = 0;
     const verifiedItems = [];
     for (const item of cart) {
       const pid = String(item.id || '').trim();
@@ -74,14 +79,29 @@ export async function onRequest(context) {
       if (Number(pRow.stock || 0) < qty) {
         return json({ success: false, message: `"${pRow.name}" এর পর্যাপ্ত স্টক নেই (মজুত: ${pRow.stock})।` }, 409);
       }
-      total += Number(pRow.price) * qty;
-      verifiedItems.push({ id: pRow.id, name: pRow.name, price: Number(pRow.price), qty });
+      const sp = calcShopProductPrice(pRow.price, pRow.id, shopDiscounts);
+      rawSubtotal += sp.originalPrice * qty;
+      total += sp.finalPrice * qty;
+      shopDiscountTotal += sp.discountAmount * qty;
+      verifiedItems.push({
+        id: pRow.id,
+        name: pRow.name,
+        originalPrice: sp.originalPrice,
+        discountPercent: sp.discountPercent,
+        price: sp.finalPrice,
+        qty
+      });
     }
+    rawSubtotal = Math.round(rawSubtotal * 100) / 100;
+    total = Math.round(total * 100) / 100;
+    shopDiscountTotal = Math.round(shopDiscountTotal * 100) / 100;
 
-    // Server-verified VIP discount % on total shop cart
+    // Server-verified VIP discount % on discounted shop cart subtotal
     const vipDisc = calcVipDiscount(total, isUserVipActive(userRow), sMap.vipDiscountPercent ?? 5);
     const payableTotal = vipDisc.payableAmount;
-    const discNote = vipDisc.discountAmount > 0 ? ` [VIP -${vipDisc.discountPercent}%: -৳${vipDisc.discountAmount}]` : '';
+    const shopDiscNote = shopDiscountTotal > 0 ? ` [Offer: -৳${shopDiscountTotal}]` : '';
+    const vipDiscNote = vipDisc.discountAmount > 0 ? ` [VIP -${vipDisc.discountPercent}%: -৳${vipDisc.discountAmount}]` : '';
+    const discNote = `${shopDiscNote}${vipDiscNote}`;
 
     if (payMethod === 'Wallet') {
       const deduct = await env.DB.prepare(
@@ -131,7 +151,8 @@ export async function onRequest(context) {
         city,
         items: verifiedItems,
         payMethod,
-        originalTotal: total,
+        originalTotal: rawSubtotal,
+        shopDiscountAmount: shopDiscountTotal,
         discountAmount: vipDisc.discountAmount,
         statusHistory: [{ status: 'Order Pending', at: nowIso, note: 'অর্ডার গ্রহণ করা হয়েছে' }]
       })
@@ -159,15 +180,18 @@ export async function onRequest(context) {
 
     const [updatedUser, productsRes] = await Promise.all([
       env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(userRow.id).first(),
-      env.DB.prepare('SELECT id, name, category, emoji, price, stock FROM products ORDER BY created_at DESC').all()
+      env.DB.prepare('SELECT id, name, category, emoji, image_url, description, price, stock FROM products ORDER BY created_at DESC').all()
     ]);
 
     const products = (productsRes.results || []).map(p => ({
       id: p.id,
       name: p.name,
-      category: p.category || 'Gadgets',
+      category: p.category || 'Physical Product',
       emoji: p.emoji || '📦',
+      imageUrl: p.image_url || '',
+      description: p.description || '',
       price: Number(p.price || 0),
+      discountPercent: Math.max(0, Math.min(90, Number(shopDiscounts?.[p.id] || 0))),
       stock: Number(p.stock || 0)
     }));
 

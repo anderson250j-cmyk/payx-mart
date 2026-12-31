@@ -23,6 +23,7 @@ import {
   buildShopNotificationContent,
   getHeroSlides,
   getOfferDiscounts,
+  getShopProductDiscounts,
   isUserVipActive,
   ensureDeviceLocksTable,
   ensureAdminNotificationsTable,
@@ -1590,9 +1591,12 @@ export async function onRequest(context) {
   if (method === 'GET' && actionPath === 'products') {
     await ensureCatalogSeeded(env.DB);
     await ensureProductImageColumn(env.DB);
-    const { results } = await env.DB.prepare(
-      'SELECT id, name, category, emoji, image_url, description, price, stock, created_at FROM products ORDER BY created_at DESC'
-    ).all();
+    const [{ results }, shopDiscounts] = await Promise.all([
+      env.DB.prepare(
+        'SELECT id, name, category, emoji, image_url, description, price, stock, created_at FROM products ORDER BY created_at DESC'
+      ).all(),
+      getShopProductDiscounts(env.DB)
+    ]);
     const products = (results || []).map(p => ({
       id: p.id,
       name: p.name,
@@ -1601,9 +1605,43 @@ export async function onRequest(context) {
       imageUrl: p.image_url || '',
       description: p.description || '',
       price: Number(p.price || 0),
+      discountPercent: Math.max(0, Math.min(90, Number(shopDiscounts?.[p.id] || 0))),
       stock: Number(p.stock || 0)
     }));
-    return json({ success: true, products, categories: ['Physical Product', 'Digital Product'] });
+    return json({ success: true, products, shopProductDiscounts: shopDiscounts, categories: ['Physical Product', 'Digital Product'] });
+  }
+
+  // POST /api/admin/product/discounts — Set/clear % discount on single, multiple, or all shop products
+  if (method === 'POST' && actionPath === 'product/discounts') {
+    const body = await request.json().catch(() => ({}));
+    const rawIds = Array.isArray(body.ids) ? body.ids : (body.id ? [body.id] : []);
+    const ids = [...new Set(rawIds.map(x => String(x || '').trim()).filter(Boolean))];
+    if (!ids.length) {
+      return json({ success: false, message: 'অন্তত ১টি প্রোডাক্ট নির্বাচন করুন।' }, 400);
+    }
+    const rawPct = Number(body.discountPercent ?? 0);
+    if (!Number.isFinite(rawPct) || rawPct < 0 || rawPct > 90) {
+      return json({ success: false, message: 'ডিসকাউন্ট ০% থেকে ৯০% এর মধ্যে হতে হবে।' }, 400);
+    }
+    const pct = Math.round(rawPct * 100) / 100;
+    const current = { ...(await getShopProductDiscounts(env.DB)) };
+    for (const id of ids) {
+      if (pct <= 0) delete current[id];
+      else current[id] = pct;
+    }
+    await env.DB.prepare(
+      "INSERT INTO settings (key, value, updated_at) VALUES ('shop_product_discounts', ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')"
+    ).bind(JSON.stringify(current)).run();
+
+    return json({
+      success: true,
+      shopProductDiscounts: current,
+      updatedCount: ids.length,
+      discountPercent: pct,
+      message: pct > 0
+        ? `${ids.length}টি প্রোডাক্টে ${pct}% ডিসকাউন্ট সফলভাবে সেট হয়েছে!`
+        : `${ids.length}টি প্রোডাক্টের ডিসকাউন্ট সরানো হয়েছে!`
+    });
   }
 
   // POST /api/admin/product/save

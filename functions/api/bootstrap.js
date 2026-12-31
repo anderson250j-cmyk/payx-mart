@@ -6,6 +6,7 @@ import {
   buildSettingsObject,
   getHeroSlides,
   getOfferDiscounts,
+  getShopProductDiscounts,
   throttledAutoRetry,
   ensureTutorialsTable,
   getReferConfig
@@ -28,13 +29,14 @@ export async function onRequest(context) {
   await ensureCatalogSeeded(env.DB);
   await ensureProductImageColumn(env.DB);
   await ensureTutorialsTable(env.DB);
-  const [settings, bundlesRes, productsRes, tutorialsRes, heroSlides, offerDiscounts, referConfig] = await Promise.all([
+  const [settings, bundlesRes, productsRes, tutorialsRes, heroSlides, offerDiscounts, shopProductDiscounts, referConfig] = await Promise.all([
     buildSettingsObject(env.DB),
     env.DB.prepare('SELECT id, op, title, price, validity, cashback FROM bundles ORDER BY created_at DESC').all(),
     env.DB.prepare('SELECT id, name, category, emoji, image_url, description, price, stock FROM products ORDER BY created_at DESC').all(),
     env.DB.prepare('SELECT id, category, title, description, video_url, sort_order FROM tutorials WHERE active = 1 ORDER BY sort_order ASC, created_at DESC').all(),
     getHeroSlides(env.DB),
     getOfferDiscounts(env.DB),
+    getShopProductDiscounts(env.DB),
     getReferConfig(env.DB)
   ]);
 
@@ -55,6 +57,7 @@ export async function onRequest(context) {
     imageUrl: p.image_url || '',
     description: p.description || '',
     price: Number(p.price || 0),
+    discountPercent: Math.max(0, Math.min(90, Number(shopProductDiscounts?.[p.id] || 0))),
     stock: Number(p.stock || 0)
   }));
 
@@ -85,6 +88,7 @@ export async function onRequest(context) {
     referConfig,
     shopCategories,
     heroSlides: heroSlides.filter(s => s && s.active !== false),
-    offerDiscounts
+    offerDiscounts,
+    shopProductDiscounts
   });
 }

@@ -1812,7 +1812,31 @@
             <h3 class="text-base sm:text-lg font-display font-extrabold text-white flex items-center gap-2">
               <span class="text-[#C084FC]">🛍️</span> ডিজিটাল শপ ও প্রোডাক্ট ম্যানেজমেন্ট
             </h3>
-            <p class="text-xs text-[#9C8FB8]">ই-কমার্স শপের প্রোডাক্ট, ক্যাটাগরি, মূল্য ও স্টক এডিট করুন</p>
+            <p class="text-xs text-[#9C8FB8]">ই-কমার্স শপের প্রোডাক্ট, ক্যাটাগরি, মূল্য, স্টক ও % ডিসকাউন্ট এডিট করুন</p>
+          </div>
+
+          <!-- Bulk Manual % Discount Toolbar (Single / Multiple / All Products) -->
+          <div class="px-card rounded-2xl p-3.5 border-[#A855F7]/35 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-[#EDE9FE] cursor-pointer select-none">
+                <input type="checkbox" id="shop-disc-select-all" onchange="toggleSelectAllShopProds(this.checked)" class="w-4 h-4 accent-[#A855F7] rounded cursor-pointer" />
+                <span>সব প্রোডাক্ট সিলেক্ট করুন</span>
+              </label>
+              <span id="shop-disc-sel-badge" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[#241342] border border-[#A855F7]/35 text-[#D8B4FE]">0টি সিলেক্টেড</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative flex items-center flex-1 min-w-[130px] max-w-[190px]">
+                <input type="number" id="shop-bulk-disc-input" min="0" max="90" step="0.5" placeholder="ডিসকাউন্ট % (0-90)" class="px-input w-full rounded-xl px-3 py-2 text-xs font-bold text-white pr-8 placeholder-[#7E6FA3]" />
+                <span class="absolute right-3 text-xs font-extrabold text-[#C084FC] pointer-events-none">%</span>
+              </div>
+              <button type="button" onclick="applyBulkShopDiscount()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] hover:brightness-110 text-white text-xs font-bold transition shrink-0">
+                ✓ সিলেক্টেড-এ বসান
+              </button>
+              <button type="button" onclick="clearBulkShopDiscount()" class="px-3 py-2 rounded-xl bg-[#2E0F20] hover:bg-[#42152E] border border-[#FB7185]/35 text-[#FB7185] text-xs font-bold transition shrink-0">
+                ✕ ছাড় সরান
+              </button>
+            </div>
+            <p class="text-[10.5px] text-[#9C8FB8]">একটি প্রোডাক্টে ছাড় দিতে কার্ডের <strong class="text-[#C4B5FD]">%</strong> ঘরে মান লিখে <strong class="text-[#C4B5FD]">✓</strong> চাপুন, অথবা একাধিক / সব প্রোডাক্ট টিক দিয়ে উপরে একবারে সেট করুন।</p>
           </div>
 
           <div id="admin-products-container" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
@@ -4798,36 +4822,134 @@
       return `<span class="${sizeCls} bg-[#1D1136] border border-[#A855F7]/30 flex items-center justify-center text-2xl shrink-0">${escHtml(p.emoji || '📦')}</span>`;
     }
 
+    let selectedShopProdIds = new Set();
+
+    function syncShopDiscSelectUI() {
+      const validIds = new Set(adminProducts.map(p => String(p.id)));
+      selectedShopProdIds = new Set([...selectedShopProdIds].filter(id => validIds.has(id)));
+      const badge = document.getElementById('shop-disc-sel-badge');
+      const allChk = document.getElementById('shop-disc-select-all');
+      if (badge) badge.textContent = `${selectedShopProdIds.size}টি সিলেক্টেড`;
+      if (allChk) allChk.checked = adminProducts.length > 0 && selectedShopProdIds.size === adminProducts.length;
+    }
+
+    function toggleShopProdSelect(id, checked) {
+      const key = String(id || '');
+      if (checked) selectedShopProdIds.add(key);
+      else selectedShopProdIds.delete(key);
+      syncShopDiscSelectUI();
+    }
+
+    function toggleSelectAllShopProds(checked) {
+      selectedShopProdIds = checked ? new Set(adminProducts.map(p => String(p.id))) : new Set();
+      document.querySelectorAll('.shop-prod-chk').forEach(el => { el.checked = checked; });
+      syncShopDiscSelectUI();
+    }
+
+    async function saveShopProductDiscounts(ids, pct) {
+      const res = await admApi('/api/admin/product/discounts', 'POST', { ids, discountPercent: pct });
+      if (!res || !res.success) {
+        admToast(res?.message || 'ডিসকাউন্ট সংরক্ষণ ব্যর্থ হয়েছে!');
+        return;
+      }
+      const map = res.shopProductDiscounts || {};
+      adminProducts = adminProducts.map(p => ({
+        ...p,
+        discountPercent: Math.max(0, Math.min(90, Number(map[p.id] || 0)))
+      }));
+      admToast(res.message);
+      renderAdminProducts();
+    }
+
+    function applyBulkShopDiscount() {
+      const ids = [...selectedShopProdIds];
+      if (!ids.length) {
+        admToast('প্রথমে অন্তত ১টি প্রোডাক্ট টিক দিন!');
+        return;
+      }
+      const raw = Number(document.getElementById('shop-bulk-disc-input')?.value || 0);
+      if (!Number.isFinite(raw) || raw < 0 || raw > 90) {
+        admToast('ডিসকাউন্ট ০% থেকে ৯০% এর মধ্যে দিন!');
+        return;
+      }
+      saveShopProductDiscounts(ids, raw);
+    }
+
+    function clearBulkShopDiscount() {
+      const ids = [...selectedShopProdIds];
+      if (!ids.length) {
+        admToast('প্রথমে যে প্রোডাক্ট থেকে ছাড় সরাতে চান তা টিক দিন!');
+        return;
+      }
+      saveShopProductDiscounts(ids, 0);
+    }
+
+    function applySingleShopDiscount(id) {
+      const inp = document.getElementById(`shop-disc-inp-${id}`);
+      const raw = Number(inp?.value || 0);
+      if (!Number.isFinite(raw) || raw < 0 || raw > 90) {
+        admToast('ডিসকাউন্ট ০% থেকে ৯০% এর মধ্যে দিন!');
+        return;
+      }
+      saveShopProductDiscounts([String(id)], raw);
+    }
+
     function renderAdminProducts() {
       const container = document.getElementById('admin-products-container');
       if (!container) return;
+      syncShopDiscSelectUI();
       if (adminProducts.length === 0) {
         container.innerHTML = '<p class="col-span-full text-center text-[#9C8FB8] py-8 text-xs font-semibold">কোনো প্রোডাক্ট পাওয়া যায়নি।</p>';
         return;
       }
 
-      container.innerHTML = adminProducts.map(p => `
-        <div class="px-card rounded-2xl p-3.5 space-y-2.5 flex flex-col justify-between">
+      container.innerHTML = adminProducts.map(p => {
+        const rawPrice = Number(p.price || 0);
+        const pct = Math.max(0, Math.min(90, Number(p.discountPercent || 0)));
+        const finalPrice = pct > 0 ? Math.max(1, Math.round((rawPrice - (rawPrice * pct / 100)) * 100) / 100) : rawPrice;
+        const checked = selectedShopProdIds.has(String(p.id));
+        const safeId = escHtml(p.id);
+        return `
+        <div class="px-card rounded-2xl p-3 space-y-2.5 flex flex-col justify-between ${pct > 0 ? 'border-[#22C55E]/35' : ''}">
           <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              ${renderProdThumb(p, 'w-12 h-12 rounded-xl')}
-              <span class="text-sm font-black text-[#22C55E] tabular-nums">৳${p.price}</span>
+            <div class="flex items-start justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <input type="checkbox" class="shop-prod-chk w-4 h-4 accent-[#A855F7] rounded cursor-pointer shrink-0" ${checked ? 'checked' : ''} onchange="toggleShopProdSelect('${safeId}', this.checked)" />
+                ${renderProdThumb(p, 'w-11 h-11 rounded-xl')}
+              </div>
+              <div class="text-right shrink-0">
+                ${pct > 0 ? `<span class="inline-block px-1.5 py-0.5 rounded-full text-[9.5px] font-extrabold bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/35 mb-0.5">-${pct}%</span>` : ''}
+                ${pct > 0 ? `<div class="text-[10px] text-[#8E80AB] line-through tabular-nums">৳${rawPrice}</div>` : ''}
+                <div class="text-sm font-black text-[#22C55E] tabular-nums leading-none">৳${finalPrice}</div>
+              </div>
             </div>
             <div>
-              <span class="text-[10px] font-bold text-[#C084FC] uppercase tracking-wider">${escHtml(p.category)}</span>
+              <span class="text-[9.5px] font-bold text-[#C084FC] uppercase tracking-wider">${escHtml(p.category)}</span>
               <h4 class="text-xs font-bold text-white line-clamp-2 leading-snug mt-0.5">${escHtml(p.name)}</h4>
             </div>
-            <div class="flex items-center justify-between gap-2 text-[11px] text-[#9C8FB8]">
+            <div class="flex items-center justify-between gap-2 text-[10.5px] text-[#9C8FB8]">
               <span>স্টক: <strong class="text-white">${p.stock}</strong></span>
-              ${p.description ? `<span class="text-[9.5px] font-bold text-[#C4B5FD] px-1.5 py-0.5 rounded bg-[#241342] border border-[#A855F7]/30">📝 বিবরণ</span>` : ''}
+              ${p.description ? `<span class="text-[9px] font-bold text-[#C4B5FD] px-1.5 py-0.5 rounded bg-[#241342] border border-[#A855F7]/30">📝 বিবরণ</span>` : ''}
             </div>
           </div>
-          <div class="pt-2 border-t border-[#A855F7]/18 flex items-center justify-end gap-1.5">
-            <button onclick="editAdminProduct('${escHtml(p.id)}')" class="px-2.5 py-1 rounded-lg bg-[#241342] hover:bg-[#331B5E] text-[#DDD6FE] border border-[#A855F7]/40 text-[11px] font-bold transition">এডিট</button>
-            <button onclick="deleteAdminProduct('${escHtml(p.id)}')" class="px-2.5 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] text-[#FB7185] border border-[#FB7185]/35 text-[11px] font-bold transition">মুছুন</button>
+
+          <div class="space-y-2 pt-2 border-t border-[#A855F7]/18">
+            <div class="flex items-center gap-1.5">
+              <div class="relative flex-1 min-w-0">
+                <input type="number" id="shop-disc-inp-${safeId}" value="${pct > 0 ? pct : ''}" min="0" max="90" step="0.5" placeholder="ছাড় %" class="w-full px-2 py-1 pr-5 rounded-lg bg-[#0D0619] border border-[#A855F7]/30 text-[11px] font-bold text-white outline-none focus:border-[#A855F7]" />
+                <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-[#C084FC] font-bold pointer-events-none">%</span>
+              </div>
+              <button type="button" onclick="applySingleShopDiscount('${safeId}')" class="px-2 py-1 rounded-lg bg-[#0F2A1F] hover:bg-[#173F2F] border border-[#22C55E]/40 text-[#22C55E] text-[10.5px] font-extrabold shrink-0" title="এই প্রোডাক্টে ডিসকাউন্ট সেট করুন">✓</button>
+              ${pct > 0 ? `<button type="button" onclick="saveShopProductDiscounts(['${safeId}'], 0)" class="px-1.5 py-1 rounded-lg bg-[#2E0F20] border border-[#FB7185]/35 text-[#FB7185] text-[10px] font-bold shrink-0" title="ছাড় সরান">✕</button>` : ''}
+            </div>
+            <div class="flex items-center justify-end gap-1.5">
+              <button onclick="editAdminProduct('${safeId}')" class="px-2.5 py-1 rounded-lg bg-[#241342] hover:bg-[#331B5E] text-[#DDD6FE] border border-[#A855F7]/40 text-[11px] font-bold transition">এডিট</button>
+              <button onclick="deleteAdminProduct('${safeId}')" class="px-2.5 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] text-[#FB7185] border border-[#FB7185]/35 text-[11px] font-bold transition">মুছুন</button>
+            </div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function updateProdImgPreview(url, emoji) {
