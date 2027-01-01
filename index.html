@@ -2927,9 +2927,21 @@
       padding: 8px 12px 8px 34px !important;
       font-size: 12px !important;
     }
-    .mh-service-slot #drive-packs-list > div,
+    .mh-service-slot #drive-packs-list.px-drv-closed-list,
+    .dt-service-slot #drive-packs-list.px-drv-closed-list,
+    .mh-service-slot #drive-packs-list:has(.px-drv-alert-card),
+    .dt-service-slot #drive-packs-list:has(.px-drv-alert-card) {
+      max-height: none !important;
+      overflow: visible !important;
+      padding-right: 0 !important;
+    }
+    .mh-service-slot #drive-packs-list > div:not(.px-drv-alert-card),
     .mh-service-slot #regular-packs-list > div {
       padding: 9px 11px !important;
+    }
+    .mh-service-slot #drive-packs-list > div.px-drv-alert-card,
+    .dt-service-slot #drive-packs-list > div.px-drv-alert-card {
+      padding: 20px 16px 18px !important;
     }
     .mh-service-slot #drive-packs-list .btn-primary,
     .mh-service-slot #regular-packs-list .btn-primary {
@@ -11246,7 +11258,7 @@
       body.innerHTML = `
         <button type="button" onclick="closeDriveClosedModal()" aria-label="বন্ধ করুন" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#3A171E] border border-[#D99B00]/35 text-[#FDE68A] hover:bg-[#4F1F28] flex items-center justify-center text-sm font-bold cursor-pointer">✕</button>
         <div class="text-center">
-          <div class="px-drv-ring">${st.isFriday ? '📅' : '⏰'}</div>
+          <div class="px-drv-ring">${st.isFriday ? `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="15" x2="15" y2="15"/></svg>` : `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`}</div>
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#4A1220] border border-[#FB7185]/45 text-[#FDA4AF] mb-2.5">
             <span class="px-drv-live-dot"></span>
             <span>ড্রাইভ অফার এখন বন্ধ</span>
@@ -11257,11 +11269,11 @@
 
         <div class="mt-4 rounded-2xl p-3 bg-[#120609]/85 border border-[#D99B00]/30 space-y-2">
           <div class="flex items-center justify-between text-[11.5px] pb-2 border-b border-white/10">
-            <span class="font-bold text-[#F5D6D9]">🗓️ শুক্রবার (সাপ্তাহিক ছুটি)</span>
+            <span class="font-bold text-[#F5D6D9]">● শুক্রবার (সাপ্তাহিক ছুটি)</span>
             <span class="px-2 py-0.5 rounded-lg bg-[#4A1220] text-[#FDA4AF] border border-[#FB7185]/35 font-extrabold text-[10.5px]">সম্পূর্ণ বন্ধ</span>
           </div>
           <div class="flex items-center justify-between text-[11.5px] pb-2 border-b border-white/10">
-            <span class="font-bold text-[#F5D6D9]">🕙 শনি – বৃহস্পতি</span>
+            <span class="font-bold text-[#F5D6D9]">● শনি – বৃহস্পতি</span>
             <span class="px-2 py-0.5 rounded-lg bg-[#0F2A1F] text-[#86EFAC] border border-[#22C55E]/35 font-extrabold text-[10.5px]">সকাল ১০টা – রাত ১০টা</span>
           </div>
           ${st.timeText ? `
@@ -11310,7 +11322,7 @@
       const st = getDriveScheduleStatus();
       return `
         <div class="px-drv-alert-card space-y-3.5 text-center">
-          <div class="px-drv-ring">${st.isFriday ? '📅' : '⏰'}</div>
+          <div class="px-drv-ring">${st.isFriday ? `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="15" x2="15" y2="15"/></svg>` : `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FDA4AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`}</div>
           <div class="space-y-1.5">
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#4A1220] border border-[#FB7185]/45 text-[#FDA4AF]">
               <span class="px-drv-live-dot"></span>
@@ -11322,22 +11334,22 @@
 
           <div class="grid grid-cols-2 gap-2 text-left">
             <div class="rounded-xl p-2.5 bg-[#120609]/85 border border-[#FB7185]/35">
-              <div class="text-[10.5px] font-bold text-[#FDA4AF]">📅 শুক্রবার</div>
+              <div class="text-[10.5px] font-bold text-[#FDA4AF]">● শুক্রবার</div>
               <div class="text-xs font-black text-white mt-0.5">সম্পূর্ণ বন্ধ</div>
             </div>
             <div class="rounded-xl p-2.5 bg-[#120609]/85 border border-[#22C55E]/35">
-              <div class="text-[10.5px] font-bold text-[#86EFAC]">🕙 শনি – বৃহস্পতি</div>
+              <div class="text-[10.5px] font-bold text-[#86EFAC]">● শনি – বৃহস্পতি</div>
               <div class="text-xs font-black text-white mt-0.5">সকাল ১০টা – রাত ১০টা</div>
             </div>
           </div>
 
           ${st.timeText ? `<p class="text-[11px] text-[#C7B7BC]">বাংলাদেশের বর্তমান সময়: <strong class="text-[#FDE68A]">${st.timeText}</strong></p>` : ''}
 
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="switchRechargeOption('regular')" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-black bg-gradient-to-r from-[#D99B00] to-[#B88000] text-[#080808] shadow-md active:scale-95 transition cursor-pointer">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
+            <button type="button" onclick="switchRechargeOption('regular')" class="flex-1 py-3 px-4 rounded-xl text-xs font-black bg-gradient-to-r from-[#D99B00] to-[#B88000] text-[#080808] shadow-md active:scale-95 transition cursor-pointer whitespace-nowrap">
               রেগুলার প্যাক দেখুন →
             </button>
-            <button type="button" onclick="openDriveClosedModal()" class="py-2.5 px-3.5 rounded-xl text-xs font-bold bg-[#2B1217] border border-[#D99B00]/40 text-[#FDE68A] hover:bg-[#3A1920] active:scale-95 transition cursor-pointer shrink-0">
+            <button type="button" onclick="openDriveClosedModal()" class="py-3 px-4 rounded-xl text-xs font-bold bg-[#2B1217] border border-[#D99B00]/40 text-[#FDE68A] hover:bg-[#3A1920] active:scale-95 transition cursor-pointer whitespace-nowrap shrink-0">
               পপআপ নোটিশ
             </button>
           </div>
@@ -11491,16 +11503,20 @@
       }
       if (filtered.length === 0) {
         if (window.__pxOffersLoading?.drive) {
+          container.classList.remove('px-drv-closed-list');
           container.innerHTML = `<div class="p-6 text-center text-xs text-[#E6CDD3] bg-[#241214] rounded-2xl border border-[#D99B00]/25">⏳ লাইভ API থেকে ড্রাইভ অফার লোড হচ্ছে...</div>`;
           return;
         }
         if (drivePacksData.length === 0) {
+          container.classList.add('px-drv-closed-list');
           container.innerHTML = renderDriveClosedAlertCard();
           return;
         }
+        container.classList.remove('px-drv-closed-list');
         container.innerHTML = `<div class="p-5 text-center text-xs text-[#FDE68A] bg-[#241214] rounded-2xl border border-[#D99B00]/35 leading-relaxed">এই ফিল্টারে কোনো ড্রাইভ অফার পাওয়া যায়নি।</div>`;
         return;
       }
+      container.classList.remove('px-drv-closed-list');
       container.innerHTML = filtered.map(item => {
         const offerKey = `drive:${item.id}`;
         const p = getLiveOfferPricing(offerKey, item.offerPrice);
