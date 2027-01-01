@@ -842,7 +842,8 @@ export async function onRequest(context) {
         number: d.number,
         type: d.type || 'prepaid',
         operator: d.operator,
-        amount: Number(d.amount || row.amount)
+        amount: Number(d.amount || row.amount),
+        ...(d.package_id ? { package_id: String(d.package_id) } : {})
       };
     }
 
@@ -937,9 +938,9 @@ export async function onRequest(context) {
     const meta = safeParseJson(row.api_response) || {};
     const isCodShop = row.category === 'shop' && (row.operator === 'Shop-COD' || meta?.payMethod === 'COD');
 
-    if (row.status === 'Pending' && row.tx_type === 'debit' && newStatus === 'Rejected') {
+    if ((row.status === 'Pending' || row.status === 'Processing') && row.tx_type === 'debit' && newStatus === 'Rejected') {
       const claim = await env.DB.prepare(
-        "UPDATE transactions SET status = 'Rejected' WHERE trx_id = ? AND status = 'Pending'"
+        "UPDATE transactions SET status = 'Rejected' WHERE trx_id = ? AND status IN ('Pending', 'Processing')"
       ).bind(trxId).run();
       if (!claim.meta?.changes) {
         return json({ success: false, message: 'অর্ডারটি ইতিমধ্যেই অন্য অ্যাকশনে আপডেট হয়েছে।' }, 409);

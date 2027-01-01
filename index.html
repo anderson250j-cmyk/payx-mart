@@ -11307,7 +11307,10 @@
         filtered = interleaveByOperator(filtered);
       }
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="p-4 text-center text-xs text-[#A89894] bg-[#241214] rounded-2xl border border-[#3A1B1E]">কোনো ড্রাইভ অফার পাওয়া যায়নি</div>`;
+        const msg = window.__pxDriveUnavailableMsg
+          ? window.__pxDriveUnavailableMsg
+          : 'কোনো ড্রাইভ অফার পাওয়া যায়নি';
+        container.innerHTML = `<div class="p-5 text-center text-xs text-[#FDE68A] bg-[#241214] rounded-2xl border border-[#D99B00]/35 leading-relaxed">⏸️ ${msg}</div>`;
         return;
       }
       container.innerHTML = filtered.map(item => {
@@ -11349,10 +11352,15 @@
         return;
       }
       const priceHint = pricing.hasAnyDiscount ? `৳${pricing.finalPrice} (পূর্বে ৳${numPrice})` : `৳${numPrice}`;
-      const targetPhone = prompt(`ড্রাইভ অফার নেওয়ার জন্য মোবাইল নম্বর দিন:\n(${title} - ${priceHint})`, appState.userProfile?.phone || '');
-      if (!targetPhone || targetPhone.trim().length < 10) return;
-
-      const phone = targetPhone.trim();
+      const rawProfilePhone = String(appState.userProfile?.phone || '').replace(/\D/g, '');
+      const defaultPhone = /^01[3-9]\d{8}$/.test(rawProfilePhone) ? rawProfilePhone : '';
+      const targetPhone = prompt(`ড্রাইভ অফার নেওয়ার জন্য ১১ ডিজিটের মোবাইল নম্বর দিন:\n(${title} - ${priceHint})`, defaultPhone);
+      if (!targetPhone) return;
+      const phone = targetPhone.replace(/\D/g, '').trim();
+      if (!/^01[3-9]\d{8}$/.test(phone)) {
+        showToast('সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)।', 'error');
+        return;
+      }
       const apiOp = toStuApiOperator(op, phone);
       const trxid = `PAYX-DRV-${Date.now()}`;
       showToast('API দিয়ে ড্রাইভ অফার প্রসেস হচ্ছে...', 'info');
@@ -11360,6 +11368,7 @@
       const apiRes = await executeStuApiOrder('recharge', {
         kind: 'drive',
         offerKey: resolvedKey,
+        package_id: String(id || '').trim(),
         title: `Drive: ${title}`,
         number: phone,
         type: 'prepaid',
@@ -11519,10 +11528,15 @@
         return;
       }
       const priceHint = pricing.hasAnyDiscount ? `৳${pricing.finalPrice} (পূর্বে ৳${numPrice})` : `৳${numPrice}`;
-      const targetPhone = prompt(`রেগুলার প্যাক রিচার্জের নম্বর দিন:\n(${title} - ${priceHint})`, appState.userProfile?.phone || '');
-      if (!targetPhone || targetPhone.trim().length < 10) return;
-
-      const phone = targetPhone.trim();
+      const rawProfilePhone = String(appState.userProfile?.phone || '').replace(/\D/g, '');
+      const defaultPhone = /^01[3-9]\d{8}$/.test(rawProfilePhone) ? rawProfilePhone : '';
+      const targetPhone = prompt(`রেগুলার প্যাক রিচার্জের ১১ ডিজিটের নম্বর দিন:\n(${title} - ${priceHint})`, defaultPhone);
+      if (!targetPhone) return;
+      const phone = targetPhone.replace(/\D/g, '').trim();
+      if (!/^01[3-9]\d{8}$/.test(phone)) {
+        showToast('সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)।', 'error');
+        return;
+      }
       const apiOp = toStuApiOperator(op, phone);
       const trxid = `PAYX-REG-${Date.now()}`;
       showToast('API দিয়ে রেগুলার প্যাক প্রসেস হচ্ছে...', 'info');
@@ -11530,6 +11544,7 @@
       const apiRes = await executeStuApiOrder('recharge', {
         kind: 'regular',
         offerKey: resolvedKey,
+        package_id: String(id || '').trim(),
         title: `Regular: ${title}`,
         number: phone,
         type: 'prepaid',
@@ -14759,22 +14774,32 @@
           fetch('/api/successtopup/drives?type=regular&operator=ALL').then(r => r.ok ? r.json() : null).catch(() => null)
         ]);
 
-        if (driveRes && driveRes.result && Array.isArray(driveRes.drives) && driveRes.drives.length > 0) {
-          const liveDrives = driveRes.drives.map((d, i) => {
-            const regularPrice = Number(d.regularPrice || d.regular_price || d.price || d.amount || 0);
-            const commission = Number(d.commission || d.cashback || 0);
-            const offerPrice = Number(d.offerPrice || d.offer_price || (commission > 0 && regularPrice > commission ? regularPrice - commission : regularPrice));
-            return {
-              id: d.driveId || d.id || `stu_d_${i}`,
-              op: normalizeStuOp(d.operator || d.op),
-              title: d.title || d.name || 'Drive Offer',
-              regularPrice,
-              offerPrice,
-              cashback: Math.max(0, commission || (regularPrice - offerPrice)),
-              validity: extractStuValidity(d)
-            };
-          });
-          drivePacksData.splice(0, drivePacksData.length, ...liveDrives);
+        if (driveRes && driveRes.result && Array.isArray(driveRes.drives)) {
+          if (driveRes.drives.length > 0) {
+            window.__pxDriveUnavailableMsg = '';
+            const liveDrives = driveRes.drives.map((d, i) => {
+              const regularPrice = Number(d.regularPrice || d.regular_price || d.price || d.amount || 0);
+              const commission = Number(d.commission || d.cashback || 0);
+              const offerPrice = Number(d.offerPrice || d.offer_price || (commission > 0 && regularPrice > commission ? regularPrice - commission : regularPrice));
+              return {
+                id: String(d.package_id || d.driveId || d.id || `stu_d_${i}`).trim(),
+                op: normalizeStuOp(d.operator || d.op),
+                title: d.title || d.name || 'Drive Offer',
+                regularPrice,
+                offerPrice,
+                cashback: Math.max(0, commission || (regularPrice - offerPrice)),
+                validity: extractStuValidity(d)
+              };
+            });
+            drivePacksData.splice(0, drivePacksData.length, ...liveDrives);
+          } else {
+            // Never show fake demo drive packs when the live API explicitly returns an empty list (e.g. Friday off)
+            const rawMsg = String(driveRes.message || '').trim();
+            window.__pxDriveUnavailableMsg = /friday/i.test(rawMsg)
+              ? 'আজ শুক্রবার — ড্রাইভ অফার সাময়িকভাবে বন্ধ আছে। অন্যদিন চেষ্টা করুন।'
+              : (rawMsg || 'এই মুহূর্তে কোনো ড্রাইভ অফার চালু নেই।');
+            drivePacksData.splice(0, drivePacksData.length);
+          }
           if (typeof renderDrivePacks === 'function') renderDrivePacks();
         }
 

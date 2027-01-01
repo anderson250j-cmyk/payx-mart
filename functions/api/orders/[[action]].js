@@ -208,7 +208,15 @@ export async function onRequest(context) {
       };
     } else {
       targetNumber = String(body.number || body.phone || '').trim();
+      const cleanedDigits = targetNumber.replace(/\D/g, '');
+      if (!/^01[3-9]\d{8}$/.test(cleanedDigits) && !/^09\d{8,10}$/.test(cleanedDigits)) {
+        // Refund immediately before failing so user never loses money on invalid number
+        await env.DB.prepare('UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?').bind(payableAmount, userRow.id).run();
+        return json({ success: false, message: 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)।' }, 400);
+      }
+      targetNumber = cleanedDigits;
       operatorCode = inferOp(body.operator, targetNumber);
+      const pkgId = String(body.package_id || body.packageId || '').trim();
       apiPayload = {
         ...apiPayload,
         number: targetNumber,
@@ -216,6 +224,9 @@ export async function onRequest(context) {
         operator: operatorCode,
         amount
       };
+      if (pkgId && !pkgId.startsWith('stu_') && !/^dp\d+$/.test(pkgId) && !/^rp\d+$/.test(pkgId)) {
+        apiPayload.package_id = pkgId;
+      }
     }
 
     // 2. Call live Success TopUp API directly
@@ -264,7 +275,8 @@ export async function onRequest(context) {
               number: apiPayload.number,
               type: apiPayload.type,
               operator: apiPayload.operator,
-              amount
+              amount,
+              ...(apiPayload.package_id ? { package_id: apiPayload.package_id } : {})
             };
 
         const queueMeta = {
