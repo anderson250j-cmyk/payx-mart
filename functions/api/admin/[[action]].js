@@ -435,33 +435,61 @@ export async function onRequest(context) {
     }
   }
 
-  // POST /api/admin/user/balance
+  // POST /api/admin/user/balance — Single unified user Main Balance (wallet_balance) with atomic deduct safety
   if (method === 'POST' && actionPath === 'user/balance') {
     const body = await request.json().catch(() => ({}));
-    const amount = parseFloat(body.amount);
+    const amount = Math.round(parseFloat(body.amount) * 100) / 100;
     const phone = String(body.phone || '').trim();
-    if (!phone || isNaN(amount) || amount <= 0) {
+    if (!phone || !Number.isFinite(amount) || amount <= 0) {
       return json({ success: false, message: 'সঠিক ফোন নম্বর ও পরিমাণ দিন।' }, 400);
     }
     const user = await env.DB.prepare('SELECT * FROM users WHERE phone = ?').bind(phone).first();
     if (!user) return json({ success: false, message: 'ইউজার পাওয়া যায়নি।' }, 404);
 
-    const col = body.type === 'drive' ? 'drive_balance' : 'wallet_balance';
+    const curBal = Number(user.wallet_balance || 0);
     const isDeduct = body.action === 'deduct';
-    const newVal = isDeduct ? Math.max(0, Number(user[col] || 0) - amount) : Number(user[col] || 0) + amount;
-    await env.DB.prepare(`UPDATE users SET ${col} = ? WHERE id = ?`).bind(newVal, user.id).run();
+    let newVal = curBal;
+
+    if (isDeduct) {
+      if (amount > curBal + 0.001) {
+        return json({ success: false, message: `ইউজারের মেইন ব্যালেন্স পর্যাপ্ত নয়! বর্তমান ব্যালেন্স: ৳${curBal.toFixed(2)}` }, 400);
+      }
+      const upd = await env.DB.prepare(
+        'UPDATE users SET wallet_balance = ROUND(wallet_balance - ?, 2) WHERE id = ? AND wallet_balance >= ?'
+      ).bind(amount, user.id, amount - 0.001).run();
+      if (!upd.meta?.changes) {
+        return json({ success: false, message: 'ব্যালেন্স কর্তন করা যায়নি, আবার চেষ্টা করুন।' }, 409);
+      }
+      newVal = Math.max(0, Math.round((curBal - amount) * 100) / 100);
+    } else {
+      await env.DB.prepare(
+        'UPDATE users SET wallet_balance = ROUND(wallet_balance + ?, 2) WHERE id = ?'
+      ).bind(amount, user.id).run();
+      newVal = Math.round((curBal + amount) * 100) / 100;
+    }
 
     const trxId = `ADM-${Date.now().toString(36).toUpperCase()}`;
     await env.DB.prepare(
       `INSERT INTO transactions (trx_id, user_id, user_name, user_phone, target_number, operator, category, title, tx_type, amount, status)
        VALUES (?, ?, ?, ?, ?, 'Admin', 'adjustment', ?, ?, ?, 'Completed')`
-    ).bind(trxId, user.id, user.name, user.phone, user.phone, `Admin ${isDeduct ? 'Deduct' : 'Add'} (${body.type || 'main'})`, isDeduct ? 'debit' : 'credit', amount).run();
+    ).bind(trxId, user.id, user.name, user.phone, user.phone, `Admin ${isDeduct ? 'Deduct' : 'Add'} (Main)`, isDeduct ? 'debit' : 'credit', amount).run();
+
+    await ensureNotificationsTable(env.DB);
+    await env.DB.prepare(
+      'INSERT INTO user_notifications (user_id, trx_id, status_label, title, message, is_read) VALUES (?, ?, ?, ?, ?, 0)'
+    ).bind(
+      user.id,
+      trxId,
+      isDeduct ? 'Deducted' : 'Credited',
+      isDeduct ? `💸 ৳${amount.toFixed(2)} ব্যালেন্স কর্তন হয়েছে` : `💰 ৳${amount.toFixed(2)} ব্যালেন্স যোগ হয়েছে`,
+      `অ্যাডমিন আপনার মেইন ব্যালেন্স ${isDeduct ? 'থেকে কেটে নিয়েছেন' : 'এ যোগ করেছেন'}। বর্তমান ব্যালেন্স: ৳${newVal.toFixed(2)}`
+    ).run().catch(() => {});
 
     await pushAdminNotification(env.DB, {
       eventType: 'admin_balance',
       severity: isDeduct ? 'warning' : 'success',
-      title: isDeduct ? '💸 অ্যাডমিন ব্যালেন্স কর্তন' : '💳 অ্যাডমিন ব্যালেন্স রিচার্জ',
-      message: `${user.name} (${user.phone}) • ${isDeduct ? '-' : '+'}৳${amount.toFixed(2)} (${body.type === 'drive' ? 'Drive' : 'Main'}) • বর্তমান ব্যালেন্স: ৳${newVal.toFixed(2)}`,
+      title: isDeduct ? '💸 অ্যাডমিন ব্যালেন্স কর্তন' : '💳 অ্যাডমিন ব্যালেন্স যোগ',
+      message: `${user.name} (${user.phone}) • ${isDeduct ? '-' : '+'}৳${amount.toFixed(2)} (Main) • বর্তমান ব্যালেন্স: ৳${newVal.toFixed(2)}`,
       trxId,
       userName: user.name,
       userPhone: user.phone,
@@ -469,7 +497,11 @@ export async function onRequest(context) {
       targetTab: 'users'
     });
 
-    return json({ success: true, message: `${user.name} এর ব্যালেন্স আপডেট হয়েছে! বর্তমান: ৳${newVal.toFixed(2)}` });
+    return json({
+      success: true,
+      newBalance: newVal,
+      message: `${user.name} এর মেইন ব্যালেন্স ${isDeduct ? 'কর্তন' : 'যোগ'} হয়েছে! বর্তমান: ৳${newVal.toFixed(2)}`
+    });
   }
 
   // POST /api/admin/user/role — Unified Normal User / VIP User level

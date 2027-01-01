@@ -907,8 +907,7 @@
                   <th class="px-4 py-3.5">মোবাইল নম্বর</th>
                   <th class="px-4 py-3.5">লোকেশন (Map)</th>
                   <th class="px-4 py-3.5">ইউজার লেভেল</th>
-                  <th class="px-4 py-3.5">রিচার্জ ব্যালেন্স</th>
-                  <th class="px-4 py-3.5">ড্রাইভ ব্যালেন্স</th>
+                  <th class="px-4 py-3.5">মেইন ব্যালেন্স</th>
                   <th class="px-4 py-3.5">স্ট্যাটাস</th>
                   <th class="px-4 py-3.5 text-right">অ্যাকশন</th>
                 </tr>
@@ -1932,29 +1931,37 @@
     </div>
   </div>
 
-  <div id="modal-adjust-balance" class="fixed inset-0 z-50 bg-black/82 hidden flex items-center justify-center p-4">
+  <div id="modal-adjust-balance" class="fixed inset-0 z-50 bg-black/82 hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeAdjustBalanceModal();">
     <div class="px-card max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4">
       <div class="flex items-center justify-between pb-2.5 border-b border-[#A855F7]/20">
-        <div>
+        <div class="min-w-0">
           <h4 class="text-sm font-bold text-white flex items-center gap-2">
-            <span class="text-[#C084FC]">💳</span> ব্যালেন্স লোড / কর্তন
+            <span class="text-[#C084FC]">💳</span> মেইন ব্যালেন্স যোগ / কর্তন
           </h4>
-          <p id="adj-user-label" class="text-xs text-[#C4B5FD] mt-0.5">ইউজার: Foisal (01934109081)</p>
+          <p id="adj-user-label" class="text-xs text-[#C4B5FD] mt-0.5 truncate">ইউজার</p>
         </div>
-        <button onclick="closeAdjustBalanceModal()" class="w-8 h-8 rounded-full bg-[#1C1034] border border-[#A855F7]/30 text-[#C4B5FD] hover:text-white flex items-center justify-center">✕</button>
+        <button type="button" onclick="closeAdjustBalanceModal()" class="w-8 h-8 rounded-full bg-[#1C1034] border border-[#A855F7]/30 text-[#C4B5FD] hover:text-white flex items-center justify-center shrink-0">✕</button>
       </div>
 
-      <form onsubmit="submitAdjustBalance(event)" class="space-y-3.5">
+      <!-- Current Unified Main Balance -->
+      <div class="rounded-2xl bg-[#120822] border border-[#A855F7]/30 px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-[#C4B5FD] font-semibold">বর্তমান মেইন ব্যালেন্স</span>
+        <strong id="adj-current-balance" class="text-base font-display font-extrabold text-[#22C55E] tabular-nums">৳0.00</strong>
+      </div>
+
+      <!-- Step 1: Select Action & Enter Amount -->
+      <div id="adj-step-1" class="space-y-3.5">
         <input type="hidden" id="adj-phone">
+        <input type="hidden" id="adj-cur-val" value="0">
 
         <div>
-          <label class="block text-xs font-bold text-[#EDE9FE] mb-1">অ্যাকশন</label>
+          <label class="block text-xs font-bold text-[#EDE9FE] mb-1.5">ধাপ ১: কী করতে চান নির্বাচন করুন</label>
           <div class="grid grid-cols-2 gap-2">
-            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#160C2A] border border-[#A855F7]/25 cursor-pointer">
+            <label onclick="setTimeout(syncAdjActionUI, 0)" class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl bg-[#160C2A] border border-[#22C55E]/35 cursor-pointer" id="adj-lbl-add">
               <input type="radio" name="adj_action" value="add" checked class="accent-[#22C55E]">
               <span class="text-xs font-bold text-[#22C55E]">➕ ব্যালেন্স যোগ</span>
             </label>
-            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#160C2A] border border-[#A855F7]/25 cursor-pointer">
+            <label onclick="setTimeout(syncAdjActionUI, 0)" class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl bg-[#160C2A] border border-[#FB7185]/35 cursor-pointer" id="adj-lbl-deduct">
               <input type="radio" name="adj_action" value="deduct" class="accent-[#FB7185]">
               <span class="text-xs font-bold text-[#FB7185]">➖ ব্যালেন্স কর্তন</span>
             </label>
@@ -1962,23 +1969,42 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-[#EDE9FE] mb-1">ব্যালেন্স টাইপ</label>
-          <select id="adj-type" class="px-input w-full rounded-xl px-4 py-2.5 text-xs">
-            <option value="recharge">📱 রিচার্জ ব্যালেন্স</option>
-            <option value="drive">🏷️ ড্রাইভ ব্যালেন্স</option>
-            <option value="bank">🏦 ব্যাংক ব্যালেন্স</option>
-          </select>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-bold text-[#EDE9FE]">ধাপ ২: টাকার পরিমাণ (৳)</label>
+            <button type="button" id="adj-max-btn" onclick="fillAdjMaxBalance()" class="hidden text-[10.5px] font-bold px-2 py-0.5 rounded-lg bg-[#2E0F20] border border-[#FB7185]/35 text-[#FDA4AF]">সবটুকু কাটুন</button>
+          </div>
+          <input type="number" id="adj-amount" step="0.01" min="0.01" inputmode="decimal" placeholder="যেমন: 100" class="px-input w-full rounded-xl px-4 py-2.5 text-sm font-bold" />
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-[#EDE9FE] mb-1">টাকার পরিমাণ (টাকা)</label>
-          <input type="number" id="adj-amount" placeholder="যেমন: ৫০০" min="1" required class="px-input w-full rounded-xl px-4 py-2.5 text-sm">
-        </div>
-
-        <button type="submit" class="px-btn-purple w-full py-3 rounded-xl text-xs transition">
-          ব্যালেন্স নিশ্চিত করুন
+        <button type="button" onclick="goAdjustBalanceStep2()" class="px-btn-purple w-full py-3 rounded-xl text-xs font-bold transition">
+          পরবর্তী ধাপ (যাচাই করুন) →
         </button>
-      </form>
+      </div>
+
+      <!-- Step 2: Final Confirmation (3rd Click submits!) -->
+      <div id="adj-step-2" class="hidden space-y-3.5">
+        <div class="rounded-2xl bg-[#120822] border border-[#A855F7]/35 p-3.5 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[#9C8FB8]">অ্যাকশন</span>
+            <strong id="adj-cf-action" class="font-bold">—</strong>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-[#9C8FB8]">পরিমাণ</span>
+            <strong id="adj-cf-amount" class="text-sm font-extrabold tabular-nums">—</strong>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-[#A855F7]/18">
+            <span class="text-[#9C8FB8]">পরিবর্তন</span>
+            <strong id="adj-cf-preview" class="text-[#EDE9FE] tabular-nums">—</strong>
+          </div>
+        </div>
+        <p class="text-[11px] text-[#FDE68A] bg-[#2B2006]/70 border border-[#F59E0B]/30 rounded-xl px-3 py-2 text-center">
+          নিশ্চিত করার আগে ইউজার ও টাকার পরিমাণ ভালোভাবে মিলিয়ে নিন।
+        </p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="backAdjustBalanceStep1()" class="py-2.5 rounded-xl bg-[#1D1136] border border-[#A855F7]/30 text-[#DDD6FE] text-xs font-bold">← ফিরে যান</button>
+          <button type="button" id="adj-confirm-btn" onclick="submitAdjustBalanceConfirmed()" class="py-2.5 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white text-xs font-bold">✓ নিশ্চিত করুন</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -3248,7 +3274,7 @@
         setHtml('stat-agents-meta', `<span class="text-[#22C55E] font-bold">+${Number(s.todayNewAgents || 0)}</span> today`);
         setTxt('badge-users-count', s.totalUsers);
         setTxt('stat-total-balance', `৳${Number(s.totalUserBalance || 0).toLocaleString('en-IN')}`);
-        setTxt('stat-balance-meta', `Drive: ৳${Number(s.totalDriveBalance || 0).toLocaleString('en-IN')}`);
+        setTxt('stat-balance-meta', 'User wallets');
         setTxt('stat-today-recharge', `৳${Number(s.todayRechargeTotal || 0).toLocaleString('en-IN')}`);
         setTxt('stat-rev-breakdown', `Rec ৳${Number(s.rechargeRevenue || 0).toLocaleString('en-IN')} • Shop ৳${Number(s.shopRevenue || 0).toLocaleString('en-IN')}`);
         const revToday = Number(s.todayRevenueOnly ?? s.todayRechargeTotal ?? 0);
@@ -3459,7 +3485,7 @@
       const viewAllBtn = document.getElementById('users-view-all-btn');
 
       if (!users || users.length === 0) {
-        if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-[#9C8FB8]">কোনো ইউজার পাওয়া যায়নি। গ্রাহকরা সাইট থেকে রেজিস্ট্রেশন করলে এখানে দেখা যাবে।</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-[#9C8FB8]">কোনো ইউজার পাওয়া যায়নি। গ্রাহকরা সাইট থেকে রেজিস্ট্রেশন করলে এখানে দেখা যাবে।</td></tr>`;
         if (mobList) mobList.innerHTML = `<div class="px-card rounded-2xl p-6 text-center text-xs text-[#9C8FB8]">কোনো ইউজার পাওয়া যায়নি।</div>`;
         if (viewAllWrap) viewAllWrap.classList.add('hidden');
         return;
@@ -3522,8 +3548,7 @@
                 <option value="VIP User" ${u.isVipMember ? 'selected' : ''}>👑 VIP User</option>
               </select>
             </td>
-            <td class="px-4 py-3 font-bold text-[#22C55E]">৳${(u.rechargeBalance || 0).toFixed(2)}</td>
-            <td class="px-4 py-3 font-bold text-[#C084FC]">৳${(u.driveBalance || 0).toFixed(2)}</td>
+            <td class="px-4 py-3 font-bold text-[#22C55E] tabular-nums">৳${(u.rechargeBalance || 0).toFixed(2)}</td>
             <td class="px-4 py-3">
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.status === 'blocked' ? 'bg-[#2E0F20] text-[#FB7185] border border-[#FB7185]/35' : 'bg-[#0F2A1F] text-[#22C55E] border border-[#22C55E]/35'}">
                 ${u.status === 'blocked' ? 'ব্লকড' : 'সক্রিয়'}
@@ -3533,7 +3558,7 @@
               <button onclick="toggleUserVip('${escHtml(u.phone)}', ${u.isVipMember ? 'false' : 'true'})" class="px-2 py-1 rounded-lg ${u.isVipMember ? 'bg-[#2E0F20] border border-[#FB7185]/30 text-[#FDA4AF]' : 'bg-[#2B1650] border border-[#A855F7]/45 text-[#E9D5FF]'} font-bold text-[10px] transition" title="VIP মেম্বারশিপ টগল">
                 ${u.isVipMember ? 'VIP বন্ধ' : '👑 VIP'}
               </button>
-              <button onclick="openAdjustBalanceModal('${escHtml(u.phone)}', '${escHtml(u.name)}')" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#7C3AED] hover:brightness-110 text-white font-bold text-[10.5px] transition shadow-sm shadow-[#7C3AED]/40" title="ব্যালেন্স পরিবর্তন">
+              <button onclick="openAdjustBalanceModal('${escHtml(u.phone)}', '${escHtml(u.name)}', ${Number(u.rechargeBalance || 0)})" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#A855F7] to-[#7C3AED] hover:brightness-110 text-white font-bold text-[10.5px] transition shadow-sm shadow-[#7C3AED]/40" title="মেইন ব্যালেন্স যোগ / কর্তন">
                 ± ব্যালেন্স
               </button>
               <button onclick="toggleUserStatus('${escHtml(u.phone)}', '${u.status === 'blocked' ? 'active' : 'blocked'}')" class="px-2 py-1 rounded-lg bg-[#1D1136] hover:bg-[#2A184E] border border-[#A855F7]/25 text-[#DDD6FE] font-bold text-[10.5px] transition">
@@ -3579,8 +3604,8 @@
                   <strong class="font-mono text-[#DDD6FE] text-[10.5px] break-all">${escHtml(u.phone)}</strong>
                 </div>
                 <div class="rounded-xl bg-[#150C28] border border-[#A855F7]/20 px-2.5 py-1.5">
-                  <span class="text-[#9C8FB8] block text-[9.5px]">ড্রাইভ ব্যালেন্স</span>
-                  <strong class="text-[#C084FC] tabular-nums">৳${(u.driveBalance || 0).toFixed(2)}</strong>
+                  <span class="text-[#9C8FB8] block text-[9.5px]">মেইন ব্যালেন্স</span>
+                  <strong class="text-[#22C55E] tabular-nums">৳${(u.rechargeBalance || 0).toFixed(2)}</strong>
                 </div>
               </div>
 
@@ -3612,7 +3637,7 @@
                 <button type="button" onclick="toggleUserVip('${escHtml(u.phone)}', ${u.isVipMember ? 'false' : 'true'})" class="py-2 rounded-xl ${u.isVipMember ? 'bg-[#2E0F20] border border-[#FB7185]/35 text-[#FDA4AF]' : 'bg-[#2B1650] border border-[#A855F7]/45 text-[#E9D5FF]'} font-bold text-[11px]">
                   ${u.isVipMember ? 'VIP বন্ধ করুন' : '👑 VIP চালু করুন'}
                 </button>
-                <button type="button" onclick="openAdjustBalanceModal('${escHtml(u.phone)}', '${escHtml(u.name)}')" class="py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white font-bold text-[11px]">
+                <button type="button" onclick="openAdjustBalanceModal('${escHtml(u.phone)}', '${escHtml(u.name)}', ${Number(u.rechargeBalance || 0)})" class="py-2 rounded-xl bg-gradient-to-r from-[#A855F7] to-[#7C3AED] text-white font-bold text-[11px]">
                   ± ব্যালেন্স
                 </button>
                 <button type="button" onclick="toggleUserStatus('${escHtml(u.phone)}', '${u.status === 'blocked' ? 'active' : 'blocked'}')" class="py-2 rounded-xl bg-[#1D1136] border border-[#A855F7]/30 text-[#DDD6FE] font-bold text-[11px]">
@@ -3810,11 +3835,42 @@
       }
     }
 
-    // Balance Adjust Modal
-    function openAdjustBalanceModal(phone, name) {
+    // Balance Adjust Modal (Single Unified Main Balance — Safe 3-Step Flow)
+    function syncAdjActionUI() {
+      const action = document.querySelector('input[name="adj_action"]:checked')?.value || 'add';
+      const maxBtn = document.getElementById('adj-max-btn');
+      const cur = Number(document.getElementById('adj-cur-val')?.value || 0);
+      if (maxBtn) maxBtn.classList.toggle('hidden', !(action === 'deduct' && cur > 0));
+      const addLbl = document.getElementById('adj-lbl-add');
+      const dedLbl = document.getElementById('adj-lbl-deduct');
+      if (addLbl) addLbl.style.background = action === 'add' ? 'rgba(34,197,94,0.14)' : '#160C2A';
+      if (dedLbl) dedLbl.style.background = action === 'deduct' ? 'rgba(251,113,133,0.14)' : '#160C2A';
+    }
+
+    function fillAdjMaxBalance() {
+      const cur = Number(document.getElementById('adj-cur-val')?.value || 0);
+      const inp = document.getElementById('adj-amount');
+      if (inp && cur > 0) inp.value = String(cur);
+    }
+
+    function openAdjustBalanceModal(phone, name, currentBalance = null) {
+      let cur = currentBalance;
+      if (cur === null || cur === undefined) {
+        const found = (adminState.users || []).find(u => String(u.phone) === String(phone));
+        cur = Number(found?.rechargeBalance || 0);
+      }
+      cur = Number(cur || 0);
       document.getElementById('adj-phone').value = phone;
+      document.getElementById('adj-cur-val').value = String(cur);
       document.getElementById('adj-user-label').innerText = `ইউজার: ${name} (${phone})`;
+      const balEl = document.getElementById('adj-current-balance');
+      if (balEl) balEl.innerText = `৳${cur.toFixed(2)}`;
       document.getElementById('adj-amount').value = '';
+      const addRadio = document.querySelector('input[name="adj_action"][value="add"]');
+      if (addRadio) addRadio.checked = true;
+      document.getElementById('adj-step-1')?.classList.remove('hidden');
+      document.getElementById('adj-step-2')?.classList.add('hidden');
+      syncAdjActionUI();
       document.getElementById('modal-adjust-balance').classList.remove('hidden');
     }
 
@@ -3822,21 +3878,66 @@
       document.getElementById('modal-adjust-balance').classList.add('hidden');
     }
 
-    async function submitAdjustBalance(e) {
-      e.preventDefault();
-      const phone = document.getElementById('adj-phone').value;
-      const type = document.getElementById('adj-type').value;
+    function goAdjustBalanceStep2() {
+      const cur = Number(document.getElementById('adj-cur-val')?.value || 0);
       const action = document.querySelector('input[name="adj_action"]:checked')?.value || 'add';
-      const amount = document.getElementById('adj-amount').value;
+      const amount = Math.round(Number(document.getElementById('adj-amount')?.value || 0) * 100) / 100;
+      if (!Number.isFinite(amount) || amount <= 0) {
+        admToast('সঠিক টাকার পরিমাণ লিখুন!');
+        document.getElementById('adj-amount')?.focus();
+        return;
+      }
+      const isDeduct = action === 'deduct';
+      if (isDeduct && amount > cur + 0.001) {
+        admToast(`ইউজারের পর্যাপ্ত ব্যালেন্স নেই! বর্তমান: ৳${cur.toFixed(2)}`);
+        return;
+      }
+      const nextBal = isDeduct ? Math.max(0, Math.round((cur - amount) * 100) / 100) : Math.round((cur + amount) * 100) / 100;
+      const actEl = document.getElementById('adj-cf-action');
+      const amtEl = document.getElementById('adj-cf-amount');
+      const prevEl = document.getElementById('adj-cf-preview');
+      const btn = document.getElementById('adj-confirm-btn');
+      if (actEl) {
+        actEl.textContent = isDeduct ? '➖ মেইন ব্যালেন্স কর্তন' : '➕ মেইন ব্যালেন্স যোগ';
+        actEl.className = isDeduct ? 'font-bold text-[#FB7185]' : 'font-bold text-[#22C55E]';
+      }
+      if (amtEl) {
+        amtEl.textContent = `${isDeduct ? '−' : '+'}৳${amount.toFixed(2)}`;
+        amtEl.className = `text-sm font-extrabold tabular-nums ${isDeduct ? 'text-[#FB7185]' : 'text-[#22C55E]'}`;
+      }
+      if (prevEl) prevEl.textContent = `৳${cur.toFixed(2)} → ৳${nextBal.toFixed(2)}`;
+      if (btn) {
+        btn.textContent = isDeduct ? '✓ নিশ্চিত কর্তন করুন' : '✓ নিশ্চিত যোগ করুন';
+        btn.className = isDeduct
+          ? 'py-2.5 rounded-xl bg-gradient-to-r from-[#E11D48] to-[#BE123C] text-white text-xs font-bold'
+          : 'py-2.5 rounded-xl bg-gradient-to-r from-[#16C784] to-[#0E9F6E] text-[#031F14] text-xs font-extrabold';
+      }
+      document.getElementById('adj-step-1')?.classList.add('hidden');
+      document.getElementById('adj-step-2')?.classList.remove('hidden');
+    }
 
-      const res = await admApi('/api/admin/user/balance', 'POST', { phone, type, action, amount });
-      if (res.success) {
+    function backAdjustBalanceStep1() {
+      document.getElementById('adj-step-2')?.classList.add('hidden');
+      document.getElementById('adj-step-1')?.classList.remove('hidden');
+    }
+
+    async function submitAdjustBalanceConfirmed() {
+      const phone = document.getElementById('adj-phone').value;
+      const action = document.querySelector('input[name="adj_action"]:checked')?.value || 'add';
+      const amount = Number(document.getElementById('adj-amount').value || 0);
+      const btn = document.getElementById('adj-confirm-btn');
+      const oldText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'প্রসেস হচ্ছে...'; }
+
+      const res = await admApi('/api/admin/user/balance', 'POST', { phone, type: 'main', action, amount });
+      if (btn) { btn.disabled = false; btn.textContent = oldText; }
+      if (res && res.success) {
         closeAdjustBalanceModal();
         admToast(res.message);
         fetchAdminUsers();
         refreshAdminData();
       } else {
-        admToast(res.message || 'ব্যালেন্স আপডেট ব্যর্থ হয়েছে');
+        admToast(res?.message || 'ব্যালেন্স আপডেট ব্যর্থ হয়েছে');
       }
     }
 
