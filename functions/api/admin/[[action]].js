@@ -785,6 +785,8 @@ export async function onRequest(context) {
         date: t.created_at,
         rawStatus: t.status,
         dispatchable: isPending && isDebit && !isShop && hasDispatch,
+        canRefund: isDebit && !isCodShop && (t.status === 'Pending' || t.status === 'Processing' || t.status === 'Failed'),
+        canComplete: isDebit && (t.status === 'Pending' || t.status === 'Processing'),
         lastError: meta?.lastError ? String(meta.lastError) : '',
         status: t.status === 'Completed' ? 'সফল' : t.status === 'Processing' ? 'প্রসেসিং...' : t.status === 'Pending' ? 'পেন্ডিং' : t.status === 'Rejected' ? (isCodShop ? 'বাতিল' : 'বাতিল (রিফান্ড)') : t.status
       };
@@ -938,28 +940,39 @@ export async function onRequest(context) {
     const meta = safeParseJson(row.api_response) || {};
     const isCodShop = row.category === 'shop' && (row.operator === 'Shop-COD' || meta?.payMethod === 'COD');
 
-    if ((row.status === 'Pending' || row.status === 'Processing') && row.tx_type === 'debit' && newStatus === 'Rejected') {
+    if ((row.status === 'Pending' || row.status === 'Processing' || row.status === 'Failed') && row.tx_type === 'debit' && newStatus === 'Rejected') {
       const claim = await env.DB.prepare(
-        "UPDATE transactions SET status = 'Rejected' WHERE trx_id = ? AND status IN ('Pending', 'Processing')"
+        "UPDATE transactions SET status = 'Rejected' WHERE trx_id = ? AND status IN ('Pending', 'Processing', 'Failed')"
       ).bind(trxId).run();
       if (!claim.meta?.changes) {
         return json({ success: false, message: 'অর্ডারটি ইতিমধ্যেই অন্য অ্যাকশনে আপডেট হয়েছে।' }, 409);
       }
       if (!isCodShop && row.user_id) {
+        const rfAmt = Number(row.amount || 0);
         await env.DB.prepare('UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?')
-          .bind(Number(row.amount || 0), row.user_id).run();
+          .bind(rfAmt, row.user_id).run();
+        await ensureNotificationsTable(env.DB);
+        await env.DB.prepare(
+          'INSERT INTO user_notifications (user_id, trx_id, status_label, title, message, is_read) VALUES (?, ?, ?, ?, ?, 0)'
+        ).bind(
+          row.user_id,
+          trxId,
+          'Refunded',
+          `💰 ৳${rfAmt} রিফান্ড হয়েছে`,
+          `আপনার অর্ডার (${trxId}) বাতিল করা হয়েছে এবং ৳${rfAmt} আপনার ওয়ালেটে ফেরত দেওয়া হয়েছে।`
+        ).run().catch(() => {});
         await pushAdminNotification(env.DB, {
           eventType: 'tx_failed',
           severity: 'danger',
           title: '❌ অর্ডার বাতিল ও রিফান্ড',
-          message: `${row.user_name || 'গ্রাহক'} • ৳${Number(row.amount || 0)} রিফান্ড হয়েছে • ID: ${trxId}`,
+          message: `${row.user_name || 'গ্রাহক'} • ৳${rfAmt} রিফান্ড হয়েছে • ID: ${trxId}`,
           trxId,
           userName: row.user_name || '',
           userPhone: row.user_phone || '',
-          amount: Number(row.amount || 0),
+          amount: rfAmt,
           targetTab: 'transactions'
         });
-        return json({ success: true, refunded: true, message: `অর্ডার বাতিল করা হয়েছে এবং ৳${Number(row.amount || 0)} ইউজারের ওয়ালেটে রিফান্ড করা হয়েছে!` });
+        return json({ success: true, refunded: true, message: `অর্ডার বাতিল করা হয়েছে এবং ৳${rfAmt} ইউজারের ওয়ালেটে রিফান্ড করা হয়েছে!` });
       }
       await pushAdminNotification(env.DB, {
         eventType: 'tx_failed',
@@ -975,9 +988,9 @@ export async function onRequest(context) {
       return json({ success: true, refunded: false, message: `COD শপ অর্ডার (${trxId}) বাতিল করা হয়েছে!` });
     }
 
-    if (row.status === 'Pending' && row.tx_type === 'debit' && newStatus === 'Completed') {
+    if ((row.status === 'Pending' || row.status === 'Processing') && row.tx_type === 'debit' && newStatus === 'Completed') {
       const claim = await env.DB.prepare(
-        "UPDATE transactions SET status = 'Completed' WHERE trx_id = ? AND status = 'Pending'"
+        "UPDATE transactions SET status = 'Completed' WHERE trx_id = ? AND status IN ('Pending', 'Processing')"
       ).bind(trxId).run();
       if (!claim.meta?.changes) {
         return json({ success: false, message: 'অর্ডারটি ইতিমধ্যেই অন্য অ্যাকশনে আপডেট হয়েছে।' }, 409);

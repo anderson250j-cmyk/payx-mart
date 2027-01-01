@@ -3936,6 +3936,8 @@
       if (tbody) {
         tbody.innerHTML = transactions.map(t => {
           const isPending = t.rawStatus === 'Pending' || t.status === 'পেন্ডিং';
+          const canRefund = Boolean(t.canRefund || ((t.rawStatus === 'Pending' || t.rawStatus === 'Processing' || t.rawStatus === 'Failed') && t.txType === 'debit' && !t.isCodShop));
+          const canComplete = Boolean(t.canComplete || ((t.rawStatus === 'Pending' || t.rawStatus === 'Processing') && t.txType === 'debit'));
           const canDispatch = Boolean(t.dispatchable);
           const isShop = Boolean(t.isShop || t.category === 'shop');
           const isCod = Boolean(t.isCodShop || t.operator === 'Shop-COD');
@@ -3960,10 +3962,10 @@
               </span>
             </td>
             <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
-              ${isPending ? `
+              ${(canDispatch || canComplete || canRefund || (isPending && isCod)) ? `
                 ${canDispatch ? `<button type="button" onclick="dispatchTransaction('${safeId}', this)" class="px-2.5 py-1 rounded-lg px-btn-purple text-[10px] font-bold">API পাঠান</button>` : ''}
-                <button type="button" onclick="updateTxStatus('${safeId}', 'সফল')" class="px-2.5 py-1 rounded-lg bg-[#0F2A1F] hover:bg-[#163D2D] border border-[#22C55E]/35 text-[#22C55E] text-[10px] font-bold">সফল</button>
-                <button type="button" onclick="updateTxStatus('${safeId}', 'বাতিল', ${isCod})" class="px-2.5 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] border border-[#FB7185]/35 text-[#FB7185] text-[10px] font-bold">${isCod ? 'বাতিল' : 'রিফান্ড'}</button>
+                ${canComplete ? `<button type="button" onclick="updateTxStatus('${safeId}', 'সফল')" class="px-2.5 py-1 rounded-lg bg-[#0F2A1F] hover:bg-[#163D2D] border border-[#22C55E]/35 text-[#22C55E] text-[10px] font-bold">সফল</button>` : ''}
+                ${(canRefund || (isPending && isCod)) ? `<button type="button" onclick="updateTxStatus('${safeId}', 'বাতিল', ${isCod})" class="px-2.5 py-1 rounded-lg bg-[#2E0F20] hover:bg-[#42152E] border border-[#FB7185]/35 text-[#FB7185] text-[10px] font-bold">${isCod ? 'বাতিল' : '↺ রিফান্ড'}</button>` : ''}
               ` : `<span class="text-[10px] text-[#8B7FA3]">নিষ্পন্ন</span>`}
             </td>
           </tr>`;
@@ -3973,6 +3975,8 @@
       if (mobList) {
         mobList.innerHTML = transactions.map((t, idx) => {
           const isPending = t.rawStatus === 'Pending' || t.status === 'পেন্ডিং';
+          const canRefund = Boolean(t.canRefund || ((t.rawStatus === 'Pending' || t.rawStatus === 'Processing' || t.rawStatus === 'Failed') && t.txType === 'debit' && !t.isCodShop));
+          const canComplete = Boolean(t.canComplete || ((t.rawStatus === 'Pending' || t.rawStatus === 'Processing') && t.txType === 'debit'));
           const canDispatch = Boolean(t.dispatchable);
           const isShop = Boolean(t.isShop || t.category === 'shop');
           const isCod = Boolean(t.isCodShop || t.operator === 'Shop-COD');
@@ -4014,20 +4018,24 @@
                 <span class="text-[#9C8FB8]">সময়: <strong class="text-[#DDD6FE]">${escHtml(t.date || 'এইমাত্র')}</strong></span>
               </div>
 
-              ${isPending ? `
+              ${(canDispatch || canComplete || canRefund || (isPending && isCod)) ? `
                 <div class="space-y-2 pt-0.5">
                   ${canDispatch ? `
                     <button type="button" onclick="dispatchTransaction('${safeId}', this)" class="w-full py-2.5 rounded-xl px-btn-purple font-bold text-[12px]">
                       🚀 API দিয়ে পাঠান (API Account)
                     </button>
                   ` : ''}
-                  <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="updateTxStatus('${safeId}', 'সফল')" class="py-2 rounded-xl bg-[#0F2A1F] border border-[#22C55E]/35 text-[#22C55E] font-bold text-[11.5px]">
-                      ✓ সফল করুন
-                    </button>
-                    <button type="button" onclick="updateTxStatus('${safeId}', 'বাতিল', ${isCod})" class="py-2 rounded-xl bg-[#2E0F20] border border-[#FB7185]/35 text-[#FB7185] font-bold text-[11.5px]">
-                      ${isCod ? '✕ বাতিল করুন' : '↺ বাতিল / রিফান্ড'}
-                    </button>
+                  <div class="grid ${canComplete && (canRefund || (isPending && isCod)) ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+                    ${canComplete ? `
+                      <button type="button" onclick="updateTxStatus('${safeId}', 'সফল')" class="py-2 rounded-xl bg-[#0F2A1F] border border-[#22C55E]/35 text-[#22C55E] font-bold text-[11.5px]">
+                        ✓ সফল করুন
+                      </button>
+                    ` : ''}
+                    ${(canRefund || (isPending && isCod)) ? `
+                      <button type="button" onclick="updateTxStatus('${safeId}', 'বাতিল', ${isCod})" class="py-2 rounded-xl bg-[#2E0F20] border border-[#FB7185]/35 text-[#FB7185] font-bold text-[11.5px]">
+                        ${isCod ? '✕ বাতিল করুন' : '↺ বাতিল / রিফান্ড'}
+                      </button>
+                    ` : ''}
                   </div>
                 </div>
               ` : `
