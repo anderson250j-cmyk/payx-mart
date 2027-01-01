@@ -1248,47 +1248,67 @@ export async function onRequest(context) {
       });
       const data = await upstream.json().catch(() => ({ result: false }));
       if (!upstream.ok || !data || !Array.isArray(data.drives)) {
-        return { ok: false, items: [], error: data?.message || `${type} অফার লোড করা যায়নি` };
+        return { ok: false, items: [], message: '', error: data?.message || `${type} অফার লোড করা যায়নি` };
       }
-      return { ok: true, items: data.drives, error: '' };
+      return { ok: true, items: data.drives, message: String(data.message || ''), error: '' };
     };
 
     const [driveRes, regRes, bundlesRes, discounts] = await Promise.all([
-      fetchStuOffers('drive').catch(e => ({ ok: false, items: [], error: e.message || 'Drive fetch error' })),
-      fetchStuOffers('regular').catch(e => ({ ok: false, items: [], error: e.message || 'Regular fetch error' })),
+      fetchStuOffers('drive').catch(e => ({ ok: false, items: [], message: '', error: e.message || 'Drive fetch error' })),
+      fetchStuOffers('regular').catch(e => ({ ok: false, items: [], message: '', error: e.message || 'Regular fetch error' })),
       env.DB.prepare('SELECT id, op, title, price, validity, cashback FROM bundles ORDER BY created_at DESC').all(),
       getOfferDiscounts(env.DB)
     ]);
 
     const warnings = [];
     if (!driveRes.ok && driveRes.error) warnings.push(`Drive: ${driveRes.error}`);
+    else if (driveRes.ok && driveRes.items.length === 0) {
+      const dm = /friday/i.test(driveRes.message)
+        ? 'আজ শুক্রবার — ড্রাইভ অফার সাময়িকভাবে বন্ধ আছে (শনি–বৃহস্পতি সকাল ১০টা – রাত ১০টা চালু)।'
+        : (driveRes.message || 'এই মুহূর্তে কোনো ড্রাইভ অফার চালু নেই।');
+      warnings.push(`Drive: ${dm}`);
+    }
     if (!regRes.ok && regRes.error) warnings.push(`Regular: ${regRes.error}`);
 
     const computeFinal = (basePrice, rule) => {
-      if (!rule || !basePrice) return { finalPrice: basePrice, discountAmount: 0, discountLabel: '' };
+      if (!rule || !basePrice) return { finalPrice: basePrice, discountAmount: 0, markupAmount: 0, discountLabel: '' };
       const val = Math.max(0, Number(rule.value || 0));
-      let dAmt = 0;
+      let finalPrice = basePrice;
       let label = '';
       if (rule.type === 'percent' && val > 0) {
         const pct = Math.min(90, Math.round(val * 100) / 100);
-        dAmt = Math.round(basePrice * (pct / 100) * 100) / 100;
+        const dAmt = Math.round(basePrice * (pct / 100) * 100) / 100;
+        finalPrice = Math.max(1, Math.round((basePrice - dAmt) * 100) / 100);
         label = `-${pct}%`;
       } else if (rule.type === 'flat' && val > 0) {
         const flat = Math.round(val * 100) / 100;
-        dAmt = flat;
+        finalPrice = Math.max(1, Math.round((basePrice - flat) * 100) / 100);
         label = `-৳${flat}`;
+      } else if (rule.type === 'markup_percent' && val > 0) {
+        const pct = Math.min(500, Math.round(val * 100) / 100);
+        const mAmt = Math.round(basePrice * (pct / 100) * 100) / 100;
+        finalPrice = Math.round((basePrice + mAmt) * 100) / 100;
+        label = `+${pct}%`;
+      } else if (rule.type === 'markup_flat' && val > 0) {
+        const flat = Math.min(50000, Math.round(val * 100) / 100);
+        finalPrice = Math.round((basePrice + flat) * 100) / 100;
+        label = `+৳${flat}`;
+      } else if (rule.type === 'custom' && val >= 1) {
+        finalPrice = Math.min(500000, Math.round(val * 100) / 100);
+        const diff = Math.round((finalPrice - basePrice) * 100) / 100;
+        label = diff < 0 ? `-৳${Math.abs(diff)}` : (diff > 0 ? `+৳${diff}` : '');
       }
-      const finalPrice = Math.max(1, Math.round((basePrice - dAmt) * 100) / 100);
       return {
         finalPrice,
-        discountAmount: Math.max(0, Math.round((basePrice - finalPrice) * 100) / 100),
+        discountAmount: finalPrice < basePrice ? Math.max(0, Math.round((basePrice - finalPrice) * 100) / 100) : 0,
+        markupAmount: finalPrice > basePrice ? Math.max(0, Math.round((finalPrice - basePrice) * 100) / 100) : 0,
         discountLabel: label
       };
     };
 
     const offers = [];
     driveRes.items.forEach((d, i) => {
-      const id = String(d.driveId || d.id || `d_${i}`).trim();
+      const id = String(d.package_id || d.driveId || d.id || `d_${i}`).trim();
       const offerKey = `drive:${id}`;
       const regularPrice = Number(d.regularPrice || d.regular_price || d.price || d.amount || 0);
       const commission = Number(d.commission || d.cashback || 0);
@@ -1309,6 +1329,7 @@ export async function onRequest(context) {
         discount: rule,
         finalPrice: calc.finalPrice,
         discountAmount: calc.discountAmount,
+        markupAmount: calc.markupAmount,
         discountLabel: calc.discountLabel
       });
     });
@@ -1333,6 +1354,7 @@ export async function onRequest(context) {
         discount: rule,
         finalPrice: calc.finalPrice,
         discountAmount: calc.discountAmount,
+        markupAmount: calc.markupAmount,
         discountLabel: calc.discountLabel
       });
     });
@@ -1358,6 +1380,7 @@ export async function onRequest(context) {
         discount: rule,
         finalPrice: calc.finalPrice,
         discountAmount: calc.discountAmount,
+        markupAmount: calc.markupAmount,
         discountLabel: calc.discountLabel
       });
     });
@@ -1367,13 +1390,13 @@ export async function onRequest(context) {
       driveCount: driveRes.items.length,
       regularCount: regRes.items.length,
       bundleCount: (bundlesRes.results || []).length,
-      discountedCount: offers.filter(o => o.discountAmount > 0).length
+      discountedCount: offers.filter(o => o.discountAmount > 0 || o.markupAmount > 0).length
     };
 
     return json({ success: true, offers, discounts, summary, warnings });
   }
 
-  // POST /api/admin/offer-discounts/save — Single / Multiple / All offer discounts in D1 settings
+  // POST /api/admin/offer-discounts/save — Single / Multiple / All offer price adjustment (discount, markup, or custom price) in D1 settings
   if (method === 'POST' && actionPath === 'offer-discounts/save') {
     const body = await request.json().catch(() => ({}));
     const rawKeys = Array.isArray(body.keys) ? body.keys : (body.key ? [body.key] : []);
@@ -1401,18 +1424,23 @@ export async function onRequest(context) {
         success: true,
         discounts: current,
         count: removed,
-        message: `${removed}টি অফারের ডিসকাউন্ট সফলভাবে সরানো হয়েছে!`
+        message: `${removed}টি অফারের মূল্য পরিবর্তন সফলভাবে রিসেট করা হয়েছে!`
       });
     }
 
-    const type = body.type === 'flat' ? 'flat' : 'percent';
+    const allowedTypes = ['percent', 'flat', 'markup_percent', 'markup_flat', 'custom'];
+    const type = allowedTypes.includes(String(body.type || '')) ? String(body.type) : 'percent';
     const rawVal = parseFloat(body.value);
-    if (isNaN(rawVal) || rawVal <= 0) {
-      return json({ success: false, message: 'ডিসকাউন্টের সঠিক মান (০ এর বেশি) দিন!' }, 400);
+    if (isNaN(rawVal) || rawVal <= 0 || (type === 'custom' && rawVal < 1)) {
+      return json({ success: false, message: 'সঠিক মূল্য/মান দিন!' }, 400);
     }
     const value = type === 'percent'
       ? Math.min(90, Math.round(rawVal * 100) / 100)
-      : Math.min(50000, Math.round(rawVal * 100) / 100);
+      : (type === 'markup_percent'
+        ? Math.min(500, Math.round(rawVal * 100) / 100)
+        : (type === 'custom'
+          ? Math.min(500000, Math.round(rawVal * 100) / 100)
+          : Math.min(50000, Math.round(rawVal * 100) / 100)));
     const updatedAt = new Date().toISOString();
 
     for (const k of keys) {
@@ -1423,12 +1451,16 @@ export async function onRequest(context) {
       "INSERT INTO settings (key, value, updated_at) VALUES ('offer_discounts', ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')"
     ).bind(JSON.stringify(current)).run();
 
-    const lbl = type === 'percent' ? `${value}%` : `৳${value}`;
+    const lbl = type === 'percent' ? `-${value}% ছাড়`
+      : (type === 'flat' ? `-৳${value} ছাড়`
+      : (type === 'markup_percent' ? `+${value}% বৃদ্ধি`
+      : (type === 'markup_flat' ? `+৳${value} বৃদ্ধি`
+      : `কাস্টম ৳${value}`)));
     return json({
       success: true,
       discounts: current,
       count: keys.length,
-      message: `${keys.length}টি অফারে ${lbl} ডিসকাউন্ট সফলভাবে চালু হয়েছে!`
+      message: `${keys.length}টি অফারে (${lbl}) সফলভাবে সেট হয়েছে!`
     });
   }
 

@@ -166,6 +166,7 @@ export async function onRequest(context) {
     const payableAmount = pricing.payableAmount;
     const discountTags = [];
     if (pricing.offerDiscountAmount > 0) discountTags.push(`Offer ${pricing.offerDiscountLabel}: -৳${pricing.offerDiscountAmount}`);
+    if (pricing.offerMarkupAmount > 0) discountTags.push(`Admin Price ${pricing.offerDiscountLabel}: +৳${pricing.offerMarkupAmount}`);
     if (pricing.vipDiscountAmount > 0) discountTags.push(`VIP -${pricing.vipDiscountPercent}%: -৳${pricing.vipDiscountAmount}`);
     const discountNote = discountTags.length ? ` [${discountTags.join(', ')}]` : '';
 

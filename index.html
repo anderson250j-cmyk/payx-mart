@@ -6346,10 +6346,10 @@
               </div>
               <div>
                 <div class="flex items-baseline gap-1.5">
-                  <span class="text-2xl font-display font-black text-[#D99B00]" id="reward-subview-coins">45</span>
+                  <span class="text-2xl font-display font-black text-[#D99B00]" id="reward-subview-coins">0</span>
                   <span class="text-xs text-[#E5D5C5] font-semibold">কয়েন ব্যালেন্স</span>
                 </div>
-                <span class="text-[11px] text-[#A89894]">সমপরিমাণ ওয়ালেট ক্যাশ: ৳<span id="reward-subview-bdt">45</span></span>
+                <span class="text-[11px] text-[#A89894]">সমপরিমাণ ওয়ালেট ক্যাশ: ৳<span id="reward-subview-bdt">0</span></span>
               </div>
             </div>
             <button type="button" id="reward-subview-redeem-btn" onclick="redeemRewardCoins()" class="px-3.5 py-2 rounded-xl text-xs font-black bg-[#D99B00] text-[#080808] hover:bg-[#D8A214] transition active:scale-95 shadow-md">
@@ -6357,54 +6357,18 @@
             </button>
           </div>
 
-          <!-- Special Cashback & Coin Reward Offers -->
-          <div class="flex flex-col gap-2">
-            <label class="block text-xs font-bold text-[#A89894]">এক্সক্লুসিভ রিওয়ার্ড অফারসমূহ</label>
-
-            <!-- Offer 1: রবি ও এয়ারটেল কয়েন অফার -->
-            <div class="rounded-xl p-2.5 border border-[#402020] bg-[#1F1414] flex items-center justify-between gap-2 hover:border-[#D99B00]/40 transition">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-lg bg-[#E2136E]/20 text-[#E2136E] flex items-center justify-center text-base shrink-0 font-black">
-                  ৳
-                </div>
-                <div class="min-w-0">
-                  <h4 class="text-xs font-bold text-[#F5F2EF] truncate">রবি ও এয়ারটেল রিচার্জ স্পেশাল</h4>
-                  <p class="text-[11px] text-[#2ECC71] font-semibold">৳৩১২ রিচার্জে নিশ্চিত +১ কয়েন বোনাস</p>
-                </div>
-              </div>
-              <button type="button" onclick="selectRechargeAmount(312); switchRechargeOption('mobile');" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#D99B00] text-black shrink-0 hover:bg-[#D8A214] transition cursor-pointer">
-                রিচার্জ করুন
+          <!-- API-Only Honest Status (Zero Demo Reward Cards) -->
+          <div class="rounded-2xl p-4 border border-[#D99B00]/25 bg-[#1F1414]/90 text-center space-y-2">
+            <div class="w-10 h-10 mx-auto rounded-2xl bg-[#D99B00]/15 border border-[#D99B00]/40 flex items-center justify-center text-xl">🎁</div>
+            <h4 class="text-xs font-extrabold text-[#F5F2EF]">এই মুহূর্তে কোনো আলাদা রিওয়ার্ড প্যাক চালু নেই</h4>
+            <p class="text-[11px] text-[#C7B7BC] leading-relaxed">
+              সকল রিচার্জ ও ডাটা প্যাক সরাসরি লাইভ API থেকে দেখানো হয়। আলাদা কোনো ডেমো অফার রাখা হয়নি। সফল রিচার্জ ও রেফারে অর্জিত আসল রিওয়ার্ড কয়েন এখান থেকে সরাসরি ওয়ালেটে রিডিম করতে পারবেন।
+            </p>
+            <div class="pt-1 flex items-center justify-center gap-2">
+              <button type="button" onclick="switchRechargeOption('regular')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#D99B00] text-[#080808] hover:bg-[#D8A214] transition cursor-pointer">
+                রেগুলার প্যাক দেখুন
               </button>
-            </div>
-
-            <!-- Offer 2: ড্রাইভ ক্যাশব্যাক অফার -->
-            <div class="rounded-xl p-2.5 border border-[#402020] bg-[#1F1414] flex items-center justify-between gap-2 hover:border-[#D99B00]/40 transition">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-lg bg-[#00BFFF]/20 text-[#00BFFF] flex items-center justify-center text-base shrink-0 font-black">
-                  🚀
-                </div>
-                <div class="min-w-0">
-                  <h4 class="text-xs font-bold text-[#F5F2EF] truncate">৫০GB+ ড্রাইভ ক্যাশব্যাক প্যাক</h4>
-                  <p class="text-[11px] text-[#2ECC71] font-semibold">১০০% ক্যাশব্যাক ও দ্বিগুণ কয়েন</p>
-                </div>
-              </div>
-              <button type="button" onclick="switchRechargeOption('drive')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#D99B00] text-black shrink-0 hover:bg-[#D8A214] transition cursor-pointer">
-                প্যাক দেখুন
-              </button>
-            </div>
-
-            <!-- Offer 3: রেফার অ্যান্ড আর্ন -->
-            <div class="rounded-xl p-2.5 border border-[#402020] bg-[#1F1414] flex items-center justify-between gap-2 hover:border-[#D99B00]/40 transition">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-lg bg-[#FF7043]/20 text-[#FF7043] flex items-center justify-center text-base shrink-0 font-black">
-                  👥
-                </div>
-                <div class="min-w-0">
-                  <h4 class="text-xs font-bold text-[#F5F2EF] truncate">রেফারেল আনলিমিটেড বোনাস</h4>
-                  <p class="text-[11px] text-[#D99B00] font-semibold">প্রতি রেফারে ৫ রিওয়ার্ড কয়েন (৳৫)</p>
-                </div>
-              </div>
-              <button type="button" onclick="openReferModal()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#D99B00] text-black shrink-0 hover:bg-[#D8A214] transition cursor-pointer">
+              <button type="button" onclick="openReferModal()" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#2B1719] border border-[#D99B00]/40 text-[#FDE68A] hover:bg-[#3A1E21] transition cursor-pointer">
                 রেফার করুন
               </button>
             </div>
@@ -7239,6 +7203,79 @@
   <!-- 1b. 3-Tap Recharge Confirmation & Digital Receipt Modal -->
   <div id="px-rc-modal" class="px-rc-bd hidden" role="dialog" aria-modal="true" aria-label="রিচার্জ নিশ্চিতকরণ" onclick="if(event.target===this) closeRechargeConfirmModal();">
     <div class="px-rc-card" id="px-rc-modal-body"></div>
+  </div>
+
+  <!-- DRIVE OFFER CLOSED PROFESSIONAL ALERT POPUP -->
+  <style>
+    @keyframes pxDrivePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.55); transform: scale(1); }
+      50% { box-shadow: 0 0 0 10px rgba(251, 113, 133, 0); transform: scale(1.03); }
+    }
+    @keyframes pxDriveDotBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    @keyframes pxDrivePopIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .px-drv-closed-bd {
+      position: fixed;
+      inset: 0;
+      z-index: 360;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(10, 4, 6, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .px-drv-closed-bd.hidden { display: none !important; }
+    .px-drv-closed-card {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 26px;
+      padding: 22px 18px 18px;
+      background: radial-gradient(circle at 50% 0%, rgba(217, 155, 0, 0.16), transparent 55%), linear-gradient(170deg, #2D1218 0%, #19090D 62%, #130609 100%);
+      border: 1.5px solid rgba(217, 155, 0, 0.48);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 224, 150, 0.2);
+      color: #FFF7F2;
+      animation: pxDrivePopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .px-drv-ring {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(251, 113, 133, 0.22) 0%, rgba(190, 18, 60, 0.18) 100%);
+      border: 2px solid rgba(251, 113, 133, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      animation: pxDrivePulse 2s infinite;
+    }
+    .px-drv-live-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #FB7185;
+      animation: pxDriveDotBlink 1.3s infinite;
+    }
+    .px-drv-alert-card {
+      border-radius: 22px;
+      padding: 18px 15px;
+      background: radial-gradient(circle at 85% 0%, rgba(251, 113, 133, 0.14), transparent 55%), linear-gradient(155deg, #2E1218 0%, #1B0A0E 100%);
+      border: 1.5px solid rgba(217, 155, 0, 0.45);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 224, 150, 0.16);
+    }
+  </style>
+  <div id="px-drive-closed-modal" class="px-drv-closed-bd hidden" role="dialog" aria-modal="true" aria-label="ড্রাইভ অফার বন্ধের নোটিশ" onclick="if(event.target===this) closeDriveClosedModal();">
+    <div class="px-drv-closed-card" id="px-drive-closed-modal-body"></div>
   </div>
 
   <!-- 1. Dedicated Full-Screen Add Money / Deposit Page (bKash / Nagad / Rocket Auto SMS Verify via Cloudflare D1) -->
@@ -10539,22 +10576,37 @@
       const originalAmount = Math.max(0, Number(basePrice || 0));
       const map = appState.offerDiscounts && typeof appState.offerDiscounts === 'object' ? appState.offerDiscounts : {};
       const rule = offerKey && map[offerKey] ? map[offerKey] : null;
-      const rType = rule && rule.type === 'flat' ? 'flat' : (rule && rule.type === 'percent' ? 'percent' : '');
+      const allowedTypes = ['percent', 'flat', 'markup_percent', 'markup_flat', 'custom'];
+      const rType = rule && allowedTypes.includes(String(rule.type || '')) ? String(rule.type) : '';
       const rVal = rule ? Math.max(0, Number(rule.value || 0)) : 0;
 
-      let offerDisc = 0;
+      let afterOffer = originalAmount;
       let offerLabel = '';
-      if (rType === 'percent' && rVal > 0) {
-        const pct = Math.min(90, Math.round(rVal * 100) / 100);
-        offerDisc = Math.round(originalAmount * (pct / 100) * 100) / 100;
-        offerLabel = `-${pct}%`;
-      } else if (rType === 'flat' && rVal > 0) {
-        const flat = Math.round(rVal * 100) / 100;
-        offerDisc = flat;
-        offerLabel = `-৳${flat}`;
+      if (originalAmount > 0) {
+        if (rType === 'percent' && rVal > 0) {
+          const pct = Math.min(90, Math.round(rVal * 100) / 100);
+          const dAmt = Math.round(originalAmount * (pct / 100) * 100) / 100;
+          afterOffer = Math.max(1, Math.round((originalAmount - dAmt) * 100) / 100);
+          offerLabel = `-${pct}%`;
+        } else if (rType === 'flat' && rVal > 0) {
+          const flat = Math.round(rVal * 100) / 100;
+          afterOffer = Math.max(1, Math.round((originalAmount - flat) * 100) / 100);
+          offerLabel = `-৳${flat}`;
+        } else if (rType === 'markup_percent' && rVal > 0) {
+          const pct = Math.min(500, Math.round(rVal * 100) / 100);
+          const mAmt = Math.round(originalAmount * (pct / 100) * 100) / 100;
+          afterOffer = Math.round((originalAmount + mAmt) * 100) / 100;
+        } else if (rType === 'markup_flat' && rVal > 0) {
+          const flat = Math.min(50000, Math.round(rVal * 100) / 100);
+          afterOffer = Math.round((originalAmount + flat) * 100) / 100;
+        } else if (rType === 'custom' && rVal >= 1) {
+          afterOffer = Math.min(500000, Math.round(rVal * 100) / 100);
+          if (afterOffer < originalAmount) {
+            offerLabel = `-৳${Math.round((originalAmount - afterOffer) * 100) / 100}`;
+          }
+        }
       }
-      const afterOffer = originalAmount > 0 ? Math.max(1, Math.round((originalAmount - offerDisc) * 100) / 100) : 0;
-      const actualOfferDisc = Math.max(0, Math.round((originalAmount - afterOffer) * 100) / 100);
+      const actualOfferDisc = afterOffer < originalAmount ? Math.max(0, Math.round((originalAmount - afterOffer) * 100) / 100) : 0;
       const hasOfferDiscount = actualOfferDisc > 0;
 
       let finalPrice = afterOffer;
@@ -11102,7 +11154,10 @@
       if (activeSv) activeSv.classList.remove('hidden');
 
       // Trigger subview initializers
-      if (opt === 'drive') renderDrivePacks();
+      if (opt === 'drive') {
+        renderDrivePacks();
+        if (typeof maybeShowDriveClosedPopup === 'function') maybeShowDriveClosedPopup();
+      }
       else if (opt === 'regular') renderRegularPacks();
       else if (opt === 'intl') updateIntlRates();
       else if (opt === 'banking') calculateBankingFee(document.getElementById('banking-amount')?.value);
@@ -11150,17 +11205,145 @@
     // =========================================================
     // SUBVIEW 2: DRIVE OFFERS & PACKS
     // =========================================================
-    const drivePacksData = [
-      { id: 'dp1', op: 'GP', title: 'GP 35GB + 800 মিনিট', validity: '৩০ দিন মেয়াদ', regularPrice: 799, offerPrice: 619, cashback: 180 },
-      { id: 'dp2', op: 'GP', title: 'GP 50GB অল বাংলাদেশ', validity: '৩০ দিন মেয়াদ', regularPrice: 899, offerPrice: 699, cashback: 200 },
-      { id: 'dp3', op: 'Robi', title: 'রবি 50GB ইন্টারনেট', validity: '৩০ দিন মেয়াদ', regularPrice: 699, offerPrice: 549, cashback: 150 },
-      { id: 'dp4', op: 'Robi', title: 'রবি 60GB + 900 মিনিট', validity: '৩০ দিন মেয়াদ', regularPrice: 898, offerPrice: 688, cashback: 210 },
-      { id: 'dp5', op: 'BL', title: 'বাংলালিংক 40GB + 750 মিনিট', validity: '৩০ দিন মেয়াদ', regularPrice: 749, offerPrice: 589, cashback: 160 },
-      { id: 'dp6', op: 'BL', title: 'বাংলালিংক 65GB ধামাকা প্যাক', validity: '৩০ দিন মেয়াদ', regularPrice: 899, offerPrice: 679, cashback: 220 },
-      { id: 'dp7', op: 'Airtel', title: 'এয়ারটেল 45GB + 650 মিনিট', validity: '৩০ দিন মেয়াদ', regularPrice: 648, offerPrice: 508, cashback: 140 },
-      { id: 'dp8', op: 'Airtel', title: 'এয়ারটেল 30GB ইন্টারনেট', validity: '৩০ দিন মেয়াদ', regularPrice: 499, offerPrice: 389, cashback: 110 },
-      { id: 'dp9', op: 'TT', title: 'টেলিটক 30GB মেগা ডাটা', validity: '৩০ দিন মেয়াদ', regularPrice: 499, offerPrice: 419, cashback: 80 }
-    ];
+    // Strictly live API offers only — ZERO hardcoded demo packs
+    const drivePacksData = [];
+    window.__pxOffersLoading = window.__pxOffersLoading || { drive: true, regular: true };
+    let _pxDrivePopupShown = false;
+
+    function getDriveScheduleStatus() {
+      let weekday = '';
+      let hour = 12;
+      let timeText = '';
+      try {
+        const now = new Date();
+        weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', weekday: 'short' }).format(now);
+        const hStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', hour: '2-digit', hour12: false }).format(now);
+        hour = Number(hStr) % 24;
+        timeText = new Intl.DateTimeFormat('bn-BD', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', hour12: true }).format(now);
+      } catch (e) {}
+      const isFriday = weekday === 'Fri';
+      const isOutsideHours = !isFriday && (hour < 10 || hour >= 22);
+      const apiMsg = String(window.__pxDriveUnavailableMsg || '').trim();
+      const apiSaysFriday = /শুক্রবার|friday/i.test(apiMsg);
+      const closedByFriday = isFriday || apiSaysFriday;
+      const isClosed = closedByFriday || isOutsideHours || Boolean(apiMsg);
+      const headline = closedByFriday
+        ? 'আজ শুক্রবার — ড্রাইভ অফার বন্ধ!'
+        : (isOutsideHours ? 'এখন ড্রাইভ অফারের সময় নয়!' : 'ড্রাইভ অফার সাময়িকভাবে বন্ধ আছে');
+      const reason = closedByFriday
+        ? 'সাপ্তাহিক ছুটির দিন (শুক্রবার) সকল ড্রাইভ অফার বন্ধ থাকে। আগামীকাল শনিবার সকাল ১০:০০টা থেকে পুনরায় চালু হবে।'
+        : (isOutsideHours
+          ? 'ড্রাইভ অফার প্রতিদিন সকাল ১০:০০টা থেকে রাত ১০:০০টা পর্যন্ত চালু থাকে। দয়া করে নির্ধারিত সময়ে আবার চেষ্টা করুন।'
+          : (apiMsg || 'এই মুহূর্তে কোনো লাইভ ড্রাইভ অফার পাওয়া যাচ্ছে না।'));
+      return { isFriday: closedByFriday, isOutsideHours, isClosed, headline, reason, timeText };
+    }
+
+    function openDriveClosedModal() {
+      const modal = document.getElementById('px-drive-closed-modal');
+      const body = document.getElementById('px-drive-closed-modal-body');
+      if (!modal || !body) return;
+      const st = getDriveScheduleStatus();
+      body.innerHTML = `
+        <button type="button" onclick="closeDriveClosedModal()" aria-label="বন্ধ করুন" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#3A171E] border border-[#D99B00]/35 text-[#FDE68A] hover:bg-[#4F1F28] flex items-center justify-center text-sm font-bold cursor-pointer">✕</button>
+        <div class="text-center">
+          <div class="px-drv-ring">${st.isFriday ? '📅' : '⏰'}</div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#4A1220] border border-[#FB7185]/45 text-[#FDA4AF] mb-2.5">
+            <span class="px-drv-live-dot"></span>
+            <span>ড্রাইভ অফার এখন বন্ধ</span>
+          </div>
+          <h3 class="text-lg font-display font-black text-[#FFF7F2] leading-snug">${st.headline}</h3>
+          <p class="text-[12.5px] text-[#E6CDD3] mt-2 leading-relaxed">${st.reason}</p>
+        </div>
+
+        <div class="mt-4 rounded-2xl p-3 bg-[#120609]/85 border border-[#D99B00]/30 space-y-2">
+          <div class="flex items-center justify-between text-[11.5px] pb-2 border-b border-white/10">
+            <span class="font-bold text-[#F5D6D9]">🗓️ শুক্রবার (সাপ্তাহিক ছুটি)</span>
+            <span class="px-2 py-0.5 rounded-lg bg-[#4A1220] text-[#FDA4AF] border border-[#FB7185]/35 font-extrabold text-[10.5px]">সম্পূর্ণ বন্ধ</span>
+          </div>
+          <div class="flex items-center justify-between text-[11.5px] pb-2 border-b border-white/10">
+            <span class="font-bold text-[#F5D6D9]">🕙 শনি – বৃহস্পতি</span>
+            <span class="px-2 py-0.5 rounded-lg bg-[#0F2A1F] text-[#86EFAC] border border-[#22C55E]/35 font-extrabold text-[10.5px]">সকাল ১০টা – রাত ১০টা</span>
+          </div>
+          ${st.timeText ? `
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-[#C7B7BC]">বাংলাদেশের বর্তমান সময়</span>
+            <span class="font-bold text-[#FDE68A]">${st.timeText}</span>
+          </div>` : ''}
+        </div>
+
+        <p class="mt-3 text-center text-[11px] text-[#C7B7BC]">
+          💡 জরুরি ইন্টারনেট বা মিনিট লাগলে <strong class="text-[#FDE68A]">রেগুলার প্যাক</strong> ও <strong class="text-[#FDE68A]">মোবাইল রিচার্জ</strong> ২৪/৭ চালু আছে।
+        </p>
+
+        <div class="mt-4 grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeDriveClosedModal(); switchRechargeOption('regular');" class="py-2.5 px-3 rounded-xl text-xs font-black bg-gradient-to-r from-[#D99B00] to-[#B88000] text-[#080808] shadow-lg active:scale-95 transition cursor-pointer">
+            রেগুলার প্যাক দেখুন
+          </button>
+          <button type="button" onclick="closeDriveClosedModal()" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-[#2B1217] border border-[#D99B00]/35 text-[#FDE68A] hover:bg-[#3B1820] active:scale-95 transition cursor-pointer">
+            বুঝেছি
+          </button>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    function closeDriveClosedModal() {
+      document.getElementById('px-drive-closed-modal')?.classList.add('hidden');
+    }
+
+    function maybeShowDriveClosedPopup() {
+      if (_pxDrivePopupShown) return;
+      if (window.__pxOffersLoading?.drive) return;
+      if (drivePacksData.length > 0) return;
+      const st = getDriveScheduleStatus();
+      if (!st.isClosed) return;
+      _pxDrivePopupShown = true;
+      setTimeout(() => {
+        const sub = document.getElementById('subview-drive');
+        if (sub && !sub.classList.contains('hidden')) {
+          openDriveClosedModal();
+        }
+      }, 140);
+    }
+
+    function renderDriveClosedAlertCard() {
+      const st = getDriveScheduleStatus();
+      return `
+        <div class="px-drv-alert-card space-y-3.5 text-center">
+          <div class="px-drv-ring">${st.isFriday ? '📅' : '⏰'}</div>
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#4A1220] border border-[#FB7185]/45 text-[#FDA4AF]">
+              <span class="px-drv-live-dot"></span>
+              <span>এখন সাময়িকভাবে বন্ধ</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-display font-black text-[#FFF7F2] leading-snug">${st.headline}</h3>
+            <p class="text-xs text-[#E6CDD3] leading-relaxed max-w-sm mx-auto">${st.reason}</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-left">
+            <div class="rounded-xl p-2.5 bg-[#120609]/85 border border-[#FB7185]/35">
+              <div class="text-[10.5px] font-bold text-[#FDA4AF]">📅 শুক্রবার</div>
+              <div class="text-xs font-black text-white mt-0.5">সম্পূর্ণ বন্ধ</div>
+            </div>
+            <div class="rounded-xl p-2.5 bg-[#120609]/85 border border-[#22C55E]/35">
+              <div class="text-[10.5px] font-bold text-[#86EFAC]">🕙 শনি – বৃহস্পতি</div>
+              <div class="text-xs font-black text-white mt-0.5">সকাল ১০টা – রাত ১০টা</div>
+            </div>
+          </div>
+
+          ${st.timeText ? `<p class="text-[11px] text-[#C7B7BC]">বাংলাদেশের বর্তমান সময়: <strong class="text-[#FDE68A]">${st.timeText}</strong></p>` : ''}
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="switchRechargeOption('regular')" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-black bg-gradient-to-r from-[#D99B00] to-[#B88000] text-[#080808] shadow-md active:scale-95 transition cursor-pointer">
+              রেগুলার প্যাক দেখুন →
+            </button>
+            <button type="button" onclick="openDriveClosedModal()" class="py-2.5 px-3.5 rounded-xl text-xs font-bold bg-[#2B1217] border border-[#D99B00]/40 text-[#FDE68A] hover:bg-[#3A1920] active:scale-95 transition cursor-pointer shrink-0">
+              পপআপ নোটিশ
+            </button>
+          </div>
+        </div>
+      `;
+    }
     let selectedDriveOp = 'all';
     let driveSearchQuery = '';
 
@@ -11307,10 +11490,15 @@
         filtered = interleaveByOperator(filtered);
       }
       if (filtered.length === 0) {
-        const msg = window.__pxDriveUnavailableMsg
-          ? window.__pxDriveUnavailableMsg
-          : 'কোনো ড্রাইভ অফার পাওয়া যায়নি';
-        container.innerHTML = `<div class="p-5 text-center text-xs text-[#FDE68A] bg-[#241214] rounded-2xl border border-[#D99B00]/35 leading-relaxed">⏸️ ${msg}</div>`;
+        if (window.__pxOffersLoading?.drive) {
+          container.innerHTML = `<div class="p-6 text-center text-xs text-[#E6CDD3] bg-[#241214] rounded-2xl border border-[#D99B00]/25">⏳ লাইভ API থেকে ড্রাইভ অফার লোড হচ্ছে...</div>`;
+          return;
+        }
+        if (drivePacksData.length === 0) {
+          container.innerHTML = renderDriveClosedAlertCard();
+          return;
+        }
+        container.innerHTML = `<div class="p-5 text-center text-xs text-[#FDE68A] bg-[#241214] rounded-2xl border border-[#D99B00]/35 leading-relaxed">এই ফিল্টারে কোনো ড্রাইভ অফার পাওয়া যায়নি।</div>`;
         return;
       }
       container.innerHTML = filtered.map(item => {
@@ -11328,12 +11516,11 @@
                 <span class="text-[#D4980E] font-black text-xs">৳${p.finalPrice}</span>
                 ${p.offerDiscountLabel ? `<span class="text-rose-200 font-extrabold bg-rose-500/25 border border-rose-400/35 px-1.5 py-0.5 rounded text-[10px]">${p.offerDiscountLabel} ছাড়</span>` : ''}
                 ${p.vipDiscountAmount > 0 ? `<span class="text-amber-300 font-bold bg-amber-500/15 px-1.5 py-0.5 rounded text-[10px]">👑 VIP</span>` : ''}
-                ${item.cashback > 0 ? `<span class="text-[#2ECC71] font-bold bg-[#2ECC71]/10 px-1.5 py-0.5 rounded text-[10px]">ক্যাশব্যাক ৳${item.cashback}</span>` : ''}
               </div>
               <p class="text-[10px] text-[#A89894] mt-0.5">${cleanPackValidity(item.validity)}</p>
             </div>
           </div>
-          <button type="button" onclick="buyDrivePack('${item.id}', '${String(item.title).replace(/'/g, "\\'")}', ${item.offerPrice}, ${item.cashback || 0}, '${item.op || ''}', '${offerKey}')" class="btn-primary py-1.5 px-3 text-xs shrink-0 rounded-xl">
+          <button type="button" onclick="buyDrivePack('${item.id}', '${String(item.title).replace(/'/g, "\\'")}', ${item.offerPrice}, 0, '${item.op || ''}', '${offerKey}')" class="btn-primary py-1.5 px-3 text-xs shrink-0 rounded-xl">
             অফার নিন
           </button>
         </div>
@@ -11378,7 +11565,7 @@
       });
 
       if (apiRes.ok) {
-        deductUserWalletAfterApi(pricing.finalPrice, `Drive: ${title} (${phone})`, apiRes.data?.trxId || trxid, Number(cashback) || 0);
+        deductUserWalletAfterApi(pricing.finalPrice, `Drive: ${title} (${phone})`, apiRes.data?.trxId || trxid, 0);
         showToast(`✅ ${apiRes.message}`, 'success');
       } else {
         showToast(`❌ ${apiRes.message}`, 'error');
@@ -11388,15 +11575,8 @@
     // =========================================================
     // SUBVIEW 3: REGULAR PACKS
     // =========================================================
-    const regularPacksData = [
-      { id: 'rp1', type: 'net', title: 'GP 10GB রেগুলার ডাটা', validity: '৭ দিন', price: 149, op: 'GP' },
-      { id: 'rp2', type: 'net', title: 'GP 30GB অলটাইম ডাটা', validity: '৩০ দিন', price: 499, op: 'GP' },
-      { id: 'rp3', type: 'min', title: 'GP 450 মিনিট টকটাইম', validity: '৩০ দিন', price: 298, op: 'GP' },
-      { id: 'rp4', type: 'net', title: 'রবি 20GB ইন্টারনেট', validity: '৩০ দিন', price: 399, op: 'Robi' },
-      { id: 'rp5', type: 'min', title: 'রবি 500 মিনিট সুপার কম্বো', validity: '৩০ দিন', price: 310, op: 'Robi' },
-      { id: 'rp6', type: 'net', title: 'বাংলালিংক 15GB ইন্টারনেট', validity: '৩০ দিন', price: 299, op: 'BL' },
-      { id: 'rp7', type: 'min', title: 'এয়ারটেল 550 মিনিট টকটাইম', validity: '৩০ দিন', price: 307, op: 'Airtel' }
-    ];
+    // Strictly live API regular packs only — ZERO hardcoded demo packs
+    const regularPacksData = [];
     let selectedRegFilter = 'all';
     let selectedRegOp = 'all';
     let regSearchQuery = '';
@@ -11490,7 +11670,11 @@
         filtered = interleaveByOperator(filtered);
       }
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="p-4 text-center text-xs text-[#A89894] bg-[#241214] rounded-2xl border border-[#3A1B1E]">কোনো রেগুলার প্যাক পাওয়া যায়নি</div>`;
+        if (window.__pxOffersLoading?.regular) {
+          container.innerHTML = `<div class="p-6 text-center text-xs text-[#E6CDD3] bg-[#241214] rounded-2xl border border-[#D99B00]/25">⏳ লাইভ API থেকে রেগুলার প্যাক লোড হচ্ছে...</div>`;
+          return;
+        }
+        container.innerHTML = `<div class="p-4 text-center text-xs text-[#A89894] bg-[#241214] rounded-2xl border border-[#3A1B1E]">এই মুহূর্তে কোনো রেগুলার প্যাক পাওয়া যায়নি।</div>`;
         return;
       }
       container.innerHTML = filtered.map(item => {
@@ -14768,12 +14952,14 @@
     }
 
     async function fetchSuccessTopupOffers() {
+      window.__pxOffersLoading = { drive: true, regular: true };
       try {
         const [driveRes, regRes] = await Promise.all([
           fetch('/api/successtopup/drives?type=drive&operator=ALL').then(r => r.ok ? r.json() : null).catch(() => null),
           fetch('/api/successtopup/drives?type=regular&operator=ALL').then(r => r.ok ? r.json() : null).catch(() => null)
         ]);
 
+        window.__pxOffersLoading.drive = false;
         if (driveRes && driveRes.result && Array.isArray(driveRes.drives)) {
           if (driveRes.drives.length > 0) {
             window.__pxDriveUnavailableMsg = '';
@@ -14787,22 +14973,27 @@
                 title: d.title || d.name || 'Drive Offer',
                 regularPrice,
                 offerPrice,
-                cashback: Math.max(0, commission || (regularPrice - offerPrice)),
+                cashback: 0, // Provider commission is Admin profit only — never shown to users!
                 validity: extractStuValidity(d)
               };
             });
             drivePacksData.splice(0, drivePacksData.length, ...liveDrives);
           } else {
-            // Never show fake demo drive packs when the live API explicitly returns an empty list (e.g. Friday off)
+            // Never show fake demo drive packs when the live API returns empty (e.g. Friday off)
             const rawMsg = String(driveRes.message || '').trim();
             window.__pxDriveUnavailableMsg = /friday/i.test(rawMsg)
-              ? 'আজ শুক্রবার — ড্রাইভ অফার সাময়িকভাবে বন্ধ আছে। অন্যদিন চেষ্টা করুন।'
-              : (rawMsg || 'এই মুহূর্তে কোনো ড্রাইভ অফার চালু নেই।');
+              ? 'সাপ্তাহিক ছুটির দিন (শুক্রবার) সকল ড্রাইভ অফার বন্ধ থাকে। আগামীকাল শনিবার সকাল ১০:০০টা থেকে পুনরায় চালু হবে।'
+              : (rawMsg || 'এই মুহূর্তে কোনো লাইভ ড্রাইভ অফার চালু নেই।');
             drivePacksData.splice(0, drivePacksData.length);
           }
-          if (typeof renderDrivePacks === 'function') renderDrivePacks();
+        } else {
+          window.__pxDriveUnavailableMsg = 'লাইভ সার্ভার থেকে ড্রাইভ অফার লোড করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।';
+          drivePacksData.splice(0, drivePacksData.length);
         }
+        if (typeof renderDrivePacks === 'function') renderDrivePacks();
+        if (typeof maybeShowDriveClosedPopup === 'function') maybeShowDriveClosedPopup();
 
+        window.__pxOffersLoading.regular = false;
         if (regRes && regRes.result && Array.isArray(regRes.drives) && regRes.drives.length > 0) {
           const liveRegs = regRes.drives.map((p, i) => {
             const title = p.title || p.name || 'Regular Pack';
@@ -14814,14 +15005,13 @@
               op: normalizeStuOp(p.operator || p.op),
               title,
               validity: extractStuValidity(p),
-              price: Number(p.price || p.offerPrice || p.amount || 0),
-              commission: Number(p.commission || 0)
+              price: Number(p.price || p.offerPrice || p.amount || 0)
             };
           });
           regularPacksData.splice(0, regularPacksData.length, ...liveRegs);
           if (typeof renderRegularPacks === 'function') renderRegularPacks();
 
-          // Sync top live bundles into the home "হট ইন্টারনেট ও কম্বো বান্ডেল" section
+          // Sync top live bundles into the home "হট ইন্টারনেট ও কম্বো বান্ডেল" section (no provider commission leaked)
           const liveBundles = regRes.drives
             .filter(p => String(p.product_type || '').toLowerCase() === 'bundle')
             .slice(0, 6)
@@ -14834,15 +15024,22 @@
                 title: p.title || 'Combo Bundle',
                 price: Number(p.price || 0),
                 validity: extractStuValidity(p),
-                cashback: p.commission > 0 ? `৳${p.commission} ক্যাশব্যাক` : 'লাইভ API অফার'
+                cashback: 'লাইভ API অফার'
               };
             });
           if (liveBundles.length > 0) {
             appState.bundles = liveBundles;
             if (typeof renderBundles === 'function') renderBundles();
           }
+        } else {
+          regularPacksData.splice(0, regularPacksData.length);
+          if (typeof renderRegularPacks === 'function') renderRegularPacks();
         }
       } catch (e) {
+        window.__pxOffersLoading = { drive: false, regular: false };
+        window.__pxDriveUnavailableMsg = 'লাইভ সার্ভার থেকে ড্রাইভ অফার লোড করা যায়নি।';
+        if (typeof renderDrivePacks === 'function') renderDrivePacks();
+        if (typeof renderRegularPacks === 'function') renderRegularPacks();
         console.warn('API Account live sync skipped:', e);
       }
     }
@@ -14971,7 +15168,10 @@
       // Refresh dynamic data for the chosen service
       if (srv === 'intl' && typeof updateIntlRates === 'function') updateIntlRates();
       if (srv === 'regular' && typeof renderRegularPacks === 'function') renderRegularPacks();
-      if (srv === 'drive' && typeof renderDrivePacks === 'function') renderDrivePacks();
+      if (srv === 'drive') {
+        if (typeof renderDrivePacks === 'function') renderDrivePacks();
+        if (typeof maybeShowDriveClosedPopup === 'function') maybeShowDriveClosedPopup();
+      }
       if (srv === 'reward' && typeof syncUI === 'function') syncUI();
 
       // Hide Recharge card & mount this service's real card right in its exact slot

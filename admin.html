@@ -1634,9 +1634,9 @@
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <h3 class="text-base sm:text-lg font-display font-extrabold text-white flex items-center gap-2">
-              <span class="text-[#C084FC]">🏷️</span> লাইভ রিচার্জ অফার ও ডিসকাউন্ট ম্যানেজার
+              <span class="text-[#C084FC]">🏷️</span> লাইভ অফার, কমিশন ও মূল্য কন্ট্রোল
             </h3>
-            <p class="text-xs text-[#9C8FB8]">ড্রাইভ, রেগুলার ও বান্ডেল—সব লাইভ অফার দেখুন এবং সিঙ্গেল, মাল্টিপল বা সব সিলেক্ট করে ডিসকাউন্ট দিন</p>
+            <p class="text-xs text-[#9C8FB8]">ড্রাইভ/রেগুলার অফারের আসল API কমিশন (লাভ) দেখুন এবং সিঙ্গেল বা মাল্টিপল সিলেক্ট করে অফারের দাম কমান বা বাড়ান</p>
           </div>
           <button type="button" id="offers-refresh-btn" onclick="fetchAdminLiveOffers(true)" class="px-btn-purple px-4 py-2.5 rounded-xl text-xs transition shrink-0 flex items-center gap-1.5">
             <span>↻</span> লাইভ রিফ্রেশ
@@ -1665,7 +1665,7 @@
             <p id="offers-stat-bundle" class="text-lg font-black text-[#FBBF24] tabular-nums mt-0.5">0</p>
           </div>
           <div class="px-card rounded-2xl p-3 col-span-2 sm:col-span-1 border border-[#22C55E]/35">
-            <p class="text-[10.5px] text-[#86EFAC] font-semibold">🏷️ ডিসকাউন্ট চালু</p>
+            <p class="text-[10.5px] text-[#86EFAC] font-semibold">🏷️ মূল্য পরিবর্তিত</p>
             <p id="offers-stat-disc" class="text-lg font-black text-[#22C55E] tabular-nums mt-0.5">0</p>
           </div>
         </div>
@@ -1682,7 +1682,7 @@
             <div class="flex-1 flex items-center gap-2">
               <input type="text" id="offers-search-input" oninput="renderAdminLiveOffers()" placeholder="অফারের নাম, মূল্য বা ID দিয়ে খুঁজুন..." class="px-input flex-1 rounded-xl px-3.5 py-2 text-xs">
               <button type="button" id="offers-disc-only-btn" onclick="toggleOfferDiscountedOnly()" class="px-3 py-2 rounded-xl bg-[#180E2E] border border-[#A855F7]/28 text-[#DDD6FE] text-[11px] font-bold whitespace-nowrap shrink-0">
-                শুধু ছাড়যুক্ত
+                শুধু পরিবর্তিত
               </button>
             </div>
           </div>
@@ -1715,16 +1715,18 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex rounded-xl overflow-hidden border border-[#A855F7]/35 bg-[#0E061C]">
-              <button type="button" id="bulk-type-percent" onclick="setBulkDiscountType('percent')" class="px-3 py-2 text-xs font-extrabold bg-[#A855F7] text-white">% শতাংশ</button>
-              <button type="button" id="bulk-type-flat" onclick="setBulkDiscountType('flat')" class="px-3 py-2 text-xs font-extrabold text-[#C4B5FD]">৳ ফ্ল্যাট</button>
+            <div class="inline-flex flex-wrap rounded-xl overflow-hidden border border-[#A855F7]/35 bg-[#0E061C]">
+              <button type="button" id="bulk-type-percent" onclick="setBulkDiscountType('percent')" class="px-2.5 py-2 text-[11px] font-extrabold bg-[#A855F7] text-white">−% ছাড়</button>
+              <button type="button" id="bulk-type-flat" onclick="setBulkDiscountType('flat')" class="px-2.5 py-2 text-[11px] font-extrabold text-[#C4B5FD]">−৳ ছাড়</button>
+              <button type="button" id="bulk-type-markup_percent" onclick="setBulkDiscountType('markup_percent')" class="px-2.5 py-2 text-[11px] font-extrabold text-[#C4B5FD]">+% বাড়ান</button>
+              <button type="button" id="bulk-type-markup_flat" onclick="setBulkDiscountType('markup_flat')" class="px-2.5 py-2 text-[11px] font-extrabold text-[#C4B5FD]">+৳ বাড়ান</button>
             </div>
-            <input type="number" id="offers-bulk-value" min="0.5" step="0.5" placeholder="যেমন: 5" class="px-input w-28 rounded-xl px-3 py-2 text-xs font-bold tabular-nums">
+            <input type="number" id="offers-bulk-value" min="0.5" step="0.5" placeholder="যেমন: 5" class="px-input w-24 rounded-xl px-3 py-2 text-xs font-bold tabular-nums">
             <button type="button" id="offers-bulk-apply-btn" onclick="applyBulkOfferDiscount()" class="px-btn-purple px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">
-              ✓ ডিসকাউন্ট প্রয়োগ
+              ✓ প্রয়োগ করুন
             </button>
             <button type="button" id="offers-bulk-clear-btn" onclick="clearBulkOfferDiscount()" class="px-3.5 py-2 rounded-xl bg-[#2E0F20] hover:bg-[#42152E] text-[#FB7185] border border-[#FB7185]/35 text-xs font-bold whitespace-nowrap transition">
-              ✕ ছাড় সরান
+              ✕ রিসেট
             </button>
           </div>
         </div>
@@ -2239,49 +2241,63 @@
     <div class="px-card max-w-md w-full rounded-3xl p-5 sm:p-6 space-y-4">
       <div class="flex items-center justify-between pb-2.5 border-b border-[#A855F7]/20">
         <h4 class="text-sm font-bold text-white flex items-center gap-2">
-          <span class="text-[#C084FC]">🏷️</span> সিঙ্গেল অফার ডিসকাউন্ট
+          <span class="text-[#C084FC]">🏷️</span> অফার মূল্য ও কমিশন কন্ট্রোল
         </h4>
         <button type="button" onclick="closeOfferDiscountModal()" class="w-8 h-8 rounded-full bg-[#1C1034] border border-[#A855F7]/30 text-[#C4B5FD] hover:text-white flex items-center justify-center">✕</button>
       </div>
       <form onsubmit="handleSaveSingleOfferDiscount(event)" class="space-y-3.5">
         <input type="hidden" id="odm-offer-key" value="">
         <input type="hidden" id="odm-base-price" value="0">
-        <div class="rounded-2xl bg-[#140A26] border border-[#A855F7]/25 p-3 space-y-1">
+        <input type="hidden" id="odm-commission" value="0">
+        <div class="rounded-2xl bg-[#140A26] border border-[#A855F7]/25 p-3 space-y-1.5">
           <div class="flex items-center justify-between gap-2 text-[10.5px]">
             <span id="odm-meta" class="text-[#C084FC] font-bold">GP • Drive</span>
-            <span id="odm-orig-badge" class="text-[#EDE9FE] font-extrabold tabular-nums">মূল্য: ৳0</span>
+            <span id="odm-orig-badge" class="text-[#EDE9FE] font-extrabold tabular-nums">API মূল্য: ৳0</span>
           </div>
           <p id="odm-title" class="text-xs font-bold text-white leading-snug">-</p>
+          <div id="odm-comm-wrap" class="hidden pt-1 border-t border-[#A855F7]/15 flex items-center justify-between text-[11px]">
+            <span class="text-[#9C8FB8] font-semibold">API কমিশন (অ্যাডমিন লাভ — ইউজারে লুকানো):</span>
+            <span id="odm-comm-badge" class="px-2 py-0.5 rounded-full bg-[#0F2A1F] border border-[#22C55E]/40 text-[#86EFAC] font-black tabular-nums">৳0</span>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">ডিসকাউন্ট ধরন</label>
-            <select id="odm-type" onchange="updateOfferModalPreview()" class="px-input w-full rounded-xl px-3.5 py-2.5 text-xs">
-              <option value="percent">% শতাংশ (Percent)</option>
-              <option value="flat">৳ ফ্ল্যাট টাকা (Flat)</option>
+            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">পরিবর্তনের ধরন</label>
+            <select id="odm-type" onchange="updateOfferModalPreview()" class="px-input w-full rounded-xl px-3 py-2.5 text-xs">
+              <option value="percent">− % ছাড় (দাম কমান)</option>
+              <option value="flat">− ৳ ফ্ল্যাট (দাম কমান)</option>
+              <option value="markup_percent">+ % বৃদ্ধি (দাম বাড়ান)</option>
+              <option value="markup_flat">+ ৳ টাকা (দাম বাড়ান)</option>
+              <option value="custom">৳ কাস্টম ফিক্সড মূল্য</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">ডিসকাউন্ট মান</label>
+            <label class="block text-xs font-bold text-[#EDE9FE] mb-1">মান / টাকা</label>
             <input type="number" id="odm-value" min="0.5" step="0.5" required oninput="updateOfferModalPreview()" placeholder="যেমন: 10" class="px-input w-full rounded-xl px-3.5 py-2.5 text-xs font-bold tabular-nums">
           </div>
         </div>
 
-        <div class="rounded-2xl bg-[#0E241C] border border-[#22C55E]/35 p-3 flex items-center justify-between text-xs">
-          <span class="text-[#86EFAC] font-semibold">গ্রাহক পরিশোধ করবে:</span>
-          <div class="flex items-center gap-2">
-            <span id="odm-preview-disc" class="text-[10.5px] font-bold text-rose-300">-</span>
-            <span id="odm-preview-final" class="text-base font-black text-[#22C55E] tabular-nums">৳0</span>
+        <div class="rounded-2xl bg-[#0E241C] border border-[#22C55E]/35 p-3 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[#86EFAC] font-semibold">গ্রাহক পরিশোধ করবে:</span>
+            <div class="flex items-center gap-2">
+              <span id="odm-preview-disc" class="text-[10.5px] font-bold text-rose-300">-</span>
+              <span id="odm-preview-final" class="text-base font-black text-[#22C55E] tabular-nums">৳0</span>
+            </div>
+          </div>
+          <div id="odm-preview-profit-row" class="hidden flex items-center justify-between text-[11px] pt-1 border-t border-[#22C55E]/20">
+            <span class="text-[#A7F3D0] font-semibold">আনুমানিক অ্যাডমিন লাভ (কমিশন + মার্জিন):</span>
+            <span id="odm-preview-profit" class="font-black text-[#FDE68A] tabular-nums">৳0</span>
           </div>
         </div>
 
         <div class="flex items-center gap-2">
           <button type="submit" class="px-btn-purple flex-1 py-2.5 rounded-xl text-xs transition">
-            ✓ ডিসকাউন্ট সংরক্ষণ করুন
+            ✓ মূল্য সংরক্ষণ করুন
           </button>
           <button type="button" id="odm-remove-btn" onclick="removeSingleOfferDiscount()" class="hidden px-3.5 py-2.5 rounded-xl bg-[#2E0F20] hover:bg-[#42152E] text-[#FB7185] border border-[#FB7185]/35 text-xs font-bold transition">
-            ছাড় সরান
+            রিসেট
           </button>
         </div>
       </form>
@@ -5184,23 +5200,37 @@
 
     function calcLocalOfferFinal(basePrice, rule) {
       const base = Math.max(0, Number(basePrice || 0));
-      if (!rule || !base) return { finalPrice: base, discountAmount: 0, discountLabel: '' };
+      if (!rule || !base) return { finalPrice: base, discountAmount: 0, markupAmount: 0, discountLabel: '' };
       const val = Math.max(0, Number(rule.value || 0));
-      let dAmt = 0;
+      let finalPrice = base;
       let label = '';
       if (rule.type === 'percent' && val > 0) {
         const pct = Math.min(90, Math.round(val * 100) / 100);
-        dAmt = Math.round(base * (pct / 100) * 100) / 100;
+        const dAmt = Math.round(base * (pct / 100) * 100) / 100;
+        finalPrice = Math.max(1, Math.round((base - dAmt) * 100) / 100);
         label = `-${pct}%`;
       } else if (rule.type === 'flat' && val > 0) {
         const flat = Math.round(val * 100) / 100;
-        dAmt = flat;
+        finalPrice = Math.max(1, Math.round((base - flat) * 100) / 100);
         label = `-৳${flat}`;
+      } else if (rule.type === 'markup_percent' && val > 0) {
+        const pct = Math.min(500, Math.round(val * 100) / 100);
+        const mAmt = Math.round(base * (pct / 100) * 100) / 100;
+        finalPrice = Math.round((base + mAmt) * 100) / 100;
+        label = `+${pct}%`;
+      } else if (rule.type === 'markup_flat' && val > 0) {
+        const flat = Math.min(50000, Math.round(val * 100) / 100);
+        finalPrice = Math.round((base + flat) * 100) / 100;
+        label = `+৳${flat}`;
+      } else if (rule.type === 'custom' && val >= 1) {
+        finalPrice = Math.min(500000, Math.round(val * 100) / 100);
+        const diff = Math.round((finalPrice - base) * 100) / 100;
+        label = diff < 0 ? `-৳${Math.abs(diff)}` : (diff > 0 ? `+৳${diff}` : '');
       }
-      const finalPrice = Math.max(1, Math.round((base - dAmt) * 100) / 100);
       return {
         finalPrice,
-        discountAmount: Math.max(0, Math.round((base - finalPrice) * 100) / 100),
+        discountAmount: finalPrice < base ? Math.max(0, Math.round((base - finalPrice) * 100) / 100) : 0,
+        markupAmount: finalPrice > base ? Math.max(0, Math.round((finalPrice - base) * 100) / 100) : 0,
         discountLabel: label
       };
     }
@@ -5210,7 +5240,7 @@
       const driveCnt = adminLiveOffers.filter(o => o.category === 'drive').length;
       const regCnt = adminLiveOffers.filter(o => o.category === 'regular').length;
       const bndCnt = adminLiveOffers.filter(o => o.category === 'bundle').length;
-      const discCnt = adminLiveOffers.filter(o => o.discountAmount > 0).length;
+      const discCnt = adminLiveOffers.filter(o => o.discountAmount > 0 || o.markupAmount > 0).length;
       setTxt('offers-stat-total', adminLiveOffers.length);
       setTxt('offers-stat-drive', driveCnt);
       setTxt('offers-stat-regular', regCnt);
@@ -5224,7 +5254,7 @@
       adminLiveOffers = adminLiveOffers.map(o => {
         const rule = offerDiscountsMap[o.offerKey] || null;
         const c = calcLocalOfferFinal(o.basePrice, rule);
-        return { ...o, discount: rule, finalPrice: c.finalPrice, discountAmount: c.discountAmount, discountLabel: c.discountLabel };
+        return { ...o, discount: rule, finalPrice: c.finalPrice, discountAmount: c.discountAmount, markupAmount: c.markupAmount, discountLabel: c.discountLabel };
       });
       syncOfferSummaryStats();
     }
@@ -5314,7 +5344,7 @@
       return adminLiveOffers.filter(o => {
         if (offerCatFilter !== 'all' && o.category !== offerCatFilter) return false;
         if (offerOpFilter !== 'all' && (o.operator || '').toLowerCase() !== offerOpFilter.toLowerCase()) return false;
-        if (offerDiscOnly && !(o.discountAmount > 0)) return false;
+        if (offerDiscOnly && !(o.discountAmount > 0 || o.markupAmount > 0)) return false;
         if (q) {
           const hay = `${o.title} ${o.operator} ${o.category} ${o.basePrice} ${o.id} ${o.offerKey}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -5365,20 +5395,18 @@
     }
 
     function setBulkDiscountType(type) {
-      bulkDiscountType = type === 'flat' ? 'flat' : 'percent';
-      const pBtn = document.getElementById('bulk-type-percent');
-      const fBtn = document.getElementById('bulk-type-flat');
+      const allowed = ['percent', 'flat', 'markup_percent', 'markup_flat'];
+      bulkDiscountType = allowed.includes(type) ? type : 'percent';
+      allowed.forEach(t => {
+        const btn = document.getElementById(`bulk-type-${t}`);
+        if (!btn) return;
+        btn.className = t === bulkDiscountType
+          ? 'px-2.5 py-2 text-[11px] font-extrabold bg-[#A855F7] text-white'
+          : 'px-2.5 py-2 text-[11px] font-extrabold text-[#C4B5FD]';
+      });
       const inp = document.getElementById('offers-bulk-value');
-      if (pBtn && fBtn) {
-        if (bulkDiscountType === 'percent') {
-          pBtn.className = 'px-3 py-2 text-xs font-extrabold bg-[#A855F7] text-white';
-          fBtn.className = 'px-3 py-2 text-xs font-extrabold text-[#C4B5FD]';
-          if (inp) inp.placeholder = 'যেমন: 5';
-        } else {
-          fBtn.className = 'px-3 py-2 text-xs font-extrabold bg-[#A855F7] text-white';
-          pBtn.className = 'px-3 py-2 text-xs font-extrabold text-[#C4B5FD]';
-          if (inp) inp.placeholder = 'যেমন: 20';
-        }
+      if (inp) {
+        inp.placeholder = bulkDiscountType.includes('percent') ? 'যেমন: 5' : 'যেমন: 20';
       }
     }
 
@@ -5411,9 +5439,13 @@
       container.innerHTML = slice.map(o => {
         const isSel = selectedOfferKeys.has(o.offerKey);
         const hasDisc = o.discountAmount > 0;
+        const hasMarkup = o.markupAmount > 0;
+        const hasAdj = hasDisc || hasMarkup;
         const safeKey = escAdmAttr(o.offerKey);
+        const comm = Number(o.cashback || 0);
+        const netProfit = Math.round((comm + (o.finalPrice - o.basePrice)) * 100) / 100;
         return `
-          <div data-offer-card="${safeKey}" class="px-card rounded-2xl p-3.5 space-y-2.5 border ${isSel ? 'border-[#A855F7] bg-[#1B0F36]' : (hasDisc ? 'border-[#22C55E]/40' : 'border-[#A855F7]/20')}">
+          <div data-offer-card="${safeKey}" class="px-card rounded-2xl p-3.5 space-y-2.5 border ${isSel ? 'border-[#A855F7] bg-[#1B0F36]' : (hasMarkup ? 'border-[#F59E0B]/45' : (hasDisc ? 'border-[#22C55E]/40' : 'border-[#A855F7]/20'))}">
             <div class="flex items-start justify-between gap-2">
               <label class="flex items-start gap-2.5 min-w-0 flex-1 cursor-pointer">
                 <input type="checkbox" ${isSel ? 'checked' : ''} onchange="toggleOfferSelection('${safeKey}', this.checked)" class="w-4 h-4 mt-0.5 accent-[#A855F7] shrink-0">
@@ -5422,6 +5454,8 @@
                     ${catBadge(o.category)}
                     <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#1D1233] text-[#EDE9FE] border border-[#A855F7]/25">${escAdmAttr(o.operator)}</span>
                     ${hasDisc ? `<span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-[#3B1024] text-[#FDA4AF] border border-[#FB7185]/40">${escAdmAttr(o.discountLabel)}</span>` : ''}
+                    ${hasMarkup ? `<span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-[#332207] text-[#FDE68A] border border-[#F59E0B]/45">${escAdmAttr(o.discountLabel)}</span>` : ''}
+                    ${comm > 0 ? `<span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-[#0F2A1F] text-[#86EFAC] border border-[#22C55E]/40">লাভ ৳${hasAdj ? netProfit : comm}</span>` : ''}
                   </div>
                   <h4 class="text-xs font-bold text-white leading-snug line-clamp-2">${escAdmAttr(o.title)}</h4>
                 </div>
@@ -5430,16 +5464,17 @@
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#A855F7]/15">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 tabular-nums">
-                  ${hasDisc ? `<span class="text-[10.5px] text-[#9C8FB8] line-through">৳${o.basePrice}</span>` : ''}
-                  <span class="text-sm font-black ${hasDisc ? 'text-[#22C55E]' : 'text-white'}">৳${o.finalPrice}</span>
+                  ${hasAdj ? `<span class="text-[10.5px] text-[#9C8FB8] line-through">৳${o.basePrice}</span>` : ''}
+                  <span class="text-sm font-black ${hasMarkup ? 'text-[#FDE68A]' : (hasDisc ? 'text-[#22C55E]' : 'text-white')}">৳${o.finalPrice}</span>
+                  ${o.regularPrice > o.basePrice ? `<span class="text-[10px] text-[#9C8FB8]">(MRP ৳${o.regularPrice})</span>` : ''}
                 </div>
-                <p class="text-[10px] text-[#9C8FB8] truncate">⏱️ ${escAdmAttr(o.validity)}${o.cashback > 0 ? ` • কমিশন ৳${o.cashback}` : (o.cashbackText ? ` • ${escAdmAttr(o.cashbackText)}` : '')}</p>
+                <p class="text-[10px] text-[#9C8FB8] truncate">⏱️ ${escAdmAttr(o.validity)}${comm > 0 ? ` • API কমিশন ৳${comm}` : (o.cashbackText ? ` • ${escAdmAttr(o.cashbackText)}` : '')}</p>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" onclick="openOfferDiscountModal('${safeKey}')" class="px-2.5 py-1.5 rounded-xl bg-[#241342] hover:bg-[#331B5E] text-[#EDE9FE] border border-[#A855F7]/40 text-[10.5px] font-bold transition">
-                  ${hasDisc ? 'এডিট' : 'ডিসকাউন্ট'}
+                  ${hasAdj ? 'মূল্য এডিট' : 'মূল্য সেট'}
                 </button>
-                ${hasDisc ? `<button type="button" onclick="quickClearOfferDiscount('${safeKey}')" title="ডিসকাউন্ট সরান" class="w-7 h-7 rounded-xl bg-[#2E0F20] hover:bg-[#42152E] text-[#FB7185] border border-[#FB7185]/35 text-xs font-bold flex items-center justify-center transition">✕</button>` : ''}
+                ${hasAdj ? `<button type="button" onclick="quickClearOfferDiscount('${safeKey}')" title="মূল্য রিসেট করুন" class="w-7 h-7 rounded-xl bg-[#2E0F20] hover:bg-[#42152E] text-[#FB7185] border border-[#FB7185]/35 text-xs font-bold flex items-center justify-center transition">✕</button>` : ''}
               </div>
             </div>
           </div>
@@ -5476,7 +5511,7 @@
         type: bulkDiscountType,
         value: val
       });
-      if (btn) { btn.disabled = false; btn.innerText = '✓ ডিসকাউন্ট প্রয়োগ'; }
+      if (btn) { btn.disabled = false; btn.innerText = '✓ প্রয়োগ করুন'; }
       if (res && res.success) {
         applyDiscountsMapToLocalOffers(res.discounts);
         renderAdminLiveOffers();
@@ -5495,7 +5530,7 @@
       const btn = document.getElementById('offers-bulk-clear-btn');
       if (btn) { btn.disabled = true; btn.innerText = 'সরাচ্ছে...'; }
       const res = await admApi('/api/admin/offer-discounts/save', 'POST', { keys, mode: 'clear' });
-      if (btn) { btn.disabled = false; btn.innerText = '✕ ছাড় সরান'; }
+      if (btn) { btn.disabled = false; btn.innerText = '✕ রিসেট'; }
       if (res && res.success) {
         applyDiscountsMapToLocalOffers(res.discounts);
         renderAdminLiveOffers();
@@ -5519,14 +5554,23 @@
     function openOfferDiscountModal(offerKey) {
       const o = adminLiveOffers.find(item => item.offerKey === offerKey);
       if (!o) return;
+      const comm = Number(o.cashback || 0);
+      const allowed = ['percent', 'flat', 'markup_percent', 'markup_flat', 'custom'];
       document.getElementById('odm-offer-key').value = o.offerKey;
       document.getElementById('odm-base-price').value = o.basePrice;
+      document.getElementById('odm-commission').value = comm;
       document.getElementById('odm-meta').innerText = `${o.operator} • ${o.category.toUpperCase()}`;
-      document.getElementById('odm-orig-badge').innerText = `মূল্য: ৳${o.basePrice}`;
+      document.getElementById('odm-orig-badge').innerText = `API মূল্য: ৳${o.basePrice}`;
       document.getElementById('odm-title').innerText = o.title;
-      document.getElementById('odm-type').value = o.discount?.type === 'flat' ? 'flat' : 'percent';
+      const commWrap = document.getElementById('odm-comm-wrap');
+      const commBadge = document.getElementById('odm-comm-badge');
+      if (commWrap && commBadge) {
+        commWrap.classList.toggle('hidden', comm <= 0);
+        commBadge.innerText = `৳${comm}`;
+      }
+      document.getElementById('odm-type').value = allowed.includes(o.discount?.type) ? o.discount.type : 'percent';
       document.getElementById('odm-value').value = o.discount?.value > 0 ? o.discount.value : '';
-      document.getElementById('odm-remove-btn').classList.toggle('hidden', !(o.discountAmount > 0));
+      document.getElementById('odm-remove-btn').classList.toggle('hidden', !(o.discountAmount > 0 || o.markupAmount > 0));
       updateOfferModalPreview();
       document.getElementById('modal-offer-discount').classList.remove('hidden');
     }
@@ -5537,11 +5581,36 @@
 
     function updateOfferModalPreview() {
       const base = parseFloat(document.getElementById('odm-base-price').value || '0');
+      const comm = parseFloat(document.getElementById('odm-commission')?.value || '0');
       const type = document.getElementById('odm-type').value;
       const val = parseFloat(document.getElementById('odm-value').value || '0');
       const c = calcLocalOfferFinal(base, val > 0 ? { type, value: val } : null);
-      document.getElementById('odm-preview-disc').innerText = c.discountAmount > 0 ? `${c.discountLabel} (-৳${c.discountAmount})` : 'কোনো ছাড় নেই';
+      const discEl = document.getElementById('odm-preview-disc');
+      if (discEl) {
+        if (c.discountAmount > 0) {
+          discEl.className = 'text-[10.5px] font-bold text-rose-300';
+          discEl.innerText = `${c.discountLabel} (-৳${c.discountAmount})`;
+        } else if (c.markupAmount > 0) {
+          discEl.className = 'text-[10.5px] font-bold text-amber-300';
+          discEl.innerText = `${c.discountLabel} (+৳${c.markupAmount})`;
+        } else {
+          discEl.className = 'text-[10.5px] font-bold text-[#9C8FB8]';
+          discEl.innerText = 'মূল্য অপরিবর্তিত';
+        }
+      }
       document.getElementById('odm-preview-final').innerText = `৳${c.finalPrice}`;
+      const pRow = document.getElementById('odm-preview-profit-row');
+      const pVal = document.getElementById('odm-preview-profit');
+      if (pRow && pVal) {
+        if (comm > 0) {
+          const estProfit = Math.round((comm + (c.finalPrice - base)) * 100) / 100;
+          pRow.classList.remove('hidden');
+          pVal.className = `font-black tabular-nums ${estProfit < 0 ? 'text-[#FB7185]' : 'text-[#FDE68A]'}`;
+          pVal.innerText = `৳${estProfit}`;
+        } else {
+          pRow.classList.add('hidden');
+        }
+      }
     }
 
     async function handleSaveSingleOfferDiscount(e) {
